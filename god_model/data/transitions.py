@@ -1,6 +1,7 @@
 """Collect episode-aligned grid transitions for action-conditioned prediction."""
 
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from hashlib import file_digest
 import json
 from pathlib import Path
@@ -74,30 +75,62 @@ def _episode(env, policy, seed, ppo, reward_keys):
     return {key: np.asarray(values, dtype=dtypes[key]) for key, values in arrays.items()}, counts, events
 
 
-def collect(scenario, output, *, train_seeds=TRAIN_SEEDS, validation_seeds=VALIDATION_SEEDS, checkpoint=None):
+def _load_policy(checkpoint, digest):
+    import torch
+    from god_model.rl.ppo import MaskablePPO
+
+    torch.set_num_threads(1)
+    model = MaskablePPO.load(checkpoint, device="cpu")
+    if _sha256(checkpoint) != digest:
+        raise ValueError("Checkpoint changed during collection setup")
+    return model
+
+
+def _write_seed(env, ppo, staged, split, seed, policies, reward_keys):
+    entries, total_counts, total_events = [], Counter(), Counter()
+    for policy in policies:
+        relative = f"{split}/{seed}-{policy}.npz"
+        path = staged / relative
+        arrays, counts, events = _episode(env, policy, seed, ppo, reward_keys)
+        np.savez_compressed(path, **arrays)
+        total_counts.update(counts)
+        total_events.update(events)
+        entries.append({"file": relative, "split": split, "policy": policy,
+                        "seed": seed, "steps": len(arrays["action"]),
+                        "sha256": _sha256(path), "action_counts": dict(counts)})
+    return entries, total_counts, total_events
+
+
+def _collect_seed(scenario, checkpoint, digest, staged, split, seed, policies, reward_keys):
+    env = HeavenEnv(scenario)
+    try:
+        ppo = _load_policy(checkpoint, digest) if checkpoint else None
+        return _write_seed(env, ppo, staged, split, seed, policies, reward_keys)
+    finally:
+        env.close()
+
+
+def collect(scenario, output, *, train_seeds=TRAIN_SEEDS, validation_seeds=VALIDATION_SEEDS,
+            checkpoint=None, workers=1):
     """Write one numeric NPZ per episode plus a manifest, without replacing another dataset."""
     splits = {"train": tuple(train_seeds), "validation": tuple(validation_seeds)}
     seeds = (*splits["train"], *splits["validation"])
     if (not all(splits.values()) or any(type(seed) is not int or seed < 0 for seed in seeds)
             or len(set(seeds)) != len(seeds) or set(seeds) & set(EVAL_SEEDS)):
         raise ValueError("Use unique nonnegative seed splits, excluding the PPO evaluation seeds")
+    if type(workers) is not int or workers < 1:
+        raise ValueError("Expected a positive worker count")
     output = Path(output)
     if output.exists():
         raise FileExistsError(output)
     env = HeavenEnv(scenario)
     env_spec = json.loads(json.dumps(env.environment_spec()))
     policies = ["idle", "heuristic", "random_valid"]
-    ppo = provenance = None
+    ppo = provenance = digest = None
     if checkpoint is not None:
-        import torch
-        from god_model.rl.ppo import MaskablePPO
-
-        torch.set_num_threads(1)
         checkpoint = Path(checkpoint)
         digest = _sha256(checkpoint)
-        ppo = MaskablePPO.load(checkpoint, device="cpu")
-        if _sha256(checkpoint) != digest:
-            raise ValueError("Checkpoint changed during collection setup")
+        ppo = _load_policy(checkpoint, digest)
         if ppo.training_spec["environment"] != env_spec:
             raise ValueError("PPO checkpoint environment differs from the transition dataset")
         if ppo.training_spec["seed"] in seeds:
@@ -110,24 +143,24 @@ def collect(scenario, output, *, train_seeds=TRAIN_SEEDS, validation_seeds=VALID
     manifest = {"schema_version": SCHEMA_VERSION, "env_spec": env_spec,
                 "splits": {split: list(values) for split, values in splits.items()},
                 "policies": policies, "ppo_checkpoint": provenance, "reward_keys": list(reward_keys), "episodes": []}
-    total_counts, total_events = Counter(), Counter()
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temporary:
         staged = Path(temporary) / "dataset"
         staged.mkdir()
-        for split, values in splits.items():
+        for split in splits:
             (staged / split).mkdir()
-            for seed in values:
-                for policy in policies:
-                    relative = f"{split}/{seed}-{policy}.npz"
-                    arrays, counts, events = _episode(env, policy, seed, ppo, reward_keys)
-                    path = staged / relative
-                    np.savez_compressed(path, **arrays)
-                    total_counts.update(counts)
-                    total_events.update(events)
-                    manifest["episodes"].append({"file": relative, "split": split, "policy": policy,
-                                                 "seed": seed, "steps": len(arrays["action"]),
-                                                 "sha256": _sha256(path), "action_counts": dict(counts)})
+        jobs = [(staged, split, seed, policies, reward_keys) for split, values in splits.items() for seed in values]
+        if workers == 1:
+            batches = [_write_seed(env, ppo, *job) for job in jobs]
+        else:
+            with ProcessPoolExecutor(max_workers=min(workers, len(jobs))) as pool:
+                futures = [pool.submit(_collect_seed, scenario, checkpoint, digest, *job) for job in jobs]
+                batches = [future.result() for future in futures]
+        total_counts, total_events = Counter(), Counter()
+        for entries, counts, events in batches:
+            manifest["episodes"].extend(entries)
+            total_counts.update(counts)
+            total_events.update(events)
         manifest["action_counts"] = dict(total_counts)
         manifest["event_counts"] = dict(total_events)
         (staged / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

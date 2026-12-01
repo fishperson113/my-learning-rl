@@ -25,7 +25,7 @@ def test_transition_alignment_masks_and_seed_split(tmp_path):
             np.testing.assert_allclose(episode["weighted_reward"].sum(axis=1), episode["reward"], atol=1e-7)
             np.testing.assert_array_equal(episode["total_energy"], np.full(length + 1, 200))
             assert episode["terminated"][-1] or episode["truncated"][-1]
-    repeated = collect(SCENARIO, tmp_path / "repeated", train_seeds=(2000,), validation_seeds=(3000,))
+    repeated = collect(SCENARIO, tmp_path / "repeated", train_seeds=(2000,), validation_seeds=(3000,), workers=2)
     assert repeated == manifest
     with pytest.raises(FileExistsError):
         collect(SCENARIO, output, train_seeds=(2000,), validation_seeds=(3000,))

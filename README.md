@@ -51,6 +51,7 @@ Khi thêm thực thể, sửa luật sinh thái hoặc đổi quyền năng củ
 - **Kiểm tra GPU**. NB03 in thiết bị của trọng số tại `[PPO device]`, tên GPU tại `[PPO CUDA]`, rồi tách thời gian thu rollout và cập nhật mạng tại `[PPO timing]`. Game loop vẫn chạy trên CPU. Notebook dùng PyTorch CUDA của Kaggle nếu đáp ứng yêu cầu SB3 và lấy phiên bản thư viện RL từ `configs/requirements-kaggle-ppo.txt`.
 - **Kiểm tra nhanh trên CPU**. `uv run --group ppo pytest -q tests/test_ppo.py`. Train local bằng `uv run --group ppo python scripts/train_ppo.py`.
 - **Đo throughput**. `uv run --group ppo python scripts/benchmark_ppo.py` thử các cấu hình của máy với cùng 512 mẫu mỗi rollout. Thêm `--device cuda` để chỉ đo GPU.
+- **Pilot trên kịch bản Utility AI**. Dùng `--scenario configs/utility-playtest-scenario.json` trong script benchmark, train và thu transition. Xem biến thể PPO, JEPA và seed tại [kế hoạch pilot](docs/training-pilot.md).
 
 ## Chương 04. Dữ liệu transition
 
@@ -66,18 +67,21 @@ Khi thêm thực thể, sửa luật sinh thái hoặc đổi quyền năng củ
 - **Mục tiêu**. Huấn luyện encoder và predictor trên trạng thái lưới. Kiểm tra rollout, sụp biểu diễn và probe tổng năng lượng.
 - **Notebook**. [05_jepa.ipynb](notebooks/05_jepa.ipynb)
 - **Package**. `god_model/world_model/`.
+- **Train từ transition**. `uv run --group ppo python scripts/train_jepa.py --dataset data/transitions --checkpoint checkpoints/jepa-h3.pt --train-horizon 3 --device auto`. Báo cáo đi cùng checkpoint so dự báo 1, 3, 5, 10 và 20 quyết định với persistence.
 
 ## Chương 06. Planning với world model
 
 - **Mục tiêu**. Dùng world model để tính trước hành động, so sánh reward và chi phí can thiệp với PPO thuần.
 - **Notebook**. [06_planning.ipynb](notebooks/06_planning.ipynb)
 - **Package**. `god_model/planning/`.
+- **So planning với PPO**. Dùng `scripts/evaluate_planning.py` với `--ppo` và `--jepa` trỏ đến hai checkpoint cùng đặc tả môi trường. Thêm `--replay-dir` để lưu JSONL theo seed và policy.
 
 ## Chương 07. Đánh giá và tương thích
 
 - **Mục tiêu**. Chạy hồi quy với seed cố định, kiểm checkpoint cũ khi tắt feature mới và xuất log JSONL của episode đánh giá.
 - **Notebook**. [07_evaluation.ipynb](notebooks/07_evaluation.ipynb)
 - **Package**. `god_model/eval/`.
+- **Đọc diễn biến từng lượt**. Dùng `scripts/evaluate_ecosystem.py` với `--ppo ten=checkpoints/ppo-v1.zip` để so checkpoint với các baseline trên cùng seed. Thêm `--replays` để lưu JSONL phục vụ phát lại.
 
 ## Chạy trên Kaggle
 

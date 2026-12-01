@@ -1,4 +1,6 @@
 from pathlib import Path
+from zipfile import ZipFile
+import json
 
 import pytest
 
@@ -9,6 +11,38 @@ import numpy as np
 from stable_baselines3.common.vec_env import SubprocVecEnv
 
 from god_model.rl.ppo import PPOSettings, ProfiledPPO, compare_policy, train
+
+
+def test_exploration_setting_preserved_across_resume(tmp_path):
+    torch.set_num_threads(1)
+    scenario = {"terrain": [[0]], "qi": [[50]]}
+    settings = PPOSettings(rollout_steps=4, batch_size=4, epochs=1, ent_coef=0.01)
+    path = tmp_path / "explore.zip"
+    for resume in (False, True):
+        model = train(scenario, path, steps=4, seed=123, settings=settings, resume=resume)
+        assert model.ent_coef == 0.01
+        model.get_env().close()
+    assert model.num_timesteps == 8
+
+
+def test_old_default_entropy_checkpoint_can_resume(tmp_path):
+    torch.set_num_threads(1)
+    scenario = {"terrain": [[0]], "qi": [[50]]}
+    settings = PPOSettings(rollout_steps=4, batch_size=4, epochs=1)
+    path, legacy = tmp_path / "checkpoint.zip", tmp_path / "legacy.zip"
+    model = train(scenario, path, steps=4, seed=123, settings=settings)
+    model.get_env().close()
+    with ZipFile(path) as source, ZipFile(legacy, "w") as target:
+        for item in source.infolist():
+            payload = source.read(item)
+            if item.filename == "data":
+                data = json.loads(payload)
+                del data["training_spec"]["settings"]["ent_coef"]
+                payload = json.dumps(data).encode()
+            target.writestr(item, payload)
+    resumed = train(scenario, legacy, steps=4, seed=123, settings=settings, resume=True)
+    assert resumed.ent_coef == 0 and resumed.num_timesteps == 8
+    resumed.get_env().close()
 
 
 def test_cpu_resume_matches_uninterrupted_training(tmp_path):

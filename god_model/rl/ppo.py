@@ -5,6 +5,7 @@ from contextlib import suppress
 from dataclasses import asdict, dataclass
 from functools import partial
 import json
+from math import isfinite
 import multiprocessing
 from pathlib import Path
 import random
@@ -87,6 +88,7 @@ class PPOSettings:
     epochs: int = 4
     learning_rate: float = 3e-4
     gamma: float = 0.99
+    ent_coef: float = 0.0
 
     def __post_init__(self):
         if (self.rollout_steps < 2 or self.batch_size < 2 or self.epochs < 1
@@ -94,6 +96,8 @@ class PPOSettings:
             raise ValueError("Batch size must divide the rollout and epochs must be positive")
         if not (0 < self.learning_rate and 0 < self.gamma <= 1):
             raise ValueError("Invalid learning rate or discount")
+        if not isfinite(self.ent_coef) or self.ent_coef < 0:
+            raise ValueError("Entropy coefficient must be finite and nonnegative")
 
 
 def _normalized(spec):
@@ -215,8 +219,10 @@ def _load(path, spec, seed, settings, device, n_envs):
     model = ProfiledPPO.load(path, device=device, force_reset=False)
     if model.training_spec["environment"] != spec:
         raise ValueError("Checkpoint environment specification differs")
-    if model.training_spec["seed"] != seed or model.training_spec["settings"] != asdict(settings):
+    saved_settings = {"ent_coef": 0.0, **model.training_spec["settings"]}
+    if model.training_spec["seed"] != seed or saved_settings != asdict(settings):
         raise ValueError("Checkpoint training seed or configuration differs")
+    model.training_spec["settings"] = saved_settings
     if model.training_spec.get("n_envs", 1) != n_envs:
         raise ValueError("Checkpoint environment count differs. Match N_ENVS to resume.")
     if model.training_spec["device"] != model.device.type:
@@ -277,7 +283,7 @@ def train(scenario, checkpoint, *, steps, seed, settings=None, device="cpu",
                                                   "normalize_images": False},
                 n_steps=settings.rollout_steps // n_envs, batch_size=settings.batch_size,
                 n_epochs=settings.epochs, learning_rate=settings.learning_rate,
-                gamma=settings.gamma, seed=seed, device=device, verbose=verbose,
+                gamma=settings.gamma, ent_coef=settings.ent_coef, seed=seed, device=device, verbose=verbose,
             )
         except BaseException:
             _close_failed_environment(env)
