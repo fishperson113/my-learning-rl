@@ -1,0 +1,209 @@
+"""Gymnasium decision loop over the frozen Thiên Đạo simulation."""
+
+from collections import Counter
+from copy import deepcopy
+
+import gymnasium as gym
+import numpy as np
+
+from god_model.core import CORE_VERSION
+from god_model.core.blueprints import BLUEPRINT_SPECIES, PRESETS
+from .scenario import build_world
+
+
+ENV_VERSION = "1.0.0"
+SPECIES = ("tree", "herbivore", "predator", "mortal")
+REALMS = ("qi_refining", "foundation", "golden_core")
+TERRAIN = ("grass", "water", "mountain", "vein")
+LAYERS = (*TERRAIN, "qi", "flow", *SPECIES, *REALMS, "village", "sect", "heaven")
+WEIGHTS = {"diversity": 1.0, "flow": 0.25, "concentration": -0.5,
+           "extinction": -1.0, "intervention": -0.25}
+
+
+class HeavenEnv(gym.Env):
+    metadata = {"render_modes": []}
+
+    def __init__(self, scenario, *, region_size=3, max_steps=100, collapse_steps=5, weights=None):
+        if any(type(value) is not int or value <= 0 for value in (region_size, max_steps, collapse_steps)):
+            raise ValueError("Region size and episode limits must be positive integers")
+        self.scenario = deepcopy(scenario)
+        self.weights = WEIGHTS | (weights or {})
+        if self.weights.keys() != WEIGHTS.keys() or not all(np.isfinite(list(self.weights.values()))):
+            raise ValueError("Invalid reward weights")
+        self.max_steps, self.collapse_steps = max_steps, collapse_steps
+        core = build_world(self.scenario, seed=0)
+        self.core_version = core.version
+        enabled = core.blueprints is not None
+        self.env_version = "1.2.0" if enabled else ENV_VERSION
+        self.layers = (*LAYERS, *(f"blueprint_{kind}" for kind in BLUEPRINT_SPECIES)) if enabled else LAYERS
+        height, width = core.qi.shape
+        self.shape = height, width
+        self.interval = core.rules.decision_interval
+        self.regions = [(x, y, min(region_size, width - x), min(region_size, height - y))
+                        for y in range(0, height, region_size) for x in range(0, width, region_size)]
+        kinds = [("tribulation", {}), ("smooth_qi", {}),
+                 *(("create_species", {"kind": kind}) for kind in SPECIES),
+                 *(("change_terrain", {"target": target}) for target in ("water", "mountain"))]
+        if enabled:
+            kinds.extend(("modify_blueprint", {"kind": kind, "preset": preset})
+                         for kind in BLUEPRINT_SPECIES for preset in PRESETS)
+        self.actions = [{"type": "none", "region": None}]
+        self.actions.extend({"type": kind, "region": list(region), **parameters}
+                            for kind, parameters in kinds for region in self.regions)
+        self.action_space = gym.spaces.Discrete(len(self.actions))
+        self.observation_space = gym.spaces.Box(-1.0, 1.0, (len(self.layers), height, width), np.float32)
+        self.core = None
+        self._done = True
+
+    def environment_spec(self):
+        return {"env_version": getattr(self, "env_version", ENV_VERSION),
+                "core_version": getattr(self, "core_version", CORE_VERSION),
+                "layers": list(getattr(self, "layers", LAYERS)),
+                "shape": list(self.shape), "actions": deepcopy(self.actions),
+                "ticks_per_step": self.interval, "max_steps": self.max_steps,
+                "collapse_steps": self.collapse_steps, "weights": dict(self.weights),
+                "scenario": deepcopy(self.scenario)}
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        self.episode_seed = int(seed if seed is not None else self.np_random.integers(2**63))
+        self.core = build_world(self.scenario, seed=self.episode_seed)
+        self._mask_cache = None
+        self.energy_scale = max(1, self.core.total_energy)
+        self.entities = [entity for group in (
+            self.core._trees, *self.core._animals, self.core._cultivators
+        ) if group is not None for entity in group.entities()]
+        self.populations = self._population()
+        self.decisions = self.empty_steps = 0
+        self._done = False
+        return self._observation(), self._info()
+
+    def _population(self):
+        return Counter(entity.get("realm", entity["kind"]) for entity in self.entities)
+
+    def _observation(self):
+        obs = np.zeros(self.observation_space.shape, dtype=np.float32)
+        for index in range(len(TERRAIN)):
+            obs[index] = self.core.terrain == index
+        obs[LAYERS.index("qi")] = self.core.qi.astype(np.float64) / self.energy_scale
+        obs[LAYERS.index("flow")] = self.core._flow.astype(np.float64) / self.energy_scale
+        positions = {name: index for index, name in enumerate(LAYERS)}
+        for entity in self.entities:
+            kind = entity.get("realm", entity["kind"])
+            obs[positions[kind], entity["y"], entity["x"]] += 1
+        # A bounded density transform preserves differences above one entity per cell.
+        density = obs[LAYERS.index("tree"):LAYERS.index("heaven")]
+        density /= 1 + density
+        mean = int(self.core.qi.sum()) // self.core.qi.size
+        obs[LAYERS.index("heaven")] = (self.core.qi - mean).astype(np.float64) / self.energy_scale
+        if self.core.blueprints is not None:
+            for index, kind in enumerate(BLUEPRINT_SPECIES, len(LAYERS)):
+                obs[index].fill(self.core.blueprints.resilient(kind))
+        return obs
+
+    def _creation_energy(self, kind):
+        if kind == "tree" and self.core._trees is not None:
+            return self.core._trees.birth_energy
+        for group in self.core._animals:
+            if group.kind == kind:
+                return group.birth_energy
+        if kind == "mortal" and self.core._cultivators is not None and self.core._cultivators.config.mortal_ecology:
+            return self.core._cultivators.birth_energy
+        return None
+
+    def action_masks(self):
+        if self.core is None:
+            raise gym.error.ResetNeeded("Call reset before requesting the action mask")
+        cached = getattr(self, "_mask_cache", None)
+        if cached is not None and cached[0] == self.core.tick:
+            return cached[1].copy()
+        rules = self.core.rules
+        mask = np.zeros(self.action_space.n, dtype=np.bool_)
+        mask[0] = True
+        region_stats = {}
+        for x, y, w, h in self.regions:
+            cells = self.core.terrain[y:y+h, x:x+w]
+            energy = int(self.core.qi[y:y+h, x:x+w].sum())
+            has_target = any(e["kind"] == "cultivator" and x <= e["x"] < x+w and y <= e["y"] < y+h
+                             for e in self.entities)
+            free_trees = 0
+            if self.core._trees is not None:
+                free_trees = int(np.count_nonzero((cells != 1) & (self.core._trees.ids[y:y+h, x:x+w] == 0)))
+            region_stats[x, y, w, h] = (energy, np.any(cells == 0), np.any(cells != 1), has_target, free_trees)
+        for index, action in enumerate(self.actions[1:], 1):
+            energy, grass, dry, target, tree_slots = region_stats[tuple(action["region"])]
+            kind = action["type"]
+            if kind == "tribulation":
+                mask[index] = target and energy >= self.core._cultivators.config.strike
+            elif kind == "smooth_qi":
+                mask[index] = energy > 0
+            elif kind == "change_terrain":
+                mask[index] = grass and energy >= rules.intervention_fee
+            elif kind == "modify_blueprint":
+                profiles = self.core.blueprints.profiles
+                species = action["kind"]
+                mask[index] = species in profiles and profiles[species] != action["preset"]
+            else:
+                species = action["kind"]
+                cost = self._creation_energy(species)
+                space = tree_slots >= rules.creation_count if species == "tree" else dry
+                mask[index] = (cost is not None and space and self.populations[species] < rules.creation_threshold
+                               and energy >= cost * rules.creation_count + rules.creation_fee)
+        self._mask_cache = (self.core.tick, mask)
+        return mask.copy()
+
+    def _cost(self, action):
+        kind = action["type"]
+        rules = self.core.rules
+        if kind == "change_terrain":
+            return rules.intervention_fee
+        if kind == "tribulation":
+            return self.core._cultivators.config.strike
+        if kind == "create_species":
+            return rules.creation_count * self._creation_energy(action["kind"]) + rules.creation_fee
+        if kind == "smooth_qi":
+            x, y, w, h = action["region"]
+            return max(1, int(self.core.qi[y:y+h, x:x+w].sum()) * rules.smooth_fee_percent // 100)
+        return 0
+
+    def _info(self):
+        return {"seed": self.episode_seed, "tick": self.core.tick,
+                "env_version": getattr(self, "env_version", ENV_VERSION),
+                "total_energy": self.core.total_energy, "population": dict(self.populations),
+                "action_mask": self.action_masks()}
+
+    def step(self, action):
+        if self._done:
+            raise gym.error.ResetNeeded("Call reset before stepping a new episode")
+        if not self.action_space.contains(action):
+            raise ValueError("Action outside the discrete space")
+        invalid = not bool(self.action_masks()[action])
+        chosen = self.actions[0 if invalid else action]
+        cost = self._cost(chosen)
+        previous = self.populations
+        flows = 0
+        events = Counter()
+        for tick in range(self.interval):
+            record = self.core.step(chosen if tick == 0 else None)
+            flows += int(self.core._flow.sum(where=self.core._flow > 0))
+            events.update(event["type"] for event in record["events"])
+        self.entities = record["entities"]
+        self.populations = self._population()
+        self.decisions += 1
+        self.empty_steps = self.empty_steps + 1 if not any(self.populations[name] for name in SPECIES) else 0
+        terminated = self.empty_steps >= self.collapse_steps
+        truncated = self.decisions >= self.max_steps and not terminated
+        self._done = terminated or truncated
+        qi = self.core.qi.astype(np.float64)
+        raw = {
+            "diversity": sum(self.populations[name] > 0 for name in (*SPECIES, *REALMS)) / 7,
+            "flow": flows / (self.interval * self.energy_scale),
+            "concentration": np.abs(qi - qi.mean()).sum().item() / (2 * self.energy_scale),
+            "extinction": sum(previous[name] > 0 and self.populations[name] == 0 for name in SPECIES) / 4,
+            "intervention": cost / self.energy_scale,
+        }
+        weighted = {key: value * self.weights[key] for key, value in raw.items()}
+        info = self._info() | {"reward_components": raw, "weighted_reward": weighted,
+                              "invalid_action": invalid, "applied_action": deepcopy(chosen),
+                              "intervention_energy": cost, "events": dict(events)}
+        return self._observation(), float(sum(weighted.values())), terminated, truncated, info

@@ -1,0 +1,202 @@
+"""Predators use the animal lifecycle and the shared combat resolver."""
+
+from collections import defaultdict
+from dataclasses import dataclass
+
+import numpy as np
+
+from .combat import attack_damage, in_melee_range, resolve_combat
+from .herbivores import HerbivoreRules, Herbivores
+from .utility import Choice
+
+
+@dataclass(frozen=True)
+class PredatorRules(HerbivoreRules):
+    max_hp: int = 20
+    attack: int = 6
+    defense: int = 1
+    mana_cost: int = 2
+    mana_bonus: int = 2
+    absorption_percent: int = 50
+
+    def __post_init__(self):
+        super().__post_init__()
+        if any(type(value) is not int for value in (self.mana_cost, self.mana_bonus, self.absorption_percent)):
+            raise ValueError("Predator combat parameters must be integers")
+        if self.mana_cost <= 0 or self.mana_bonus < 0 or not 0 <= self.absorption_percent <= 100:
+            raise ValueError("Invalid predator combat parameters")
+
+
+class Predators(Herbivores):
+    kind = "predator"
+    feed_state = "hunt"
+    melee_range = 0
+
+    def _mark_prey(self, grid, prey, delta):
+        y, x = prey.y, prey.x
+        grid[y, x] += delta
+        if self.melee_range:
+            height, width = grid.shape
+            for row, col in ((y-1, x), (y+1, x), (y, x-1), (y, x+1)):
+                if 0 <= row < height and 0 <= col < width:
+                    grid[row, col] += delta
+
+    def _food_grid(self, qi, food):
+        herbivores, people = food
+        grid = np.zeros_like(qi)
+        for prey in herbivores.population.values():
+            self._mark_prey(grid, prey, 1)
+        if people is not None and people.config.mortal_ecology:
+            for person in people.people.values():
+                if person.realm is None:
+                    self._mark_prey(grid, person, 1)
+        return grid
+
+    def _target(self, animal, herbivores):
+        return next(((key, prey) for key, prey in herbivores.population.items()
+                     if in_melee_range(animal, prey, self.melee_range)), None)
+
+    def strike_before_flee(self, qi, herbivores):
+        events, acted = [], set()
+        for key, animal in list(self.population.items()):
+            target = self._target(animal, herbivores)
+            if target is not None:
+                events.extend(self._fight_herbivore(qi, key, animal, herbivores, *target))
+                acted.add(key)
+        return events, acted
+
+    def _feed(self, qi, key, animal, food, food_grid):
+        herbivores, people = food
+        target = self._target(animal, herbivores)
+        if target is None:
+            target_id, person = next((person_id, person) for person_id, person in people.people.items()
+                                     if person.realm is None and in_melee_range(animal, person, self.melee_range))
+            events = people.fight_animal(qi, target_id, person, key, self, attacking_animal=True)
+            if target_id not in people.people:
+                self._mark_prey(food_grid, person, -1)
+            return events
+        target_id, prey = target
+        events = self._fight_herbivore(qi, key, animal, herbivores, target_id, prey)
+        if target_id not in herbivores.population:
+            self._mark_prey(food_grid, prey, -1)
+        return events
+
+    def _utility_food(self, food):
+        herbivores, people = food
+        by_position = defaultdict(list)
+        for key, prey in herbivores.population.items():
+            by_position[prey.y, prey.x].append(key)
+        if people is not None:
+            for key, person in people.people.items():
+                if person.realm is not None or people.config.mortal_ecology:
+                    by_position[person.y, person.x].append(key)
+        return by_position, herbivores, people
+
+    def _utility_food_choices(self, paths, animal, food_view, hunger, traits):
+        by_position, herbivores, people = food_view
+        if not by_position:
+            return
+        approaches = {}
+        # Index the first reachable attack position for each prey, including melee reach.
+        for (y, x), (distance, step) in paths.items():
+            targets = ((y, x),)
+            if self.melee_range:
+                targets += ((y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x))
+            for cell in targets:
+                for key in by_position.get(cell, ()):
+                    if key not in approaches or distance < approaches[key][0]:
+                        approaches[key] = distance, step
+
+        own = animal.combat
+        threats = set()
+        for key, (distance, step) in approaches.items():
+            if key in herbivores.population:
+                prey = herbivores.population[key]
+            elif people is not None and key in people.people:
+                prey = people.people[key]
+                if distance <= 2:
+                    # On their own turn, people attack with their own mana rules.
+                    config = people.config
+                    bonus = config.mana_bonus if prey.energy >= config.mana_cost else 0
+                    damage = attack_damage(prey.combat.attack, own.defense, bonus)
+                    if damage >= own.hp * (0.40 + 0.25 * traits.boldness):
+                        threats.add((prey.y, prey.x))
+            else:
+                continue
+            if own.attack:
+                yield from self._hunt_choices(animal, prey, key, distance, step, hunger, traits.boldness)
+        if threats:
+            yield from self._flee_choices(paths, threats, traits.boldness)
+
+    def _hunt_choices(self, animal, prey, target_id, distance, step, hunger, boldness):
+        rules = self.rules
+        available_qi = animal.energy - distance * rules.metabolism
+        if distance and available_qi <= 0:
+            return
+        own, enemy = animal.combat, prey.combat
+        basic = attack_damage(own.attack, enemy.defense)
+        boosted = attack_damage(own.attack, enemy.defense, rules.mana_bonus)
+        retaliation = attack_damage(enemy.attack, own.defense)
+        boosted_retaliation = attack_damage(enemy.attack, own.defense, rules.mana_bonus)
+        enemy_boosts = prey.energy // rules.mana_cost if retaliation and rules.mana_bonus else 0
+
+        for use_mana in (False, True):
+            paid = 0
+            if use_mana:
+                if boosted == basic or available_qi < rules.mana_cost:
+                    continue
+                # A burst can reduce the number of exchanges. Future bursts require upkeep too.
+                affordable = (available_qi + rules.metabolism) // (rules.mana_cost + rules.metabolism)
+                paid = min(affordable, (enemy.hp + boosted - 1) // boosted)
+            unpaid_hp = max(0, enemy.hp - paid * boosted)
+            strikes = paid + (unpaid_hp + basic - 1) // basic
+            enemy_paid = min(strikes, enemy_boosts)
+            damage = strikes * retaliation + enemy_paid * (boosted_retaliation - retaliation)
+            spent = paid * rules.mana_cost + (strikes - 1) * rules.metabolism
+            # An unboosted final strike still needs at least one Qi after upkeep.
+            minimum_qi = spent + int(paid < strikes)
+            if damage >= own.hp or available_qi < minimum_qi:
+                continue
+
+            loot = (prey.energy - enemy_paid * rules.mana_cost) * rules.absorption_percent // 100
+            reward = loot / (loot + rules.birth_threshold)
+            risk = damage / own.hp
+            cost = spent / max(1, available_qi)
+            score = (0.34 + 0.26 * hunger + 0.42 * reward + 0.07 * boldness
+                     - 0.08 * (strikes - 1) - 0.07 * distance
+                     - (0.15 + 0.55 * (1 - boldness)) * risk - 0.30 * cost)
+            yield Choice("hunt", score, step=step if distance else None,
+                         target_id=target_id, use_mana=use_mana)
+
+    def _utility_feed(self, qi, key, animal, food, choice):
+        herbivores, people = food
+        target_id = choice.target_id
+        if target_id in herbivores.population:
+            return self._fight_herbivore(qi, key, animal, herbivores, target_id,
+                                         herbivores.population[target_id], boost=choice.use_mana)
+        return people.fight_animal(qi, target_id, people.people[target_id], key, self,
+                                  attacking_animal=True, animal_boost=choice.use_mana)
+
+    def _fight_herbivore(self, qi, key, animal, herbivores, target_id, prey, *, boost=True):
+        rules = self.rules
+        result = resolve_combat(
+            animal.combat, prey.combat, first_qi=animal.energy, second_qi=prey.energy,
+            mana_cost=rules.mana_cost, mana_bonus=rules.mana_bonus,
+            absorption_percent=rules.absorption_percent, first_boost=boost,
+        )
+        animal.state = "fight"
+        animal.energy, prey.energy = result.first_qi, result.second_qi
+        qi[animal.y, animal.x] += result.first_release
+        qi[prey.y, prey.x] += result.second_release
+        events = [{"type": "attack", "attacker_id": key, "target_id": target_id}]
+        if not prey.combat.alive:
+            if animal.combat.alive:
+                events.append({"type": "kill", "killer_id": key, "target_id": target_id,
+                               "absorbed": result.absorbed})
+            events.append(herbivores._death(target_id, qi, "hunted"))
+        if not animal.combat.alive:
+            if prey.combat.alive:
+                events.append({"type": "kill", "killer_id": target_id, "target_id": key,
+                               "absorbed": result.absorbed})
+            events.append(self._death(key, qi, "combat"))
+        return events

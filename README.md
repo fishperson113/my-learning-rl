@@ -1,0 +1,102 @@
+# god-model
+
+Scaffold học RL và world model cho **Mô phỏng Thiên Đạo**, theo lộ trình trong `learning-rl.xlsx`. Phạm vi gồm mô phỏng Python headless, Utility AI của tu sĩ, Gymnasium, baseline, PPO, JEPA và planning. Model học từ dữ liệu lưới. Log JSONL là đầu ra để phân tích hoặc nối với trình phát lại riêng.
+
+Dùng Python 3.11 và `uv sync` để tạo môi trường notebook. Notebook hiện chứa mục tiêu và bài tập cần triển khai. Dependencies mô hình sẽ được thêm ở chương sử dụng.
+
+## Thứ tự triển khai và freeze
+
+1. Triển khai chương 00 và 01 trước. Bật thành phần theo thứ tự linh khí → cây → thú ăn cỏ → thú săn mồi → người phàm → tu sĩ. Chỉ thêm nhóm kế tiếp sau khi kiểm tra nhóm hiện tại.
+2. Freeze core khi đạt các tiêu chí trong [hợp đồng core](docs/core-contract.md). Ghi nhận mốc freeze và phiên bản core trước khi triển khai Gymnasium.
+3. Chốt hợp đồng môi trường RL ở chương 02 trước khi train. Lưu đặc tả và phiên bản cùng checkpoint.
+4. Chạy baseline và PPO trước khi thu dữ liệu JEPA và thử planning. Đánh giá các policy trên cùng bộ seed tách khỏi train.
+
+Core chương 00–01 được freeze ở phiên bản `1.0.0`. Chạy `uv run python scripts/check_core.py` để đối chiếu [cấu hình tham chiếu](configs/core-reference.json).
+
+[Kịch bản cận chiến ô kề](configs/adjacent-melee-scenario.json) bật core `1.1.0` bằng cờ `rules.melee_range = 1`. So vị trí tạo thú gần và xa mồi bằng `uv run python scripts/check_predator_balance.py --melee --birth-energies 4 8 12 16 20 24 28 32`.
+
+[Kịch bản blueprint](configs/blueprint-scenario.json) bật core `1.3.0` và là mặc định của NB03. Đổi preset miễn phí và điều chỉnh mức linh khí cần cho cá thể sinh sau. Dùng checkpoint PPO được huấn luyện với đặc tả mới. Đặt `SCENARIO_PATH = None` để chạy kịch bản tham chiếu cũ.
+
+Khi thêm thực thể, sửa luật sinh thái hoặc đổi quyền năng của Thiên Đạo, dùng [skill playtest cân bằng feature](.agents/skills/feature-balance/SKILL.md). Kịch bản đã chốt cho lượt PPO thử nằm ở [utility-playtest-scenario.json](configs/utility-playtest-scenario.json). Xem các đối chứng và quyết định trong [changelog](CHANGELOG.md).
+
+## Chương 00. Core mô phỏng headless
+
+- **Mục tiêu**. Xây lưới linh khí int64, thứ tự tick, RNG tách luồng và kiểm tra bảo toàn năng lượng.
+- **Notebook**. [00_core.ipynb](notebooks/00_core.ipynb)
+- **Package**. `god_model/core/`.
+
+## Chương 01. Hệ sinh thái và Utility AI
+
+- **Mục tiêu**. Bật từng nhóm thực thể theo cấu hình, thêm Utility AI tu sĩ, kiểm tra sức khỏe thế giới và hoàn tất mốc freeze core.
+- **Notebook**. [01_utility_ai.ipynb](notebooks/01_utility_ai.ipynb)
+- **Package**. `god_model/core/`.
+
+## Chương 02. Môi trường RL và baseline
+
+- **Mục tiêu**. Bọc core bằng Gymnasium. Chốt reset/step, observation nhiều lớp, action loại × vùng, action mask và các thành phần reward. Đo baseline đứng yên và luật tay trên cùng bộ seed.
+- **Notebook**. [02_rl_env.ipynb](notebooks/02_rl_env.ipynb)
+- **Package**. `god_model/env/`.
+- **Kiểm tra trên CPU**. Chạy `uv run python scripts/evaluate_baselines.py` hoặc notebook chương 02. [Hợp đồng môi trường](docs/rl-env-contract.md).
+
+## Chương 03. PPO
+
+- **Mục tiêu**. Train PPO có action mask, đo trên bộ seed đánh giá và lưu checkpoint có thể resume.
+- **Notebook**. [03_ppo.ipynb](notebooks/03_ppo.ipynb)
+- **Package**. `god_model/rl/`.
+- **Train trên Kaggle**. Gắn Dataset chứa `god-model-src.zip`, import `03_ppo.ipynb`, bật GPU và Internet để cài dependencies nếu cần. Với `DEVICE = "auto"` và `N_ENVS = "auto"`, NB03 đo CPU/CUDA với 1, 2 và 4 môi trường khi quota CPU cho phép. Nó lưu `ppo-calibration.json` và dùng cấu hình có nhiều quyết định/giây nhất. Có thể đặt `DEVICE = "cuda"` để chỉ thử GPU, hoặc điền cả hai thông số để bỏ qua bước đo.
+- **Ngân sách**. Train mặc định 51.200 quyết định với 512 mẫu mỗi rollout và ghi checkpoint mỗi 8.192 quyết định. Mạng của lượt train chính khởi tạo từ seed train. Đánh giá cuối dùng seed 1000–1004.
+- **Output từng lượt**. NB03 in dòng `PPO output` với thư mục `ppo-runs/<id>` dưới `/kaggle/working`. Thư mục đó chứa checkpoint, báo cáo calibration, báo cáo PPO và ZIP transition. Chạy lại tạo thư mục mới và giữ các lượt cũ để đối chiếu.
+- **Tải file**. Cell cuối NB03 hiện link cho các file đã ghi. Nếu Kaggle trả về 404 cho link trực tiếp, tải file tương ứng từ tab **Output** trong thư mục ở dòng `PPO output`.
+- **Tiếp tục train**. Giữ `ppo-v1.zip` của lượt cần tiếp tục. Khi mở phiên mới, gắn Dataset chứa checkpoint và điền `RESUME_FROM` bằng đường dẫn file đã mount. Giữ seed và cấu hình môi trường. Chế độ `auto` đọc loại thiết bị và số worker từ checkpoint, kể cả checkpoint cũ dùng một worker. `STEPS` là số quyết định chạy thêm.
+- **Kiểm tra GPU**. NB03 in thiết bị của trọng số tại `[PPO device]`, tên GPU tại `[PPO CUDA]`, rồi tách thời gian thu rollout và cập nhật mạng tại `[PPO timing]`. Game loop vẫn chạy trên CPU. Notebook dùng PyTorch CUDA của Kaggle nếu đáp ứng yêu cầu SB3 và lấy phiên bản thư viện RL từ `configs/requirements-kaggle-ppo.txt`.
+- **Kiểm tra nhanh trên CPU**. `uv run --group ppo pytest -q tests/test_ppo.py`. Train local bằng `uv run --group ppo python scripts/train_ppo.py`.
+- **Đo throughput**. `uv run --group ppo python scripts/benchmark_ppo.py` thử các cấu hình của máy với cùng 512 mẫu mỗi rollout. Thêm `--device cuda` để chỉ đo GPU.
+
+## Chương 04. Dữ liệu transition
+
+- **Mục tiêu**. Thu transition từ baseline và PPO. Lưu seed, phiên bản môi trường và thông tin nguồn policy.
+- **Notebook**. [04_transitions.ipynb](notebooks/04_transitions.ipynb)
+- **Package**. `god_model/data/`.
+- **Thu trên CPU**. `uv run python scripts/collect_transitions.py --zip` thu policy đứng yên, luật tay và lấy mẫu hành động hợp lệ. Thêm `--group ppo` sau `uv run` và `--checkpoint <file.zip>` sau tên script để thu thêm PPO từ checkpoint.
+- **Kaggle**. Notebook chương 03 mặc định thu transition sau train và xuất `transitions-<training_steps>.zip` cùng checkpoint và báo cáo PPO trong thư mục của lượt chạy. Có thể chạy notebook chương 04 riêng để thu lại từ cùng checkpoint.
+- **Định dạng**. Mỗi file NPZ là một episode. Với `T` hành động, `observation`, `action_mask` và `total_energy` có `T+1` mốc. Chuyển trạng thái thứ `t` là `observation[t], action[t], observation[t+1]`. `manifest.json` lưu đặc tả môi trường, thứ tự cột reward, nguồn policy, seed theo tập và SHA-256 từng file. Đọc bằng `numpy.load(path, allow_pickle=False)`.
+
+## Chương 05. World model JEPA
+
+- **Mục tiêu**. Huấn luyện encoder và predictor trên trạng thái lưới. Kiểm tra rollout, sụp biểu diễn và probe tổng năng lượng.
+- **Notebook**. [05_jepa.ipynb](notebooks/05_jepa.ipynb)
+- **Package**. `god_model/world_model/`.
+
+## Chương 06. Planning với world model
+
+- **Mục tiêu**. Dùng world model để tính trước hành động, so sánh reward và chi phí can thiệp với PPO thuần.
+- **Notebook**. [06_planning.ipynb](notebooks/06_planning.ipynb)
+- **Package**. `god_model/planning/`.
+
+## Chương 07. Đánh giá và tương thích
+
+- **Mục tiêu**. Chạy hồi quy với seed cố định, kiểm checkpoint cũ khi tắt feature mới và xuất log JSONL của episode đánh giá.
+- **Notebook**. [07_evaluation.ipynb](notebooks/07_evaluation.ipynb)
+- **Package**. `god_model/eval/`.
+
+## Chạy trên Kaggle
+
+Dùng `uv run python scripts/pack.py` để tạo `dist/god-model-src.zip`. Upload ZIP này vào một Kaggle Dataset, tạo version mới mỗi khi cập nhật code rồi gắn Dataset vào notebook. Có thể upload nguyên ZIP hoặc nội dung đã giải nén. Import [00_core.ipynb](notebooks/00_core.ipynb) vào Kaggle và chạy với CPU. Cell đầu tự tìm mã nguồn trong `/kaggle/input`. Nếu gắn nhiều bản, đặt `SOURCE_DATASET` thành đường dẫn mount của bản cần dùng. Log được ghi vào `/kaggle/working`.
+
+[01_utility_ai.ipynb](notebooks/01_utility_ai.ipynb) chạy kịch bản hệ sinh thái tham chiếu từ cùng Dataset nguồn.
+
+Khi có dữ liệu đầu vào, chạy `uv run python scripts/pack.py --data <thu-muc-du-lieu>` để tạo thêm `dist/god-model-data.zip`. Giải nén gói dữ liệu, upload nội dung cùng manifest vào Dataset riêng rồi gắn vào notebook. Cell đầu cung cấp `data_root` để đọc file bằng `data_root / "ten-file"`. Đặt `DATA_DATASET` nếu gắn nhiều Dataset dữ liệu. Bản core hiện dùng NumPy có sẵn trong môi trường notebook.
+
+Dùng CPU cho mô phỏng, baseline và hồi quy. Chuyển sang GPU khi train mạng. Tách source, dataset transition và checkpoint khi chuyển giữa các phiên. Lưu trọng số, optimizer, bộ đếm bước, RNG và đặc tả môi trường để resume. Ghi JSONL cho các episode đánh giá hoặc episode được chọn.
+
+## Kết nối Google Colab từ WSL
+
+Dự án trên máy này dùng Google Colab CLI trong WSL Ubuntu với Application Default Credentials (ADC). Kiểm tra kết nối từ PowerShell bằng lệnh sau.
+
+```powershell
+wsl.exe -d Ubuntu --cd /mnt/c/workspace/my-learning-rl -- bash -lc 'colab --auth=adc sessions'
+```
+
+Trong Ubuntu, chạy `colab --auth=adc sessions` trực tiếp. Với một script Python độc lập, `colab --auth=adc run <script.py>` tạo runtime CPU và tự dừng runtime sau khi chạy. [Tài liệu Google Colab CLI](https://github.com/googlecolab/google-colab-cli)
+
+`configs/` chứa cấu hình thực nghiệm, `scripts/` chứa entry point triển khai theo từng chương, `tests/` chứa kiểm tra hợp đồng. Các thư mục `data/`, `checkpoints/`, `runs/`, `results/`, `dist/` và `downloads/` dành cho đầu ra và dữ liệu cục bộ.

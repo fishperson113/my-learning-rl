@@ -1,0 +1,548 @@
+"""Headless qi and terrain simulation."""
+
+import json
+import platform
+from dataclasses import InitVar, asdict, dataclass
+from itertools import count
+
+import numpy as np
+
+from .trees import TreeRules, Trees
+from .herbivores import HerbivoreRules, Herbivores
+from .cultivators import CultivatorConfig, Cultivators
+from .predators import PredatorRules, Predators
+from .blueprints import Blueprints, MAX_INT64, PRESETS
+from .utility import UtilityAI
+
+CORE_VERSION = "1.0.0"
+MELEE_CORE_VERSION = "1.1.0"
+BLUEPRINT_CORE_VERSION = "1.3.0"
+UTILITY_CORE_VERSION = "1.4.0"
+
+
+@dataclass(frozen=True)
+class TerrainRules:
+    capacities: tuple[int, int, int, int] = (1, 2, 3, 4)
+    water_high: int = 160
+    water_low: int = 30
+    vein_high: int = 300
+    vein_low: int = 100
+    dwell: int = 10
+    intervention_fee: int = 16
+    decision_interval: int = 10
+    keyframe_interval: int = 10
+    smooth_fee_percent: int = 10
+    creation_count: int = 3
+    creation_threshold: int = 3
+    creation_fee: int = 12
+    melee_range: int = 0
+    blueprint_fee: InitVar[int] = 0  # Older scenarios used a positive fee to enable blueprints.
+    blueprints_enabled: bool = False
+    utility_ai_enabled: bool = False
+
+    def __post_init__(self, blueprint_fee):
+        if len(self.capacities) != 4:
+            raise ValueError("Each terrain code needs one capacity")
+        grass, *others = self.capacities
+        if type(grass) is not int or not 1 <= grass < 2**31 or any(
+            type(c) is not int or not grass < c < 2**31 for c in others
+        ):
+            raise ValueError("Invalid terrain capacities")
+        object.__setattr__(self, "capacities", tuple(self.capacities))
+        for name, value in asdict(self).items():
+            if name not in ("capacities", "blueprints_enabled", "utility_ai_enabled") and (
+                type(value) is not int or not 0 <= value < 2**63
+            ):
+                raise ValueError(f"Invalid {name}")
+        if type(self.blueprints_enabled) is not bool:
+            raise ValueError("blueprints_enabled must be a boolean")
+        if type(self.utility_ai_enabled) is not bool:
+            raise ValueError("utility_ai_enabled must be a boolean")
+        if type(blueprint_fee) is not int or not 0 <= blueprint_fee < 2**63:
+            raise ValueError("Invalid blueprint_fee")
+        if blueprint_fee:
+            object.__setattr__(self, "blueprints_enabled", True)
+        if min(self.dwell, self.intervention_fee, self.decision_interval, self.keyframe_interval) == 0:
+            raise ValueError("Dwell, fee and intervals must be positive")
+        if self.water_low > self.water_high or self.vein_low > self.vein_high:
+            raise ValueError("Low thresholds must be at most high thresholds")
+        if not 1 <= self.smooth_fee_percent <= 100:
+            raise ValueError("Smoothing fee must be between 1 and 100 percent")
+        if min(self.creation_count, self.creation_threshold, self.creation_fee) == 0:
+            raise ValueError("Creation count, threshold and fee must be positive")
+        if self.melee_range not in (0, 1):
+            raise ValueError("Melee range must be zero or one")
+
+
+def _integer_grid(values, maximum):
+    array = np.asarray(values, dtype=object)
+    if array.ndim != 2 or not array.size:
+        raise ValueError("Expected a nonempty rectangular grid")
+    if any(
+        isinstance(value, (bool, np.bool_))
+        or not isinstance(value, (int, np.integer))
+        or not 0 <= int(value) <= maximum
+        for value in array.flat
+    ):
+        raise ValueError("Grid contains an invalid integer")
+    return array.astype(np.int64, order="C")
+
+
+class GridCore:
+    blueprints = None
+
+    def __init__(self, terrain, qi, *, seed: int, rules: TerrainRules | None = None,
+                 trees: TreeRules | None = None, herbivores: HerbivoreRules | None = None,
+                 predators: PredatorRules | None = None,
+                 cultivators: CultivatorConfig | None = None):
+        self.rules = rules or TerrainRules()
+        self.terrain = _integer_grid(terrain, 3)
+        self.qi = _integer_grid(qi, 2**63 - 1)
+        if self.terrain.shape != self.qi.shape:
+            raise ValueError("Terrain and qi grid shapes must match")
+        self._initial_energy = sum(map(int, self.qi.flat))
+        if self._initial_energy >= 2**63:
+            raise ValueError("Total energy exceeds int64")
+        if type(seed) is not int or seed < 0:
+            raise ValueError("Expected a nonnegative integer seed")
+        self.seed = seed
+        self.utility = UtilityAI(seed) if self.rules.utility_ai_enabled else None
+        self.world_rng, self.agent_rng, self.event_rng = (
+            np.random.default_rng(child) for child in np.random.SeedSequence(seed).spawn(3)
+        )
+        self.tick = 0
+        self._initial_terrain = self.terrain.ravel().tolist()
+        self._initial_qi = self.qi.ravel().tolist()
+        if herbivores is not None and trees is None:
+            raise ValueError("Herbivores require the tree layer")
+        if predators is not None and herbivores is None:
+            raise ValueError("Predators require the herbivore layer")
+        allocate_id = count(1).__next__
+        self._trees = Trees(self.qi, self.terrain, trees, allocate_id) if trees is not None else None
+        self._herbivores = (
+            Herbivores(self.qi, self.terrain, herbivores, allocate_id) if herbivores is not None else None
+        )
+        self._predators = (
+            Predators(self.qi, self.terrain, predators, allocate_id) if predators is not None else None
+        )
+        self._animals = tuple(group for group in (self._herbivores, self._predators) if group is not None)
+        self._cultivators = (
+            Cultivators(self.qi, self.terrain, cultivators, allocate_id) if cultivators is not None else None
+        )
+        for group in (self._predators, self._cultivators):
+            if group is not None:
+                group.melee_range = self.rules.melee_range
+        if self.rules.blueprints_enabled:
+            kinds = [group.kind for group in self._animals]
+            if self._trees is not None:
+                kinds.insert(0, "tree")
+            if self._cultivators is not None and self._cultivators.config.mortal_ecology:
+                kinds.append("mortal")
+                if self._cultivators.config.awaken_per_million:
+                    kinds.append("cultivator")
+            self.blueprints = Blueprints(kinds)
+            for group in (self._trees, *self._animals, self._cultivators):
+                if group is not None:
+                    group.blueprints = self.blueprints
+            if self._trees is not None:
+                self._trees.capacities = np.full_like(self.qi, self._trees.rules.capacity)
+        self._under_vein = np.where(self.terrain == 3, 2, self.terrain)
+        self._streak = np.zeros_like(self.terrain)
+        self._candidate = self.terrain.copy()
+        self._capacities = np.array(self.rules.capacities, dtype=np.int64)
+        self._flow = np.zeros_like(self.qi)
+
+    @property
+    def version(self):
+        if self.utility is not None:
+            return UTILITY_CORE_VERSION
+        if self.blueprints is not None:
+            return BLUEPRINT_CORE_VERSION
+        return MELEE_CORE_VERSION if self.rules.melee_range else CORE_VERSION
+
+    @property
+    def total_energy(self):
+        tree_energy = int(self._trees.energy.sum()) if self._trees is not None else 0
+        animal_energy = sum(group.population.total_energy for group in self._animals)
+        people_energy = (
+            self._cultivators.people.total_energy
+            + sum(energy for _, energy in self._cultivators.sects.values())
+            if self._cultivators is not None else 0
+        )
+        return int(self.qi.sum()) + tree_energy + animal_energy + people_energy
+
+    def _diffuse(self):
+        capacity = self._capacities[self.terrain]
+        quotient, remainder = np.divmod(self.qi, capacity)
+        delta = self._flow
+        delta.fill(0)
+        for a, b in (
+            (np.s_[:, :-1], np.s_[:, 1:]),
+            (np.s_[:-1, :], np.s_[1:, :]),
+        ):
+            whole = quotient[a] - quotient[b]
+            fractional = remainder[a] * capacity[b] - remainder[b] * capacity[a]
+            # Truncate the magnitude of the exact rational difference divided by 8.
+            forward = whole >= 0
+            magnitude = np.abs(whole)
+            borrow = np.where(forward, fractional < 0, fractional > 0) & (magnitude > 0)
+            transfer = (magnitude - borrow) // 8
+            transfer = np.where(forward, transfer, -transfer)
+            delta[a] -= transfer
+            delta[b] += transfer
+        self.qi += delta
+
+    def _change(self, y, x, target, cause):
+        previous = int(self.terrain[y, x])
+        if target == 3:
+            self._under_vein[y, x] = previous
+        self.terrain[y, x] = target
+        self._streak[y, x] = 0
+        self._candidate[y, x] = target
+        return {"x": int(x), "y": int(y), "from": previous, "to": int(target), "cause": cause}
+
+    def _natural_changes(self):
+        terrain = self.terrain
+        water = terrain == 1
+        adjacent = np.zeros_like(water)
+        adjacent[:, :-1] |= water[:, 1:]
+        adjacent[:, 1:] |= water[:, :-1]
+        adjacent[:-1, :] |= water[1:, :]
+        adjacent[1:, :] |= water[:-1, :]
+        target = terrain.copy()
+        target[(terrain == 0) & adjacent & (self.qi > self.rules.water_high)] = 1
+        target[water & (self.qi < self.rules.water_low)] = 0
+        target[(water | (terrain == 2)) & (self.qi > self.rules.vein_high)] = 3
+        weaken = (terrain == 3) & (self.qi < self.rules.vein_low)
+        target[weaken] = self._under_vein[weaken]
+        pending = target != terrain
+        self._streak = np.where(pending, np.where(target == self._candidate, self._streak + 1, 1), 0)
+        self._candidate = target
+        return [self._change(y, x, target[y, x], "natural")
+                for y, x in np.argwhere(self._streak >= self.rules.dwell)]
+
+    def _region(self, action):
+        if self.tick % self.rules.decision_interval:
+            raise ValueError("Action unavailable on this tick")
+        region = action.get("region")
+        if not isinstance(region, (list, tuple)) or len(region) != 4 or any(type(v) is not int for v in region):
+            raise ValueError("Expected a region [x, y, width, height]")
+        x, y, w, h = region
+        height, width = self.qi.shape
+        if min(x, y) < 0 or min(w, h) < 1 or x + w > width or y + h > height:
+            raise ValueError("Region outside grid")
+        return x, y, w, h
+
+    def _intervene(self, action):
+        if not action or (action.get("type") == "none" and action.get("region") is None):
+            return {"type": "none", "region": None}, []
+        targets = {"water": 1, "mountain": 2}
+        if action.get("type") != "change_terrain" or action.get("target") not in targets:
+            raise ValueError("Action unavailable on this tick")
+        x, y, w, h = region = self._region(action)
+        cells = self.terrain[y:y+h, x:x+w]
+        grass = np.argwhere(cells == 0)
+        local_qi = self.qi[y:y+h, x:x+w]
+        fee = self.rules.intervention_fee
+        if not grass.size or int(local_qi.sum()) < fee:
+            raise ValueError("Action requires grass and enough regional qi")
+        self._take(local_qi, fee)
+        self._spread(fee)
+        changes = [self._change(y + dy, x + dx, targets[action["target"]], "heaven")
+                   for dy, dx in grass]
+        return {"type": "change_terrain", "region": list(region), "target": action["target"]}, changes
+
+    @staticmethod
+    def _take(local_qi, amount):
+        remaining = amount
+        for row in local_qi:
+            for index, energy in enumerate(row):
+                debit = min(remaining, int(energy))
+                row[index] -= debit
+                remaining -= debit
+                if remaining == 0:
+                    break
+            if remaining == 0:
+                return
+
+    def _spread(self, amount):
+        share, extra = divmod(amount, self.qi.size)
+        self.qi += share
+        self.qi.ravel()[:extra] += 1
+
+    def _smooth(self, region):
+        x, y, w, h = region
+        local = self.qi[y:y+h, x:x+w]
+        total = int(local.sum())
+        if total == 0:
+            raise ValueError("Smoothing requires regional qi")
+        fee = max(1, total * self.rules.smooth_fee_percent // 100)
+        share, extra = divmod(total - fee, local.size)
+        local.fill(share)
+        rows, columns = divmod(extra, w)
+        local[:rows] += 1
+        if columns:
+            local[rows, :columns] += 1
+        self._spread(fee)
+
+    def _create(self, region, kind):
+        groups = {group.kind: group for group in self._animals}
+        x, y, w, h = region
+        available = self.terrain[y:y+h, x:x+w] != 1
+        if not isinstance(kind, str):
+            raise ValueError("Expected a species name")
+        if kind == "tree" and self._trees is not None:
+            group = self._trees
+            population = int(np.count_nonzero(group.ids))
+            available &= group.ids[y:y+h, x:x+w] == 0
+            energy = group.birth_energy
+            create = group._spawn
+        elif kind in groups:
+            group = groups[kind]
+            population = len(group.population)
+            energy = group.birth_energy
+            create = group.create
+        elif kind == "mortal" and self._cultivators is not None and self._cultivators.config.mortal_ecology:
+            group = self._cultivators
+            population = sum(person.realm is None for person in group.people.values())
+            energy = group.birth_energy
+            create = group.create
+        else:
+            raise ValueError("Species creation is unavailable")
+        cells = np.argwhere(available)
+        local = self.qi[y:y+h, x:x+w]
+        count = self.rules.creation_count
+        fee = self.rules.creation_fee
+        if (population >= self.rules.creation_threshold or not len(cells)
+                or (kind == "tree" and len(cells) < count) or int(local.sum()) < count * energy + fee):
+            raise ValueError("Species creation requires a depleted population, space and regional qi")
+        self._take(local, count * energy + fee)
+        self._spread(fee)
+        ids = []
+        for index in range(count):
+            dy, dx = cells[index % len(cells)]
+            ids.append(create(y + int(dy), x + int(dx)))
+        return {"type": "heaven_create", "kind": kind, "ids": ids, "region": list(region)}
+
+    def _modify_blueprint(self, region, kind, preset):
+        if (self.blueprints is None or not isinstance(kind, str) or kind not in self.blueprints.profiles
+                or not isinstance(preset, str) or preset not in PRESETS or self.blueprints.profiles[kind] == preset):
+            raise ValueError("Blueprint action requires a species and a different valid preset")
+        previous = self.blueprints.profiles[kind]
+        self.blueprints.profiles[kind] = preset
+        return {"type": "blueprint_update", "kind": kind, "from": previous, "to": preset,
+                "fee": 0, "region": list(region)}
+
+    def trace_utility(self, entity_id=None):
+        """Include decisions for one entity in tick records, or disable tracing with None."""
+        if self.utility is None:
+            raise ValueError("Utility tracing requires utility_ai_enabled")
+        if entity_id is not None and (type(entity_id) is not int or entity_id < 1):
+            raise ValueError("Expected a positive entity ID")
+        self.utility.debug_entity_id = entity_id
+
+    def _guide_entity(self, entity_id, target):
+        if self.utility is None or self.tick % self.rules.decision_interval:
+            raise ValueError("Guidance requires utility_ai_enabled and a decision tick")
+        if type(entity_id) is not int:
+            raise ValueError("Guidance requires a living mobile entity")
+        people = self._cultivators
+        person = people.people[entity_id] if people is not None and entity_id in people.people else None
+        mobile_person = person is not None and (person.realm is not None or people.config.mortal_ecology)
+        if not mobile_person and not any(entity_id in group.population for group in self._animals):
+            raise ValueError("Guidance requires a living mobile entity")
+        if not isinstance(target, (list, tuple)) or len(target) != 2 or any(type(v) is not int for v in target):
+            raise ValueError("Guidance requires a target [x, y] on a dry cell")
+        x, y = target
+        height, width = self.terrain.shape
+        if not (0 <= x < width and 0 <= y < height and self.terrain[y, x] != 1):
+            raise ValueError("Guidance requires a target [x, y] on a dry cell")
+        expires_at = self.tick + self.rules.decision_interval
+        self.utility.guide(entity_id, (y, x), expires_at=expires_at)
+        return {"type": "entity_guided", "entity_id": entity_id, "target": [x, y], "expires_at": expires_at}
+
+    def step(self, action=None):
+        if action is not None and not isinstance(action, dict):
+            raise ValueError("Expected an action mapping")
+        struck = None
+        events = []
+        if action and action.get("type") == "guide_entity":
+            event = self._guide_entity(action.get("entity_id"), action.get("target"))
+            events.append(event)
+            action = {"type": "guide_entity", "entity_id": event["entity_id"], "target": event["target"]}
+            changes = []
+        elif action and action.get("type") == "modify_blueprint":
+            region = self._region(action)
+            kind, preset = action.get("kind"), action.get("preset")
+            events.append(self._modify_blueprint(region, kind, preset))
+            action, changes = {"type": "modify_blueprint", "kind": kind, "preset": preset, "region": list(region)}, []
+        elif action and action.get("type") == "create_species":
+            region = self._region(action)
+            kind = action.get("kind")
+            events.append(self._create(region, kind))
+            action, changes = {"type": "create_species", "kind": kind, "region": list(region)}, []
+        elif action and action.get("type") == "smooth_qi":
+            region = self._region(action)
+            self._smooth(region)
+            action, changes = {"type": "smooth_qi", "region": list(region)}, []
+            events.append(action.copy())
+        elif self._cultivators is not None and action and action.get("type") == "tribulation":
+            region = self._region(action)
+            struck, events = self._cultivators.tribulation(self.qi, region)
+            action, changes = {"type": "tribulation", "region": list(region)}, []
+        else:
+            action, changes = self._intervene(action)
+        if self.utility is not None:
+            self.utility.begin_tick(self.tick)
+        if self._trees is not None:
+            events.extend(self._trees.flood(self.qi, self.terrain))
+        for group in self._animals:
+            events.extend(group.flood(self.qi, self.terrain))
+        if self._cultivators is not None:
+            events.extend(self._cultivators.flood(self.qi, self.terrain))
+        self._diffuse()
+        changes.extend(self._natural_changes())
+        entities = []
+        if self._trees is not None:
+            events.extend(self._trees.flood(self.qi, self.terrain))
+            events.extend(self._trees.tick(self.qi, self.terrain, self.event_rng))
+            groups = self._animals if self.utility is None else reversed(self._animals)
+            prepared = bool((self.rules.melee_range or self.utility is not None) and self._predators is not None)
+            acted_predators = ()
+            if self._predators is not None:
+                events.extend(self._predators.flood(self.qi, self.terrain))
+                if prepared:
+                    events.extend(self._herbivores.flood(self.qi, self.terrain))
+                    if self._cultivators is not None:
+                        events.extend(self._cultivators.flood(self.qi, self.terrain))
+                    events.extend(self._herbivores.upkeep(self.qi))
+                    events.extend(self._predators.upkeep(self.qi))
+                    if self.utility is None:
+                        strikes, acted_predators = self._predators.strike_before_flee(self.qi, self._herbivores)
+                        events.extend(strikes)
+            for group in groups:
+                if group is self._herbivores and not prepared:
+                    events.extend(group.flood(self.qi, self.terrain))
+                if group is self._predators:
+                    food = (self._herbivores, self._cultivators)
+                    threats, acted = (), acted_predators
+                else:
+                    food = self._trees
+                    predators = () if self._predators is None else self._predators.population.values()
+                    threats = tuple((animal.y, animal.x) for animal in predators)
+                    acted = ()
+                events.extend(group.tick(self.qi, self.terrain, food, self.event_rng, threats,
+                                         prepared=prepared, acted=acted, utility=self.utility))
+        if self._cultivators is not None:
+            events.extend(self._cultivators.flood(self.qi, self.terrain))
+            events.extend(self._cultivators.tick(self.qi, self.terrain, self.event_rng, struck,
+                                                 self._trees, self._herbivores, self._predators, utility=self.utility))
+            entities.extend(self._cultivators.entities())
+        if self._trees is not None:
+            entities.extend(self._trees.entities())
+        for group in self._animals:
+            entities.extend(group.entities())
+        entities.sort(key=lambda entity: entity["id"])
+        total = self.total_energy
+        if total != self._initial_energy or np.any(self.qi < 0):
+            raise RuntimeError(f"Qi invariant failed at tick {self.tick}")
+        record = {
+            "type": "tick", "t": self.tick, "total_energy": total,
+            "action": action, "terrain_changes": changes, "entities": entities, "events": events,
+        }
+        if self.blueprints is not None:
+            record["blueprints"] = self.blueprints.profiles.copy()
+        if self.utility is not None:
+            self.utility.finish_tick({entity["id"] for entity in entities})
+            record["guidance"] = self.utility.guidance()
+            if self.utility.debug_entity_id is not None:
+                record["utility_debug"] = self.utility.trace
+        if self.tick % self.rules.keyframe_interval == 0:
+            qi_total = int(self.qi.sum())
+            record["layers"] = {
+                "qi": self.qi.ravel().tolist(),
+                "flow": self._flow.ravel().tolist(),
+                "heaven": (self.qi - qi_total // self.qi.size).ravel().tolist(),
+            }
+            if self._trees is not None:
+                ecology = self._trees.energy.copy()
+                for group in self._animals:
+                    for animal in group.population.values():
+                        ecology[animal.y, animal.x] += animal.energy
+                if self._cultivators is not None:
+                    for person in self._cultivators.people.values():
+                        if person.realm is None:
+                            ecology[person.y, person.x] += person.energy
+                record["layers"]["ecology"] = ecology.ravel().tolist()
+            if self._cultivators is not None:
+                density = np.zeros_like(self.qi)
+                for person in self._cultivators.people.values():
+                    if person.realm is not None:
+                        density[person.y, person.x] += 1
+                record["layers"]["cultivators"] = density.ravel().tolist()
+        self.tick += 1
+        return record
+
+    def header(self):
+        h, w = self.qi.shape
+        terrain_rules = asdict(self.rules)
+        if not self.rules.melee_range:
+            del terrain_rules["melee_range"]
+        if self.blueprints is None:
+            del terrain_rules["blueprints_enabled"]
+        if self.utility is None:
+            del terrain_rules["utility_ai_enabled"]
+        header = {
+            "type": "header", "schema_version": "1.1", "grid": {"w": w, "h": h},
+            "seed": self.seed, "checkpoint": None, "run_id": None,
+            "terrain": self._initial_terrain.copy(), "initial_qi": self._initial_qi.copy(),
+            "terrain_rules": terrain_rules,
+            "decision_interval": self.rules.decision_interval,
+            "keyframe_interval": self.rules.keyframe_interval,
+            "env_spec": {"env_version": self.version, "layers": ["qi", "flow", "heaven"],
+                         "actions": ["none", "change_terrain", "smooth_qi"],
+                         "entity_kinds": [], "realms": [], "tribes": []},
+            "lib_versions": {"python": platform.python_version(), "numpy": np.__version__},
+            "layer_ranges": {"qi": [0, max(1, self._initial_energy)],
+                             "flow": [-max(1, self._initial_energy), max(1, self._initial_energy)],
+                             "heaven": [-max(1, self._initial_energy), max(1, self._initial_energy)]},
+        }
+        if self._trees is not None:
+            header["tree_rules"] = asdict(self._trees.rules)
+            header["env_spec"]["actions"].append("create_species")
+            header["env_spec"]["layers"].append("ecology")
+            header["env_spec"]["entity_kinds"].append("tree")
+            header["layer_ranges"]["ecology"] = [0, self._trees.rules.capacity]
+            if self.blueprints is not None:
+                header["layer_ranges"]["ecology"] = [0, min(MAX_INT64, self._trees.rules.capacity + 4)]
+        if self.blueprints is not None:
+            header["env_spec"]["actions"].append("modify_blueprint")
+            header["blueprint_presets"] = list(PRESETS)
+        if self.utility is not None:
+            header["env_spec"]["actions"].append("guide_entity")
+        for group in self._animals:
+            header[f"{group.kind}_rules"] = asdict(group.rules)
+            header["env_spec"]["entity_kinds"].append(group.kind)
+            header["layer_ranges"]["ecology"] = [0, max(1, self._initial_energy)]
+        if self._cultivators is not None:
+            header["cultivator_config"] = asdict(self._cultivators.config)
+            header["env_spec"]["actions"].append("tribulation")
+            header["env_spec"]["entity_kinds"].extend(["mortal", "cultivator"])
+            if self._cultivators.config.mortal_ecology:
+                if self._cultivators.config.villages_enabled:
+                    header["env_spec"]["entity_kinds"].append("village")
+                if self._cultivators.config.sects_enabled:
+                    header["env_spec"]["entity_kinds"].append("sect")
+                if self._trees is None:
+                    header["env_spec"]["actions"].append("create_species")
+            header["env_spec"]["realms"] = ["qi_refining", "foundation", "golden_core"]
+            header["env_spec"]["tribes"] = ["heaven"]
+            header["env_spec"]["layers"].append("cultivators")
+            header["layer_ranges"]["cultivators"] = [0, max(1, self._initial_energy)]
+            if self._trees is not None:
+                header["layer_ranges"]["ecology"] = [0, max(1, self._initial_energy)]
+        return header
+
+    @staticmethod
+    def json_line(record):
+        return (json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")

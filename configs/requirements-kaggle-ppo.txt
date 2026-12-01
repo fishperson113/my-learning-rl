@@ -1,0 +1,5 @@
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+sb3-contrib==2.9.2
+numpy==2.4.6; python_version < "3.12"
+numpy==2.5.5; python_version >= "3.12"
