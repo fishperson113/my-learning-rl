@@ -10,6 +10,8 @@ Pilot cho thấy cần chấm ngoài return. PPO gốc đạt trung bình 30,28,
 
 [Kế hoạch GPU Colab Pro và khảo sát framework 2026–2027](gpu-and-frameworks.md) ghi cách dùng compute units, phép đo CPU–CUDA và các framework đáng thử theo từng điểm nghẽn.
 
+[Kế hoạch chuyển mô phỏng sang VPS](superpowers/plans/2026-12-02-simulation-server.md) ưu tiên các job CPU độc lập qua Tailscale và trao đổi artifact với Colab.
+
 ## Đối chứng sinh thái và quy trình đánh giá
 
 1. **Kiểm tra quyền điều khiển.** Dùng cùng snapshot và RNG để so Để yên, luật tay, hành động của PPO và các quyền năng hợp lệ cùng chi phí. Chọn các ca thiếu mồi, thú săn mồi vừa biến mất, linh khí lệch vùng và quần thể người phàm suy giảm. Đo thay đổi sau 10, 30, 50 tick và về cuối episode. Nếu nhiều phép khả thi đều cho kết quả giống nhau, ghi rõ tập quyền năng, ngân sách, trạng thái và horizon đã thử. Đây là bằng chứng về mức độ tác động của quyền năng trong các ca đó. [Đối chứng đối với Kiến tạo](../scripts/check_utility_ecology.py)

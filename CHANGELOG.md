@@ -2,6 +2,12 @@
 
 Workbook lưu bảng tổng hợp các lượt thử. Báo cáo thô và checkpoint được lưu cục bộ trong `results/`, `data/` và `checkpoints/`.
 
+## 2026-12-02 — Chạy mô phỏng nền qua VPS
+
+- **Thử qua Tailscale.** VPS 1 vCPU chạy một worker. Local nhận mã job sau **3,37 giây**, rồi tải JSON qua phiên SSH khác. Job Idle seed 1490 hoàn tất **240 tick trong khoảng 5 giây**. Quỹ đạo sinh thái khớp giữa VPS và local, với sai số làm tròn trong reward dưới `1e-12`. Báo cáo `results/training-pilot/vps-async-smoke.json`.
+- **Đo một worker.** Phát lại cùng 40 quyết định PPO mất **14,29 giây trên local** và **11,06 giây trên VPS**, giảm khoảng **23% thời gian mô phỏng** trong lượt ngắn. Dùng VPS cho các job mô phỏng độc lập, gửi và nhận artifact theo lô. [Hướng dẫn chạy job nền qua VPS](docs/superpowers/plans/2026-12-02-simulation-server.md#cách-chạy-job-nền-qua-vps)
+- **Tiến độ PPO lúc 07:28, giờ Việt Nam.** Lượt local với 4 worker CPU lưu checkpoint **22.528/51.200 quyết định (44%)**. Đánh giá trên 5 seed chạy sau khi train tới ngân sách. Log `runs/training-pilot/ppo-reference-extended.log`.
+
 ## 2026-12-02 — Huấn luyện Thiên Đạo trên core đã chốt
 
 - **Giữ nguyên đặc tả đánh giá.** Kịch bản, core, action mask và reward mặc định giữ theo commit `668f640`. Thử các tham số PPO và tầng dự đoán hoặc lập kế hoạch của agent. [Ma trận thử nghiệm](docs/training-pilot.md)
