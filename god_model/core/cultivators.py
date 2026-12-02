@@ -9,6 +9,8 @@ from .cultivation import CultivationRules, Realm
 from .herbivores import next_food_step
 from .entity_table import EntityTable
 from .utility import Choice, nearby_paths
+from .settlement_life import SettlementLife, faction
+from .civilization_goap import supply_order, ground_supply, ground_site
 
 
 PRACTICE_REQUIRED = (12, 24)
@@ -51,6 +53,8 @@ class CultivatorConfig:
     mortal_mana_grace_ticks: int = 20
     village_food_growth: int = 0
     mortal_initial_satiety: int | None = None
+    civilization_enabled: bool = False
+    goap_enabled: bool = False
 
     def __post_init__(self):
         CultivationRules(self.thresholds, self.resistance)
@@ -81,7 +85,8 @@ class CultivatorConfig:
             if type(value) is not int or not minimum <= value <= maximum:
                 raise ValueError(f"Invalid {name}")
         if any(type(flag) is not bool for flag in (self.mortal_ecology, self.villages_enabled,
-                                                  self.sects_enabled, self.mortal_food_only)) or self.mortal_birth_energy % 2 or (
+                                                  self.sects_enabled, self.civilization_enabled,
+                                                  self.goap_enabled, self.mortal_food_only)) or self.mortal_birth_energy % 2 or (
             self.mortal_birth_energy // 2 >= self.mortal_birth_threshold
         ):
             raise ValueError("Invalid mortal ecology or birth energy")
@@ -120,6 +125,7 @@ class Person:
 
 
 class Cultivators:
+    civ = None
     melee_range = 0
     blueprints = None
 
@@ -131,6 +137,7 @@ class Cultivators:
         self.villages = {}
         self.village_food = {}
         self.sects = {}
+        self.civ = SettlementLife() if config.civilization_enabled else None
         height, width = qi.shape
         for x, y, energy in config.initial_mortals:
             if not (all(type(v) is int for v in (x, y, energy)) and 0 <= x < width
@@ -200,6 +207,8 @@ class Cultivators:
             qi[person.y, person.x] += amount
         else:
             events.append(self._burst(qi, person, amount))
+        if self.civ:
+            self.civ.forget(key)
         self.people.remove(key)
         return events
 
@@ -217,20 +226,43 @@ class Cultivators:
             (mortals if person.realm is None else cultivators)[person.y, person.x].append((key, person))
         events = []
         for pos, key in list(self.villages.items()):
-            if pos not in mortals:
+            occupied = pos in mortals
+            if self.civ:
+                self.civ.maintain(key, pos, occupied, "village", events)
+                occupied = self.civ.occupied(key, occupied) and terrain[pos] != 1
+            if not occupied:
+                if self.civ:
+                    self.civ.forget(key)
+                    self.civ.alarm_until.pop(pos, None)
                 del self.villages[pos]
                 self.village_food.pop(pos, None)
                 events.append({"type": "village_abandon", "id": key, "x": pos[1], "y": pos[0]})
+        if self.civ:
+            self.civ.update_camps(mortals, self.villages, self.config.village_minimum)
         for pos, occupants in sorted(mortals.items()):
-            if self.config.villages_enabled and len(occupants) >= self.config.village_minimum and pos not in self.villages:
+            if (self.config.villages_enabled and len(occupants) >= self.config.village_minimum
+                    and pos not in self.villages and (not self.civ or self.civ.may_found(pos, self.villages))):
                 key = self.villages[pos] = self.allocate_id()
                 events.append({"type": "village_found", "id": key, "x": pos[1], "y": pos[0]})
             if not collect and self.config.village_food_growth and pos in self.villages:
                 growth = self.config.village_food_growth
+                if self.civ:
+                    if self.villages[pos] in self.civ.repair_at:
+                        continue
+                    # Hungry residents tend their commons daily until they have a food reserve.
+                    if self.civ.time % 3 and all(self.civ.has_surplus(self, resident) for _, resident in occupants):
+                        continue
                 harvest = min(growth, int(qi[pos]) // 8)
                 self.village_food[pos] = min(8 * growth, self.village_food.get(pos, 0) + harvest)
         for pos, (key, energy) in list(self.sects.items()):
-            if pos not in cultivators:
+            occupied = pos in cultivators
+            if self.civ:
+                occupied = any(faction(i) == self.civ.owners.get(key) for i, _ in cultivators.get(pos, []))
+                self.civ.maintain(key, pos, occupied, "sect", events)
+                occupied = self.civ.occupied(key, occupied) and terrain[pos] != 1
+            if not occupied:
+                if self.civ:
+                    self.civ.forget(key)
                 del self.sects[pos]
                 qi[pos] += energy
                 events.append({"type": "sect_abandon", "id": key, "x": pos[1], "y": pos[0]})
@@ -242,12 +274,22 @@ class Cultivators:
             founder = next((key for key, p in occupants if p.realm >= Realm.FOUNDATION), None)
             near_vein = any(0 <= r < height and 0 <= c < width and terrain[r, c] in (2, 3)
                             for r, c in (pos, (y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)))
+            if self.civ and founder is not None:
+                # A travelling founder keeps their existing local sect.
+                if any(self.civ.owners.get(other_key) == faction(founder) and
+                       abs(point[0]-y) + abs(point[1]-x) <= 5
+                       for point, (other_key, _) in self.sects.items()):
+                    founder = None
             if founder is not None and pos not in self.sects and near_vein:
                 key = self.allocate_id()
                 self.sects[pos] = (key, 0)
+                if self.civ:
+                    self.civ.owners[key] = faction(founder)
                 events.append({"type": "sect_found", "id": key, "founder_id": founder, "x": x, "y": y})
             if pos in self.sects:
                 key, energy = self.sects[pos]
+                if self.civ and key in self.civ.repair_at:
+                    continue
                 amount = min(int(qi[pos]), self.config.sect_uptake, self.config.sect_capacity - energy)
                 qi[pos] -= amount
                 self.sects[pos] = (key, energy + amount)
@@ -387,8 +429,12 @@ class Cultivators:
         config = self.config
         pos = person.y, person.x
         paths = nearby_paths(terrain, pos)
-        risks = self._risks(person, paths, predators)
+        raiders = [(i, p) for i,p in self.people.items() if p.realm is not None and faction(i) == "demonic"
+                   and (p.y,p.x) in paths] if self.civ else ()
+        risks = self._risks(person, paths, predators, raiders)
         choices = [Choice("idle", 0.0), *self._escape_choices(paths, risks, pos)]
+        if self.civ:
+            choices.extend(self.civ.home_choices(self, person, paths, qi, risks))
         partner = self._birth_partner(key, person)
         if partner is not None:
             choices.append(Choice("birth", 1.45 - 1.7 * risks[pos]))
@@ -444,9 +490,21 @@ class Cultivators:
                     choices.extend(self._combat_choices(person, enemy_id, enemy, "hunt", hunger,
                                                         traits.boldness, risks[pos]))
                     targets[enemy_id] = group
+        order = None
+        if self.civ and self.config.goap_enabled:
+            self.civ.plans.pop(key, None)
+            order = supply_order(self, person, key, paths, trees, risks)
+            if order:
+                choices.append(order[0])
+        elif self.civ:
+            choices.extend(self.civ.work_choices(self, person, key, paths, trees, risks))
         choice = utility.choose(key, terrain, pos, choices)
+        if choice.action == "supply_village":
+            choice = ground_supply(self, key, pos, order, paths, trees)
         if choice.step is not None:
             self._move(person, choice)
+        elif choice.action in ("harvest_food", "deposit_food"):
+            return self.civ.job(self, person, key, choice.action, trees)
         elif choice.action == "birth":
             return self._birth(key, person, partner)
         elif choice.action == "hunt":
@@ -483,7 +541,7 @@ class Cultivators:
         rivals = [(other_id, other) for other_id, other in self.people.items()
                   if other_id != key and other_id != struck and other_id not in acted
                   and other.realm is not None and in_melee_range(person, other, self.melee_range)
-                  and terrain[other.y, other.x] in (2, 3)]
+                  and (faction(key) != faction(other_id) if self.civ else terrain[other.y, other.x] in (2, 3))]
         risks = self._risks(person, paths, predators, rivals)
         choices = [Choice("idle", 0.0), *self._escape_choices(paths, risks, pos)]
         progress = utility.progress.get(key, 0)
@@ -502,7 +560,10 @@ class Cultivators:
         intake, progress_gain = 0, 0
         for spot, (distance, step) in paths.items():
             rank = TERRAIN_PRACTICE[int(terrain[spot])]
-            available = int(qi[spot]) + self.sects.get(spot, (None, 0))[1]
+            site, stored = self.sects.get(spot, (None, 0))
+            if site is not None and self.civ and (site in self.civ.repair_at or self.civ.owners[site] != faction(key)):
+                stored = 0
+            available = int(qi[spot]) + stored
             limit = min(config.uptake[realm], max(upkeep, config.uptake[realm] * rank // 3))
             collect = min(available, limit, shortfall)
             practice = max(0, min(rank, available // upkeep - 1, required - progress))
@@ -518,9 +579,16 @@ class Cultivators:
                 intake, progress_gain = collect, practice
 
         for other_id, other in rivals:
-            if terrain[pos] in (2, 3):
+            if self.civ or terrain[pos] in (2, 3):
                 choices.extend(self._combat_choices(person, other_id, other, "fight", traits.ambition,
                                                     traits.boldness, risks[pos]))
+        civic_paths = paths
+        if self.civ:
+            if realm >= Realm.FOUNDATION and self.config.sects_enabled:
+                civic_paths = nearby_paths(terrain, pos, max_distance=10)
+            choices.extend(self.civ.objectives(self, key, person, paths, acted, civic_paths))
+            if civic_paths is not paths:
+                choices.extend(self.civ.strategic_choices(self, key, person, civic_paths, terrain))
         if predators is not None:
             for enemy_id, enemy in predators.population.items():
                 if in_melee_range(person, enemy, self.melee_range) and enemy.state != "fight":
@@ -528,8 +596,15 @@ class Cultivators:
                                                         traits.boldness, risks[pos]))
 
         choice = utility.choose(key, terrain, pos, choices)
+        if self.civ and self.config.goap_enabled:
+            self.civ.plans.pop(key, None)
+            choice = ground_site(self, key, choice, pos, civic_paths, acted, terrain.shape[1])
         if choice.step is not None:
             self._move(person, choice)
+        elif choice.action in ("village_burn", "village_defend", "sect_raid", "demonic_drain", "recover"):
+            return self.civ.act(self, qi, key, person, choice, utility)
+        elif choice.action == "found_sect":
+            person.state = "work"  # The end-of-turn settlement pass confirms the claim.
         elif choice.action == "breakthrough":
             self._promote(person, next_realm)
             utility.progress.pop(key, None)
@@ -544,7 +619,9 @@ class Cultivators:
         elif choice.action == "cultivate":
             if pos in self.sects:
                 sect_id, stored = self.sects[pos]
-                withdrawn = min(stored, intake)
+                accessible = not self.civ or (sect_id not in self.civ.repair_at and
+                                               self.civ.owners[sect_id] == faction(key))
+                withdrawn = min(stored, intake) if accessible else 0
                 self.sects[pos] = (sect_id, stored - withdrawn)
                 intake -= withdrawn
                 person.energy += withdrawn
@@ -636,6 +713,9 @@ class Cultivators:
 
     def tick(self, qi, terrain, rng, struck=None, trees=None, herbivores=None, predators=None, *, utility=None):
         events = []
+        if self.civ:
+            self.civ.begin()
+            self.civ.plans.clear()
         for key, person in list(self.people.items()):
             if (person.realm is None and not self.config.mortal_ecology) or key == struck:
                 continue
@@ -759,12 +839,22 @@ class Cultivators:
                 record["satiety"] = person.satiety
                 if self.config.mortal_passive_mana:
                     record["mana_empty_ticks"] = person.mana_empty_ticks
+            if self.civ:
+                record["faction"] = faction(key) if person.realm is not None else "commoner"
+                if key in self.civ.plans:
+                    record["plan_goal"], record["plan_step"], record["plan_target"] = self.civ.plans[key]
+                if person.realm is None:
+                    record["cargo"] = self.civ.cargo.get(key, 0)
             records.append(record)
         for (y, x), key in self.villages.items():
             record = {"id": key, "kind": "village", "x": x, "y": y, "energy": 0, "state": "idle"}
             if self.config.village_food_growth:
                 record["food"] = self.village_food.get((y, x), 0)
+            if self.civ and key in self.civ.repair_at:
+                record["state"] = "damaged"
             records.append(record)
         records.extend({"id": key, "kind": "sect", "x": x, "y": y, "energy": energy, "state": "idle"}
+                       | ({"faction": self.civ.owners[key],
+                           "state": "damaged" if key in self.civ.repair_at else "idle"} if self.civ else {})
                        for (y, x), (key, energy) in self.sects.items())
         return records

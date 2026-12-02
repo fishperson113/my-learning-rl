@@ -1,10 +1,11 @@
 """Dry-land food search for herbivores."""
 
 from collections import defaultdict, deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
+from .animal_tactics import escape_step
 from .blueprints import resilient_stats
 from .combat import CombatStats
 from .entity_table import EntityTable
@@ -66,7 +67,14 @@ class HerbivoreRules:
     qi_birth_dwell: int = 10
     qi_birth_per_million: int = 0
 
+    herding: bool = field(default=False, kw_only=True)
+    goap_enabled: bool = field(default=False, kw_only=True)
+
     def __post_init__(self):
+        if type(self.goap_enabled) is not bool:
+            raise ValueError("goap_enabled must be a boolean")
+        if type(self.herding) is not bool:
+            raise ValueError("herding must be a boolean")
         placements = tuple(tuple(entry) for entry in self.initial)
         if any(len(entry) != 3 or any(type(value) is not int for value in entry)
                for entry in placements):
@@ -108,6 +116,7 @@ class Herbivores:
         self.rules = rules
         self.allocate_id = allocate_id
         self.population = EntityTable()
+        self.last_herd_positions = {}
         self.rich_ticks = np.zeros_like(qi) if rules.qi_birth_per_million else None
         height, width = terrain.shape
         for x, y, amount in sorted(rules.initial, key=lambda entry: (entry[1], entry[0])):
@@ -248,6 +257,48 @@ class Herbivores:
                 danger = (0.95, 0.90, 0.48)[distance]
                 yield Choice("flee", danger + 0.10 * (1 - boldness), step=(y, x))
 
+    def _herd_choices(self, by_position, terrain):
+        """Share a local steering suggestion per occupied cell, using last turn's motion."""
+        headings = defaultdict(lambda: [0, 0])
+        positions = {}
+        for cell, occupants in by_position.items():
+            for key in occupants:
+                y, x = self.last_herd_positions.get(key, cell)
+                headings[cell][0] += cell[0] - y
+                headings[cell][1] += cell[1] - x
+                positions[key] = cell
+        self.last_herd_positions = positions
+        choices = {}
+        height, width = terrain.shape
+        for (y, x), occupants in by_position.items():
+            pull_y = pull_x = nearby = 0
+            for dy in range(-2, 3):
+                for dx in range(abs(dy)-2, 3-abs(dy)):
+                    cell = y+dy, x+dx
+                    group = by_position.get(cell)
+                    if group:
+                        count = len(group)
+                        nearby += count
+                        pull_y += dy*count + headings[cell][0]
+                        pull_x += dx*count + headings[cell][1]
+            if nearby < 2:
+                continue
+            best = None
+            for dy, dx in ((-1,0), (0,-1), (0,1), (1,0)):
+                dest = y+dy, x+dx
+                if not (0 <= dest[0] < height and 0 <= dest[1] < width) or terrain[dest] == 1:
+                    continue
+                # Spread out from overloaded cells; otherwise move with or toward the local herd.
+                room = len(occupants)-1-len(by_position.get(dest, ()))
+                steer = (dy*pull_y + dx*pull_x)/nearby + max(-2, min(2, room))
+                if steer > 0:
+                    score = 0.17 + 0.07 * min(steer, 3)
+                    if best is None or score > best.score:
+                        best = Choice("herd", score, step=dest)
+            if best is not None:
+                choices[y,x] = best
+        return choices
+
     def _utility_turns(self, qi, terrain, food, threats, existing, birth_energy, utility):
         if not existing:
             return []
@@ -258,6 +309,9 @@ class Herbivores:
             animal = self.population[key]
             by_position[animal.y, animal.x].add(key)
 
+        steering = self._herd_choices(by_position, terrain) if self.rules.herding else {}
+        contacts = []
+        pack_slots = {}
         reserve = max(self.rules.birth_threshold, 4 * self.rules.metabolism)
         events = []
         for key in existing:
@@ -267,6 +321,11 @@ class Herbivores:
             traits = utility.traits(key)
             hunger = max(0.0, 1 - animal.energy / reserve)
             choices = [Choice("idle", 0.13)]
+            herd_step = steering.get(pos)
+            if herd_step and hunger < 0.6 and len(by_position.get(herd_step.step, ())) < len(by_position[pos]):
+                # Earlier movers reserve space. Animals sharing a cell can split
+                # instead of sending the whole stack into the same empty neighbor.
+                choices.append(herd_step)
             if threats:
                 choices.extend(self._flee_choices(paths, threats, traits.boldness))
             choices.extend(self._utility_food_choices(paths, animal, food_view, hunger, traits))
@@ -279,16 +338,33 @@ class Herbivores:
 
             choice = utility.choose(key, terrain, pos, choices)
             if choice.step is not None:
-                animal.y, animal.x = choice.step
+                step = choice.step
+                sequence = None
+                if self.rules.goap_enabled and choice.action == "flee" and self.kind == "herbivore":
+                    step, sequence = escape_step(choices, by_position, pos)
+                elif self.rules.goap_enabled and choice.action == "hunt" and choice.target_id in food[0].population:
+                    prey = food[0].population[choice.target_id]
+                    step, sequence = self._pack_step(choice, prey, paths, pack_slots, animal.energy, terrain)
+                if sequence and utility.debug_entity_id == key:
+                    utility.trace["tactical_plan"] = {"steps": list(sequence), "step": [step[1], step[0]]}
+                animal.y, animal.x = step
                 animal.state = "flee" if choice.action == "flee" else "move"
                 by_position[pos].remove(key)
-                by_position[choice.step].add(key)
+                by_position[step].add(key)
+                if choice.action == "hunt" and self.rules.contact_strike:
+                    contacts.append((key, choice))
             elif choice.action in ("eat", "hunt"):
                 events.extend(self._utility_feed(qi, key, animal, food, choice))
                 if key not in self.population:
                     by_position[pos].remove(key)
             elif choice.action == "breed":
                 events.append(self._breed(key, choice.target_id, birth_energy))
+        for key, choice in contacts:
+            prey = food[0].population
+            if key in self.population and choice.target_id in prey:
+                hunter, target = self.population[key], prey[choice.target_id]
+                if abs(hunter.y-target.y) + abs(hunter.x-target.x) <= self.melee_range:
+                    events.extend(self._utility_feed(qi, key, hunter, food, choice))
         return events
 
     def tick(self, qi, terrain, food, rng, threats=(), *, prepared=False, acted=(), utility=None):

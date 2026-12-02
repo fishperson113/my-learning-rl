@@ -2,6 +2,28 @@
 
 Workbook lưu bảng tổng hợp các lượt thử. Báo cáo thô và checkpoint được lưu cục bộ trong `results/`, `data/` và `checkpoints/`.
 
+## 2026-12-03 — Thung lũng, bầy thú và các phe tu sĩ
+
+- ~~Chờ duyệt GOAP và phe phái.~~ Đã lưu đặc tả trong sheet **GOAP v1** trước khi triển khai. Sói có thể áp sát hoặc chặn mồi từ hướng khác. Hươu cân nhắc nhập đàn và đường thoát khi đông. Phàm nhân chuyển lương về kho. Chính đạo bảo vệ, ma đạo đoạt khí, làng và tông môn có thể bị tập kích rồi sửa lại.
+- Cho sói ra đòn khi bước đuổi vừa đủ tầm. Sau thử nghiệm dân cư, mở việc chăm ruộng cho dân đói và giữ phần ăn gia đình trước khi chở hàng. Các lượt đối chiếu và giới hạn được ghi trong [báo cáo thung lũng](docs/valley-readiness.md).
+- Bản xem Summer có lớp thống kê tùy bật, camera kéo và zoom, đổi tốc độ, chuyển động nội suy và atlas chung. Người vào nhà khuất sau cửa. Thêm năm dáng núi, mặt nước trôi, gió theo đợt, huy hiệu phe cùng hiệu ứng cho các sự kiện thật.
+- Ba tạo hình cho mỗi nhóm dân, tu sĩ, hươu và sói. ~~Tu luyện dùng động tác đứng vung tay.~~ Tu sĩ hạ người, ngồi xếp bằng và giữ hai tay trong lòng khi linh khí tụ lại. [Xem hoạt ảnh](docs/art/valley-meditation.gif)
+- Preset PPO dựng thung lũng theo seed, quan sát thêm hai phe, công trình hư hại và lương đang vận chuyển. Checkpoint của thung lũng dùng đặc tả môi trường 2.0.0.
+- Chỉnh quyết định về làng sau khi hai lượt thử đầu chỉ còn 1 và 0 dân. Bản cuối chạy ba seed × 500 lượt còn 14/9/2 dân, cả ba có hai phe tu sĩ và bảo toàn linh khí. 146 kiểm thử đạt. Pilot PPO đã lưu, nạp và chạy tiếp đến 16 bước.
+
+## 2026-12-02 — Khảo sát Utility AI và chi phí vẽ trước khi đổi luật
+
+- 4 seed (842106, 67539, 190064, 753128), mỗi seed 100 tick. Ban đầu có 38 thú ăn cỏ, 8 thú săn mồi. Cuối lượt còn lần lượt 1.319/3, 1.280/3, 1.364/3 và 1.217/7. Tổng số con mồi bị thú săn hạ là 3. Linh khí được bảo toàn ở cả bốn lượt.
+- Vết đuổi ở seed 842106: 318 bước đuổi thú ăn cỏ; 167 lần áp sát trong tầm đánh sau bước đi. Cuối tick, 317/318 cặp lại ngoài tầm. Core cho sói chọn di chuyển hoặc đánh, rồi cho mồi chạy trong cùng tick.
+- Thử riêng một đòn khi bước đuổi đưa sói vào tầm, giữ chỉ số và phí giao đấu. Seed 842106: hạ mồi 0 → 48, sói cuối lượt 3 → 15. Seed 67539: hạ mồi 1 → 48, sói 3 → 16. Hai lượt còn 1.281 và 1.175 thú ăn cỏ. Chờ kiểm tra dài hạn.
+- ~~Chỉ giảm sinh thú ăn cỏ từ linh khí để sửa việc sói chết đói.~~
+- Lý do gạch phương án trên: hạ riêng xác suất xuống một nửa ở seed 67539 và 190064. Cuối lượt còn 941 và 928 thú ăn cỏ; cả hai lượt có 0 lần hạ mồi và còn 2 sói. Có thể xem lại biến này khi nghiên cứu sức chứa.
+- Phàm nhân ở trạng thái work trong 7.991/9.822 lượt-cá thể; tu sĩ cultivate trong 1.105/1.204. Làng và tông môn đã có sự kiện lập/bỏ. Đề xuất công việc có đích đến và thời gian duy trì công trình khi cư dân đi vắng.
+- Hiệu năng FE: GTX 1650 Ti, chụp trạng thái tick 99 seed 842106, toàn bản đồ, cùng điều kiện, tắt VSync. 60 khung sau khởi động: trung vị hiện/ẩn thực thể 209,47/5,92 ms; p95 239,91/7,76 ms. Khi đo có khảo sát CPU chạy song song.
+- Chờ duyệt: (1) xác nhận cơ chế bắt mồi trên seed mới qua 500 tick; (2) đo chi phí duyệt, cập nhật và vẽ sprite, thử gom lệnh vẽ theo atlas và vùng bản đồ; (3) thử bầy đàn cục bộ và một việc nhiều bước cho mỗi nhóm người. GOAP chỉ thử khi có nhiều chuỗi hành động thay thế.
+- Nguồn: scripts/audit_idle_valley.py, scripts/probe_idle_chase.py, summer-scene/tests/render_idle_audit.gd. Số liệu từng seed trong results/idle-valley-*.json và results/idle-chase-*.json.
+- **Đề xuất chờ duyệt về phe phái.** Phương án civilization v1, chờ duyệt: mỗi tông môn có phe và địa bàn. Ma đạo có thể đoạt linh khí hữu hạn từ nạn nhân, chịu rủi ro bị phát hiện. Chính đạo hộ tống dân, bảo vệ làng hoặc ứng cứu khi có tin. Cả hai phe có thể rút lui và hồi phục. Asset dự kiến sau khi duyệt: tái dùng kiếm kích, pose trúng đòn, cổng tông môn, icon và khung có sẵn. Kiểm tra ở toàn cảnh, chỉ bổ sung huy hiệu khác dáng và màu cho hai phe cùng hiệu ứng hút khí nếu thiếu. Kích hiệu ứng theo sự kiện thật.
+
 ## 2026-12-02 — Lương thực làng, pilot PPO trên VPS và replay cho FE
 
 - **Chốt mốc PPO cũ.** Cấu hình tham chiếu hoàn thành **51.200 quyết định**. Trên seed 1000–1004, return trung bình **83,01**, so với **78,78** ở checkpoint 2.048 bước và **73,81** ở baseline thả gần mồi. Thú săn mồi có mặt trung bình **930,8/1.000 tick**. PPO dùng **268 Kiến tạo, 207 Đổi bản thể, 23 Đổi địa hình và 2 Thiên kiếp** trên 500 quyết định. Báo cáo `results/training-pilot/ppo-final-ecosystem.json`.

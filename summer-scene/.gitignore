@@ -1,0 +1,5 @@
+.godot/
+.summer/local/
+project.godot.bak
+/assets/art/LPC_CREDITS.*.translation
+/assets/art/LPC_CREDITS.csv.import

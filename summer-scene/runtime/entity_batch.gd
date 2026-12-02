@@ -1,0 +1,166 @@
+extends MultiMeshInstance2D
+
+const DIRECTIONS = ["south", "west", "east", "north"]
+var clips: Dictionary
+var palette: ShaderMaterial
+var buildings: Array = []
+var residents: Array = []
+var markers: Array = []
+
+
+func configure(atlas: Texture2D, sequences: Dictionary) -> void:
+	texture = atlas
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	clips = sequences
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_2D
+	multimesh.use_custom_data = true
+	multimesh.mesh = QuadMesh.new()
+	palette = ShaderMaterial.new()
+	palette.shader = preload("res://assets/shaders/entity_batch.gdshader")
+	palette.set_shader_parameter("atlas_tiles", Vector2(atlas.get_size()) / 64.0)
+	material = palette
+	z_index = -1
+
+
+static func bake(snapshot: Dictionary, previous: Dictionary, grid: Vector2i,
+		files: Dictionary, sizes: Dictionary, art: Dictionary, sequences: Dictionary) -> Dictionary:
+	var ground: Dictionary
+	if previous.has("ground_art") and previous.terrain == snapshot.terrain:
+		ground = previous.ground_art
+	else:
+		ground = preload("res://runtime/ground_data.gd").bake(snapshot.terrain, grid)
+	return {"graphics":prepare(snapshot,previous,files,sizes,art,sequences), "ground_art":ground}
+
+
+# Data-only routine: live states can be prepared on the decoder thread.
+static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dictionary,
+		sizes: Dictionary, art: Dictionary, sequences: Dictionary) -> Dictionary:
+	var ordered: Array = snapshot.entities.duplicate()
+	ordered.sort_custom(func(a,b): return a.y < b.y if a.y != b.y else a.id < b.id)
+	var doors := {}
+	var population := {}
+	var positions := {}
+	for entity in ordered:
+		population[entity.kind] = int(population.get(entity.kind,0)) + 1
+		positions[int(entity.id)] = Vector2(entity.x, entity.y)
+		if entity.kind in ["sect","village"]:
+			doors[Vector2i(entity.x,entity.y)] = true
+	var previous: Dictionary = {}
+	var practicing := {}
+	var was_practicing := {}
+	if previous_frame.has("graphics"):
+		previous = previous_frame.graphics.positions
+		was_practicing = previous_frame.graphics.practicing
+	else:
+		for entity in previous_frame.get("entities",[]):
+			previous[int(entity.id)] = Vector2(entity.x,entity.y)
+			if entity.kind == "cultivator" and entity.get("state") == "cultivate":
+				was_practicing[int(entity.id)] = true
+	var actors: Dictionary = snapshot.actors
+	var houses: Array = []
+	var indoor: Array = []
+	var flags: Array = []
+	var buffer := PackedFloat32Array()
+	# Keep capacity in slabs so normal birth/death does not recreate a GPU buffer each update.
+	var capacity := ceili(ordered.size()/256.) * 256
+	buffer.resize(12 * capacity)
+	var count := 0
+	for entity in ordered:
+		var kind: String = entity.kind
+		if not files.has(kind):
+			continue
+		var id := int(entity.id)
+		var at := Vector2(entity.x, entity.y)
+		var start: Vector2 = previous.get(id, at)
+		var delta := at - start
+		if absf(delta.x) + absf(delta.y) > 1.:
+			start = at
+			delta = Vector2.ZERO
+		var from_door := false
+		var to_door := false
+		var size_on_grid: float = sizes[kind]
+		var offset := Vector2(.5,.62)
+		var key: String = files[kind]
+		var animation_phase := id % 97
+		var once := false
+		if art.propVariants.has(kind):
+			var variants: Array = art.propVariants[kind]
+			key = variants[int(hash(id)) % variants.size()]
+			if kind == "tree":
+				if key == "tree_blossom" and id % 4 != 0:
+					key = variants[1]
+				offset += Vector2(sin(id * 1.7), cos(id * 2.1)) * .17
+				animation_phase = int((at.x * .13 + at.y * .07) * 8)
+			else:
+				houses.append({"cell":Vector2i(at),"center":at+offset,"size":size_on_grid})
+		else:
+			if kind in ["cultivator","mortal"]:
+				from_door = doors.has(Vector2i(start))
+				to_door = doors.has(Vector2i(at))
+				if from_door or to_door:
+					indoor.append([Vector2i(start),Vector2i(at),from_door,to_door])
+			offset += Vector2(id % 3 - 1, int(id / 3.) % 3 - 1) * Vector2(.16,.10)
+			var looks: Array = art.get("actorVariants",{}).get(kind,[])
+			if not looks.is_empty():
+				key = looks[hash(id) % looks.size()]
+			var direction: String = DIRECTIONS[actors[id].z]
+			var state: String = entity.get("state","idle")
+			var clip: String = art.stateClips.get(state,"idle")
+			if kind == "cultivator" and state == "cultivate":
+				practicing[id] = true
+				if not was_practicing.has(id) and sequences.has(key + "_settle_" + direction):
+					clip = "settle"
+					once = true
+			elif state in ["drain", "demonic_drain", "raid"]:
+				clip = "attack"
+				once = true
+			if not sequences.has(key + "_" + clip + "_" + direction):
+				clip = "idle"
+			if delta != Vector2.ZERO and clip == "idle":
+				clip = "walk"
+			key += "_" + direction if state == "idle" and delta == Vector2.ZERO else "_" + clip + "_" + direction
+		if from_door and to_door and start == at:
+			continue
+		var faction: String = entity.get("faction","")
+		if faction in ["righteous", "demonic"] and kind in ["sect","cultivator"]:
+			flags.append([start+offset,delta, size_on_grid, int(faction=="demonic"), from_door,to_door,kind=="sect"])
+		var clip_data: Array = sequences[key]
+		var visibility := int(from_door) + 2 * int(to_door) + 4 * int(entity.get("state") == "damaged")
+		var base := count * 12
+		buffer[base] = 1.
+		buffer[base+3] = start.x + offset.x
+		buffer[base+5] = 1.
+		buffer[base+7] = start.y + offset.y
+		buffer[base+8] = clip_data[0]
+		buffer[base+9] = (31 if once else int(clip_data[2])) * 32 + int(clip_data[1])
+		buffer[base+10] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
+		buffer[base+11] = animation_phase + size_on_grid*.25
+		count += 1
+	return {"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,
+		"population":population,"positions":positions,"entrances":doors,"practicing":practicing}
+
+
+func install(data: Dictionary) -> void:
+	buildings = data.houses
+	residents = data.indoor
+	markers = data.flags
+	var buffer: PackedFloat32Array = data.buffer
+	var capacity := floori(buffer.size()/12.)
+	if multimesh.instance_count != capacity:
+		multimesh.visible_instance_count = -1
+		multimesh.instance_count = capacity
+	multimesh.visible_instance_count = data.count
+	if capacity:
+		multimesh.buffer = buffer
+
+
+func place(origin: Vector2, cell: float, area: Rect2) -> void:
+	position = origin
+	scale = Vector2.ONE * cell
+	palette.set_shader_parameter("clip_box",Vector4(area.position.x,area.position.y,area.end.x,area.end.y))
+
+
+func animate(fraction: float, seconds: float) -> void:
+	palette.set_shader_parameter("phase",fraction)
+	palette.set_shader_parameter("seconds",seconds)

@@ -1,0 +1,31 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Thiên Đạo · Làng bên linh mạch"
+run/main_scene="res://game.tscn"
+config/features=PackedStringArray("4.7")
+
+[display]
+
+window/size/viewport_width=384
+window/size/viewport_height=256
+window/size/window_width_override=1152
+window/size/window_height_override=768
+window/stretch/mode="viewport"
+
+[dotnet]
+
+project/assembly_name="summer-scene"
+
+[summer]
+
+version="0.8.8"

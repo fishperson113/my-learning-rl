@@ -165,6 +165,8 @@ class GridCore:
 
     @property
     def version(self):
+        if self._cultivators is not None and self._cultivators.config.civilization_enabled:
+            return "2.0.0"
         if self.utility is not None:
             return UTILITY_CORE_VERSION
         if self.blueprints is not None:
@@ -552,11 +554,19 @@ class GridCore:
         if self.utility is not None:
             header["env_spec"]["actions"].append("guide_entity")
         for group in self._animals:
-            header[f"{group.kind}_rules"] = asdict(group.rules)
+            animal_rules = asdict(group.rules)
+            for option in ("herding", "contact_strike", "goap_enabled"):
+                if not animal_rules.get(option):
+                    animal_rules.pop(option, None)
+            header[f"{group.kind}_rules"] = animal_rules
             header["env_spec"]["entity_kinds"].append(group.kind)
             header["layer_ranges"]["ecology"] = [0, max(1, self._initial_energy)]
         if self._cultivators is not None:
             header["cultivator_config"] = asdict(self._cultivators.config)
+            if not self._cultivators.config.goap_enabled:
+                del header["cultivator_config"]["goap_enabled"]
+            if not self._cultivators.config.civilization_enabled:
+                del header["cultivator_config"]["civilization_enabled"]
             if not self._cultivators.config.mortal_food_only:
                 del header["cultivator_config"]["mortal_food_only"]
             if self._cultivators.config.mortal_birth_satiety is None:
@@ -584,6 +594,8 @@ class GridCore:
                     header["env_spec"]["actions"].append("create_species")
             header["env_spec"]["realms"] = ["qi_refining", "foundation", "golden_core"]
             header["env_spec"]["tribes"] = ["heaven"]
+            if self._cultivators.config.civilization_enabled:
+                header["env_spec"]["factions"] = ["commoner", "righteous", "demonic"]
             header["env_spec"]["layers"].append("cultivators")
             header["layer_ranges"]["cultivators"] = [0, max(1, self._initial_energy)]
             if self._trees is not None:

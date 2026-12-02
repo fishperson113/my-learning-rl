@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b41hjotl36mvc"]
+
+[ext_resource type="Script" path="res://overlay_preview.gd" id="1_118mb"]
+
+[node name="OverlayPreview" type="Node2D" unique_id=471573488]
+script = ExtResource("1_118mb")

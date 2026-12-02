@@ -4,6 +4,9 @@ from god_model.core import CultivatorConfig, GridCore, HerbivoreRules, PredatorR
 
 
 def build_world(config, *, seed):
+    if config == {"generator": "idle-valley-v1"}:
+        from .valley import make_scenario
+        config, _ = make_scenario(seed)
     constructors = {
         "rules": TerrainRules,
         "trees": TreeRules,

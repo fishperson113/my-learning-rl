@@ -148,3 +148,67 @@ def test_predator_retreats_from_an_adjacent_cultivator_that_can_kill_it():
     predator = next(entity for entity in record["entities"] if entity["kind"] == "predator")
     assert (predator["x"], predator["state"]) == (2, "flee")
     assert world.total_energy == 300
+
+@pytest.mark.parametrize("enabled, expected", [(False, (2, 1)), (True, (1, 2))])
+def test_pack_flank_picks_distinct_routes_only_when_enabled(enabled, expected):
+    world = GridCore(
+        [[0]*6 for _ in range(6)], [[200]*6 for _ in range(6)], seed=42,
+        rules=TerrainRules(utility_ai_enabled=True, melee_range=1),
+        trees=TreeRules((), 1, 20),
+        herbivores=HerbivoreRules(((3, 3, 80),), max_hp=4),
+        predators=PredatorRules(((1, 1, 30), (1, 1, 30)), contact_strike=True, goap_enabled=enabled),
+    )
+    world.utility.debug_entity_id = 3
+    wolves = [e for e in world.step()["entities"] if e["kind"] == "predator"]
+    assert [(e["x"], e["y"]) for e in wolves] == [(2, 1), expected]
+    if enabled:
+        assert world.utility.trace["tactical_plan"]["steps"] == ["take_flank", "strike"]
+
+
+@pytest.mark.parametrize("enabled, expected", [(False, (2, 1)), (True, (2, 3))])
+def test_threatened_deer_can_rejoin_herd_while_escaping(enabled, expected):
+    world = GridCore(
+        [[0]*5 for _ in range(5)], [[200]*5 for _ in range(5)], seed=42,
+        rules=TerrainRules(utility_ai_enabled=True, melee_range=1),
+        trees=TreeRules((), 1, 20),
+        herbivores=HerbivoreRules(((2, 2, 15), (2, 4, 15)), attack=50, herding=True, goap_enabled=enabled),
+        predators=PredatorRules(((1, 2, 12),)),
+    )
+    world.utility.debug_entity_id = 1
+    focal = world.step()["entities"][0]
+    assert (focal["x"], focal["y"]) == expected
+    assert focal["state"] == "flee"
+    if enabled:
+        assert world.utility.trace["tactical_plan"]["steps"] == ["regroup", "escape"]
+
+
+def test_separation_reserves_space_in_a_shared_cell():
+    world = GridCore([[0, 0, 0]], [[100, 100, 100]], seed=0,
+                     rules=TerrainRules(utility_ai_enabled=True), trees=TreeRules((), 1, 20),
+                     herbivores=HerbivoreRules(((1, 0, 12), (1, 0, 12)), herding=True))
+    assert {e["x"] for e in world.step()["entities"]} == {0, 1}
+
+
+@pytest.mark.parametrize("contact, attacks", [(False, 0), (True, 1)])
+def test_a_single_contact_strike_after_a_short_chase(contact, attacks):
+    world = GridCore([[0]*4], [[100]*4], seed=42, rules=TerrainRules(utility_ai_enabled=True, melee_range=1),
+                     trees=TreeRules((), 1, 20), herbivores=HerbivoreRules(((2, 0, 20),), max_hp=4),
+                     predators=PredatorRules(((0, 0, 20),), contact_strike=contact))
+    frame = world.step()
+    assert sum(e["type"] == "attack" for e in frame["events"]) == attacks
+    assert sum(e["type"] == "kill" for e in frame["events"]) == attacks
+    assert frame["total_energy"] == 400
+
+
+def test_escape_plans_use_nearby_herd_or_uncrowded_route():
+    from god_model.core.animal_tactics import escape_step
+    from god_model.core.utility import Choice
+
+    north, south = (0,1), (2,1)
+    options = [Choice("flee", 1., north), Choice("flee", 1., south)]
+    step, plan = escape_step(options, {(3,1): {9}}, (1,1))
+    assert (step, plan) == (south, ("regroup", "escape"))
+    step, plan = escape_step(options, {south: {9,10,11},(1,1):{2,3,4}}, (1,1))
+    assert (step, plan) == (north, ("scatter", "escape"))
+    step, plan = escape_step(options, {(1,1):{2}}, (1,1))
+    assert (step, plan) == (north, ("retreat", "escape"))

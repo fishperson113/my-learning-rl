@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://d3vkoe4urtt7o"]
+
+[ext_resource type="Script" uid="uid://b4ha453vhik11" path="res://village_preview.gd" id="1_ig7tw"]
+
+[node name="World" type="Node3D" unique_id=40106765]
+
+[node name="VillagePreview" type="Node2D" parent="." unique_id=1898811983]
+texture_filter = 1
+script = ExtResource("1_ig7tw")

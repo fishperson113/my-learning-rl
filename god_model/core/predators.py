@@ -5,9 +5,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .animal_tactics import HUNT
+from .goap import plan
 from .combat import attack_damage, in_melee_range, resolve_combat
 from .herbivores import HerbivoreRules, Herbivores
-from .utility import Choice
+from .utility import Choice, nearby_paths
 
 
 @dataclass(frozen=True)
@@ -19,7 +21,11 @@ class PredatorRules(HerbivoreRules):
     mana_bonus: int = 2
     absorption_percent: int = 50
 
+    contact_strike: bool = False
+
     def __post_init__(self):
+        if type(self.contact_strike) is not bool:
+            raise ValueError("contact_strike must be a boolean")
         super().__post_init__()
         if any(type(value) is not int for value in (self.mana_cost, self.mana_bonus, self.absorption_percent)):
             raise ValueError("Predator combat parameters must be integers")
@@ -167,6 +173,34 @@ class Predators(Herbivores):
                      - (0.15 + 0.55 * (1 - boldness)) * risk - 0.30 * cost)
             yield Choice("hunt", score, step=step if distance else None,
                          target_id=target_id, use_mana=use_mana)
+
+    def _pack_step(self, choice, prey, paths, reservations, energy, terrain):
+        """Reserve a side of the prey for this turn; re-evaluate if the prey moves."""
+        slots = reservations.setdefault(choice.target_id, set())
+        target = prey.y, prey.x
+        contacts = [cell for cell in paths if abs(cell[0]-target[0]) + abs(cell[1]-target[1]) <= self.melee_range]
+        direct = min((cell for cell in contacts if paths[cell][1] == choice.step),
+                     key=lambda cell: paths[cell][0])
+        distance = paths[direct][0]
+        flank = None
+        if slots and direct in slots and distance > 1 and energy > (distance+1)*self.rules.metabolism:
+            for first, (length, _) in paths.items():
+                if length != 1 or first == choice.step:
+                    continue
+                # The shortest-path tree stores one tie-break for each cell. Check
+                # alternate first steps locally to find an equally short way around.
+                alternate = nearby_paths(terrain, first, max_distance=distance-1)
+                for cell in contacts:
+                    if cell != target and cell not in slots and cell in alternate:
+                        flank = first, cell
+                        break
+                if flank:
+                    break
+        facts = frozenset(("trail", "open_flank") if flank else ("trail",))
+        sequence = plan(facts, frozenset(["hit"]), HUNT)
+        step, slot = flank if sequence[0] == "take_flank" else (choice.step, direct)
+        slots.add(slot)
+        return step, sequence
 
     def _utility_feed(self, qi, key, animal, food, choice):
         herbivores, people = food

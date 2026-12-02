@@ -1,0 +1,160 @@
+{
+  "source": "1504-food-support.jsonl",
+  "samples": [
+    {
+      "tick": 0,
+      "cell": [
+        2,
+        0
+      ],
+      "event": {
+        "attacker_id": 25,
+        "target_id": 18,
+        "type": "attack"
+      }
+    },
+    {
+      "tick": 0,
+      "cell": [
+        1,
+        0
+      ],
+      "event": {
+        "id": 40,
+        "type": "village_abandon",
+        "x": 1,
+        "y": 0
+      }
+    },
+    {
+      "tick": 0,
+      "cell": [
+        1,
+        1
+      ],
+      "event": {
+        "id": 44,
+        "type": "village_found",
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "tick": 2,
+      "cell": [
+        7,
+        1
+      ],
+      "event": {
+        "cause": "eaten",
+        "id": 3,
+        "kind": "tree",
+        "type": "tree_fall"
+      }
+    },
+    {
+      "tick": 3,
+      "cell": [
+        1,
+        0
+      ],
+      "event": {
+        "id": 52,
+        "kind": "tree",
+        "parent_id": 1,
+        "type": "birth"
+      }
+    },
+    {
+      "tick": 6,
+      "cell": [
+        4,
+        0
+      ],
+      "event": {
+        "cause": "starvation",
+        "id": 53,
+        "type": "death"
+      }
+    },
+    {
+      "tick": 9,
+      "cell": [
+        6,
+        9
+      ],
+      "event": {
+        "id": 78,
+        "kind": "tree",
+        "type": "qi_born",
+        "x": 6,
+        "y": 9
+      }
+    },
+    {
+      "tick": 24,
+      "cell": [
+        1,
+        9
+      ],
+      "event": {
+        "id": 33,
+        "type": "awaken"
+      }
+    },
+    {
+      "tick": 37,
+      "cell": [
+        1,
+        9
+      ],
+      "event": {
+        "from": "qi_refining",
+        "id": 33,
+        "to": "foundation",
+        "type": "breakthrough"
+      }
+    },
+    {
+      "tick": 265,
+      "cell": [
+        5,
+        6
+      ],
+      "event": {
+        "founder_id": 520,
+        "id": 640,
+        "type": "sect_found",
+        "x": 5,
+        "y": 6
+      }
+    },
+    {
+      "tick": 325,
+      "cell": [
+        2,
+        9
+      ],
+      "event": {
+        "amount": 24,
+        "radius": 1,
+        "type": "energy_burst",
+        "x": 2,
+        "y": 9
+      }
+    },
+    {
+      "tick": 805,
+      "cell": [
+        5,
+        4
+      ],
+      "event": {
+        "id": 670,
+        "type": "sect_abandon",
+        "x": 5,
+        "y": 4
+      }
+    }
+  ]
+}

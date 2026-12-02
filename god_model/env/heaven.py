@@ -26,7 +26,9 @@ WEIGHTS = {"diversity": 1.0, "flow": 0.25, "concentration": -0.5,
 class HeavenEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, scenario, *, region_size=3, max_steps=100, collapse_steps=5, weights=None):
+    def __init__(self, scenario, *, region_size=None, max_steps=100, collapse_steps=5, weights=None):
+        if region_size is None:
+            region_size = 12 if scenario == {"generator": "idle-valley-v1"} else 3
         if any(type(value) is not int or value <= 0 for value in (region_size, max_steps, collapse_steps)):
             raise ValueError("Region size and episode limits must be positive integers")
         self.scenario = deepcopy(scenario)
@@ -52,6 +54,10 @@ class HeavenEnv(gym.Env):
         if self.village_food_growth:
             self.env_version = "1.6.0"
             self.layers = (*self.layers, "village_food")
+        self.civilization = cultivators is not None and cultivators.config.civilization_enabled
+        if self.civilization:
+            self.env_version = "2.0.0"
+            self.layers = (*self.layers, "righteous", "demonic", "damaged_site", "food_in_transit")
         height, width = core.qi.shape
         self.shape = height, width
         self.interval = core.rules.decision_interval
@@ -119,6 +125,19 @@ class HeavenEnv(gym.Env):
         if self.core.blueprints is not None:
             for index, kind in enumerate(BLUEPRINT_SPECIES, len(LAYERS)):
                 obs[index].fill(self.core.blueprints.resilient(kind))
+        if self.civilization:
+            aligned = self.layers.index("righteous")
+            for entity in self.entities:
+                pos = entity["y"], entity["x"]
+                faction = entity.get("faction")
+                if faction in ("righteous", "demonic"):
+                    obs[aligned + (faction == "demonic")][pos] += 1
+                if entity.get("state") == "damaged":
+                    obs[aligned + 2][pos] = 1
+                if entity.get("cargo"):
+                    obs[aligned + 3][pos] += entity["cargo"]
+            civic = obs[aligned:]
+            civic[[0, 1, 3]] /= 1 + civic[[0, 1, 3]]
         return obs
 
     def _observe_ecology(self, obs, mortal_counts):
@@ -133,7 +152,7 @@ class HeavenEnv(gym.Env):
         config = population.config
         if self.village_food_growth:
             for pos, amount in population.village_food.items():
-                obs[-1][pos] = amount / (8 * self.village_food_growth)
+                obs[self.layers.index("village_food")][pos] = amount / (8 * self.village_food_growth)
         for entity in self.entities:
             kind = entity["kind"]
             if kind not in ("mortal", "cultivator"):

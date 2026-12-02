@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://um78x60pumsb"]
+
+[ext_resource type="Script" uid="uid://c3lo5uvihhfjj" path="res://asset_preview.gd" id="1_i8bnx"]
+
+[node name="AssetPreview" type="Node2D" unique_id=761991058]
+script = ExtResource("1_i8bnx")
