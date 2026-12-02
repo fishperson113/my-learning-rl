@@ -18,3 +18,21 @@ Lưu checkpoint riêng theo biến thể trong `checkpoints/`. Đặt tên báo 
 Xem [khảo cứu và kế hoạch thử nghiệm tiếp theo](training-roadmap.md) để so model-free, model-based, planning và RL phân cấp trên cùng core.
 
 [Kế hoạch GPU Colab Pro](gpu-and-frameworks.md) ghi cách dùng kết quả calibration để chọn workload GPU và theo dõi compute units.
+
+## Pilot cân bằng lương thực làng
+
+Dùng [kịch bản làng thiếu lương thực lúc đầu](../configs/village-food-stress-pilot.json) và checkpoint riêng cho môi trường 1.6.0. Agent quan sát kho lương thực, độ no và mana theo ô. Quyền hỗ trợ làng cấp một đợt lương thực có phí. Kho của làng tiếp tục tái tạo theo linh khí tại chỗ. [Kịch bản làng thông thường](../configs/village-ppo-pilot.json) dùng để đo độ nhạy của các cơ chế.
+
+Đối chứng dùng Idle và policy luật tay chọn làng còn ít lương thực khi có người đói. Baseline kiểm tra trước năm quyết định trên bản sao của môi trường rồi chỉ hỗ trợ nếu tăng return dự kiến. Nó dừng ở tick 200. Báo cáo ghi số người còn lại, số ca sinh sau khi ngừng hỗ trợ, độ phủ các loài và tổng linh khí qua 1.000 tick.
+
+```powershell
+python -m scripts.evaluate_village_support --scenario configs/village-food-stress-pilot.json --seeds 1500 1501 1502 1503 1504 --lookahead 5 --steps 200 --output results/training-pilot/village-stress-confirmation.json
+```
+
+Pilot PPO đầu tiên dùng seed train 42 và ngân sách 4.096 quyết định. So checkpoint với hai baseline trên cùng seed đánh giá. Kịch bản có năm tick mỗi quyết định, nên đánh giá 200 quyết định để so với đối chứng. Đọc riêng điểm đủ ăn, số người sinh sau khi dừng hỗ trợ, chi phí và tỷ lệ để yên khi làng đã ổn.
+
+Kết quả đối chứng xác nhận làng có thể tự duy trì qua 1.000 tick, nhưng hỗ trợ sớm có tác động khác nhau theo seed. Dùng pilot ngắn để kiểm tra agent học tính chọn lọc trước khi tăng ngân sách.
+
+```powershell
+python -m scripts.train_ppo --scenario configs/village-food-stress-pilot.json --seed 42 --steps 4096 --rollout-steps 512 --batch-size 128 --checkpoint-every 1024 --checkpoint checkpoints/training-pilot/ppo-village-pilot.zip --report results/training-pilot/ppo-village-pilot.json --train-only
+```

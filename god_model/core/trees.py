@@ -20,6 +20,7 @@ class TreeRules:
     qi_birth_threshold: int = 100
     qi_birth_dwell: int = 10
     qi_birth_per_million: int = 0
+    food_capacity: int = 0
 
     def __post_init__(self):
         if any(type(value) is not int or not 0 < value < 2**63
@@ -31,7 +32,7 @@ class TreeRules:
                 raise ValueError("Tree placement must be (x, y, energy)")
         object.__setattr__(self, "initial", placements)
         for name in ("metabolism", "lifespan", "birth_energy", "cooldown",
-                     "qi_birth_threshold", "qi_birth_dwell", "qi_birth_per_million"):
+                     "qi_birth_threshold", "qi_birth_dwell", "qi_birth_per_million", "food_capacity"):
             value = getattr(self, name)
             if type(value) is not int or not 0 <= value < 2**63:
                 raise ValueError(f"Invalid tree rule: {name}")
@@ -57,6 +58,7 @@ class Trees:
         self.age = np.zeros_like(qi)
         self.wait = np.zeros_like(qi)
         self.rich_ticks = np.zeros_like(qi)
+        self.food = np.zeros_like(qi) if rules.food_capacity else None
         height, width = qi.shape
         self.allocate_id = allocate_id
         for x, y, amount in sorted(rules.initial, key=lambda p: (p[1], p[0])):
@@ -66,6 +68,8 @@ class Trees:
                 raise ValueError("Initial tree requires vacant dry terrain and sufficient qi")
             self.ids[y, x] = allocate_id()
             self.energy[y, x] = amount
+            if self.food is not None:
+                self.food[y, x] = min(amount, rules.food_capacity)
             qi[y, x] -= amount
 
     def _remove(self, qi, mask):
@@ -74,6 +78,8 @@ class Trees:
         self.energy[mask] = 0
         self.age[mask] = 0
         self.wait[mask] = 0
+        if self.food is not None:
+            self.food[mask] = 0
 
     def flood(self, qi, terrain):
         flooded = (terrain == 1) & (self.ids != 0)
@@ -90,6 +96,13 @@ class Trees:
         uptake = np.where(self.ids != 0, np.minimum(qi, demand), 0)
         qi -= uptake
         self.energy += uptake
+        if self.food is not None:
+            self.food += np.minimum(uptake, self.rules.food_capacity - self.food)
+
+    def harvest(self, position, bite):
+        amount = min(int(self.food[position]), bite)
+        self.food[position] -= amount
+        return amount
 
     @property
     def birth_energy(self):
@@ -101,6 +114,8 @@ class Trees:
         tree_id = self.allocate_id()
         self.ids[y, x] = tree_id
         self.energy[y, x] = self.birth_energy
+        if self.food is not None:
+            self.food[y, x] = 0
         if self.capacities is not None:
             self.capacities[y, x] = min(MAX_INT64, self.rules.capacity + 4 * self.blueprints.resilient("tree"))
         self.wait[y, x] = self.rules.cooldown
@@ -114,6 +129,8 @@ class Trees:
             return amount, None
         tree_id = int(self.ids[position])
         self.ids[position] = self.age[position] = self.wait[position] = 0
+        if self.food is not None:
+            self.food[position] = 0
         return amount, {"type": "tree_fall", "id": tree_id, "kind": "tree", "cause": "eaten"}
 
     def tick(self, qi, terrain, rng):
@@ -173,4 +190,6 @@ class Trees:
                 "id": int(self.ids[y, x]), "kind": "tree", "x": int(x), "y": int(y),
                 "energy": energy, "state": "mature" if energy == capacity else "grow",
             })
+            if self.food is not None:
+                records[-1]["food"] = int(self.food[y, x])
         return records

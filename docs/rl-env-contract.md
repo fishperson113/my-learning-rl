@@ -31,3 +31,26 @@ Chạy `uv run python scripts/evaluate_baselines.py`. Hai chính sách dùng chu
 Khi bật blueprint, bổ sung năm kênh `blueprint_<loài>` ở cuối observation. Mỗi kênh ghi 0 cho `standard` và 1 cho `resilient`. Hành động `modify_blueprint` được nối sau các ID cũ, sắp theo loài, preset rồi vùng. Mask khóa loài chưa bật và preset hiện hành. Đổi preset hợp lệ có `intervention_energy = 0`. Mask và chi phí kiến tạo dùng lượng linh khí lúc sinh của preset hiện hành.
 
 Để thử kịch bản này, dùng `--scenario configs/blueprint-scenario.json` trong script baseline, train PPO và thu transition. Trong NB03, đặt `SCENARIO_PATH = "configs/blueprint-scenario.json"`. Luật mới dùng đặc tả môi trường riêng, nên cần checkpoint PPO được train cho phiên bản này.
+
+## Quan sát thức ăn và mana 1.5.0
+
+Kịch bản có phần ăn được của cây, độ no riêng cho người phàm hoặc chế độ tu sĩ dùng mana nối sáu kênh theo ô vào cuối observation:
+
+| Kênh | Giá trị |
+|---|---|
+| `plant_food` | Lượng thức ăn còn trên cây chia cho sức chứa thức ăn |
+| `mortal_satiety` | Độ no trung bình của người phàm, chia cho mức no tối đa |
+| `mortal_hungry` | Mật độ người phàm còn độ no không quá ba tick tiêu hao, mã hóa thành `n/(1+n)` |
+| `mortal_mana` | Mana người phàm giữ trong ô chia cho tổng linh khí thế giới |
+| `cultivator_mana` | Mana tu sĩ giữ trong ô chia cho tổng linh khí thế giới |
+| `mana_depletion` | Tỷ lệ thời gian cạn mana trên thời gian chịu đựng cao nhất trong ô |
+
+Ô trống và chỉ số chưa bật dùng giá trị 0. Kênh mật độ người phàm có sẵn giúp phân biệt ô trống với ô có người ở mức no 0. Checkpoint cũ dùng thứ tự và số kênh khác, nên kịch bản này cần train checkpoint mới.
+
+## Lương thực làng 1.6.0
+
+Khi bật `cultivators.village_food_growth`, làng có kho lương thực riêng. Mỗi tick, làng tạo tối đa mức cấu hình và cần tám đơn vị linh khí tự do trong ô cho mỗi đơn vị sản lượng khả dụng. Thu hoạch chỉ giảm kho thức ăn. Sức chứa bằng tám lần mức tái tạo.
+
+Observation nối kênh `village_food`, là tỷ lệ kho còn lại theo ô. Hành động `support_village` chọn làng ít lương thực nhất trong vùng, chỉ mở khi kho còn không quá một tick sản lượng tối đa. Hỗ trợ thêm ba tick sản lượng vào kho, thu phí can thiệp và trả phí đó về lưới linh khí chung.
+
+Reward bổ sung `food_security` với trọng số 1. Gọi `c` là tổng tỷ lệ độ no trên ngưỡng sinh sản của từng người phàm, mỗi tỷ lệ tối đa 1, và `n` là số người phàm. Điểm đủ ăn là `c / (24 + c) - 0.15 * (n - c) / max(12, n)`. Lợi ích của việc thêm người đủ ăn giảm dần khi quần thể tăng, và người còn thiếu ăn ảnh hưởng trực tiếp đến điểm. Hành động can thiệp nhận thêm `intervention_frequency` với trọng số −0,03.

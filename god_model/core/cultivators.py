@@ -1,7 +1,7 @@
 """Mortal awakening, cultivation, and personal conflict."""
 
 from dataclasses import dataclass
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from .combat import CombatStats, attack_damage, in_melee_range, resolve_combat
 from .blueprints import resilient_stats
@@ -43,6 +43,14 @@ class CultivatorConfig:
     village_minimum: int = 3
     sect_uptake: int = 4
     sect_capacity: int = 80
+    mortal_food_only: bool = False
+    mortal_birth_satiety: int | None = None
+    cultivator_mana_only: bool = False
+    cultivator_mana_grace_ticks: int = 20
+    mortal_passive_mana: bool = False
+    mortal_mana_grace_ticks: int = 20
+    village_food_growth: int = 0
+    mortal_initial_satiety: int | None = None
 
     def __post_init__(self):
         CultivationRules(self.thresholds, self.resistance)
@@ -65,15 +73,36 @@ class CultivatorConfig:
             ("mortal_birth_threshold", 1, 2**63 - 1), ("mortal_birth_energy", 2, 2**63 - 1),
             ("mortal_cooldown", 1, 2**63 - 1), ("village_minimum", 2, 2**63 - 1),
             ("sect_uptake", 1, 2**63 - 1), ("sect_capacity", 1, 2**63 - 1),
+            ("cultivator_mana_grace_ticks", 1, 2**63 - 1),
+            ("mortal_mana_grace_ticks", 1, 2**63 - 1),
+            ("village_food_growth", 0, (2**63 - 1) // 8),
         ):
             value = getattr(self, name)
             if type(value) is not int or not minimum <= value <= maximum:
                 raise ValueError(f"Invalid {name}")
         if any(type(flag) is not bool for flag in (self.mortal_ecology, self.villages_enabled,
-                                                  self.sects_enabled)) or self.mortal_birth_energy % 2 or (
+                                                  self.sects_enabled, self.mortal_food_only)) or self.mortal_birth_energy % 2 or (
             self.mortal_birth_energy // 2 >= self.mortal_birth_threshold
         ):
             raise ValueError("Invalid mortal ecology or birth energy")
+        if self.mortal_birth_satiety is not None and (
+            type(self.mortal_birth_satiety) is not int
+            or not self.mortal_food_only
+            or not self.mortal_birth_energy // 2 < self.mortal_birth_satiety <= self.mortal_birth_threshold
+        ):
+            raise ValueError("Mortal birth satiety must exceed the birth cost and fit the food reserve")
+        if type(self.cultivator_mana_only) is not bool:
+            raise ValueError("Cultivator mana-only mode must be a boolean")
+        if type(self.mortal_passive_mana) is not bool or (self.mortal_passive_mana and not self.mortal_food_only):
+            raise ValueError("Passive mortal mana requires separate mortal satiety")
+        if self.village_food_growth and not (self.mortal_food_only and self.villages_enabled):
+            raise ValueError("Village food requires villages and separate mortal satiety")
+        if self.mortal_initial_satiety is not None and (
+            type(self.mortal_initial_satiety) is not int
+            or not self.mortal_food_only
+            or not 0 <= self.mortal_initial_satiety <= self.mortal_birth_threshold + self.metabolism
+        ):
+            raise ValueError("Initial mortal satiety is outside the food reserve")
 
 
 @dataclass
@@ -87,6 +116,7 @@ class Person:
     age: int = 0
     wait: int = 0
     resilient_cultivator: bool = False
+    satiety: int = 0
 
 
 class Cultivators:
@@ -99,6 +129,7 @@ class Cultivators:
         self.people = EntityTable()
         self.allocate_id = allocate_id
         self.villages = {}
+        self.village_food = {}
         self.sects = {}
         height, width = qi.shape
         for x, y, energy in config.initial_mortals:
@@ -106,14 +137,29 @@ class Cultivators:
                     and 0 <= y < height and terrain[y, x] != 1 and 0 < energy <= int(qi[y, x])):
                 raise ValueError("Invalid initial mortal")
             qi[y, x] -= energy
-            self.people[allocate_id()] = self._mortal(x, y, energy)
+            person = self._mortal(x, y, energy)
+            if config.mortal_initial_satiety is not None:
+                person.satiety = config.mortal_initial_satiety
+            self.people[allocate_id()] = person
+        if config.village_food_growth:
+            residents = Counter((person.y, person.x) for person in self.people.values())
+            for pos, count in sorted(residents.items()):
+                if count >= config.village_minimum:
+                    self.villages[pos] = allocate_id()
+                    self.village_food[pos] = 0
 
     def _mortal(self, x, y, energy):
         hp, attack, defense = 10, 2, 1
         if self.blueprints is not None and self.blueprints.resilient("mortal"):
             hp, attack, defense = resilient_stats("mortal", hp, attack, defense)
         return Person(x, y, energy, combat=CombatStats(hp, hp, attack, defense),
+                      satiety=min(energy, self._mortal_satiety_limit),
                       resilient_cultivator=(self.blueprints is not None and self.blueprints.resilient("cultivator")))
+
+    @property
+    def _mortal_satiety_limit(self):
+        # Upkeep is charged before the birth decision.
+        return self.config.mortal_birth_threshold + self.config.metabolism
 
     @property
     def birth_energy(self):
@@ -173,11 +219,16 @@ class Cultivators:
         for pos, key in list(self.villages.items()):
             if pos not in mortals:
                 del self.villages[pos]
+                self.village_food.pop(pos, None)
                 events.append({"type": "village_abandon", "id": key, "x": pos[1], "y": pos[0]})
         for pos, occupants in sorted(mortals.items()):
             if self.config.villages_enabled and len(occupants) >= self.config.village_minimum and pos not in self.villages:
                 key = self.villages[pos] = self.allocate_id()
                 events.append({"type": "village_found", "id": key, "x": pos[1], "y": pos[0]})
+            if not collect and self.config.village_food_growth and pos in self.villages:
+                growth = self.config.village_food_growth
+                harvest = min(growth, int(qi[pos]) // 8)
+                self.village_food[pos] = min(8 * growth, self.village_food.get(pos, 0) + harvest)
         for pos, (key, energy) in list(self.sects.items()):
             if pos not in cultivators:
                 del self.sects[pos]
@@ -205,19 +256,42 @@ class Cultivators:
     def _birth_partner(self, key, person):
         pos = person.y, person.x
         threshold = max(self.config.mortal_birth_threshold, self.birth_energy // 2 + 1)
-        if pos in self.villages and person.energy >= threshold and person.wait == 0:
+        if pos in self.villages and self._can_provision_birth(person, threshold) and person.wait == 0:
             return next((other for other_id, other in self.people.items() if other_id != key
                          and other.realm is None and (other.y, other.x) == pos
-                         and other.age > 0 and other.wait == 0 and other.energy >= threshold), None)
+                         and other.age > 0 and other.wait == 0 and self._can_provision_birth(other, threshold)), None)
         return None
+
+    def village_food_target(self, region):
+        growth = self.config.village_food_growth
+        if not growth:
+            return None
+        x, y, w, h = region
+        eligible = ((pos, stock) for pos, stock in self.village_food.items()
+                    if y <= pos[0] < y + h and x <= pos[1] < x + w and stock <= growth)
+        return min(eligible, key=lambda item: (item[1], item[0]), default=(None, 0))[0]
+
+    def _can_provision_birth(self, person, threshold):
+        if self.config.mortal_food_only:
+            satiety_threshold = self.config.mortal_birth_satiety or self.config.mortal_birth_threshold // 2
+            return person.satiety >= max(satiety_threshold, self.config.mortal_birth_energy // 2 + 1)
+        return person.energy >= threshold
 
     def _birth(self, key, person, partner):
         birth_energy = self.birth_energy
+        food_only = self.config.mortal_food_only
+        newborn_food = self.config.mortal_birth_energy
         for parent in (person, partner):
-            parent.energy -= birth_energy // 2
+            if food_only:
+                parent.satiety -= newborn_food // 2
+            else:
+                parent.energy -= birth_energy // 2
             parent.wait = self.config.mortal_cooldown
         new_id = self.allocate_id()
-        self.people[new_id] = self._mortal(person.x, person.y, birth_energy)
+        newborn = self._mortal(person.x, person.y, 0 if food_only else birth_energy)
+        if food_only:
+            newborn.satiety = newborn_food
+        self.people[new_id] = newborn
         return [{"type": "birth", "kind": "mortal", "id": new_id, "parent_id": key}]
 
     def _mortal_turn(self, qi, terrain, trees, key, person, herbivores, predators):
@@ -280,6 +354,7 @@ class Cultivators:
 
     def _combat_choices(self, person, enemy_id, enemy, action, drive, boldness, danger):
         config = self.config
+        food_only = config.mortal_food_only and person.realm is None
         incoming = self._damage(enemy, person, config)
         hp = person.combat.hp
         if incoming >= hp:
@@ -293,13 +368,13 @@ class Cultivators:
             enemy_spend = config.mana_cost if (enemy.combat.attack and config.mana_bonus and
                                                 enemy.energy >= config.mana_cost) else 0
             loot = (enemy.energy - enemy_spend) * config.absorption_percent // 100 if kill else 0
-            if person.energy - spend + loot <= config.metabolism:
+            if not food_only and person.energy - spend + loot <= config.metabolism:
                 continue
             gain = min(1.0, loot / (2 * config.metabolism + spend))
             harm = min(1.0, outgoing / enemy.combat.hp)
             score = (0.1 + (0.48 + 0.26 * drive) * harm + (0.48 + drive / 3) * kill
                      + 0.4 * gain - (1.0 + 0.5 * (1 - boldness)) * incoming / hp
-                     - 0.5 * spend / person.energy - 0.8 * danger * (not kill))
+                     - (0.5 * spend / person.energy if spend else 0.0) - 0.8 * danger * (not kill))
             choices.append(Choice(action, score, target_id=enemy_id, use_mana=bool(spend)))
         return choices
 
@@ -318,10 +393,33 @@ class Cultivators:
         if partner is not None:
             choices.append(Choice("birth", 1.45 - 1.7 * risks[pos]))
         reserve = max(config.mortal_birth_threshold, self.birth_energy // 2 + 1, 3 * config.metabolism)
-        hunger = max(0.0, 1 - person.energy / reserve)
-        forage = min(config.mortal_forage, max(0, reserve + config.metabolism - person.energy))
+        food_reserve = person.satiety if config.mortal_food_only else person.energy
+        hunger = max(0.0, 1 - food_reserve / reserve)
+        forage = min(config.mortal_forage, max(0, reserve + config.metabolism - food_reserve))
+        travel_budget = max(0, food_reserve - 1) // config.metabolism
+        if config.mortal_food_only:
+            # A starving mortal can walk while it can survive the HP cost before eating.
+            travel_budget += person.combat.hp - 1
+        harvest_food = config.mortal_food_only
         if forage:
-            for resource, action in ((qi, "forage"), (None if trees is None else trees.energy, "forage_tree")):
+            plants = None
+            if trees is not None:
+                plants = trees.food if harvest_food else trees.energy
+            if self.config.village_food_growth:
+                for spot, (distance, step) in paths.items():
+                    available = self.village_food.get(spot, 0)
+                    if available and distance <= travel_budget:
+                        quality = min(1.0, available / forage)
+                        if distance:
+                            score = (0.51 + 0.73 * hunger) * quality - 0.15 - 0.07 * (distance - 1)
+                            choices.append(Choice("seek_food", score - 1.3 * max(risks[spot], risks[step]), step=step))
+                        else:
+                            score = (0.55 + 0.7 * hunger) * quality - 1.3 * risks[pos]
+                            choices.append(Choice("eat_village_food", score))
+            resources = [(plants, "forage_tree")]
+            if not config.mortal_food_only:
+                resources.insert(0, (qi, "forage"))
+            for resource, action in resources:
                 if resource is None:
                     continue
                 for spot, (distance, step) in paths.items():
@@ -331,7 +429,7 @@ class Cultivators:
                     if not distance:
                         score = (0.4 + 0.7 * hunger) * min(forage, available) / forage
                         choices.append(Choice(action, score - 1.3 * risks[pos]))
-                    elif person.energy > config.metabolism * distance:
+                    elif distance <= travel_budget:
                         quality = min(1.0, available / (3 * config.mortal_forage))
                         travel = 0.15 + 0.07 * (distance - 1)
                         score = (0.51 + 0.73 * hunger) * quality - travel
@@ -354,9 +452,19 @@ class Cultivators:
         elif choice.action == "hunt":
             return self.fight_animal(qi, key, person, choice.target_id, targets[choice.target_id],
                                      person_boost=choice.use_mana)
+        elif choice.action == "eat_village_food":
+            amount = min(self.village_food[pos], forage)
+            self.village_food[pos] -= amount
+            person.satiety = min(self._mortal_satiety_limit, person.satiety + amount)
+            person.state = "work"
         elif choice.action == "forage_tree":
-            amount, event = trees.eat(pos, forage)
-            person.energy += amount
+            if harvest_food:
+                amount, event = trees.harvest(pos, forage), None
+            else:
+                amount, event = trees.eat(pos, forage)
+                person.energy += amount
+            if config.mortal_food_only:
+                person.satiety = min(self._mortal_satiety_limit, person.satiety + amount)
             person.state = "work"
             return [event] if event else []
         elif choice.action == "forage":
@@ -402,7 +510,7 @@ class Cultivators:
             site = 0.2 * min(1.0, available / reserve) if shortfall > upkeep or practicing else 0.0
             score = immediate + site + (0.70 + 0.15 * traits.ambition) * practice / 3
             if distance:
-                if person.energy > upkeep * distance:
+                if config.cultivator_mana_only or person.energy > upkeep * distance:
                     choices.append(Choice("seek_qi", score - 0.14 * distance
                                           - 1.25 * max(risks[step], risks[spot]), step=step))
             elif collect or practice:
@@ -456,7 +564,6 @@ class Cultivators:
         if target is None or int(local.sum()) < strike:
             raise ValueError("Tribulation requires a cultivator and enough regional qi")
         key, person = target
-        outcome = self.rules.tribulation(person.realm, person.energy, strike)
         remaining = strike
         for row in local:
             for column in range(row.size):
@@ -469,12 +576,9 @@ class Cultivators:
                 break
         events = [
             {"type": "tribulation_strike", "target_id": key, "x": person.x, "y": person.y},
-            {"type": "tribulation_result", "target_id": key, "survived": outcome.survived},
+            {"type": "tribulation_result", "target_id": key, "survived": False},
         ]
-        if outcome.survived:
-            person.energy = outcome.retained_energy
-        else:
-            events.extend(self._death(qi, key, "tribulation", outcome.burst_energy))
+        events.extend(self._death(qi, key, "tribulation", person.energy + strike))
         return key, events
 
     def _duel(self, qi, key, person, other_key, other, *, first_boost=True):
@@ -522,6 +626,9 @@ class Cultivators:
             events.extend(self._death(qi, key, "combat", outcome.first_release - outcome.first_spent))
         if not animal.combat.alive:
             if person.combat.alive:
+                if self.config.mortal_food_only and person.realm is None:
+                    person.satiety = min(self._mortal_satiety_limit,
+                                         person.satiety + self.config.mortal_forage)
                 events.append({"type": "kill", "killer_id": key, "target_id": animal_id,
                                "absorbed": outcome.absorbed})
             events.append(group._death(animal_id, qi, "hunted" if group.kind == "herbivore" else "combat"))
@@ -533,13 +640,22 @@ class Cultivators:
             if (person.realm is None and not self.config.mortal_ecology) or key == struck:
                 continue
             person.age += 1
-            spent = min(person.energy, self.config.metabolism)
-            person.energy -= spent
-            qi[person.y, person.x] += spent
             person.wait = max(0, person.wait - 1)
+            if person.realm is None and self.config.mortal_food_only:
+                person.satiety = max(0, person.satiety - self.config.metabolism)
+                if not person.satiety:
+                    person.combat.hp -= 1
+                starved = not person.combat.alive
+            else:
+                spent = min(person.energy, self.config.metabolism)
+                person.energy -= spent
+                qi[person.y, person.x] += spent
+                starved = not person.energy and not (
+                    person.realm is not None and self.config.cultivator_mana_only
+                )
             lifespan = self.config.mortal_lifespan if person.realm is None else self.config.lifespan[person.realm]
-            if not person.energy or person.age >= lifespan:
-                cause = "old_age" if person.energy else "starvation"
+            if starved or person.age >= lifespan:
+                cause = "starvation" if starved else "old_age"
                 events.extend(self._death(qi, key, cause, person.energy))
         if self.config.mortal_ecology:
             events.extend(self._settlements(qi, terrain, collect=False))
@@ -549,7 +665,14 @@ class Cultivators:
                 continue
             person.state = "idle"
             if person.realm is None:
-                if self.config.awaken_per_million and rng.integers(1_000_000) < self.config.awaken_per_million:
+                local = (person.y, person.x)
+                seed_qi = 0
+                if self.config.mortal_food_only and not self.config.cultivator_mana_only:
+                    seed_qi = max(0, 2 * self.config.metabolism - person.energy)
+                if (self.config.awaken_per_million and int(qi[local]) >= seed_qi
+                        and rng.integers(1_000_000) < self.config.awaken_per_million):
+                    qi[local] -= seed_qi
+                    person.energy += seed_qi
                     self._promote(person, Realm.QI_REFINING)
                     events.append({"type": "awaken", "id": key})
                 elif self.config.mortal_ecology:
@@ -602,6 +725,23 @@ class Cultivators:
             acted.add(key)
         if self.config.mortal_ecology:
             events.extend(self._settlements(qi, terrain, collect=True))
+        if self.config.cultivator_mana_only or self.config.mortal_passive_mana:
+            for key, person in list(self.people.items()):
+                if person.realm is None:
+                    if not self.config.mortal_passive_mana:
+                        continue
+                    local = (person.y, person.x)
+                    if not person.energy and qi[local]:
+                        qi[local] -= 1
+                        person.energy = 1
+                    grace_ticks = self.config.mortal_mana_grace_ticks
+                elif self.config.cultivator_mana_only:
+                    grace_ticks = self.config.cultivator_mana_grace_ticks
+                else:
+                    continue
+                person.mana_empty_ticks = 0 if person.energy else person.mana_empty_ticks + 1
+                if person.mana_empty_ticks >= grace_ticks:
+                    events.extend(self._death(qi, key, "mana_depletion", 0))
         return events
 
     def entities(self):
@@ -613,9 +753,18 @@ class Cultivators:
                       "attack": person.combat.attack, "defense": person.combat.defense}
             if person.realm is not None:
                 record.update(kind="cultivator", realm=person.realm.name.lower(), tribe="heaven")
+                if self.config.cultivator_mana_only:
+                    record["mana_empty_ticks"] = person.mana_empty_ticks
+            elif self.config.mortal_food_only:
+                record["satiety"] = person.satiety
+                if self.config.mortal_passive_mana:
+                    record["mana_empty_ticks"] = person.mana_empty_ticks
             records.append(record)
-        records.extend({"id": key, "kind": "village", "x": x, "y": y, "energy": 0, "state": "idle"}
-                       for (y, x), key in self.villages.items())
+        for (y, x), key in self.villages.items():
+            record = {"id": key, "kind": "village", "x": x, "y": y, "energy": 0, "state": "idle"}
+            if self.config.village_food_growth:
+                record["food"] = self.village_food.get((y, x), 0)
+            records.append(record)
         records.extend({"id": key, "kind": "sect", "x": x, "y": y, "energy": energy, "state": "idle"}
                        for (y, x), (key, energy) in self.sects.items())
         return records

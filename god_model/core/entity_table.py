@@ -39,6 +39,8 @@ class _EntityView:
     x = _Field("x")
     y = _Field("y")
     energy = _Field("energy")
+    satiety = _Field("satiety")
+    mana_empty_ticks = _Field("mana_empty_ticks")
     age = _Field("age")
     wait = _Field("wait")
     state = _Field("state", str)
@@ -77,8 +79,9 @@ class EntityTable:
         self._slots = {}
         self._free = list(range(15, -1, -1))
         self.columns = {name: np.zeros(16, dtype=np.int64)
-                        for name in ("x", "y", "energy", "age", "wait", "hp", "max_hp", "attack", "defense")}
+                        for name in ("x", "y", "energy", "satiety", "age", "wait", "hp", "max_hp", "attack", "defense")}
         self.columns["state"] = np.empty(16, dtype="U12")
+        self.columns["mana_empty_ticks"] = np.zeros(16, dtype=np.int64)
         self.columns["realm"] = np.empty(16, dtype=np.int8)
 
     def __len__(self):
@@ -107,6 +110,8 @@ class EntityTable:
         self._slots[key] = slot
         record = _EntityView(self, slot)
         record.x, record.y, record.energy = value.x, value.y, value.energy
+        record.satiety = getattr(value, "satiety", 0)
+        record.mana_empty_ticks = 0
         record.age, record.wait, record.state = value.age, value.wait, value.state
         record.realm = getattr(value, "realm", None)
         record.combat = value.combat

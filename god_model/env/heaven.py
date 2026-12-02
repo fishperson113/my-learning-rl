@@ -16,6 +16,9 @@ SPECIES = ("tree", "herbivore", "predator", "mortal")
 REALMS = ("qi_refining", "foundation", "golden_core")
 TERRAIN = ("grass", "water", "mountain", "vein")
 LAYERS = (*TERRAIN, "qi", "flow", *SPECIES, *REALMS, "village", "sect", "heaven")
+ECOLOGY_LAYERS = ("plant_food", "mortal_satiety", "mortal_hungry", "mortal_mana",
+                  "cultivator_mana", "mana_depletion")
+VILLAGE_WEIGHTS = {"food_security": 1.0, "intervention_frequency": -0.03}
 WEIGHTS = {"diversity": 1.0, "flow": 0.25, "concentration": -0.5,
            "extinction": -1.0, "intervention": -0.25}
 
@@ -27,15 +30,28 @@ class HeavenEnv(gym.Env):
         if any(type(value) is not int or value <= 0 for value in (region_size, max_steps, collapse_steps)):
             raise ValueError("Region size and episode limits must be positive integers")
         self.scenario = deepcopy(scenario)
-        self.weights = WEIGHTS | (weights or {})
-        if self.weights.keys() != WEIGHTS.keys() or not all(np.isfinite(list(self.weights.values()))):
-            raise ValueError("Invalid reward weights")
         self.max_steps, self.collapse_steps = max_steps, collapse_steps
         core = build_world(self.scenario, seed=0)
         self.core_version = core.version
         enabled = core.blueprints is not None
         self.env_version = "1.2.0" if enabled else ENV_VERSION
         self.layers = (*LAYERS, *(f"blueprint_{kind}" for kind in BLUEPRINT_SPECIES)) if enabled else LAYERS
+        cultivators = core._cultivators
+        self.village_food_growth = cultivators.config.village_food_growth if cultivators is not None else 0
+        default_weights = WEIGHTS | (VILLAGE_WEIGHTS if self.village_food_growth else {})
+        self.weights = default_weights | (weights or {})
+        if self.weights.keys() != default_weights.keys() or not all(np.isfinite(list(self.weights.values()))):
+            raise ValueError("Invalid reward weights")
+        self.observe_ecology = (
+            (core._trees is not None and core._trees.food is not None)
+            or (cultivators is not None and (cultivators.config.mortal_food_only or cultivators.config.cultivator_mana_only))
+        )
+        if self.observe_ecology:
+            self.env_version = "1.5.0"
+            self.layers = (*self.layers, *ECOLOGY_LAYERS)
+        if self.village_food_growth:
+            self.env_version = "1.6.0"
+            self.layers = (*self.layers, "village_food")
         height, width = core.qi.shape
         self.shape = height, width
         self.interval = core.rules.decision_interval
@@ -47,6 +63,8 @@ class HeavenEnv(gym.Env):
         if enabled:
             kinds.extend(("modify_blueprint", {"kind": kind, "preset": preset})
                          for kind in BLUEPRINT_SPECIES for preset in PRESETS)
+        if self.village_food_growth:
+            kinds.append(("support_village", {}))
         self.actions = [{"type": "none", "region": None}]
         self.actions.extend({"type": kind, "region": list(region), **parameters}
                             for kind, parameters in kinds for region in self.regions)
@@ -91,6 +109,8 @@ class HeavenEnv(gym.Env):
         for entity in self.entities:
             kind = entity.get("realm", entity["kind"])
             obs[positions[kind], entity["y"], entity["x"]] += 1
+        if self.observe_ecology:
+            self._observe_ecology(obs, obs[positions["mortal"]])
         # A bounded density transform preserves differences above one entity per cell.
         density = obs[LAYERS.index("tree"):LAYERS.index("heaven")]
         density /= 1 + density
@@ -100,6 +120,39 @@ class HeavenEnv(gym.Env):
             for index, kind in enumerate(BLUEPRINT_SPECIES, len(LAYERS)):
                 obs[index].fill(self.core.blueprints.resilient(kind))
         return obs
+
+    def _observe_ecology(self, obs, mortal_counts):
+        first = self.layers.index(ECOLOGY_LAYERS[0])
+        food, satiety, hungry, mortal_mana, cultivator_mana, depletion = obs[first:first + len(ECOLOGY_LAYERS)]
+        trees = self.core._trees
+        if trees is not None and trees.food is not None:
+            food[:] = trees.food / trees.rules.food_capacity
+        population = self.core._cultivators
+        if population is None:
+            return
+        config = population.config
+        if self.village_food_growth:
+            for pos, amount in population.village_food.items():
+                obs[-1][pos] = amount / (8 * self.village_food_growth)
+        for entity in self.entities:
+            kind = entity["kind"]
+            if kind not in ("mortal", "cultivator"):
+                continue
+            pos = entity["y"], entity["x"]
+            if kind == "mortal":
+                mortal_mana[pos] += entity["energy"] / self.energy_scale
+                if "satiety" in entity:
+                    satiety[pos] += entity["satiety"] / population._mortal_satiety_limit
+                    hungry[pos] += entity["satiety"] <= 3 * config.metabolism
+                grace = config.mortal_mana_grace_ticks
+            else:
+                cultivator_mana[pos] += entity["energy"] / self.energy_scale
+                grace = config.cultivator_mana_grace_ticks
+            depletion[pos] = max(depletion[pos], entity.get("mana_empty_ticks", 0) / grace)
+        np.divide(satiety, mortal_counts, out=satiety, where=mortal_counts > 0)
+        hungry /= 1 + hungry
+        np.minimum(mortal_mana, 1, out=mortal_mana)
+        np.minimum(cultivator_mana, 1, out=cultivator_mana)
 
     def _creation_energy(self, kind):
         if kind == "tree" and self.core._trees is not None:
@@ -143,6 +196,9 @@ class HeavenEnv(gym.Env):
                 profiles = self.core.blueprints.profiles
                 species = action["kind"]
                 mask[index] = species in profiles and profiles[species] != action["preset"]
+            elif kind == "support_village":
+                mask[index] = (energy >= rules.intervention_fee
+                               and self.core._cultivators.village_food_target(action["region"]) is not None)
             else:
                 species = action["kind"]
                 cost = self._creation_energy(species)
@@ -155,7 +211,7 @@ class HeavenEnv(gym.Env):
     def _cost(self, action):
         kind = action["type"]
         rules = self.core.rules
-        if kind == "change_terrain":
+        if kind in ("change_terrain", "support_village"):
             return rules.intervention_fee
         if kind == "tribulation":
             return self.core._cultivators.config.strike
@@ -202,6 +258,16 @@ class HeavenEnv(gym.Env):
             "extinction": sum(previous[name] > 0 and self.populations[name] == 0 for name in SPECIES) / 4,
             "intervention": cost / self.energy_scale,
         }
+        if self.village_food_growth:
+            config = self.core._cultivators.config
+            adequate = max(config.mortal_birth_satiety or config.mortal_birth_threshold // 2,
+                           config.mortal_birth_energy // 2 + 1)
+            food_coverage = sum(min(e["satiety"] / adequate, 1.0)
+                                for e in self.entities if e["kind"] == "mortal")
+            living = self.populations["mortal"]
+            hunger_fraction = (living - food_coverage) / max(12, living)
+            raw["food_security"] = food_coverage / (24 + food_coverage) - 0.15 * hunger_fraction
+            raw["intervention_frequency"] = float(chosen["type"] != "none")
         weighted = {key: value * self.weights[key] for key, value in raw.items()}
         info = self._info() | {"reward_components": raw, "weighted_reward": weighted,
                               "invalid_action": invalid, "applied_action": deepcopy(chosen),

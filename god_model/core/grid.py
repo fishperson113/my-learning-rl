@@ -2,8 +2,7 @@
 
 import json
 import platform
-from dataclasses import InitVar, asdict, dataclass
-from itertools import count
+from dataclasses import InitVar, asdict, dataclass, replace
 
 import numpy as np
 
@@ -96,6 +95,10 @@ class GridCore:
                  predators: PredatorRules | None = None,
                  cultivators: CultivatorConfig | None = None):
         self.rules = rules or TerrainRules()
+        if cultivators is not None and cultivators.mortal_food_only and (
+            not cultivators.mortal_ecology or not self.rules.utility_ai_enabled
+        ):
+            raise ValueError("Food-only mortals require mortal ecology and Utility AI")
         self.terrain = _integer_grid(terrain, 3)
         self.qi = _integer_grid(qi, 2**63 - 1)
         if self.terrain.shape != self.qi.shape:
@@ -117,7 +120,10 @@ class GridCore:
             raise ValueError("Herbivores require the tree layer")
         if predators is not None and herbivores is None:
             raise ValueError("Predators require the herbivore layer")
-        allocate_id = count(1).__next__
+        self._next_entity_id = 1
+        allocate_id = self._allocate_id
+        if trees is not None and cultivators is not None and cultivators.mortal_food_only and not trees.food_capacity:
+            trees = replace(trees, food_capacity=trees.capacity)
         self._trees = Trees(self.qi, self.terrain, trees, allocate_id) if trees is not None else None
         self._herbivores = (
             Herbivores(self.qi, self.terrain, herbivores, allocate_id) if herbivores is not None else None
@@ -151,6 +157,11 @@ class GridCore:
         self._candidate = self.terrain.copy()
         self._capacities = np.array(self.rules.capacities, dtype=np.int64)
         self._flow = np.zeros_like(self.qi)
+
+    def _allocate_id(self):
+        entity_id = self._next_entity_id
+        self._next_entity_id += 1
+        return entity_id
 
     @property
     def version(self):
@@ -285,6 +296,20 @@ class GridCore:
             local[rows, :columns] += 1
         self._spread(fee)
 
+    def _support_village(self, region):
+        x, y, w, h = region
+        local = self.qi[y:y+h, x:x+w]
+        target = self._cultivators.village_food_target(region)
+        fee = self.rules.intervention_fee
+        if target is None or int(local.sum()) < fee:
+            raise ValueError("Village support requires a village low on food and enough regional qi")
+        self._take(local, fee)
+        self._spread(fee)
+        amount = 3 * self._cultivators.config.village_food_growth
+        self._cultivators.village_food[target] += amount
+        row, col = target
+        return {"type": "village_support", "x": col, "y": row, "food_added": amount, "fee": fee}
+
     def _create(self, region, kind):
         groups = {group.kind: group for group in self._animals}
         x, y, w, h = region
@@ -386,6 +411,10 @@ class GridCore:
             self._smooth(region)
             action, changes = {"type": "smooth_qi", "region": list(region)}, []
             events.append(action.copy())
+        elif self._cultivators is not None and action and action.get("type") == "support_village":
+            region = self._region(action)
+            events.append(self._support_village(region))
+            action, changes = {"type": "support_village", "region": list(region)}, []
         elif self._cultivators is not None and action and action.get("type") == "tribulation":
             region = self._region(action)
             struck, events = self._cultivators.tribulation(self.qi, region)
@@ -509,6 +538,8 @@ class GridCore:
         }
         if self._trees is not None:
             header["tree_rules"] = asdict(self._trees.rules)
+            if not self._trees.rules.food_capacity:
+                del header["tree_rules"]["food_capacity"]
             header["env_spec"]["actions"].append("create_species")
             header["env_spec"]["layers"].append("ecology")
             header["env_spec"]["entity_kinds"].append("tree")
@@ -526,7 +557,23 @@ class GridCore:
             header["layer_ranges"]["ecology"] = [0, max(1, self._initial_energy)]
         if self._cultivators is not None:
             header["cultivator_config"] = asdict(self._cultivators.config)
+            if not self._cultivators.config.mortal_food_only:
+                del header["cultivator_config"]["mortal_food_only"]
+            if self._cultivators.config.mortal_birth_satiety is None:
+                del header["cultivator_config"]["mortal_birth_satiety"]
+            if not self._cultivators.config.cultivator_mana_only:
+                del header["cultivator_config"]["cultivator_mana_only"]
+                del header["cultivator_config"]["cultivator_mana_grace_ticks"]
+            if not self._cultivators.config.mortal_passive_mana:
+                del header["cultivator_config"]["mortal_passive_mana"]
+                del header["cultivator_config"]["mortal_mana_grace_ticks"]
+            if not self._cultivators.config.village_food_growth:
+                del header["cultivator_config"]["village_food_growth"]
+            if self._cultivators.config.mortal_initial_satiety is None:
+                del header["cultivator_config"]["mortal_initial_satiety"]
             header["env_spec"]["actions"].append("tribulation")
+            if self._cultivators.config.village_food_growth:
+                header["env_spec"]["actions"].append("support_village")
             header["env_spec"]["entity_kinds"].extend(["mortal", "cultivator"])
             if self._cultivators.config.mortal_ecology:
                 if self._cultivators.config.villages_enabled:
