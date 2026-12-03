@@ -104,3 +104,11 @@ def resolve_combat(first, second, *, first_qi, second_qi, mana_cost, mana_bonus,
         second_qi = 0
     return CombatOutcome(damage, first_qi, second_qi, first_release, second_release,
                          absorbed, first_spent, second_spent)
+
+
+def record_qi_strike(event, actor_id, actor, spent):
+    """Capture paid mana at contact, including a defender who retaliates."""
+    if spent:
+        realm = getattr(actor, "realm", None)
+        event.setdefault("qi_strikes", []).append(dict(id=actor_id, x=actor.x, y=actor.y,
+            realm=realm.name.lower() if realm is not None else "", amount=spent))

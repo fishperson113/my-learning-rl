@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from collections import Counter, defaultdict
 from functools import lru_cache
 
-from .combat import CombatStats, attack_damage, in_melee_range, resolve_combat
+from .combat import CombatStats, attack_damage, in_melee_range, record_qi_strike, resolve_combat
 from .blueprints import resilient_stats
 from .cultivation import CultivationRules, Realm
 from .herbivores import next_food_step
@@ -987,6 +987,7 @@ class Cultivators:
             (key, person, other_key, other, outcome.first_spent, outcome.first_qi, outcome.first_release),
             (other_key, other, key, person, outcome.second_spent, outcome.second_qi, outcome.second_release),
         ):
+            record_qi_strike(events[0], actor_id, actor, spent)
             actor.state = "fight"
             actor.energy = after
             qi[actor.y, actor.x] += spent
@@ -1008,6 +1009,8 @@ class Cultivators:
         )
         attacker, target = (animal_id, key) if attacking_animal else (key, animal_id)
         events = [{"type": "attack", "attacker_id": attacker, "target_id": target}]
+        record_qi_strike(events[0], key, person, outcome.first_spent)
+        record_qi_strike(events[0], animal_id, animal, outcome.second_spent)
         person.state = "work" if person.realm is None else "fight"
         animal.state = "fight" if group.kind == "predator" else "flee"
         person.energy, animal.energy = outcome.first_qi, outcome.second_qi

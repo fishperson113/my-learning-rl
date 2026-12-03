@@ -150,6 +150,8 @@ def make_scenario(seed, *, ecology=True, civilization=True, goap=True, resource_
             config["predators"]["goap_enabled"] = True
             config["herbivores"]["goap_enabled"] = True
         config["herbivores"]["herding"] = True
+        if clustered:
+            config["herbivores"]["explore_when_alone"] = True
     if civilization:
         config["cultivators"]["civilization_enabled"] = True
         if goap:

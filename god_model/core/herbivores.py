@@ -3,6 +3,8 @@
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 
+import random
+
 import numpy as np
 
 from .animal_tactics import escape_step
@@ -67,11 +69,14 @@ class HerbivoreRules:
     qi_birth_dwell: int = 10
     qi_birth_per_million: int = 0
 
+    explore_when_alone: bool = field(default=False, kw_only=True)
     herding: bool = field(default=False, kw_only=True)
     goap_enabled: bool = field(default=False, kw_only=True)
     food_limited: bool = field(default=False, kw_only=True)
 
     def __post_init__(self):
+        if type(self.explore_when_alone) is not bool:
+            raise ValueError("explore_when_alone must be a boolean")
         if type(self.food_limited) is not bool:
             raise ValueError("food_limited must be a boolean")
         if type(self.goap_enabled) is not bool:
@@ -421,6 +426,16 @@ class Herbivores:
                         if any(self._ready(self.population[i]) for i in by_position.get(cell, ()) if i != key):
                             choices.append(Choice("seek_mate", 0.84 - 0.025 * distance, step=step))
 
+            if (self.rules.explore_when_alone and self.kind == "herbivore" and len(choices) == 1
+                    and (animal.age + key) % 4 and animal.satiety < 4 * self.rules.bite
+                    and not any(by_position.get(cell, set()) - {key}
+                                for cell, (distance, _) in paths.items() if distance <= 2)):
+                # Keep a bearing for a short stretch. Only adjacent, reachable land is known.
+                neighbors = sorted(cell for cell, (distance, _) in paths.items() if distance == 1)
+                if neighbors:
+                    bearing = random.Random(f"{utility.seed}:{key}:{(animal.age + key) // 5}")
+                    choices.append(Choice("explore", 0.20, step=bearing.choice(neighbors)))
+
             choice = utility.choose(key, terrain, pos, choices)
             if choice.step is not None:
                 step = choice.step
@@ -439,7 +454,7 @@ class Herbivores:
                 if sequence and utility.debug_entity_id == key:
                     utility.trace["tactical_plan"] = {"steps": list(sequence), "step": [step[1], step[0]]}
                 animal.y, animal.x = step
-                animal.state = "flee" if choice.action == "flee" else "move"
+                animal.state = choice.action if choice.action in ("flee", "explore") else "move"
                 by_position[pos].remove(key)
                 by_position[step].add(key)
                 if choice.action == "hunt" and self.rules.contact_strike:

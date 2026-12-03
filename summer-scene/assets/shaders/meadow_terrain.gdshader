@@ -5,6 +5,7 @@ render_mode unshaded;
 uniform sampler2D habitats : filter_nearest, repeat_disable;
 uniform sampler2D meadow : source_color, filter_nearest, repeat_enable;
 uniform sampler2D ground_flora : source_color, filter_nearest, repeat_disable;
+uniform sampler2D shore_lotus : source_color, filter_nearest, repeat_disable;
 uniform sampler2D landscape : filter_nearest, repeat_disable;
 uniform sampler2D depleted : source_color, filter_nearest, repeat_disable;
 uniform sampler2D ground_stress : filter_nearest, repeat_disable;
@@ -143,6 +144,15 @@ void fragment() {
         if (abs(d.x)*.43 + abs(d.y)*.85 < 1.8) {
             color = d.y >= 0. ? vec3(.39,.43,.37) : vec3(.66,.67,.53);
         }
+    }
+    // Lotus pockets root in shallow water. The flow animation passes underneath.
+    vec2 pad_plot = floor(p/16.);
+    vec2 pad_anchor = (pad_plot*16.+8.)/24.+.5;
+    float shallows = edge_coverage(matching(corners_at(habitats,pad_anchor),1.),.5,fract(pad_anchor));
+    if (water > .54 && shallows > .55 && shallows < .94 && noise(pad_plot*.22) > .49 && hash(pad_plot+29.) < .48) {
+        float variant = floor(hash(pad_plot+83.)*4.);
+        vec4 pad = texture(shore_lotus,(vec2(variant*16.,0.)+mod(p,16.)+.5)/vec2(64.,16.));
+        color = mix(color,pad.rgb,pad.a);
     }
     if (weights.b + (grain-.5)*.22 > .48) {
         color = grain > .64 ? vec3(.72,.63,.44) : vec3(.65,.56,.39);

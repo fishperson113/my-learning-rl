@@ -1,0 +1,3902 @@
+[
+  {
+    "seed": 2410,
+    "scene": "valley",
+    "explore": false,
+    "ticks": 120,
+    "first_meal": 1,
+    "exploring_turns": 0,
+    "survivors": 71,
+    "wolves": 9
+  },
+  {
+    "seed": 2410,
+    "scene": "valley",
+    "explore": true,
+    "ticks": 120,
+    "first_meal": 1,
+    "exploring_turns": 0,
+    "survivors": 71,
+    "wolves": 9
+  },
+  {
+    "seed": 2411,
+    "scene": "valley",
+    "explore": false,
+    "ticks": 120,
+    "first_meal": 1,
+    "exploring_turns": 0,
+    "survivors": 69,
+    "wolves": 9
+  },
+  {
+    "seed": 2411,
+    "scene": "valley",
+    "explore": true,
+    "ticks": 120,
+    "first_meal": 1,
+    "exploring_turns": 1,
+    "survivors": 70,
+    "wolves": 9
+  },
+  {
+    "seed": 2412,
+    "scene": "valley",
+    "explore": false,
+    "ticks": 120,
+    "first_meal": 1,
+    "exploring_turns": 0,
+    "survivors": 66,
+    "wolves": 9
+  },
+  {
+    "seed": 2412,
+    "scene": "valley",
+    "explore": true,
+    "ticks": 120,
+    "first_meal": 1,
+    "exploring_turns": 0,
+    "survivors": 66,
+    "wolves": 9
+  },
+  {
+    "seed": 2410,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2410,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2411,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2411,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2412,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2412,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2413,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2413,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2414,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2414,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2415,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2415,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2416,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2416,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2417,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2417,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2418,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2418,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2419,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2419,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2420,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2420,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2421,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2421,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2422,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2422,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2423,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2423,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2424,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2424,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2425,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2425,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2426,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2426,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2427,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2427,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2428,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2428,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2429,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2429,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2430,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2430,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2431,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2431,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2432,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2432,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2433,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2433,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2434,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2434,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2435,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2435,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2436,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2436,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2437,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2437,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 9,
+    "exploring_turns": 2,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2438,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2438,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2439,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2439,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2440,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2440,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2441,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2441,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2442,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2442,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2443,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2443,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2444,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2444,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2445,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2445,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2446,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2446,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2447,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2447,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2448,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2448,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2449,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2449,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2450,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2450,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2451,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2451,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2452,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2452,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2453,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2453,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2454,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2454,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2455,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2455,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2456,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2456,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2457,
+    "scene": "distant",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2457,
+    "scene": "distant",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2410,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2410,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2411,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2411,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2412,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2412,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2413,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2413,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2414,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2414,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2415,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2415,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2416,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2416,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2417,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2417,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2418,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2418,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2419,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2419,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2420,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2420,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2421,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2421,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2422,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2422,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2423,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2423,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2424,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2424,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2425,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2425,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2426,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2426,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2427,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2427,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2428,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2428,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2429,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2429,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2430,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2430,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2431,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2431,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2432,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2432,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2433,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2433,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2434,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2434,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2435,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2435,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2436,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2436,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2437,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2437,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2438,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2438,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2439,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2439,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2440,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2440,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2441,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2441,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2442,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2442,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2443,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2443,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2444,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2444,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2445,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2445,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2446,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2446,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2447,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2447,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2448,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2448,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2449,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2449,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2450,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2450,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2451,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2451,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2452,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2452,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2453,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2453,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2454,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2454,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 7,
+    "exploring_turns": 1,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2455,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2455,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2456,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2456,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2457,
+    "scene": "edge",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2457,
+    "scene": "edge",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2410,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2410,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2411,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2411,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2412,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2412,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2413,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2413,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2414,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2414,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2415,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2415,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2416,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2416,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2417,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2417,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2418,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2418,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2419,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2419,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2420,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2420,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2421,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2421,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2422,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2422,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2423,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2423,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2424,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2424,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2425,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2425,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2426,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2426,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2427,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2427,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2428,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2428,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2429,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2429,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2430,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2430,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2431,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2431,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2432,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2432,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2433,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2433,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2434,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2434,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2435,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2435,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2436,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2436,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2437,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2437,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2438,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2438,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2439,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2439,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2440,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2440,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2441,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2441,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2442,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2442,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2443,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2443,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2444,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2444,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2445,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2445,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2446,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2446,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2447,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2447,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2448,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2448,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2449,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2449,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2450,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2450,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2451,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2451,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2452,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2452,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2453,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2453,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2454,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2454,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2455,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2455,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2456,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2456,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2457,
+    "scene": "near",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2457,
+    "scene": "near",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": 3,
+    "exploring_turns": 0,
+    "survivors": 1,
+    "wolves": 0
+  },
+  {
+    "seed": 2410,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2410,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2411,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2411,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2412,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2412,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2413,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2413,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2414,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2414,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2415,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2415,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2416,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2416,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2417,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2417,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2418,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2418,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2419,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2419,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2420,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2420,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2421,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2421,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2422,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2422,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2423,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2423,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2424,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2424,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2425,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2425,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2426,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2426,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2427,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2427,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2428,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2428,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2429,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2429,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2430,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2430,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2431,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2431,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2432,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2432,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2433,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2433,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2434,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2434,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2435,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2435,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2436,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2436,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2437,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2437,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2438,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2438,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2439,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2439,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2440,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2440,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2441,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2441,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2442,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2442,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2443,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2443,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2444,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2444,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2445,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2445,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2446,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2446,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2447,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2447,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2448,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2448,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2449,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2449,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2450,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2450,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2451,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2451,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2452,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2452,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2453,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2453,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2454,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2454,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2455,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2455,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2456,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2456,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2457,
+    "scene": "empty",
+    "explore": false,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 0,
+    "survivors": 0,
+    "wolves": 0
+  },
+  {
+    "seed": 2457,
+    "scene": "empty",
+    "explore": true,
+    "ticks": 40,
+    "first_meal": null,
+    "exploring_turns": 7,
+    "survivors": 0,
+    "wolves": 0
+  }
+]

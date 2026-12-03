@@ -866,7 +866,7 @@ class GridCore:
             header["env_spec"]["actions"].append("guide_entity")
         for group in self._animals:
             animal_rules = asdict(group.rules)
-            for option in ("herding", "contact_strike", "goap_enabled", "food_limited"):
+            for option in ("explore_when_alone", "herding", "contact_strike", "goap_enabled", "food_limited"):
                 if not animal_rules.get(option):
                     animal_rules.pop(option, None)
             header[f"{group.kind}_rules"] = animal_rules

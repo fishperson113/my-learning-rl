@@ -8,6 +8,7 @@ const ASSET_ROOT = "res://assets/art/"
 
 const HEAVEN_WINDUP := 0.84
 
+var aura_sheet: Texture2D
 var weather_sheet: Texture2D
 var assets: Dictionary
 var textures: Dictionary
@@ -26,6 +27,8 @@ var size_on_map := 32.0
 func configure(data: Dictionary) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	assets = data
+	var aura_path := ASSET_ROOT+"realm_aura.png"
+	aura_sheet = load(aura_path) if ResourceLoader.exists(aura_path) else ImageTexture.create_from_image(Image.load_from_file(aura_path))
 	var path_weather := ASSET_ROOT+"trial_weather.png"
 	weather_sheet = load(path_weather) if ResourceLoader.exists(path_weather) else ImageTexture.create_from_image(Image.load_from_file(path_weather))
 	for bank in ["powers", "ecologyVfx", "civicVfx"]:
@@ -53,6 +56,11 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float) ->
 		var key: String = event.type
 		if key == "breakthrough_trial" and event.has("waves_faced"):
 			continue # The final bolt already has its own strike visual.
+		if key == "attack":
+			for strike in event.get("qi_strikes",[]):
+				var rank := ["qi_refining","foundation","golden_core"].find(strike.realm)
+				active.append({"aura_row":3+rank if rank >= 0 else 6,"start":tick_time,
+					"point":Vector2(strike.x,strike.y),"amount":strike.amount,"fps":18,"frames":range(8)})
 		if key == "leaf_bite":
 			leaf_bites.append(event)
 			continue
@@ -149,6 +157,13 @@ func _draw() -> void:
 			continue
 		var index := int(maxf(0.0, time - float(item.start)) * float(item.fps))
 		if index >= item.frames.size():
+			continue
+		if item.has("aura_row"):
+			var extent := size_on_map*(1.05+minf(.95,sqrt(float(item.amount))*.20))
+			var center: Vector2 = to_pixel.call(item.point)
+			var pulse := Rect2((center-Vector2(0,size_on_map*.32)-Vector2.ONE*extent*.5).round(),Vector2.ONE*extent)
+			if map_view.encloses(pulse) and not hud_cover.intersects(pulse):
+				draw_texture_rect_region(aura_sheet,pulse,Rect2(index*48,int(item.aura_row)*48,48,48))
 			continue
 		var columns := int(assets[item.bank].columns)
 		var frame := int(item.frames[index])

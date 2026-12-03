@@ -7,7 +7,7 @@ import numpy as np
 
 from .animal_tactics import HUNT
 from .goap import plan
-from .combat import attack_damage, in_melee_range, resolve_combat
+from .combat import attack_damage, in_melee_range, record_qi_strike, resolve_combat
 from .herbivores import HerbivoreRules, Herbivores
 from .utility import Choice, nearby_paths
 
@@ -264,6 +264,8 @@ class Predators(Herbivores):
         prey.energy += result.second_release - result.second_spent
         events = [{"type": "attack", "attacker_id": key, "target_id": target_id,
                    "damage": hp_before - prey.combat.hp}]
+        record_qi_strike(events[0], key, animal, result.first_spent)
+        record_qi_strike(events[0], target_id, prey, result.second_spent)
         if not prey.combat.alive:
             if animal.combat.alive:
                 events.append({"type": "kill", "killer_id": key, "target_id": target_id,

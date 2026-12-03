@@ -1,4 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
+## Thăm dò khi lạc đàn và aura cảnh giới
+
+- Giữ thăm dò cục bộ cho hươu lạc đàn ở thung lũng v2. Trong 48 cặp seed cho mỗi khoảng cách, số lượt ăn được ở 6 ô tăng từ 0 lên 10, ở 7 ô từ 0 lên 1. Cả hai bản ăn được ở cả 48 lượt khi cây cách 2 ô. Trên đất trống cả hai đều chết đói. Ba thung lũng × 120 tick cho tổng 206 và 207 hươu, 27 sói mỗi bản. [Số liệu từng seed](docs/isolated-herbivore-pairs.json).
+- Tu sĩ và yêu tộc cùng dùng aura Luyện Khí, Trúc Cơ và Kim Đan. Đòn đánh và phản đòn chi linh khí ghi lượng chi và vị trí vào replay để Summer vẽ xung quanh người xuất chiêu. [Xem ba cảnh giới](docs/art/realm-auras.gif).
+- Đối chiếu concept gốc và thêm bốn cụm sen nổi ven bờ. Lớp nền lấy mẫu theo vùng nước nông và để thoáng giữa các cụm. Workbook đã bổ sung luật và tiêu chí art.
 
 ## Yêu vương giữ đất và khung hình pixel
 

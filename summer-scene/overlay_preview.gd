@@ -46,6 +46,7 @@ var landscape: Array = []
 var batch: MultiMeshInstance2D
 var terrain_details: Node2D
 var faction_marks: Texture2D
+var body_aura: Texture2D
 var realm_sheet: Texture2D
 var trial_weather: Texture2D
 var world_seed := -1
@@ -141,6 +142,7 @@ func _ready() -> void:
 		add_child(batch)
 		if FileAccess.file_exists(ROOT+"art/faction_marks.png"):
 			faction_marks = _texture("art/faction_marks.png")
+		body_aura = _texture("art/realm_aura.png")
 		realm_sheet = _texture("art/realm_signs.png")
 		trial_weather = _texture("art/trial_weather.png")
 		_layout_map()
@@ -331,6 +333,7 @@ func _build_ground() -> void:
 	ground_material = ShaderMaterial.new()
 	ground_material.shader = preload("res://assets/shaders/meadow_terrain.gdshader")
 	ground_material.set_shader_parameter("ground_flora", _texture("art/ground_flora.png"))
+	ground_material.set_shader_parameter("shore_lotus", _texture("art/shore_lotus.png"))
 	ground_material.set_shader_parameter("meadow", _texture("art/meadow_ground.png"))
 	ground_material.set_shader_parameter("dual_edges", _texture("art/ground_dual_edges.png"))
 	ground_material.set_shader_parameter("depleted", _texture("art/depleted_ground.png"))
@@ -684,6 +687,11 @@ func _draw_marks_and_doors(clip_box: Rect2) -> void:
 			continue
 		var anchor: Vector2 = map_origin + (sign_data[0]+sign_data[1]*playback_phase)*cell_size
 		var rank := int(sign_data[2])
+		var aura_size := cell_size*(1.04+.12*rank)
+		var body_box := Rect2((anchor-Vector2(0,cell_size*.32)-Vector2.ONE*aura_size*.5).round(),Vector2.ONE*aura_size)
+		if body_aura and clip_box.encloses(body_box):
+			var phase := posmod(floori(playback_seconds*6.)+int(sign_data[11]),8)
+			draw_texture_rect_region(body_aura,body_box,Rect2(phase*48,rank*48,48,48))
 		var side := clampf(cell_size*.44, 6., 26.)
 		var icon := Rect2(anchor+Vector2(cell_size*.22,-cell_size*.91),Vector2.ONE*side)
 		if clip_box.encloses(icon):
