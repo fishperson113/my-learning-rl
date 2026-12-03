@@ -250,6 +250,17 @@ def build(output, art):
                 for stage in ("rise","glide","land","land_seated"):
                     clips[f"{name}_{mode}_{stage}_{direction}"] = [len(tiles),8,8]
                     tiles.extend(flight_pose(body,seated,direction,mode=="sword",stage,i,trim) for i in range(8))
+    with Image.open(output / "food_meat.png") as meat:
+        for source in ("herbivore", "predator"):
+            for stage in ("fresh", "decaying"):
+                tiles.extend([None] * (-len(tiles) % 4))
+                pose = remains_pose(source, stage == "decaying", output, art)
+                pose.alpha_composite(meat, (36, 45))
+                pack(f"remains_{source}_{stage}_food", pose, 1, [0], 0)
+    with Image.open(output / "yao-beasts.png") as beasts:
+        for i,name in enumerate(("yao_stag","yao_stag_seated","yao_lynx","yao_lynx_seated")):
+            tiles.extend([None] * (-len(tiles) % 4))
+            pack(name, beasts, 4, [i], 0)
     atlas = Image.new("RGBA", (COLUMNS * SIZE, ((len(tiles) + COLUMNS - 1) // COLUMNS) * SIZE))
     for index, tile in enumerate(tiles):
         if tile:

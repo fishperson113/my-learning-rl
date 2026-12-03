@@ -108,6 +108,8 @@ class CultivatorConfig:
     trial_percent: int = 30
     demonic_trial_percent: int = 60
 
+    initial_yao: tuple[tuple[int, int, int], ...] = ()
+
     def __post_init__(self):
         CultivationRules(self.thresholds, self.resistance)
         if not (type(self.trial_percent) is int and type(self.demonic_trial_percent) is int
@@ -122,6 +124,7 @@ class CultivatorConfig:
             if name != "resistance" and any(a >= b for a, b in zip(values, values[1:])):
                 raise ValueError(f"{name} must increase with realm")
             object.__setattr__(self, name, values)
+        object.__setattr__(self, "initial_yao", tuple(tuple(entry) for entry in self.initial_yao))
         object.__setattr__(self, "initial_mortals", tuple(tuple(entry) for entry in self.initial_mortals))
         for name, minimum, maximum in (
             ("awaken_per_million", 0, 1_000_000), ("strike", 1, 2**63 - 1),
@@ -213,6 +216,8 @@ class Cultivators:
         self.village_food = {}
         self.granary_claims = {}
         self.sects = {}
+        self.yao = set()
+        self.domains = {}
         self.civ = SettlementLife() if config.civilization_enabled else None
         height, width = qi.shape
         for x, y, energy in config.initial_mortals:
@@ -230,6 +235,44 @@ class Cultivators:
                 if count >= config.village_minimum:
                     self.villages[pos] = allocate_id()
                     self.village_food[pos] = 0
+
+        for x, y, energy in config.initial_yao:
+            if not (all(type(v) is int for v in (x, y, energy)) and 0 <= x < width and
+                    0 <= y < height and terrain[y,x] != 1 and 0 < energy <= int(qi[y,x])):
+                raise ValueError("Invalid initial yao")
+            qi[y,x] -= energy
+            key = allocate_id()
+            person = self._mortal(x, y, energy)
+            self._promote(person, Realm.QI_REFINING)
+            self.people[key] = person
+            self.yao.add(key)
+
+    def update_domains(self, terrain):
+        events = []
+        for key in sorted(self.yao):
+            beast = self.people[key]
+            if key in self.domains:
+                x, y, site = self.domains[key]
+                if (abs(beast.x-x) + abs(beast.y-y) <= 5 and
+                        self._domain_site(terrain[y,x]) == site and
+                        (y,x) not in self.villages and (y,x) not in self.sects):
+                    continue
+                del self.domains[key]
+                events.append(dict(type="yao_domain_lost", id=key, x=x, y=y))
+                continue
+            x, y = beast.x, beast.y
+            site = self._domain_site(terrain[y,x])
+            if (site and (y,x) not in self.villages and (y,x) not in self.sects
+                    and all(abs(x-a)+abs(y-b) > 5 for a,b,_ in self.domains.values())):
+                self.domains[key] = (x,y,site)
+                events.append(dict(type="yao_domain_found", id=key, x=x, y=y, site=site))
+        return events
+
+    @staticmethod
+    def _domain_site(tile):
+        if tile in (2, 3):
+            return "mountain_cave"
+        return "plains_hold" if tile == 0 else None
 
     def _mortal(self, x, y, energy):
         hp, attack, defense = 10, 2, 1
@@ -293,6 +336,10 @@ class Cultivators:
         if cloud and cloud["remaining"]:
             events.append(self._burst(qi, person, cloud["remaining"]))
         self.storms.discard(key)
+        self.yao.discard(key)
+        if key in self.domains:
+            x,y,_ = self.domains.pop(key)
+            events.append(dict(type="yao_domain_lost", id=key, x=x, y=y))
         self.people.remove(key)
         return events
 
@@ -307,6 +354,8 @@ class Cultivators:
         mortals = defaultdict(list)
         cultivators = defaultdict(list)
         for key, person in self.people.items():
+            if key in self.yao:
+                continue
             (mortals if person.realm is None else cultivators)[person.y, person.x].append((key, person))
         events = []
         for pos, key in list(self.villages.items()):
@@ -698,7 +747,8 @@ class Cultivators:
             practice = max(0, min(rank, available // upkeep - 1, required - progress))
             immediate = (0.45 + upkeep_urgency) * collect / config.uptake[realm]
             site = 0.2 * min(1.0, available / reserve) if shortfall > upkeep or practicing else 0.0
-            score = immediate + site + (0.70 + 0.15 * traits.ambition) * practice / 3
+            home_bonus = .25 if key in self.domains and self.domains[key][:2] == (spot[1],spot[0]) else 0.
+            score = home_bonus + immediate + site + (0.70 + 0.15 * traits.ambition) * practice / 3
             if distance:
                 if config.cultivator_mana_only or person.energy > upkeep * distance:
                     choices.append(Choice("seek_qi", score - 0.14 * distance
@@ -712,7 +762,13 @@ class Cultivators:
                 choices.extend(self._combat_choices(person, other_id, other, "fight", traits.ambition,
                                                     traits.boldness, risks[pos]))
         civic_paths = paths
-        if self.civ:
+        if key in self.domains:
+            x,y,_ = self.domains[key]
+            home = (y,x)
+            if home in paths and paths[home][0] >= 2:
+                choices.append(Choice("seek_qi", .55 + .12*paths[home][0],
+                                      step=paths[home][1]))
+        if self.civ and key not in self.yao:
             if realm >= Realm.FOUNDATION and self.config.sects_enabled:
                 civic_paths = nearby_paths(terrain, pos, max_distance=10)
             choices.extend(self.civ.objectives(self, key, person, paths, acted, civic_paths))
@@ -1135,6 +1191,11 @@ class Cultivators:
                     record["plan_goal"], record["plan_step"], record["plan_target"] = self.civ.plans[key]
                 if person.realm is None:
                     record["cargo"] = self.civ.cargo.get(key, 0)
+            if key in self.yao:
+                record["tribe"] = "yao"
+                if key in self.domains:
+                    x,y,site = self.domains[key]
+                    record["domain"] = dict(x=x,y=y,site=site)
             records.append(record)
         for (y, x), key in self.villages.items():
             record = {"id": key, "kind": "village", "x": x, "y": y, "energy": 0, "state": "idle"}

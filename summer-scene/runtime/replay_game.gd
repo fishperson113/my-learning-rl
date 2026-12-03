@@ -34,7 +34,9 @@ var speed_index := 2
 
 
 func _ready() -> void:
-	get_window().content_scale_size = Vector2i(960, 640)
+	get_window().content_scale_size = Vector2i(640, 360)
+	get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
+	get_viewport().canvas_transform = Transform2D.IDENTITY.scaled(Vector2.ONE * (2. / 3.))
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--replay="):
 			replay_path = argument.trim_prefix("--replay=")

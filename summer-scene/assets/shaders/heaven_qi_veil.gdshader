@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 uniform float cast_seconds;
+uniform sampler2D flow_sheet : filter_nearest, repeat_disable;
 varying vec4 stream_data;
 void vertex() {
     stream_data = COLOR;
@@ -31,5 +32,8 @@ void fragment() {
     float density=body*smoothstep(.16,.74,layers+.12*strands);
     float crest=smoothstep(.48,.8,layers+.16*strands);
     vec3 color=mix(vec3(.47,.71,.60),vec3(.90,.94,.78),crest);
-    COLOR=vec4(color,density*stream_data.a);
+    float frame = mod(floor(t * 12.0 + seed), 12.0);
+    vec2 pixel = clamp(floor(vec2(fract(UV.x * 2.0), UV.y) * 64.0), vec2(0.), vec2(63.)) + .5;
+    float ribbon = texture(flow_sheet, (vec2(frame, 2.) * 64.0 + pixel) / vec2(768.,256.)).a;
+    COLOR=vec4(color,max(density,body*ribbon*.70)*stream_data.a);
 }

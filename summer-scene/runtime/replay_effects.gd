@@ -202,7 +202,10 @@ func _draw_trial_bolt(item: Dictionary, point: Vector2) -> void:
 		var tint := Color(.70,.93,1.,1.-pulse) if item.blocked else Color(1.,.60,.35,1.-pulse)
 		draw_arc(contact,radius,0.,TAU,24,tint,2.)
 		for j in 4+wave:
-			var direction := Vector2.from_angle(TAU*j/(4+wave)+id)
+			# Two bunches and one isolated ray, fixed over the entire pulse.
+			var n := 4 + wave
+			var angle := 4.6 if j == n-1 else (2.45 if j%2 else 0.) + floori(j/2.)*.19
+			var direction := Vector2.from_angle(angle + fmod(id*2.39996 + wave*.83, TAU))
 			draw_line(contact+direction*radius,contact+direction*(radius+cell*.13*(1.-pulse)),tint,2.)
 
 

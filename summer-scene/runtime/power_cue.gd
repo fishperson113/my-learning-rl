@@ -27,6 +27,7 @@ var carried_kind := ""
 var carried_tile := -1
 var delivering_food := false
 var hand_sheet: Texture2D
+var food_meat: Texture2D
 var casts: Dictionary
 var key := ""
 var detail := ""
@@ -43,7 +44,9 @@ func _ready() -> void:
 	cast_sheet = board._texture("art/" + str(casts.file))
 	pinch_sheet = board._texture("art/" + str(casts.pinchFile))
 	hand_sheet = board._texture("art/" + str(casts.handFile))
+	food_meat = board._texture("art/food_meat.png")
 	mist_material.shader = preload("res://assets/shaders/heaven_qi_veil.gdshader")
+	mist_material.set_shader_parameter("flow_sheet", board._texture("art/steward-motion-12f.png"))
 	mist.material = mist_material
 	var pixel := Image.create(1,1,false,Image.FORMAT_RGBA8)
 	pixel.fill(Color.WHITE)
@@ -370,12 +373,10 @@ func _draw_lift(t: float, cell: float, bright: Color) -> void:
 	var pinch := smoothstep(.08,.28,t)*(1.-release)
 	if delivering_food:
 		var unit := clampf(cell*.095,1.4,3.5)
-		var sack := foot - Vector2(0,rebound*unit*1.6)
-		var fabric := Vector2(unit/height_scale,unit*height_scale)
+		var landing_point := foot - Vector2(0,rebound*unit*1.6)
+		var meat_size := food_meat.get_size() * unit * .56 * Vector2(1./height_scale,height_scale)
 		var alpha := 1.-smoothstep(2.1,2.45,t)
-		paint.draw_rect(Rect2(sack-Vector2(3,4)*fabric,Vector2(6,4)*fabric),Color(Color("#bd8749"),alpha))
-		paint.draw_rect(Rect2(sack-Vector2(2,5)*fabric,Vector2(4,1)*fabric),Color(Color("#efce80"),alpha))
-		paint.draw_rect(Rect2(sack-Vector2(1,6)*fabric,Vector2(2,1)*fabric),Color(Color("#8a5e37"),alpha))
+		paint.draw_texture_rect(food_meat, Rect2(landing_point-meat_size*Vector2(.5,.85),meat_size),false,Color(1,1,1,alpha))
 		var i := int(spot.y)*board.grid.x+int(spot.x)
 		if impact+rebound > .01 and int(board.current_frame.terrain[i]) == 0:
 			for sign_x in [-1.,1.]:

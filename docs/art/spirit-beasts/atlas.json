@@ -1,0 +1,47 @@
+{
+  "status": "design-preview",
+  "tile": [
+    64,
+    64
+  ],
+  "baseAnchor": [
+    32,
+    54
+  ],
+  "beasts-buildings.png": {
+    "columns": 4,
+    "rowMajor": [
+      "jade-horn",
+      "jade-horn-meditate",
+      "ember-lynx",
+      "ember-lynx-meditate",
+      "farmhouse",
+      "granary",
+      "dojo",
+      "library"
+    ]
+  },
+  "skills-8f.png": {
+    "columns": 8,
+    "rows": [
+      "strike",
+      "palm",
+      "pounce",
+      "qi-bolt",
+      "flying-blade",
+      "earth-wave"
+    ],
+    "frameMs": [
+      170,
+      130,
+      110,
+      80,
+      70,
+      115,
+      120,
+      260
+    ],
+    "previewDirection": "right",
+    "timing": "windup, travel, impact, decay"
+  }
+}

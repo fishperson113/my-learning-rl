@@ -26,7 +26,7 @@ def main():
     if args.replay_out and (args.port or args.ticks < 1):
         parser.error("--replay-out requires a positive tick count and offline mode")
     seed = args.seed if args.seed is not None else secrets.randbits(31)
-    scenario, soils = make_scenario(seed)
+    scenario, soils = make_scenario(seed, clustered=True)
     if args.steward:
         from god_model.env.heaven import HeavenEnv
         from god_model.env.steward import Steward

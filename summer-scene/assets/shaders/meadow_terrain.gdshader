@@ -73,13 +73,14 @@ void fragment() {
     vec3 yard = grain > .60 ? vec3(.72,.64,.44) : vec3(.66,.59,.40);
     grass = mix(grass, yard, smoothstep(.12,.8,soil.g+(drift-.5)*.30));
     // Patch density varies over several cells, with open space around settlements.
-    vec2 plot = floor(p/20.);
-    float colony = noise(plot*.22);
+    vec2 plot = floor(p/16.);
+    float colony = noise(plot*vec2(.23,.34) + noise(plot*.09)*1.6);
     float pick_flora = hash(plot+51.);
-    float cover = (.18+.75*smoothstep(.30,.70,colony)+.19*soil.r)*(1.-smoothstep(.03,.52,soil.g));
+    float cover = (.035+.96*smoothstep(.47,.63,colony+.11*soil.r))*(1.-smoothstep(.03,.52,soil.g));
+    grass = mix(grass, vec3(.52,.57,.31)*(.91+.12*drift), (1.-smoothstep(.34,.57,colony))*.44*(1.-max(soil.r,soil.g)));
     if (water < .20 && rock < .25 && pick_flora < cover) {
-        vec2 jitter = floor(vec2(hash(plot+8.),hash(plot+31.))*5.);
-        vec2 pixel = mod(p,20.) - jitter;
+        vec2 jitter = floor(vec2(hash(plot+8.),hash(plot+31.))*3.);
+        vec2 pixel = mod(p,16.) - jitter;
         pixel.x += floor(gust*clamp((12.-pixel.y)/9.,0.,1.)+.25);
         if (all(greaterThanEqual(pixel,vec2(0.))) && all(lessThan(pixel,vec2(16.)))) {
             float choice = hash(plot+63.);
@@ -97,6 +98,19 @@ void fragment() {
         if (rock < .53 && grain < .65) color = grass * .91;
         float vein = edge_coverage(vein_corners,.5,local);
         color = mix(color,vec3(.32,.50,.47),vein*.65);
+    }
+    // Loose stones form scree pockets along exposed slopes, with occasional outliers.
+    if (rock > .30 && water < .22) {
+        vec2 block = floor(p/12.);
+        float pocket = noise(block * vec2(.24,.38) + 8.);
+        float stone_pick = hash(block+71.);
+        if (stone_pick < .045 + .90*smoothstep(.48,.67,pocket)) {
+            vec2 q = mod(p,12.) - vec2(5.+floor(hash(block+3.)*3.),6.);
+            float size = 1.55 + stone_pick*2.8;
+            float shape = abs(q.x+.37*q.y)*.80 + abs(q.y)*1.29;
+            if (shape < size+.85) color = vec3(.30,.35,.31);
+            if (shape < size) color = q.y < 0. ? vec3(.66,.67,.54) : vec3(.47,.50,.43);
+        }
     }
     if (water > .36) {
         color = grain > .56 ? vec3(.64,.61,.42) : vec3(.53,.55,.36);

@@ -28,7 +28,7 @@ class HeavenEnv(gym.Env):
 
     def __init__(self, scenario, *, region_size=None, max_steps=100, collapse_steps=5, weights=None):
         if region_size is None:
-            region_size = 12 if scenario.get("generator") in ("idle-valley-v1", "stewardship-valley-v1") else 3
+            region_size = 12 if scenario.get("generator") in ("idle-valley-v1", "idle-valley-v2", "stewardship-valley-v1") else 3
         if any(type(value) is not int or value <= 0 for value in (region_size, max_steps, collapse_steps)):
             raise ValueError("Region size and episode limits must be positive integers")
         self.scenario = deepcopy(scenario)

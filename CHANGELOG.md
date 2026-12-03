@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Yêu vương giữ đất và khung hình pixel
+
+- Thung lũng v2 khởi đầu với hai yêu thú Luyện Khí. Chúng lấy khí từ ô xuất hiện, dùng cơ chế tụ linh, đột phá và độ kiếp chung với tu sĩ. Động núi và trại đồng bằng có chủ, vị trí, điều kiện mất đất và sự kiện trong replay. Summer dùng hai dáng thú đã duyệt, dấu cảnh giới chung và hình căn cứ riêng.
+- Khung chơi và quay render ở 640×360, hiển thị nguyên lần ở 720p, 1080p và 1440p. Camera căn gốc bản đồ theo pixel của khung render. Cảnh thường dùng 24 px/ô, cận cảnh dùng 32 px/ô. Cơ sở chọn độ phân giải là [Game Dev Secrets: Resolution!](https://www.youtube.com/shorts/y_TwL5IfPxA).
+- [A/B cùng seed 1504 trong Summer](docs/art/spirit-beasts/yao-domains-ab.mp4). Chạy cùng layout v2, không can thiệp Thiên Đạo, ba seed × hai cấu hình × 100 tick. Ở bản B, mỗi seed lập một động và một trại. Số lãnh địa còn giữ cuối kỳ lần lượt là 2 (1504), 0 (9023), 1 (829103). Cả sáu lượt bảo toàn linh khí. Đây là kiểm tra tích hợp ngắn hạn.
+
 ## Camera hệ sinh thái và tỉ lệ cảnh
 
 - Camera chấm điểm những gì đang xảy ra trong thung lũng, gồm săn mồi, giao đấu tu sĩ, đột phá và kết quả độ kiếp. Replay có thể lấy khung trước hai tick. Khi hai quyền năng tác động xa nhau, camera có thể lùi để thấy cả hai bàn tay.
@@ -267,3 +273,14 @@ Số liệu theo seed, thống kê hành vi và mã kiểm tra toàn vẹn file 
 1. Chạy lại **đánh giá checkpoint hiện tại** trên thêm seed chưa dùng để train. Cho PPO, Idle và Heuristic chạy cùng seed và kịch bản. Ghi return, số tick còn thú săn mồi, số cá thể sinh mới, số lần đảo preset ở quyết định kế tiếp và linh khí tiêu hao.
 2. Nếu PPO vẫn đảo preset nhiều và quần thể thú săn mồi vẫn suy giảm, đối chiếu thời điểm đổi preset với các lần sinh mới và từng thành phần reward. Dùng kết quả để xác định cần thử chỉnh reward hay chi phí hành động trước khi train lại.
 3. Khi đã có kết quả tham chiếu trên các chỉ số này, chạy ablation có và không có JEPA với cùng tập seed và ngân sách huấn luyện.
+
+## Nhịp ra đòn và bố cục tia sét
+
+- Thú săn mồi nén, duỗi và hồi thế khi replay có sự kiện tấn công. Core ghi thêm HP con mồi thực mất để renderer chỉ cho con mồi còn hiện diện rụt thân khi đã bị thương. Replay cũ vẫn vẽ được cú đánh.
+- Dòng san khí ghép dải từ atlas 12 frame vào lớp mây có sẵn, đi theo tuyến vận chuyển và cường độ hiển thị của tuyến.
+- Mỗi đợt sét gom tia va chạm thành hai cụm và một tia lẻ. Hướng ổn định theo ID tu sĩ và đợt sét. Ảnh đối chiếu dùng cùng cảnh và cùng đợt giả lập trong Summer. [Ảnh A/B](docs/art/spirit-beasts/strike-scatter-ab.png)
+
+## Bố cục thế giới theo cụm
+
+- Bản chơi gieo thế giới idle-valley-v2. Các khoảnh rừng có lõi dày, rìa thưa, cây lẻ. Đàn ăn cỏ xuất phát quanh cây thức ăn, khu dân cư có hai điểm lập làng gần nhau và một điểm ngoài rìa. Dãy núi có nhánh nhỏ tách khỏi sườn. Preset v1 còn dùng được cho replay và đối chiếu RL.
+- Renderer gom ngọn cỏ và đá vụn theo địa hình, thêm tầng tán phụ cho một số cây thật. Tán dùng cùng trạng thái lá với gốc. [A/B lớp cảnh](docs/art/scene-scatter-ab.mp4) · [A/B hai thế giới cùng seed](docs/art/valley-layout-ab.mp4).

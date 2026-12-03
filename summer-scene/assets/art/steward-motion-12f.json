@@ -1,0 +1,20 @@
+{
+  "cell": [
+    64,
+    64
+  ],
+  "columns": 12,
+  "pivot": [
+    32,
+    54
+  ],
+  "rows": [
+    "ember-lynx-pounce",
+    "jade-horn-hit-facing-left",
+    "qi-flow-full",
+    "qi-flow-remaining-45pct"
+  ],
+  "actorPlayback": "once; frame 8 lands; target reaction starts at contact",
+  "qiPlayback": "loop 12 frames; join edges horizontally at equal phase; pivot center",
+  "previewRemainingCoverageRatio": 0.45
+}

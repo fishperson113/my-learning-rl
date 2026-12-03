@@ -250,6 +250,7 @@ class Predators(Herbivores):
 
     def _fight_herbivore(self, qi, key, animal, herbivores, target_id, prey, *, boost=True):
         rules = self.rules
+        hp_before = prey.combat.hp
         result = resolve_combat(
             animal.combat, prey.combat, first_qi=animal.energy, second_qi=prey.energy,
             mana_cost=rules.mana_cost, mana_bonus=rules.mana_bonus,
@@ -261,7 +262,8 @@ class Predators(Herbivores):
         qi[prey.y, prey.x] += result.second_spent
         animal.energy += result.first_release - result.first_spent
         prey.energy += result.second_release - result.second_spent
-        events = [{"type": "attack", "attacker_id": key, "target_id": target_id}]
+        events = [{"type": "attack", "attacker_id": key, "target_id": target_id,
+                   "damage": hp_before - prey.combat.hp}]
         if not prey.combat.alive:
             if animal.combat.alive:
                 events.append({"type": "kill", "killer_id": key, "target_id": target_id,

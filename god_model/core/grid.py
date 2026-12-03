@@ -740,6 +740,8 @@ class GridCore:
             self._disperse_current(passing[cell], max(0, stock-int(self.qi[cell])), stock)
         if self._cultivators is not None:
             events.extend(self._cultivators.flood(self.qi, self.terrain))
+            if self._cultivators.yao:
+                events.extend(self._cultivators.update_domains(self.terrain))
             self._cultivators.sample_field = sample_field if passing else None
             events.extend(self._cultivators.tick(self.qi, self.terrain, self.event_rng, struck,
                                                  self._trees, self._herbivores, self._predators, utility=self.utility))
@@ -874,6 +876,8 @@ class GridCore:
             header["env_spec"]["actions"].append("move_entity")
         if self._cultivators is not None:
             header["cultivator_config"] = asdict(self._cultivators.config)
+            if not self._cultivators.config.initial_yao:
+                del header["cultivator_config"]["initial_yao"]
             if self._cultivators.config.gather_range == 1:
                 del header["cultivator_config"]["gather_range"]
             if not self._cultivators.config.goap_enabled:

@@ -2533,5 +2533,45 @@
     3120,
     8,
     8
+  ],
+  "remains_herbivore_fresh_food": [
+    3128,
+    1,
+    0
+  ],
+  "remains_herbivore_decaying_food": [
+    3132,
+    1,
+    0
+  ],
+  "remains_predator_fresh_food": [
+    3136,
+    1,
+    0
+  ],
+  "remains_predator_decaying_food": [
+    3140,
+    1,
+    0
+  ],
+  "yao_stag": [
+    3144,
+    1,
+    0
+  ],
+  "yao_stag_seated": [
+    3148,
+    1,
+    0
+  ],
+  "yao_lynx": [
+    3152,
+    1,
+    0
+  ],
+  "yao_lynx_seated": [
+    3156,
+    1,
+    0
   ]
 }

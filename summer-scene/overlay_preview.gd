@@ -3,7 +3,7 @@ extends Node2D
 const ROOT = "res://assets/"
 const MAP_ORIGIN = Vector2(13, 40)
 const CELL = 15
-const VIEW := Rect2(18, 70, 924, 506)
+const VIEW := Rect2(18, 62, 924, 419)
 const SPRITE_SCALE = {"mortal": 1.80, "cultivator": 1.90, "herbivore": 1.78, "predator": 1.85,
 	"tree": 3.30, "village": 4.40, "sect": 5.30}
 const POPULATION = {"mortal": "Người phàm", "cultivator": "Tu sĩ", "herbivore": "Thú ăn cỏ",
@@ -117,6 +117,7 @@ func _ready() -> void:
 	for file in TERRAIN:
 		textures[file] = _texture("art/" + file + ".png")
 	if managed:
+		textures.yao_sites = _texture("art/yao-sites.png")
 		textures.ambient_motion = _texture("art/" + art.ambientMotion.file)
 		for ridge_name in art.get("ridgeVariants",["mountain_ridge.png"]):
 			ridge_textures.append(_texture("art/" + ridge_name))
@@ -185,7 +186,7 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 	if current_frame.is_empty() and managed and (not filming or directing):
 		for entity in snapshot.entities:
 			if entity.kind == "village" or entity.kind == "mortal":
-				zoom = maxf(1., 34. / fit_cell)
+				zoom = maxf(1., 36. / fit_cell)
 				var center := Vector2(entity.x + 0.5,entity.y + 0.5)
 				view_offset = (Vector2(grid)*0.5-center)*fit_cell*zoom
 				_layout_map()
@@ -278,6 +279,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if managed and event is InputEventMouse:
+		event = make_input_local(event)
 	if managed and event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			dragging = event.pressed and view_rect.has_point(event.position)
@@ -365,7 +368,7 @@ func _layout_map() -> void:
 	var map_size := Vector2(grid) * cell_size
 	var max_offset := ((map_size - view_rect.size) * 0.5).max(Vector2.ZERO)
 	view_offset = view_offset.clamp(-max_offset, max_offset)
-	map_origin = (view_rect.get_center() - map_size * 0.5 + view_offset).round()
+	map_origin = ((view_rect.get_center() - map_size * 0.5 + view_offset) * (2. / 3.)).round() * 1.5
 	var visible_ground := view_rect.intersection(Rect2(map_origin, map_size))
 	ground.position = visible_ground.position
 	ground.size = visible_ground.size
@@ -476,26 +479,26 @@ func _build_replay_hud() -> void:
 	director_button.tooltip_text = "C · Máy quay tự tìm sự kiện. H · Khung quay sạch. [ / ] · Sự kiện trước / sau."
 	_button("Lớp bản đồ", "overlay", Rect2(684, 18, 114, 34), _toggle_layers)
 	_button("Thống kê", "population", Rect2(806, 18, 136, 34), _toggle_debug)
-	var previous := _button("‹", "", Rect2(18, 594, 34, 32), _step.bind(-1))
+	var previous := _button("‹", "", Rect2(18, 494, 34, 32), _step.bind(-1))
 	previous.tooltip_text = "Lùi một bước"
-	play_button = _button("", "play", Rect2(57, 594, 38, 32), func(): playback_requested.emit())
+	play_button = _button("", "play", Rect2(57, 494, 38, 32), func(): playback_requested.emit())
 	play_button.tooltip_text = "Phát hoặc tạm dừng · Space"
-	var next := _button("›", "", Rect2(100, 594, 34, 32), _step.bind(1))
+	var next := _button("›", "", Rect2(100, 494, 34, 32), _step.bind(1))
 	next.tooltip_text = "Tiến một bước"
-	var slower := _button("−", "", Rect2(795, 594, 34, 32), func(): speed_requested.emit(-1))
+	var slower := _button("−", "", Rect2(795, 494, 34, 32), func(): speed_requested.emit(-1))
 	slower.tooltip_text = "Giảm tốc · ↓"
-	var faster := _button("+", "", Rect2(908, 594, 34, 32), func(): speed_requested.emit(1))
+	var faster := _button("+", "", Rect2(908, 494, 34, 32), func(): speed_requested.emit(1))
 	faster.tooltip_text = "Tăng tốc · ↑"
 	speed_label = Label.new()
 	speed_label.text = "1×"
-	speed_label.position = Vector2(833, 594)
+	speed_label.position = Vector2(833, 494)
 	speed_label.size = Vector2(71, 32)
 	speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	speed_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speed_label.add_theme_font_override("font", heading_font)
 	hud.add_child(speed_label)
 	timeline = HSlider.new()
-	timeline.position = Vector2(152, 601)
+	timeline.position = Vector2(152, 501)
 	timeline.size = Vector2(620, 22)
 	timeline.step = 1
 	timeline.add_theme_stylebox_override("slider", _style("track"))
@@ -627,6 +630,15 @@ func _draw_managed_terrain() -> void:
 	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
 	_draw_tiles(current_frame,bounds,values,entry,terrain_details)
 	_draw_ridges(bounds,not values.is_empty())
+	for site in batch.domains:
+		var point := cell_position(Vector2(site.x,site.y))
+		var side := cell_size*1.65
+		var box := Rect2(point-Vector2(.5,.78)*side,Vector2.ONE*side)
+		var visible_box := box.intersection(bounds)
+		if visible_box.has_area():
+			var tile := 0 if site.site == "mountain_cave" else 1
+			var uv := Rect2(Vector2(tile*48,0)+(visible_box.position-box.position)*48./side,visible_box.size*48./side)
+			terrain_details.draw_texture_rect_region(textures.yao_sites,visible_box,uv)
 
 
 func _draw_tiles(frame: Dictionary, clip_box: Rect2, values: Array, entry: Dictionary, canvas: Node2D) -> void:
@@ -770,6 +782,9 @@ func _update_probe(cell: Vector2i, cursor: Vector2) -> void:
 		probe_label.visible = false
 		return
 	var lines := PackedStringArray(["%s · %d,%d" % [names[int(current_frame.terrain[i])], cell.x, cell.y]])
+	for site in batch.domains:
+		if cell == Vector2i(site.x,site.y):
+			lines.append("Động yêu vương" if site.site == "mountain_cave" else "Trại yêu vương")
 	for layer in ["qi", "forage"]:
 		var values: Array = current_frame.layers.get(layer, [])
 		if i < values.size():
@@ -805,8 +820,8 @@ func _draw_replay_hud(frame: Dictionary, entry: Dictionary, available: bool, rea
 		draw_rect(Rect2(252, 62, width + 20, 28), Color("#16201edb"))
 		_caption(message, Vector2(262, 81), 14, true)
 	if not readout.is_empty():
-		draw_rect(Rect2(26, 540, 332, 28), Color("#16201edb"))
-		_caption(readout, Vector2(36, 559), 14)
+		draw_rect(Rect2(26, 444, 332, 28), Color("#16201edb"))
+		_caption(readout, Vector2(36, 463), 14)
 	if layers_open:
 		draw_rect(Rect2(696, 70, 246, 254), Color("#192521f2"))
 		draw_rect(Rect2(696, 70, 246, 254), Color("#78674c"), false)
@@ -929,7 +944,7 @@ func set_filming(enabled: bool) -> void:
 	filming = enabled
 	hud.visible = not filming
 	view_rect = Rect2(0, 0, 960, 540) if filming else VIEW
-	get_window().content_scale_size = Vector2i(960, 540) if filming else Vector2i(960, 640)
+
 	_layout_map()
 
 
@@ -998,7 +1013,7 @@ func direct_frame(frame: Dictionary, previous: Dictionary, lead := 0) -> void:
 	if best > 0:
 		last_subject[winner] = int(frame.tick)
 		shot_score = best
-		shot_scale = 48.0 if winner in ["attack","death","awaken","breakthrough","trial_bolt","breakthrough_trial"] else 34.0
+		shot_scale = 48.0 if winner in ["attack","death","awaken","breakthrough","trial_bolt","breakthrough_trial"] else 36.0
 		if filming:
 			print("SHOT ",int(frame.tick)-lead," ",shot_title)
 		next_cut = int(frame.tick) + 10
