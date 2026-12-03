@@ -4,6 +4,14 @@ from collections import Counter
 import numpy as np
 
 
+POLICIES = {
+    "full": None,
+    "reserve_pack": None,
+    "population": {"create_species", "modify_blueprint"},
+    "resources": {"support_village", "smooth_qi"},
+}
+
+
 def regional_action(env, mask, power, scores, species=None):
     best_score, best = 0.0, 0
     for i in np.flatnonzero(mask):
@@ -106,7 +114,9 @@ def choose(env, obs, pop, mask, decision, last, uses):
 
 
 class Steward:
-    def __init__(self):
+    def __init__(self, policy="full", *, last_pack_floor=None):
+        self.allowed_powers = POLICIES[policy]
+        self.last_pack_floor = 65 if policy == "reserve_pack" and last_pack_floor is None else last_pack_floor
         self.last = {}
         self.uses = Counter()
 
@@ -114,7 +124,19 @@ class Steward:
         return self.decide(env, obs, info)[0]
 
     def decide(self, env, obs, info):
-        action, reason = choose(env, obs, info["population"], info["action_mask"],
+        mask = info["action_mask"]
+        reserve_pack = (self.last_pack_floor is not None and self.uses["predator"] == 2
+                        and info["population"].get("herbivore", 0) < self.last_pack_floor)
+        if self.allowed_powers is not None or reserve_pack:
+            mask = mask.copy()
+            for i in np.flatnonzero(mask):
+                option = env.actions[i]
+                kind = option["type"]
+                if self.allowed_powers is not None and kind != "none" and kind not in self.allowed_powers:
+                    mask[i] = False
+                if reserve_pack and kind == "create_species" and option["kind"] == "predator":
+                    mask[i] = False
+        action, reason = choose(env, obs, info["population"], mask,
                                 env.decisions, self.last, self.uses)
         selected = env.actions[action]
         key = selected.get("kind", selected["type"])

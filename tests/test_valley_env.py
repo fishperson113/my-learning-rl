@@ -78,3 +78,41 @@ def test_preventive_steward_redistributes_qi_to_a_finite_deficient_stand():
         assert action == 0
     finally:
         env.close()
+
+def test_specialist_stewards_respect_their_powers_and_preserve_the_public_mask():
+    from god_model.env.steward import Steward
+
+    env = HeavenEnv({"generator": "stewardship-valley-v1"}, max_steps=1)
+    try:
+        obs, info = env.reset(seed=1004)
+        original = info["action_mask"].copy()
+        herd_order, reason = Steward("population").decide(env, obs, info)
+        assert reason == "restore_grazers_in_shelter"
+        assert env.actions[herd_order]["kind"] == "herbivore"
+        resource_order, _ = Steward("resources").decide(env, obs, info)
+        assert env.actions[resource_order]["type"] in {"support_village", "smooth_qi", "none"}
+        np.testing.assert_array_equal(original, info["action_mask"])
+    finally:
+        env.close()
+
+def test_reserved_third_pack_waits_for_recovery_but_first_pack_is_available():
+    from god_model.env.steward import Steward
+
+    env = HeavenEnv({"generator": "stewardship-valley-v1"})
+    try:
+        obs, info = env.reset(seed=1003)
+        info["action_mask"] &= np.array([a["type"] == "none" or a.get("kind") == "predator"
+                                         for a in env.actions])
+        info["population"]["herbivore"] = 50
+        policy = Steward("reserve_pack")
+        first, _ = policy.decide(env, obs, info)
+        assert env.actions[first]["type"] == "create_species"
+        env.decisions += 9
+        policy.uses["predator"] = 2
+        assert policy.decide(env, obs, info)[0] == 0
+        info["population"]["herbivore"] = 65
+        last, _ = policy.decide(env, obs, info)
+        assert env.actions[last]["type"] == "create_species"
+        assert policy.uses["predator"] == 3
+    finally:
+        env.close()

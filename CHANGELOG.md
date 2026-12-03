@@ -2,6 +2,12 @@
 
 Workbook lưu bảng tổng hợp các lượt thử. Báo cáo thô và checkpoint được lưu cục bộ trong `results/`, `data/` và `checkpoints/`.
 
+## 2026-12-03 — Nhiều cách điều phối ở chân trời 1.500–2.000 tick
+
+- Thêm baseline chuyên phục hồi quần thể, chuyên điều lương/linh khí và giữ lượt tái thả sói cuối. Chạy được cùng cách đứng yên và baseline đầy đủ qua trình đánh giá; có thể xuất replay bằng cùng entry point.
+- ~~Chỉ căn cứ tình trạng ở tick 500 để xếp hạng baseline.~~ Thêm thời gian vắng loài, diễn biến quần thể sau khi rút tay, thực phẩm chuyển vào làng và chi phí. Một lượt thả sói muộn đã giữ được sói tới tick 2.000 nhưng để sói vắng lâu hơn.
+- [Báo cáo các nhánh, lưu dấu vết trước khi train PPO](docs/steward-horizons.md).
+
 ## 2026-12-03 — Thiên Kiếp trong quyết định Thiên Đạo
 
 - ~~Baseline chỉ hỗ trợ, điều khí và tái thả.~~ Baseline xét giáng Thiên Kiếp khi chính đối tượng mà vùng sẽ đánh đã đốt làng hoặc hút sinh lực phàm nhân lặp lại. Lưu đích thật, sự kiện trước khi đánh, hậu quả, và cho PPO thấy lịch sử của mục tiêu.
