@@ -343,6 +343,27 @@
   },
   "overlays": {
     "opacity": 0.56,
+    "forage": {
+      "label": "Lá ăn được",
+      "unit": "đơn vị lá ăn được",
+      "thresholds": [
+        1,
+        5,
+        13
+      ],
+      "colors": [
+        "#00000000",
+        "#ba8253",
+        "#b8af58",
+        "#48976a"
+      ],
+      "labels": [
+        "0 · Không có lá",
+        "1–4 · Còn ít",
+        "5–12 · Vừa",
+        "Từ 13 · Dồi dào"
+      ]
+    },
     "modes": {
       "world": {
         "label": "Thế giới",

@@ -1,0 +1,561 @@
+[
+  {
+    "seed": 355291,
+    "guided": false,
+    "challenge": "normal",
+    "core_version": "2.4.0",
+    "energy": 1025549,
+    "final": {
+      "tree": 929,
+      "golden_core": 9,
+      "village": 1,
+      "predator": 3,
+      "sect": 1,
+      "herbivore": 54,
+      "mortal": 1
+    },
+    "counts": {
+      "none": 100
+    },
+    "wolf_critical": 0,
+    "human_critical": 40,
+    "hungry_decisions": 7,
+    "decisions": 100,
+    "return": 236.079,
+    "interventions": []
+  },
+  {
+    "seed": 355291,
+    "guided": true,
+    "challenge": "normal",
+    "core_version": "2.4.0",
+    "energy": 1025549,
+    "final": {
+      "tree": 910,
+      "golden_core": 12,
+      "sect": 3,
+      "mortal": 1,
+      "herbivore": 62,
+      "predator": 5
+    },
+    "counts": {
+      "support_village": 2,
+      "none": 95,
+      "mortal": 2,
+      "predator": 1
+    },
+    "wolf_critical": 1,
+    "human_critical": 33,
+    "hungry_decisions": 10,
+    "decisions": 100,
+    "return": 240.198,
+    "interventions": [
+      {
+        "decision": 0,
+        "before": {
+          "tree": 315,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "village": 9
+        },
+        "action": {
+          "type": "support_village",
+          "region": [
+            12,
+            24,
+            12,
+            12
+          ]
+        },
+        "reason": "hungry_residents",
+        "cost": 16
+      },
+      {
+        "decision": 16,
+        "before": {
+          "tree": 565,
+          "herbivore": 54,
+          "predator": 7,
+          "mortal": 23,
+          "qi_refining": 1,
+          "golden_core": 3,
+          "foundation": 1,
+          "village": 6,
+          "sect": 2
+        },
+        "action": {
+          "type": "support_village",
+          "region": [
+            12,
+            24,
+            12,
+            12
+          ]
+        },
+        "reason": "hungry_residents",
+        "cost": 16
+      },
+      {
+        "decision": 55,
+        "before": {
+          "tree": 825,
+          "golden_core": 8,
+          "village": 1,
+          "mortal": 1,
+          "sect": 2,
+          "predator": 11,
+          "herbivore": 86,
+          "qi_refining": 2,
+          "foundation": 1
+        },
+        "action": {
+          "type": "create_species",
+          "region": [
+            12,
+            0,
+            12,
+            12
+          ],
+          "kind": "mortal"
+        },
+        "reason": "few_residents_with_food",
+        "cost": 36
+      },
+      {
+        "decision": 63,
+        "before": {
+          "tree": 854,
+          "golden_core": 9,
+          "sect": 3,
+          "foundation": 2,
+          "predator": 8,
+          "herbivore": 69,
+          "mortal": 1,
+          "qi_refining": 1
+        },
+        "action": {
+          "type": "create_species",
+          "region": [
+            12,
+            0,
+            12,
+            12
+          ],
+          "kind": "mortal"
+        },
+        "reason": "few_residents_with_food",
+        "cost": 36
+      },
+      {
+        "decision": 86,
+        "before": {
+          "tree": 884,
+          "golden_core": 12,
+          "sect": 4,
+          "predator": 2,
+          "herbivore": 51,
+          "mortal": 1
+        },
+        "action": {
+          "type": "create_species",
+          "region": [
+            0,
+            36,
+            12,
+            12
+          ],
+          "kind": "predator"
+        },
+        "reason": "few_hunters_with_prey",
+        "cost": 24
+      }
+    ]
+  },
+  {
+    "seed": 498263,
+    "guided": false,
+    "challenge": "lost_herd",
+    "core_version": "2.4.0",
+    "energy": 1025270,
+    "final": {
+      "tree": 958,
+      "golden_core": 9,
+      "sect": 2,
+      "mortal": 7,
+      "village": 2
+    },
+    "counts": {
+      "none": 100
+    },
+    "wolf_critical": 72,
+    "human_critical": 0,
+    "hungry_decisions": 4,
+    "decisions": 100,
+    "return": 170.865,
+    "interventions": []
+  },
+  {
+    "seed": 498263,
+    "guided": true,
+    "challenge": "lost_herd",
+    "core_version": "2.4.0",
+    "energy": 1025270,
+    "final": {
+      "tree": 935,
+      "golden_core": 12,
+      "village": 2,
+      "sect": 1,
+      "mortal": 7,
+      "herbivore": 83,
+      "predator": 9
+    },
+    "counts": {
+      "herbivore": 1,
+      "support_village": 2,
+      "none": 96,
+      "predator": 1
+    },
+    "wolf_critical": 44,
+    "human_critical": 0,
+    "hungry_decisions": 4,
+    "decisions": 100,
+    "return": 226.65,
+    "interventions": [
+      {
+        "decision": 0,
+        "before": {
+          "tree": 307,
+          "predator": 4,
+          "mortal": 27,
+          "village": 9
+        },
+        "action": {
+          "type": "create_species",
+          "region": [
+            48,
+            24,
+            12,
+            12
+          ],
+          "kind": "herbivore"
+        },
+        "reason": "restore_grazers_in_shelter",
+        "cost": 24
+      },
+      {
+        "decision": 1,
+        "before": {
+          "tree": 307,
+          "predator": 4,
+          "mortal": 27,
+          "village": 9,
+          "herbivore": 3
+        },
+        "action": {
+          "type": "support_village",
+          "region": [
+            12,
+            24,
+            12,
+            12
+          ]
+        },
+        "reason": "hungry_residents",
+        "cost": 16
+      },
+      {
+        "decision": 14,
+        "before": {
+          "tree": 555,
+          "predator": 4,
+          "mortal": 27,
+          "foundation": 1,
+          "golden_core": 2,
+          "village": 7,
+          "herbivore": 6,
+          "sect": 1
+        },
+        "action": {
+          "type": "support_village",
+          "region": [
+            72,
+            36,
+            12,
+            12
+          ]
+        },
+        "reason": "hungry_residents",
+        "cost": 16
+      },
+      {
+        "decision": 71,
+        "before": {
+          "tree": 891,
+          "golden_core": 9,
+          "foundation": 1,
+          "village": 3,
+          "mortal": 6,
+          "sect": 1,
+          "herbivore": 41,
+          "qi_refining": 1
+        },
+        "action": {
+          "type": "create_species",
+          "region": [
+            48,
+            24,
+            12,
+            12
+          ],
+          "kind": "predator"
+        },
+        "reason": "few_hunters_with_prey",
+        "cost": 24
+      }
+    ]
+  },
+  {
+    "seed": 721004,
+    "guided": false,
+    "challenge": "normal",
+    "core_version": "2.4.0",
+    "energy": 1039020,
+    "final": {
+      "tree": 870,
+      "golden_core": 18,
+      "sect": 4,
+      "mortal": 2,
+      "herbivore": 87,
+      "village": 1,
+      "predator": 1
+    },
+    "counts": {
+      "none": 100
+    },
+    "wolf_critical": 13,
+    "human_critical": 3,
+    "hungry_decisions": 2,
+    "decisions": 100,
+    "return": 304.015,
+    "interventions": []
+  },
+  {
+    "seed": 721004,
+    "guided": true,
+    "challenge": "normal",
+    "core_version": "2.4.0",
+    "energy": 1039020,
+    "final": {
+      "tree": 858,
+      "golden_core": 10,
+      "mortal": 3,
+      "sect": 2,
+      "village": 1,
+      "predator": 5,
+      "qi_refining": 1,
+      "herbivore": 76
+    },
+    "counts": {
+      "support_village": 1,
+      "none": 98,
+      "predator": 1
+    },
+    "wolf_critical": 1,
+    "human_critical": 0,
+    "hungry_decisions": 6,
+    "decisions": 100,
+    "return": 288.988,
+    "interventions": [
+      {
+        "decision": 0,
+        "before": {
+          "tree": 306,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "village": 9
+        },
+        "action": {
+          "type": "support_village",
+          "region": [
+            24,
+            12,
+            12,
+            12
+          ]
+        },
+        "reason": "hungry_residents",
+        "cost": 16
+      },
+      {
+        "decision": 94,
+        "before": {
+          "tree": 844,
+          "golden_core": 10,
+          "mortal": 4,
+          "predator": 2,
+          "sect": 2,
+          "village": 1,
+          "herbivore": 69
+        },
+        "action": {
+          "type": "create_species",
+          "region": [
+            24,
+            24,
+            12,
+            12
+          ],
+          "kind": "predator"
+        },
+        "reason": "few_hunters_with_prey",
+        "cost": 24
+      }
+    ]
+  },
+  {
+    "seed": 816457,
+    "guided": false,
+    "challenge": "missing_pack",
+    "core_version": "2.4.0",
+    "energy": 1072833,
+    "final": {
+      "tree": 777,
+      "golden_core": 18,
+      "mortal": 1,
+      "herbivore": 218,
+      "sect": 2
+    },
+    "counts": {
+      "none": 100
+    },
+    "wolf_critical": 100,
+    "human_critical": 23,
+    "hungry_decisions": 6,
+    "decisions": 100,
+    "return": 154.182,
+    "interventions": []
+  },
+  {
+    "seed": 816457,
+    "guided": true,
+    "challenge": "missing_pack",
+    "core_version": "2.4.0",
+    "energy": 1072833,
+    "final": {
+      "tree": 777,
+      "golden_core": 17,
+      "sect": 4,
+      "village": 4,
+      "mortal": 13,
+      "predator": 19,
+      "herbivore": 180
+    },
+    "counts": {
+      "support_village": 2,
+      "none": 96,
+      "predator": 2
+    },
+    "wolf_critical": 6,
+    "human_critical": 0,
+    "hungry_decisions": 3,
+    "decisions": 100,
+    "return": 313.48,
+    "interventions": [
+      {
+        "decision": 0,
+        "before": {
+          "tree": 307,
+          "herbivore": 38,
+          "mortal": 27,
+          "village": 9
+        },
+        "action": {
+          "type": "support_village",
+          "region": [
+            12,
+            24,
+            12,
+            12
+          ]
+        },
+        "reason": "hungry_residents",
+        "cost": 16
+      },
+      {
+        "decision": 2,
+        "before": {
+          "tree": 307,
+          "herbivore": 51,
+          "mortal": 25,
+          "qi_refining": 2,
+          "village": 9
+        },
+        "action": {
+          "type": "create_species",
+          "region": [
+            12,
+            36,
+            12,
+            12
+          ],
+          "kind": "predator"
+        },
+        "reason": "few_hunters_with_prey",
+        "cost": 24
+      },
+      {
+        "decision": 37,
+        "before": {
+          "tree": 683,
+          "mortal": 24,
+          "golden_core": 8,
+          "foundation": 2,
+          "village": 6,
+          "herbivore": 146,
+          "predator": 1,
+          "qi_refining": 2,
+          "sect": 3
+        },
+        "action": {
+          "type": "create_species",
+          "region": [
+            12,
+            12,
+            12,
+            12
+          ],
+          "kind": "predator"
+        },
+        "reason": "few_hunters_with_prey",
+        "cost": 24
+      },
+      {
+        "decision": 40,
+        "before": {
+          "tree": 673,
+          "mortal": 22,
+          "golden_core": 10,
+          "qi_refining": 2,
+          "village": 6,
+          "predator": 4,
+          "herbivore": 148,
+          "foundation": 2,
+          "sect": 3
+        },
+        "action": {
+          "type": "support_village",
+          "region": [
+            60,
+            12,
+            12,
+            12
+          ]
+        },
+        "reason": "hungry_residents",
+        "cost": 16
+      }
+    ]
+  }
+]

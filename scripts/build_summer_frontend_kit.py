@@ -56,6 +56,9 @@ OVERLAYS = {
                     "thresholds": [1, 2, 3], "colors": ["#00000000", "#6587ad", "#8ea6c8", "#b7c5df"],
                     "labels": ["Trống", "1 tu sĩ", "2 tu sĩ", "3 tu sĩ trở lên"]},
 }
+FORAGE_LAYER = {"label": "Lá ăn được", "unit": "đơn vị lá ăn được",
+                "thresholds": [1, 5, 13], "colors": ["#00000000", "#ba8253", "#b8af58", "#48976a"],
+                "labels": ["0 · Không có lá", "1–4 · Còn ít", "5–12 · Vừa", "Từ 13 · Dồi dào"]}
 
 
 def symbol(draw, glyph, ink):
@@ -254,7 +257,7 @@ if __name__ == "__main__":
     parser.add_argument("--replay", type=Path, help="Optional replay source for the overlay preview")
     args = parser.parse_args()
     manifest = {"version": 1, "ui": build_ui(), "combat": build_combat()}
-    manifest["overlays"] = {"opacity": 0.56, "modes": OVERLAYS,
+    manifest["overlays"] = {"opacity": 0.56, "forage": FORAGE_LAYER, "modes": OVERLAYS,
                             "composition": ["terrain", "field", "entity", "selection", "hud"]}
     (ROOT / "frontend_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.replay:

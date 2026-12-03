@@ -2,6 +2,22 @@
 
 Workbook lưu bảng tổng hợp các lượt thử. Báo cáo thô và checkpoint được lưu cục bộ trong `results/`, `data/` và `checkpoints/`.
 
+## 2026-12-03 — Vòng thức ăn và Thiên Đạo trước pilot PPO (2.4.0)
+
+- ~~Hươu, sói và cây có thể tự xuất hiện từ linh khí ở thung lũng.~~ Sinh sản tự nhiên cần cây bố mẹ hoặc cá thể bố mẹ đủ dự trữ. Lá, gỗ, thịt và lương làng có nguồn hữu hạn. Sói tiếp cận và ăn xác, làng chia khẩu phần theo độ đói. Kịch bản đối chứng vẫn chạy được bằng tùy chọn lịch sử.
+- ~~Chỉ đếm số cây để đo thức ăn.~~ Theo dõi cả lá trên cây, lá rơi và độ phủ phần ăn được. Gặm sát nhiều lần làm chậm hồi lá và nảy cây con. F4 và dáng tán cây hiển thị diễn biến này. Hai khoảnh đối chứng cùng 48 đơn vị lá, lượt 12 còn 0 và 48, lượt 64 hồi về 70 và 84.
+- ~~Thả sói ngay khi đàn mồi vừa vượt ngưỡng tối thiểu.~~ Sau khi cách này làm đàn hươu biến mất, baseline theo dõi cả hướng biến động đàn mồi. Bốn seed xác nhận qua 500 lượt, dùng quyền 2–5 lần trên 100 quyết định. Hai tình huống thiếu đàn đều khôi phục được loài bị thiếu. Hai làng ở seed thường còn ít phàm nhân. [Nghiên cứu, quyết định và giới hạn](docs/thien-dao-baseline.md)
+
+## 2026-12-03 — Tuổi cây trong thung lũng
+
+- ~~Cây trong thung lũng chết ở tuổi 140.~~ Core 2.1.0 cho cây khỏe tiếp tục sống. Tuổi thọ hữu hạn vẫn có thể khai báo khi chạy kịch bản cũ. Kết quả cân bằng ở mục bên dưới được đo trước lần đổi luật này.
+
+## 2026-12-03 — Xác, thức ăn rơi và gỗ mục
+
+- ~~Toàn bộ linh khí còn trong thân lập tức trở lại ô đất khi chết.~~ Core thung lũng 2.2.0 giữ phần còn lại sau giao đấu trong xác. Sói và phàm nhân tìm đến ăn thịt, hươu có thể tận dụng lá và quả còn trên cây đổ. Phần ăn và linh khí chuyển khỏi xác theo từng miếng. Phần thân người và tu sĩ phân hủy tại chỗ.
+- Phần hữu cơ còn lại thành mùn. Cây sống trên ô có mùn có thể hấp thu thêm linh khí từ đất hoặc hồi thức ăn nhanh hơn. Cây và con vật chết nằm ngoài số lượng cá thể sống. Bản xem có hình xác mới và xác đang mục.
+- Quan sát PPO bổ sung thịt trên bản đồ, thức ăn thực vật rơi và mùn đất. Lượt train mới cần dùng checkpoint tương thích với đặc tả 2.2.0.
+
 ## 2026-12-03 — Thung lũng, bầy thú và các phe tu sĩ
 
 - ~~Chờ duyệt GOAP và phe phái.~~ Đã lưu đặc tả trong sheet **GOAP v1** trước khi triển khai. Sói có thể áp sát hoặc chặn mồi từ hướng khác. Hươu cân nhắc nhập đàn và đường thoát khi đông. Phàm nhân chuyển lương về kho. Chính đạo bảo vệ, ma đạo đoạt khí, làng và tông môn có thể bị tập kích rồi sửa lại.

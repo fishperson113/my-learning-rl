@@ -69,8 +69,11 @@ class HerbivoreRules:
 
     herding: bool = field(default=False, kw_only=True)
     goap_enabled: bool = field(default=False, kw_only=True)
+    food_limited: bool = field(default=False, kw_only=True)
 
     def __post_init__(self):
+        if type(self.food_limited) is not bool:
+            raise ValueError("food_limited must be a boolean")
         if type(self.goap_enabled) is not bool:
             raise ValueError("goap_enabled must be a boolean")
         if type(self.herding) is not bool:
@@ -108,6 +111,10 @@ class Herbivore:
 
 
 class Herbivores:
+    remains = None
+    scavenged_food = "forage"
+    food_search_radius = 5
+    digestion_interval = 1
     kind = "herbivore"
     feed_state = "eat"
     blueprints = None
@@ -116,6 +123,7 @@ class Herbivores:
         self.rules = rules
         self.allocate_id = allocate_id
         self.population = EntityTable()
+        self.tissue = {}
         self.last_herd_positions = {}
         self.rich_ticks = np.zeros_like(qi) if rules.qi_birth_per_million else None
         height, width = terrain.shape
@@ -134,6 +142,14 @@ class Herbivores:
             hp, attack, defense = resilient_stats(self.kind, hp, attack, defense)
         return Herbivore(x, y, energy, CombatStats(hp, hp, attack, defense))
 
+    def establish_founders(self, trees):
+        for key, animal in self.population.items():
+            animal.age = self.rules.adulthood
+            if self.scavenged_food == "forage" and trees.food is not None:
+                amount = trees.harvest((animal.y, animal.x), animal.combat.max_hp)
+                animal.satiety = amount // 3
+                self.tissue[key] = amount - animal.satiety
+
     @property
     def birth_energy(self):
         if self.blueprints is None:
@@ -147,7 +163,12 @@ class Herbivores:
 
     def _death(self, entity_id, qi, cause):
         animal = self.population[entity_id]
-        qi[animal.y, animal.x] += animal.energy
+        food = (animal.satiety + self.tissue.pop(entity_id, 0)
+                if self.rules.food_limited else animal.combat.max_hp)
+        if self.remains is None:
+            qi[animal.y, animal.x] += animal.energy
+        else:
+            self.remains.deposit(self.kind, animal.y, animal.x, animal.energy, food)
         self.population.remove(entity_id)
         return {"type": "death", "id": entity_id, "cause": cause}
 
@@ -158,12 +179,38 @@ class Herbivores:
     def _ready(self, animal):
         return (animal.age >= self.rules.adulthood and animal.wait == 0
                 and animal.energy >= self.rules.birth_threshold
+                and (not self.rules.food_limited or animal.satiety >= self.breeding_food)
                 and (self.blueprints is None or animal.energy > self.birth_energy // 2))
 
     def _food_grid(self, qi, food):
+        if self.rules.food_limited:
+            return food.food if food.food is not None else np.zeros_like(qi)
         return food.energy
 
+    @property
+    def breeding_food(self):
+        return 2 * self.rules.bite
+
+    def _meal(self, key, animal, amount):
+        # Only ingested biomass can become tissue. The rest is available for upkeep.
+        growth = min(amount // 3, animal.combat.max_hp - self.tissue.get(key, 0))
+        if growth:
+            self.tissue[key] = self.tissue.get(key, 0) + growth
+        animal.satiety += amount - growth
+        if amount >= 2 and animal.combat.hp < animal.combat.max_hp:
+            animal.satiety -= 1
+            animal.combat.hp += 1
+
     def _feed(self, qi, key, animal, food, food_grid):
+        if self.rules.food_limited:
+            pos = animal.y, animal.x
+            amount = food.browse(pos, self.rules.bite)
+            self._meal(key, animal, amount)
+            if amount and qi[pos] and animal.energy < self.rules.birth_threshold + self.birth_energy:
+                qi[pos] -= 1
+                animal.energy += 1
+            animal.state = self.feed_state
+            return []
         amount, event = food.eat((animal.y, animal.x), self.rules.bite)
         animal.energy += amount
         animal.state = self.feed_state
@@ -176,22 +223,33 @@ class Herbivores:
             animal.age += 1
             animal.wait = max(0, animal.wait - 1)
             animal.state = "idle"
-            spent = min(animal.energy, rules.metabolism)
+            # A meat meal supports a wolf across several movement or combat turns.
+            ration = 0 if rules.food_limited and animal.age % self.digestion_interval else rules.metabolism
+            digested = min(animal.satiety, ration)
+            animal.satiety -= digested
+            spent = min(animal.energy, ration - digested)
+            if rules.food_limited and digested + spent < ration:
+                animal.combat.hp = max(0, animal.combat.hp - 1)
             animal.energy -= spent
             qi[animal.y, animal.x] += spent
-            if animal.energy == 0 or animal.age >= rules.lifespan:
-                events.append(self._death(key, qi, "old_age" if animal.energy else "starvation"))
+            starved = not animal.combat.alive if rules.food_limited else not animal.energy and not animal.satiety
+            if starved or animal.age >= rules.lifespan:
+                events.append(self._death(key, qi, "starvation" if starved else "old_age"))
         return events
 
     def _breed(self, key, partner_id, birth_energy):
         for parent_id in (key, partner_id):
             parent = self.population[parent_id]
             parent.energy -= birth_energy // 2
+            if self.rules.food_limited:
+                parent.satiety -= self.rules.bite
             parent.wait = self.rules.cooldown
         first_id = min(key, partner_id)
         first = self.population[first_id]
         new_id = self.allocate_id()
         self.population[new_id] = self._new_animal(first.x, first.y, birth_energy)
+        if self.rules.food_limited:
+            self.population[new_id].satiety = self.rules.bite
         return {"type": "birth", "id": new_id, "kind": self.kind, "parent_id": first_id}
 
     def _legacy_turns(self, qi, terrain, food, threats, existing, acted, birth_energy):
@@ -227,12 +285,17 @@ class Herbivores:
         return events
 
     def _utility_food(self, food):
+        if self.rules.food_limited:
+            return food.food
         return food.energy
 
     def _utility_food_choices(self, paths, animal, food_view, hunger, traits):
+        if food_view is None or (self.rules.food_limited and animal.satiety >= 4 * self.rules.bite):
+            return
         for cell, (distance, step) in paths.items():
             available = int(food_view[cell])
-            if not available or (distance and animal.energy <= distance * self.rules.metabolism):
+            travel = animal.satiety + animal.combat.hp if self.rules.food_limited else animal.energy
+            if not available or (distance and travel <= distance * self.rules.metabolism):
                 continue
             bite = self.rules.bite
             visible = min(available, 3 * bite)
@@ -317,9 +380,11 @@ class Herbivores:
         for key in existing:
             animal = self.population[key]
             pos = animal.y, animal.x
-            paths = nearby_paths(terrain, pos)
+            paths = nearby_paths(terrain, pos, self.food_search_radius if self.rules.food_limited else 5)
             traits = utility.traits(key)
-            hunger = max(0.0, 1 - animal.energy / reserve)
+            hunger = max(0.0, 1 - (animal.energy + animal.satiety) / reserve)
+            if self.rules.food_limited:
+                hunger = max(0.0, 1 - animal.satiety / (4 * self.rules.bite))
             choices = [Choice("idle", 0.13)]
             herd_step = steering.get(pos)
             if herd_step and hunger < 0.6 and len(by_position.get(herd_step.step, ())) < len(by_position[pos]):
@@ -329,12 +394,27 @@ class Herbivores:
             if threats:
                 choices.extend(self._flee_choices(paths, threats, traits.boldness))
             choices.extend(self._utility_food_choices(paths, animal, food_view, hunger, traits))
+            meal_capacity = self.rules.bite * (4 if self.rules.food_limited else 1)
+            if self.remains is not None and animal.satiety < meal_capacity:
+                for cell, (distance, step) in paths.items():
+                    available = self.remains.available(self.scavenged_food, *cell)
+                    travel = animal.satiety + (animal.combat.hp if self.rules.food_limited else animal.energy)
+                    if available and travel > distance * self.rules.metabolism:
+                        quality = min(available, self.rules.bite) / self.rules.bite
+                        score = 0.33 + 0.42 * hunger + 0.16 * quality - 0.07 * distance
+                        choices.append(Choice("scavenge", score, step=step if distance else None))
             if self._ready(animal):
-                partner = min((other_id for cell, (distance, _) in paths.items() if distance == 1
+                partner = min((other_id for cell, (distance, _) in paths.items()
+                               if distance == 1 or (self.rules.food_limited and distance == 0)
                                for other_id in by_position.get(cell, ())
-                               if self._ready(self.population[other_id])), default=None)
+                               if other_id != key and self._ready(self.population[other_id])), default=None)
                 if partner is not None:
-                    choices.append(Choice("breed", 0.48 + 0.16 * traits.ambition, target_id=partner))
+                    score = 0.72 if self.rules.food_limited else 0.48
+                    choices.append(Choice("breed", score + 0.16 * traits.ambition, target_id=partner))
+                elif self.rules.food_limited:
+                    for cell, (distance, step) in paths.items():
+                        if any(self._ready(self.population[i]) for i in by_position.get(cell, ()) if i != key):
+                            choices.append(Choice("seek_mate", 0.84 - 0.025 * distance, step=step))
 
             choice = utility.choose(key, terrain, pos, choices)
             if choice.step is not None:
@@ -345,6 +425,10 @@ class Herbivores:
                 elif self.rules.goap_enabled and choice.action == "hunt" and choice.target_id in food[0].population:
                     prey = food[0].population[choice.target_id]
                     step, sequence = self._pack_step(choice, prey, paths, pack_slots, animal.energy, terrain)
+                if (self.rules.food_limited and choice.action == "hunt" and animal.age % 2 == 0
+                        and animal.energy and choice.target_id in food[0].population):
+                    prey = food[0].population[choice.target_id]
+                    step = self._pursue(qi, terrain, animal, prey, step)
                 if sequence and utility.debug_entity_id == key:
                     utility.trace["tactical_plan"] = {"steps": list(sequence), "step": [step[1], step[0]]}
                 animal.y, animal.x = step
@@ -353,6 +437,14 @@ class Herbivores:
                 by_position[step].add(key)
                 if choice.action == "hunt" and self.rules.contact_strike:
                     contacts.append((key, choice))
+            elif choice.action == "scavenge":
+                amount, energy = self.remains.take(self.scavenged_food, *pos, self.rules.bite)
+                if self.rules.food_limited:
+                    self._meal(key, animal, amount)
+                else:
+                    animal.satiety += amount
+                animal.energy += energy
+                animal.state = "scavenge"
             elif choice.action in ("eat", "hunt"):
                 events.extend(self._utility_feed(qi, key, animal, food, choice))
                 if key not in self.population:

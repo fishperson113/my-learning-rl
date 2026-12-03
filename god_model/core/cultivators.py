@@ -9,7 +9,7 @@ from .cultivation import CultivationRules, Realm
 from .herbivores import next_food_step
 from .entity_table import EntityTable
 from .utility import Choice, nearby_paths
-from .settlement_life import SettlementLife, faction
+from .settlement_life import SettlementLife, faction, field_food
 from .civilization_goap import supply_order, ground_supply, ground_site
 
 
@@ -125,6 +125,7 @@ class Person:
 
 
 class Cultivators:
+    remains = None
     civ = None
     melee_range = 0
     blueprints = None
@@ -136,6 +137,7 @@ class Cultivators:
         self.allocate_id = allocate_id
         self.villages = {}
         self.village_food = {}
+        self.granary_claims = {}
         self.sects = {}
         self.civ = SettlementLife() if config.civilization_enabled else None
         height, width = qi.shape
@@ -203,7 +205,10 @@ class Cultivators:
     def _death(self, qi, key, cause, amount):
         person = self.people[key]
         events = [{"type": "death", "id": key, "cause": cause}]
-        if person.realm is None:
+        if self.remains is not None:
+            source = "mortal" if person.realm is None else "cultivator"
+            self.remains.deposit(source, person.y, person.x, amount, person.combat.max_hp)
+        elif person.realm is None:
             qi[person.y, person.x] += amount
         else:
             events.append(self._burst(qi, person, amount))
@@ -219,7 +224,7 @@ class Cultivators:
                 events.extend(self._death(qi, key, "landslide", person.energy))
         return events
 
-    def _settlements(self, qi, terrain, *, collect):
+    def _settlements(self, qi, terrain, *, collect, trees=None):
         mortals = defaultdict(list)
         cultivators = defaultdict(list)
         for key, person in self.people.items():
@@ -252,8 +257,26 @@ class Cultivators:
                     # Hungry residents tend their commons daily until they have a food reserve.
                     if self.civ.time % 3 and all(self.civ.has_surplus(self, resident) for _, resident in occupants):
                         continue
-                harvest = min(growth, int(qi[pos]) // 8)
-                self.village_food[pos] = min(8 * growth, self.village_food.get(pos, 0) + harvest)
+                stored = self.village_food.get(pos, 0)
+                room = min(growth, 8 * growth - stored)
+                soil = getattr(trees, "soil", None)
+                harvest = field_food(pos, terrain, qi, soil, room, harvest=True)
+                self.village_food[pos] = stored + harvest
+                if soil is not None and harvest:
+                    events.append(dict(type="farm_harvest", id=self.villages[pos], x=pos[1], y=pos[0],
+                                       amount=harvest))
+        if not collect:
+            self.granary_claims.clear()
+            if getattr(trees, "soil", None) is not None:
+                for pos, residents in mortals.items():
+                    stock = self.village_food.get(pos, 0)
+                    if not stock or stock >= len(residents) * self.config.mortal_forage:
+                        continue
+                    # Claim scarce grain by hunger before ID-ordered turns; unclaimed grain stays in the store.
+                    for key, resident in sorted(residents, key=lambda entry: (entry[1].satiety, entry[0])):
+                        share = min(stock, self.config.mortal_forage, self._mortal_satiety_limit - resident.satiety)
+                        self.granary_claims[key] = share
+                        stock -= share
         for pos, (key, energy) in list(self.sects.items()):
             occupied = pos in cultivators
             if self.civ:
@@ -394,7 +417,7 @@ class Cultivators:
                 for spot, (distance, _) in paths.items()
                 if distance == 1 and risks[spot] < risks[pos]]
 
-    def _combat_choices(self, person, enemy_id, enemy, action, drive, boldness, danger):
+    def _combat_choices(self, person, enemy_id, enemy, action, drive, boldness, danger, *, hunt_for_food=False):
         config = self.config
         food_only = config.mortal_food_only and person.realm is None
         incoming = self._damage(enemy, person, config)
@@ -413,6 +436,8 @@ class Cultivators:
             if not food_only and person.energy - spend + loot <= config.metabolism:
                 continue
             gain = min(1.0, loot / (2 * config.metabolism + spend))
+            if hunt_for_food:
+                gain = min(1.0, enemy.combat.max_hp / (2 * config.mortal_forage)) if kill else 0.0
             harm = min(1.0, outgoing / enemy.combat.hp)
             score = (0.1 + (0.48 + 0.26 * drive) * harm + (0.48 + drive / 3) * kill
                      + 0.4 * gain - (1.0 + 0.5 * (1 - boldness)) * incoming / hp
@@ -434,7 +459,7 @@ class Cultivators:
         risks = self._risks(person, paths, predators, raiders)
         choices = [Choice("idle", 0.0), *self._escape_choices(paths, risks, pos)]
         if self.civ:
-            choices.extend(self.civ.home_choices(self, person, paths, qi, risks))
+            choices.extend(self.civ.home_choices(self, person, paths, terrain, qi, getattr(trees, "soil", None), risks))
         partner = self._birth_partner(key, person)
         if partner is not None:
             choices.append(Choice("birth", 1.45 - 1.7 * risks[pos]))
@@ -447,13 +472,14 @@ class Cultivators:
             # A starving mortal can walk while it can survive the HP cost before eating.
             travel_budget += person.combat.hp - 1
         harvest_food = config.mortal_food_only
+        local_ration = min(self.village_food.get(pos, 0), self.granary_claims.get(key, forage))
         if forage:
             plants = None
             if trees is not None:
                 plants = trees.food if harvest_food else trees.energy
             if self.config.village_food_growth:
                 for spot, (distance, step) in paths.items():
-                    available = self.village_food.get(spot, 0)
+                    available = self.village_food.get(spot, 0) if distance else local_ration
                     if available and distance <= travel_budget:
                         quality = min(1.0, available / forage)
                         if distance:
@@ -463,6 +489,8 @@ class Cultivators:
                             score = (0.55 + 0.7 * hunger) * quality - 1.3 * risks[pos]
                             choices.append(Choice("eat_village_food", score))
             resources = [(plants, "forage_tree")]
+            if self.remains is not None:
+                resources.append((self.remains.meat, "scavenge"))
             if not config.mortal_food_only:
                 resources.insert(0, (qi, "forage"))
             for resource, action in resources:
@@ -482,14 +510,29 @@ class Cultivators:
                         choices.append(Choice("seek_food", score - 1.3 * max(risks[spot], risks[step]), step=step))
         traits = utility.traits(key)
         targets = {}
+        field_ecology = config.mortal_food_only and getattr(trees, "soil", None) is not None
         for group in (predators, herbivores):
             if group is None or (group is herbivores and not hunger):
                 continue
+            edible_game = field_ecology and group is herbivores
             for enemy_id, enemy in group.population.items():
-                if in_melee_range(person, enemy, self.melee_range) and enemy.state != "fight":
+                if enemy.state == "fight":
+                    continue
+                if in_melee_range(person, enemy, self.melee_range):
                     choices.extend(self._combat_choices(person, enemy_id, enemy, "hunt", hunger,
-                                                        traits.boldness, risks[pos]))
+                                                        traits.boldness, risks[pos], hunt_for_food=edible_game))
                     targets[enemy_id] = group
+                elif edible_game and hunger >= .5:
+                    spot = enemy.y, enemy.x
+                    if spot not in paths:
+                        continue
+                    distance, first = paths[spot]
+                    if distance > min(3, travel_budget) or self._damage(person, enemy, config) < enemy.combat.hp:
+                        continue
+                    risk = self._damage(enemy, person, config) / person.combat.hp
+                    if risk <= .5:
+                        score = .38 + .43 * hunger - .08 * distance - .35 * risk
+                        choices.append(Choice("pursue_game", score - max(risks[spot], risks[first]), first, enemy_id))
         order = None
         if self.civ and self.config.goap_enabled:
             self.civ.plans.pop(key, None)
@@ -510,8 +553,13 @@ class Cultivators:
         elif choice.action == "hunt":
             return self.fight_animal(qi, key, person, choice.target_id, targets[choice.target_id],
                                      person_boost=choice.use_mana)
+        elif choice.action == "scavenge":
+            amount, energy = self.remains.take("meat", *pos, forage)
+            person.satiety = min(self._mortal_satiety_limit, person.satiety + amount)
+            person.energy += energy
+            person.state = "scavenge"
         elif choice.action == "eat_village_food":
-            amount = min(self.village_food[pos], forage)
+            amount = min(local_ration, forage)
             self.village_food[pos] -= amount
             person.satiety = min(self._mortal_satiety_limit, person.satiety + amount)
             person.state = "work"
@@ -655,7 +703,11 @@ class Cultivators:
             {"type": "tribulation_strike", "target_id": key, "x": person.x, "y": person.y},
             {"type": "tribulation_result", "target_id": key, "survived": False},
         ]
-        events.extend(self._death(qi, key, "tribulation", person.energy + strike))
+        if self.remains is None:
+            events.extend(self._death(qi, key, "tribulation", person.energy + strike))
+        else:
+            events.append(self._burst(qi, person, strike))
+            events.extend(self._death(qi, key, "tribulation", person.energy))
         return key, events
 
     def _duel(self, qi, key, person, other_key, other, *, first_boost=True):
@@ -695,7 +747,8 @@ class Cultivators:
         animal.state = "fight" if group.kind == "predator" else "flee"
         person.energy, animal.energy = outcome.first_qi, outcome.second_qi
         qi[person.y, person.x] += outcome.first_spent
-        qi[animal.y, animal.x] += outcome.second_release
+        qi[animal.y, animal.x] += outcome.second_spent
+        animal.energy += outcome.second_release - outcome.second_spent
         if not person.combat.alive:
             if animal.combat.alive:
                 events.append({"type": "kill", "killer_id": animal_id, "target_id": key,
@@ -703,7 +756,7 @@ class Cultivators:
             events.extend(self._death(qi, key, "combat", outcome.first_release - outcome.first_spent))
         if not animal.combat.alive:
             if person.combat.alive:
-                if self.config.mortal_food_only and person.realm is None:
+                if group.remains is None and self.config.mortal_food_only and person.realm is None:
                     person.satiety = min(self._mortal_satiety_limit,
                                          person.satiety + self.config.mortal_forage)
                 events.append({"type": "kill", "killer_id": key, "target_id": animal_id,
@@ -722,8 +775,16 @@ class Cultivators:
             person.age += 1
             person.wait = max(0, person.wait - 1)
             if person.realm is None and self.config.mortal_food_only:
-                person.satiety = max(0, person.satiety - self.config.metabolism)
-                if not person.satiety:
+                provisions = person.satiety
+                upkeep = self.config.metabolism
+                ration = 0
+                if self.civ and provisions <= upkeep and self.civ.cargo.get(key, 0):
+                    ration = min(self.civ.cargo[key], max(1, upkeep - provisions))
+                    self.civ.cargo[key] -= ration
+                    provisions += ration
+                    events.append(dict(type="eat_cargo", id=key, x=person.x, y=person.y, amount=ration))
+                person.satiety = max(0, provisions - upkeep)
+                if not person.satiety and not (ration and provisions >= upkeep):
                     person.combat.hp -= 1
                 starved = not person.combat.alive
             else:
@@ -738,7 +799,7 @@ class Cultivators:
                 cause = "starvation" if starved else "old_age"
                 events.extend(self._death(qi, key, cause, person.energy))
         if self.config.mortal_ecology:
-            events.extend(self._settlements(qi, terrain, collect=False))
+            events.extend(self._settlements(qi, terrain, collect=False, trees=trees))
         acted = set()
         for key, person in list(self.people.items()):
             if key in acted or key == struck or key not in self.people:

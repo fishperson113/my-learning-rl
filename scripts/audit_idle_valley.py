@@ -10,7 +10,9 @@ from run_idle_world import ROOT, build_world, make_scenario
 
 
 def observe(seed, capture=None, half_prey_spawn=False):
-    config, _ = make_scenario(seed, ecology=False, civilization=False)
+    config, _ = make_scenario(seed, ecology=False, civilization=False, resource_budget=False)
+    config["rules"]["remains_enabled"] = False
+    config["trees"]["lifespan"] = 140
     if half_prey_spawn:
         config["herbivores"]["qi_birth_per_million"] //= 2
     core = build_world(config, seed=seed)

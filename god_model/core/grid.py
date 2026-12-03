@@ -7,6 +7,7 @@ from dataclasses import InitVar, asdict, dataclass, replace
 import numpy as np
 
 from .trees import TreeRules, Trees
+from .remains import Remains
 from .herbivores import HerbivoreRules, Herbivores
 from .cultivators import CultivatorConfig, Cultivators
 from .predators import PredatorRules, Predators
@@ -38,6 +39,7 @@ class TerrainRules:
     blueprint_fee: InitVar[int] = 0  # Older scenarios used a positive fee to enable blueprints.
     blueprints_enabled: bool = False
     utility_ai_enabled: bool = False
+    remains_enabled: bool = False
 
     def __post_init__(self, blueprint_fee):
         if len(self.capacities) != 4:
@@ -49,7 +51,7 @@ class TerrainRules:
             raise ValueError("Invalid terrain capacities")
         object.__setattr__(self, "capacities", tuple(self.capacities))
         for name, value in asdict(self).items():
-            if name not in ("capacities", "blueprints_enabled", "utility_ai_enabled") and (
+            if name not in ("capacities", "blueprints_enabled", "utility_ai_enabled", "remains_enabled") and (
                 type(value) is not int or not 0 <= value < 2**63
             ):
                 raise ValueError(f"Invalid {name}")
@@ -57,6 +59,8 @@ class TerrainRules:
             raise ValueError("blueprints_enabled must be a boolean")
         if type(self.utility_ai_enabled) is not bool:
             raise ValueError("utility_ai_enabled must be a boolean")
+        if type(self.remains_enabled) is not bool:
+            raise ValueError("remains_enabled must be a boolean")
         if type(blueprint_fee) is not int or not 0 <= blueprint_fee < 2**63:
             raise ValueError("Invalid blueprint_fee")
         if blueprint_fee:
@@ -132,9 +136,18 @@ class GridCore:
             Predators(self.qi, self.terrain, predators, allocate_id) if predators is not None else None
         )
         self._animals = tuple(group for group in (self._herbivores, self._predators) if group is not None)
+        if self._trees is not None and self._trees.soil is not None:
+            for group in self._animals:
+                if group.rules.food_limited:
+                    group.establish_founders(self._trees)
         self._cultivators = (
             Cultivators(self.qi, self.terrain, cultivators, allocate_id) if cultivators is not None else None
         )
+        self.remains = Remains(self.qi.shape) if self.rules.remains_enabled else None
+        if self.remains is not None:
+            for group in (self._trees, *self._animals, self._cultivators):
+                if group is not None:
+                    group.remains = self.remains
         for group in (self._predators, self._cultivators):
             if group is not None:
                 group.melee_range = self.rules.melee_range
@@ -165,6 +178,12 @@ class GridCore:
 
     @property
     def version(self):
+        if self._trees is not None and self._trees.soil is not None:
+            return "2.4.0"
+        if self.remains is not None:
+            return "2.2.0"
+        if self._trees is not None and self._trees.rules.lifespan is None:
+            return "2.1.0"
         if self._cultivators is not None and self._cultivators.config.civilization_enabled:
             return "2.0.0"
         if self.utility is not None:
@@ -182,7 +201,8 @@ class GridCore:
             + sum(energy for _, energy in self._cultivators.sects.values())
             if self._cultivators is not None else 0
         )
-        return int(self.qi.sum()) + tree_energy + animal_energy + people_energy
+        dead_energy = self.remains.total_energy if self.remains is not None else 0
+        return int(self.qi.sum()) + tree_energy + animal_energy + people_energy + dead_energy
 
     def _diffuse(self):
         capacity = self._capacities[self.terrain]
@@ -298,6 +318,33 @@ class GridCore:
             local[rows, :columns] += 1
         self._spread(fee)
 
+    def _village_support_load(self, region, target):
+        """Plan a finite local delivery without claiming food during mask evaluation."""
+        config = self._cultivators.config
+        capacity = 3 * config.village_food_growth
+        if self._trees is None or self._trees.soil is None:
+            return capacity, []
+        x, y, w, h = region
+        row, col = target
+        # Use the same five-cell sight radius as mortal food searches, clipped to the chosen region.
+        radius = 5
+        cells = sorted((abs(r-row) + abs(c-col), r, c)
+                       for r in range(max(y, row-radius), min(y+h, row+radius+1))
+                       for c in range(max(x, col-radius), min(x+w, col+radius+1))
+                       if abs(r-row) + abs(c-col) <= radius)
+        load, amount = [], 0
+        for _, r, c in cells:
+            fallen = self.remains.available("forage", r, c) if self.remains is not None else 0
+            ripe = int(self._trees.food[r,c]) if self._trees.food is not None and self._trees.ids[r,c] else 0
+            for kind, available in (("fallen", fallen), ("fruit", ripe)):
+                take = min(available, capacity - amount)
+                if take:
+                    load.append((kind, r, c, take))
+                    amount += take
+                if amount == capacity:
+                    return amount, load
+        return (amount, load) if amount >= min(capacity, config.mortal_forage) else (0, [])
+
     def _support_village(self, region):
         x, y, w, h = region
         local = self.qi[y:y+h, x:x+w]
@@ -305,9 +352,17 @@ class GridCore:
         fee = self.rules.intervention_fee
         if target is None or int(local.sum()) < fee:
             raise ValueError("Village support requires a village low on food and enough regional qi")
+        amount, load = self._village_support_load(region, target)
+        if not amount:
+            raise ValueError("Village support requires at least one local food ration")
         self._take(local, fee)
         self._spread(fee)
-        amount = 3 * self._cultivators.config.village_food_growth
+        for kind, row, col, take in load:
+            if kind == "fruit":
+                self._trees.harvest((row, col), take)
+            else:
+                _, released_qi = self.remains.take("forage", row, col, take)
+                self.qi[row, col] += released_qi
         self._cultivators.village_food[target] += amount
         row, col = target
         return {"type": "village_support", "x": col, "y": row, "food_added": amount, "fee": fee}
@@ -345,6 +400,26 @@ class GridCore:
             raise ValueError("Species creation requires a depleted population, space and regional qi")
         self._take(local, count * energy + fee)
         self._spread(fee)
+        if self._trees is not None and self._trees.soil is not None and kind in ("mortal", "herbivore", "predator"):
+            # The power names a district. Release into habitat within it rather
+            # than always using the first three dry cells in its top-left corner.
+            nearby_food = self._trees.food.copy() if self._trees.food is not None else np.zeros_like(self.qi)
+            nearby_food += self.remains.forage if self.remains is not None else 0
+            if kind == "predator":
+                nearby_food.fill(0)
+                for prey in self._herbivores.population.values():
+                    nearby_food[prey.y, prey.x] += 1
+                if self.remains is not None:
+                    nearby_food += self.remains.meat
+            if kind == "mortal":
+                for pos, stock in self._cultivators.village_food.items():
+                    nearby_food[pos] += stock
+            scores = []
+            for dy, dx in cells:
+                cy, cx = y + dy, x + dx
+                patch = nearby_food[max(0,cy-2):cy+3, max(0,cx-2):cx+3]
+                scores.append(int(patch.sum()))
+            cells = cells[np.argsort(-np.asarray(scores), kind="stable")]
         ids = []
         for index in range(count):
             dy, dx = cells[index % len(cells)]
@@ -425,6 +500,8 @@ class GridCore:
             action, changes = self._intervene(action)
         if self.utility is not None:
             self.utility.begin_tick(self.tick)
+        if self.remains is not None:
+            self.remains.advance(self.qi)
         if self._trees is not None:
             events.extend(self._trees.flood(self.qi, self.terrain))
         for group in self._animals:
@@ -481,6 +558,8 @@ class GridCore:
             "type": "tick", "t": self.tick, "total_energy": total,
             "action": action, "terrain_changes": changes, "entities": entities, "events": events,
         }
+        if self.remains is not None:
+            record["remains"] = self.remains.records()
         if self.blueprints is not None:
             record["blueprints"] = self.blueprints.profiles.copy()
         if self.utility is not None:
@@ -505,6 +584,11 @@ class GridCore:
                         if person.realm is None:
                             ecology[person.y, person.x] += person.energy
                 record["layers"]["ecology"] = ecology.ravel().tolist()
+                if self._trees.soil is not None and self._trees.food is not None:
+                    forage = self._trees.food
+                    if self.remains is not None:
+                        forage = forage + self.remains.forage
+                    record["layers"]["forage"] = forage.ravel().tolist()
             if self._cultivators is not None:
                 density = np.zeros_like(self.qi)
                 for person in self._cultivators.people.values():
@@ -517,6 +601,8 @@ class GridCore:
     def header(self):
         h, w = self.qi.shape
         terrain_rules = asdict(self.rules)
+        if not self.rules.remains_enabled:
+            del terrain_rules["remains_enabled"]
         if not self.rules.melee_range:
             del terrain_rules["melee_range"]
         if self.blueprints is None:
@@ -540,10 +626,17 @@ class GridCore:
         }
         if self._trees is not None:
             header["tree_rules"] = asdict(self._trees.rules)
+            if self._trees.soil is None:
+                del header["tree_rules"]["soil_fertility"]
             if not self._trees.rules.food_capacity:
                 del header["tree_rules"]["food_capacity"]
             header["env_spec"]["actions"].append("create_species")
             header["env_spec"]["layers"].append("ecology")
+            if self._trees.soil is not None and self._trees.food is not None:
+                header["env_spec"]["layers"].append("forage")
+                # Fallen foliage can share a cell with a newly rooted tree.
+                header["layer_ranges"]["forage"] = [0, MAX_INT64 if self.remains is not None
+                                                    else self._trees.rules.food_capacity]
             header["env_spec"]["entity_kinds"].append("tree")
             header["layer_ranges"]["ecology"] = [0, self._trees.rules.capacity]
             if self.blueprints is not None:
@@ -555,7 +648,7 @@ class GridCore:
             header["env_spec"]["actions"].append("guide_entity")
         for group in self._animals:
             animal_rules = asdict(group.rules)
-            for option in ("herding", "contact_strike", "goap_enabled"):
+            for option in ("herding", "contact_strike", "goap_enabled", "food_limited"):
                 if not animal_rules.get(option):
                     animal_rules.pop(option, None)
             header[f"{group.kind}_rules"] = animal_rules

@@ -59,3 +59,6 @@ Tu sĩ cần 12 điểm luyện để lên Trúc Cơ và 24 điểm để lên K
 Ở tick ra quyết định, Python có thể gọi `core.step({"type": "guide_entity", "entity_id": 12, "target": [5, 3]})`. Thay `12` bằng ID của một cá thể di động đang sống và `[5, 3]` bằng tọa độ ô đất khô trong bản đồ. Dấu chỉ dẫn có hiệu lực trong một nhịp quyết định và cộng tối đa `0.20` vào điểm của bước đi phù hợp. Hành động điểm cao nhất được thực thi. Quyền này hiện dùng được qua `GridCore.step()`.
 
 Dùng `core.trace_utility(12)` để ghi `utility_debug` cho cá thể trong các tick sau. Log chứa tính cách, các lựa chọn cùng điểm gốc, phần cộng từ Chỉ Dẫn, phần cộng cho mục tiêu đang theo đuổi và lựa chọn cuối. `core.trace_utility(None)` tắt ghi điểm. Các tick lưu Chỉ Dẫn còn hiệu lực trong trường `guidance`.
+## Thung lũng 2.4.0
+
+Trong kịch bản đất hữu hạn, lá mới cần linh khí hấp thu và dinh dưỡng trên chính ô cây. Khoáng chuyển từ tầng dưới, chất hữu cơ từ mùn. Sinh hạt và bén rễ tiêu hao nguồn dự trữ. Hươu gặm sát lại trong vòng tám lượt khiến cây hoãn ra lá, ra hạt 12 lượt. Replay có thể ghi trạng thái cây bị gặm và lớp thức ăn thực vật theo ô. Xác động vật giữ thịt, xác cây giữ phần thức ăn sót và gỗ mục. Khi trả lại linh khí, core hạch toán cùng nguồn đã trừ. [Phép thử trên hai khoảnh rừng](thien-dao-baseline.md)

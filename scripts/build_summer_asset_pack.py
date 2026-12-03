@@ -474,7 +474,7 @@ def main():
     draw.ellipse((23, 49, 41, 53), fill=(24, 31, 25, 98))
     shadow.save(args.output / "ground_shadow.png")
     manifest["groundShadow"] = {"file": "ground_shadow.png", "frameSize": [SIZE, SIZE], "pivot": PIVOT}
-    manifest["stateClips"] = {"move": "walk", "eat": "eat", "hunt": "idle", "fight": "idle",
+    manifest["stateClips"] = {"move": "walk", "eat": "eat", "scavenge": "eat", "hunt": "idle", "fight": "idle",
                               "idle": "idle", "flee": "flee", "work": "work", "cultivate": "cultivate"}
     manifest["realmColors"] = {"qi_refining": "#6cc24a", "foundation": "#3b82f6",
                                "golden_core": "#f2b705"}

@@ -142,8 +142,12 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 	if data.is_empty():
 		data = batch.prepare(snapshot, previous, ENTITY_TEXTURES, SPRITE_SCALE, art, batch.clips)
 	batch.install(data)
-	var layer_changed := mode != "world" and not is_same(current_frame.get("layers",{}).get(mode),
-			snapshot.layers.get(mode))
+	var layer := _layer_key(snapshot)
+	var layer_changed := mode != "world" and not is_same(current_frame.get("layers",{}).get(layer),
+		snapshot.layers.get(layer))
+	if buttons.has("ecology"):
+		var ecology_entry: Dictionary = kit.overlays.forage if snapshot.layers.has("forage") else kit.overlays.modes.ecology
+		buttons.ecology.tooltip_text = ecology_entry.unit + " · F4"
 	current_frame = snapshot
 	frame_index = index
 	population = data.population
@@ -466,6 +470,10 @@ func _set_opacity(value: float) -> void:
 	queue_redraw()
 
 
+func _layer_key(frame: Dictionary) -> String:
+	return "forage" if mode == "ecology" and frame.layers.has("forage") else mode
+
+
 func _draw() -> void:
 	if not managed:
 		draw_rect(Rect2(0, 0, 384, 256), Color("#16201e"))
@@ -474,8 +482,9 @@ func _draw() -> void:
 	var frame: Dictionary = current_frame if managed else sample.frames[frame_index]
 	if frame.is_empty():
 		return
-	var entry: Dictionary = kit.overlays.modes[mode]
-	var values: Array = frame.layers.get(mode, [])
+	var layer := _layer_key(frame)
+	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
+	var values: Array = frame.layers.get(layer, [])
 	var map_box := Rect2(map_origin, Vector2(grid) * cell_size)
 	var clip_box := map_box.intersection(VIEW) if managed else map_box
 	if managed:
@@ -520,8 +529,10 @@ func _draw_managed_terrain() -> void:
 	if current_frame.is_empty():
 		return
 	var bounds := VIEW.intersection(Rect2(map_origin,Vector2(grid)*cell_size))
-	var values: Array = current_frame.layers.get(mode,[])
-	_draw_tiles(current_frame,bounds,values,kit.overlays.modes[mode],terrain_details)
+	var layer := _layer_key(current_frame)
+	var values: Array = current_frame.layers.get(layer,[])
+	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
+	_draw_tiles(current_frame,bounds,values,entry,terrain_details)
 	_draw_ridges(bounds,not values.is_empty())
 
 

@@ -37,6 +37,15 @@ def test_tree_initial_energy_cannot_exceed_cell_qi():
         GridCore([[0]], [[1]], seed=0, trees=TreeRules(initial=((0, 0, 8),), uptake=2, capacity=20))
 
 
+def test_healthy_tree_with_no_age_limit_survives_past_140():
+    core = GridCore([[0]], [[30]], seed=42,
+                    trees=TreeRules(initial=((0, 0, 8),), uptake=2, capacity=20, lifespan=None))
+    for _ in range(160):
+        tick = core.step()
+        assert tick["entities"][0]["id"] == 1
+        assert core.total_energy == 30
+
+
 def test_tree_lifecycle_birth_and_old_age():
     core = GridCore(
         [[0, 0]], [[30, 30]], seed=42,

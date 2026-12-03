@@ -13,7 +13,7 @@ class TreeRules:
     uptake: int
     capacity: int
     metabolism: int = 1
-    lifespan: int = 100
+    lifespan: int | None = 100
     birth_threshold: int | None = None
     birth_energy: int = 1
     cooldown: int = 10
@@ -21,6 +21,7 @@ class TreeRules:
     qi_birth_dwell: int = 10
     qi_birth_per_million: int = 0
     food_capacity: int = 0
+    soil_fertility: tuple[tuple[int, ...], ...] | None = None
 
     def __post_init__(self):
         if any(type(value) is not int or not 0 < value < 2**63
@@ -31,13 +32,15 @@ class TreeRules:
             if len(entry) != 3 or any(type(value) is not int for value in entry):
                 raise ValueError("Tree placement must be (x, y, energy)")
         object.__setattr__(self, "initial", placements)
-        for name in ("metabolism", "lifespan", "birth_energy", "cooldown",
+        if self.lifespan is not None and (type(self.lifespan) is not int or not 0 < self.lifespan < 2**63):
+            raise ValueError("Tree lifespan must be a positive integer or None")
+        for name in ("metabolism", "birth_energy", "cooldown",
                      "qi_birth_threshold", "qi_birth_dwell", "qi_birth_per_million", "food_capacity"):
             value = getattr(self, name)
             if type(value) is not int or not 0 <= value < 2**63:
                 raise ValueError(f"Invalid tree rule: {name}")
-        if min(self.metabolism, self.lifespan, self.birth_energy, self.qi_birth_dwell) == 0:
-            raise ValueError("Metabolism, lifespan, birth energy and dwell must be positive")
+        if min(self.metabolism, self.birth_energy, self.qi_birth_dwell) == 0:
+            raise ValueError("Metabolism, birth energy and dwell must be positive")
         if self.birth_energy > self.capacity or self.qi_birth_per_million > 1_000_000:
             raise ValueError("Invalid birth energy or probability")
         if self.birth_threshold is not None and (
@@ -50,6 +53,7 @@ class TreeRules:
 class Trees:
     blueprints = None
     capacities = None
+    remains = None
 
     def __init__(self, qi, terrain, rules, allocate_id):
         self.rules = rules
@@ -59,6 +63,22 @@ class Trees:
         self.wait = np.zeros_like(qi)
         self.rich_ticks = np.zeros_like(qi)
         self.food = np.zeros_like(qi) if rules.food_capacity else None
+        self.soil = None
+        if rules.soil_fertility is not None:
+            fertility = np.asarray(rules.soil_fertility)
+            if (fertility.shape != qi.shape or not np.issubdtype(fertility.dtype, np.integer)
+                    or np.any(fertility < 0) or np.any(fertility > 32)):
+                raise ValueError("Soil fertility requires one integer between 0 and 32 per tile")
+            self.soil_capacity = fertility.astype(np.int64)
+            self.soil = self.soil_capacity.copy()
+            self.subsoil = self.soil * 16
+            self.wood = np.zeros_like(qi)
+            self.missed_upkeep = np.zeros_like(qi)
+            self.last_close_browse = np.full_like(qi, -9)
+            self.rest_until = np.zeros_like(qi)
+            self.soil_turn = 0
+            y_grid, x_grid = np.indices(qi.shape)
+            self.weather_phase = (y_grid + 3 * x_grid) % 4
         height, width = qi.shape
         self.allocate_id = allocate_id
         for x, y, amount in sorted(rules.initial, key=lambda p: (p[1], p[0])):
@@ -68,18 +88,36 @@ class Trees:
                 raise ValueError("Initial tree requires vacant dry terrain and sufficient qi")
             self.ids[y, x] = allocate_id()
             self.energy[y, x] = amount
+            if self.soil is not None:
+                self.wood[y, x] = 4
             if self.food is not None:
                 self.food[y, x] = min(amount, rules.food_capacity)
             qi[y, x] -= amount
 
     def _remove(self, qi, mask):
-        qi[mask] += self.energy[mask]
+        if self.remains is None:
+            qi[mask] += self.energy[mask]
+        else:
+            for y, x in np.argwhere(mask):
+                self._leave_wood(y, x)
         self.ids[mask] = 0
         self.energy[mask] = 0
         self.age[mask] = 0
         self.wait[mask] = 0
+        if self.soil is not None:
+            self.missed_upkeep[mask] = 0
         if self.food is not None:
             self.food[mask] = 0
+
+    def _leave_wood(self, y, x):
+        # Even a completely grazed tree leaves roots and inedible wood.
+        if self.soil is None:
+            wood = 1 + min(12, int(self.age[y, x]) // 6)
+        else:
+            wood = int(self.wood[y, x])
+            self.wood[y, x] = 0
+        forage = 0 if self.food is None else int(self.food[y, x])
+        self.remains.deposit("tree", y, x, self.energy[y, x], wood, forage=forage)
 
     def flood(self, qi, terrain):
         flooded = (terrain == 1) & (self.ids != 0)
@@ -96,12 +134,52 @@ class Trees:
         uptake = np.where(self.ids != 0, np.minimum(qi, demand), 0)
         qi -= uptake
         self.energy += uptake
+        if self.soil is not None:
+            if self.food is not None:
+                leaves = np.minimum(self.soil, np.minimum(uptake, self.rules.food_capacity - self.food))
+                leaves[self.rest_until > self.soil_turn] = 0
+                self.food += leaves
+                self.soil -= leaves
+            return
         if self.food is not None:
             self.food += np.minimum(uptake, self.rules.food_capacity - self.food)
+        if self.remains is not None:
+            rooted = (self.ids != 0) & (self.remains.humus > 0)
+            extra = rooted & (self.energy < capacity) & (qi > 0)
+            qi[extra] -= 1
+            self.energy[extra] += 1
+            used = extra
+            if self.food is not None:
+                regrow = rooted & (self.food < self.rules.food_capacity)
+                self.food[regrow] += 1
+                used = extra | regrow
+            self.remains.humus[used] -= 1
+
+    def _cycle_soil(self, terrain):
+        dry = terrain != 1
+        if self.remains is not None:
+            # Decomposition moves one organic unit into accessible soil, once.
+            rot = dry & (self.remains.humus > 0) & (self.soil < 32)
+            self.remains.humus[rot] -= 1
+            self.soil[rot] += 1
+        weather = (dry & (self.weather_phase == self.soil_turn % 4)
+                   & (self.subsoil > 0) & (self.soil < self.soil_capacity))
+        self.subsoil[weather] -= 1
+        self.soil[weather] += 1
+        self.soil_turn += 1
 
     def harvest(self, position, bite):
         amount = min(int(self.food[position]), bite)
         self.food[position] -= amount
+        return amount
+
+    def browse(self, position, bite):
+        amount = self.harvest(position, bite)
+        if self.soil is not None and amount and self.food[position] <= 1:
+            # Stripping fresh replacement shoots can set back the next leaf flush.
+            if 0 < self.soil_turn - self.last_close_browse[position] <= 8:
+                self.rest_until[position] = self.soil_turn + 12
+            self.last_close_browse[position] = self.soil_turn
         return amount
 
     @property
@@ -114,6 +192,10 @@ class Trees:
         tree_id = self.allocate_id()
         self.ids[y, x] = tree_id
         self.energy[y, x] = self.birth_energy
+        if self.soil is not None:
+            self.missed_upkeep[y, x] = 0
+            self.last_close_browse[y, x] = -9
+            self.rest_until[y, x] = 0
         if self.food is not None:
             self.food[y, x] = 0
         if self.capacities is not None:
@@ -128,6 +210,8 @@ class Trees:
         if self.energy[position] or not self.ids[position]:
             return amount, None
         tree_id = int(self.ids[position])
+        if self.remains is not None:
+            self._leave_wood(*position)
         self.ids[position] = self.age[position] = self.wait[position] = 0
         if self.food is not None:
             self.food[position] = 0
@@ -137,27 +221,62 @@ class Trees:
         rules = self.rules
         birth_energy = self.birth_energy
         live = self.ids != 0
+        if self.soil is not None:
+            self._cycle_soil(terrain)
         self.age[live] += 1
         self.wait[self.wait > 0] -= 1
         metabolism = np.minimum(self.energy, rules.metabolism)
         self.energy -= metabolism
         qi += metabolism
         starved = live & (self.energy == 0)
-        old = live & (self.age >= rules.lifespan)
+        dying = starved if rules.lifespan is None else starved | (live & (self.age >= rules.lifespan))
+        if self.soil is not None:
+            # Roots need a small mineral ration even when ambient qi is plentiful.
+            due = live & ((self.age + self.ids) % 32 == 0)
+            fed = due & (self.soil > 0)
+            self.missed_upkeep[due & ~fed] += 1
+            self.missed_upkeep[fed] = 0
+            self.soil[fed] -= 1
+            dying = dying | (live & (self.missed_upkeep >= 4))
         events = [
             {"type": "death", "id": int(self.ids[y, x]),
-             "cause": "starvation" if starved[y, x] else "old_age"}
-            for y, x in self._ordered_cells(starved | old)
+             "cause": ("starvation" if starved[y, x] else "poor_soil"
+                       if self.soil is not None and self.missed_upkeep[y, x] >= 4 else "old_age")}
+            for y, x in self._ordered_cells(dying)
         ]
-        self._remove(qi, starved | old)
+        self._remove(qi, dying)
         self.grow(qi)
         if rules.birth_threshold is not None:
             ready = (self.ids != 0) & (self.wait == 0) & (self.energy >= rules.birth_threshold)
             if self.blueprints is not None:
                 ready &= self.energy > birth_energy
+            if self.soil is not None:
+                ready &= self.age >= 40
+                ready &= self.rest_until <= self.soil_turn
+                if self.food is not None:
+                    ready &= self.food >= 3
             height, width = qi.shape
             for y, x in self._ordered_cells(ready):
-                for row, col in ((y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x)):
+                neighbors = ((y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x))
+                if self.soil is not None:
+                    candidates = []
+                    for row, col in neighbors:
+                        if not (0 <= row < height and 0 <= col < width):
+                            continue
+                        if (self.ids[row, col] or terrain[row, col] == 1 or self.soil[row, col] < 5
+                                or qi[row, col] < rules.qi_birth_threshold):
+                            continue
+                        canopy = self.ids[max(0,row-1):row+2, max(0,col-1):col+2]
+                        if np.count_nonzero(canopy) < 5:
+                            candidates.append((row, col))
+                    neighbors = sorted(candidates, key=lambda p: (self.soil[p], qi[p]), reverse=True)
+                    if not neighbors:
+                        continue
+                    self.soil[neighbors[0]] -= 5
+                    self.wood[neighbors[0]] = 5
+                    if self.food is not None:
+                        self.food[y, x] -= 3
+                for row, col in neighbors:
                     if 0 <= row < height and 0 <= col < width and terrain[row, col] != 1 and not self.ids[row, col]:
                         self.energy[y, x] -= birth_energy
                         self.wait[y, x] = rules.cooldown
@@ -165,7 +284,7 @@ class Trees:
                         events.append({"type": "birth", "id": tree_id, "kind": "tree",
                                        "parent_id": int(self.ids[y, x])})
                         break
-        if rules.qi_birth_per_million:
+        if self.soil is None and rules.qi_birth_per_million:
             rich = (terrain != 1) & (self.ids == 0) & (qi > rules.qi_birth_threshold)
             self.rich_ticks[~rich] = 0
             self.rich_ticks[rich & (self.rich_ticks < rules.qi_birth_dwell)] += 1
@@ -192,4 +311,7 @@ class Trees:
             })
             if self.food is not None:
                 records[-1]["food"] = int(self.food[y, x])
+            if self.soil is not None and self.rest_until[y, x] > self.soil_turn:
+                records[-1]["state"] = "browsed"
+                records[-1]["browse_recovery_ticks"] = int(self.rest_until[y, x] - self.soil_turn)
         return records

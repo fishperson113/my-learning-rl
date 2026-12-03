@@ -1,0 +1,93 @@
+"""Hand-authored Heaven decisions used as the reference policy for the valley."""
+from collections import Counter
+
+import numpy as np
+
+
+def regional_action(env, mask, power, scores, species=None):
+    best_score, best = 0.0, 0
+    for i in np.flatnonzero(mask):
+        action = env.actions[i]
+        if action["type"] != power or (species and action.get("kind") != species):
+            continue
+        x, y, w, h = action["region"]
+        score = float(scores[y:y+h, x:x+w].sum())
+        if score > best_score:
+            best_score, best = score, int(i)
+    return best
+
+
+def choose(env, obs, pop, mask, decision, last, uses):
+    def layer(name):
+        return obs[env.layers.index(name)]
+
+    def counts(name):
+        density = layer(name)
+        return density / np.maximum(1 - density, 1e-6)
+
+    hungry = counts("mortal_hungry")
+    n_people, n_wolves = pop.get("mortal", 0), pop.get("predator", 0)
+    deer = pop.get("herbivore", 0)
+    deer_trend = float(layer("grazer_trend")[0, 0])
+    forage = layer("plant_food")
+    guarding = bool(layer("blueprint_herbivore")[0, 0])
+    protect = 2 < deer <= 28 and deer_trend < -1/7 and n_wolves >= 2
+    release = deer >= 64 and deer_trend >= 0
+    if ((protect and not guarding) or (release and guarding)) and decision - last.get("herd_profile", -10) >= 8:
+        preset = "resilient" if protect else "standard"
+        for i in np.flatnonzero(mask):
+            a = env.actions[i]
+            if a["type"] == "modify_blueprint" and a["kind"] == "herbivore" and a["preset"] == preset:
+                return int(i), "protect_declining_herd" if protect else "herd_recovered"
+    if deer <= 2 and decision - last.get("herbivore", -10) >= 8 and uses["herbivore"] < 4:
+        # Seek a different woodland from the predators, even for identical forage.
+        risk = counts("predator")
+        shelter = forage + layer("fallen_forage")
+        best, index = 0.0, 0
+        for i in np.flatnonzero(mask):
+            a = env.actions[i]
+            if a.get("kind") != "herbivore" or a["type"] != "create_species":
+                continue
+            x, y, w, h = a["region"]
+            danger = risk[max(0,y-5):y+h+5, max(0,x-5):x+w+5].sum()
+            score = float(shelter[y:y+h,x:x+w].sum() / (1 + 8 * danger))
+            if score > best:
+                best, index = score, int(i)
+        if index:
+            return index, "restore_grazers_in_shelter"
+    if (n_people and hungry.sum() >= max(2, n_people * .25)
+            and decision - last.get("support_village", -10) >= 6 and uses["support_village"] < 6):
+        action = regional_action(env, mask, "support_village", hungry * (1 - layer("village_food")))
+        if action:
+            return action, "hungry_residents"
+    if (n_wolves <= 2 and deer >= 40 and deer_trend >= 0
+            and decision - last.get("predator", -10) >= 8 and uses["predator"] < 3):
+        action = regional_action(env, mask, "create_species", counts("herbivore") + layer("carrion_food"), "predator")
+        if action:
+            return action, "few_hunters_with_prey"
+    if n_people <= 2 and decision - last.get("mortal", -10) >= 8 and uses["mortal"] < 2:
+        action = regional_action(env, mask, "create_species", forage + layer("village_food"), "mortal")
+        if action:
+            return action, "few_residents_with_food"
+    return 0, "observe"
+
+
+class Steward:
+    def __init__(self):
+        self.last = {}
+        self.uses = Counter()
+
+    def __call__(self, env, obs, info):
+        return self.decide(env, obs, info)[0]
+
+    def decide(self, env, obs, info):
+        action, reason = choose(env, obs, info["population"], info["action_mask"],
+                                env.decisions, self.last, self.uses)
+        selected = env.actions[action]
+        key = selected.get("kind", selected["type"])
+        if selected["type"] == "modify_blueprint":
+            key = "herd_profile"
+        self.uses[key] += 1
+        if action:
+            self.last[key] = env.decisions
+        return action, reason

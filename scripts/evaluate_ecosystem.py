@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from statistics import mean
 
-from god_model.env.baselines import EVAL_SEEDS, heuristic_policy, idle_policy
+from god_model.env.baselines import EVAL_SEEDS, episode_heuristic, heuristic_policy, idle_policy
 from god_model.env.heaven import HeavenEnv
 from god_model.eval.ecosystem import placement_policy, ppo_policy, replay_episode
 
@@ -63,6 +63,8 @@ def _validate_checkpoint(env, model, label):
 def _evaluate_seed(seed, *, scenario, max_steps, baselines, checkpoint_entries, replay_dir):
     env = HeavenEnv(scenario, max_steps=max_steps)
     policies = {label: BASELINES[label] for label in baselines}
+    if "heuristic" in policies:
+        policies["heuristic"] = episode_heuristic(env)
     provenance = {}
     for label, (model, metadata) in _load_checkpoints(checkpoint_entries).items():
         _validate_checkpoint(env, model, label)

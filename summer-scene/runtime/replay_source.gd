@@ -93,7 +93,8 @@ func append_tick(tick: Variant) -> bool:
 			facing = 0 if cell.y > last.y else 3
 		actors[id] = Vector3i(cell.x, cell.y, facing)
 	frames.append({"actors": actors, "tick": number, "terrain": terrain, "layers": layers,
-		"entities": tick.get("entities", []), "events": tick.get("events", []),
+		"entities": tick.get("entities", []), "remains": tick.get("remains", []),
+		"events": tick.get("events", []),
 		"action": action if action is Dictionary else {}, "uses": uses,
 		"total_energy": tick.get("total_energy", null)})
 	next_tick += 1

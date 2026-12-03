@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WIDTH, HEIGHT = 88, 52
 
 
-def make_scenario(seed, *, ecology=True, civilization=True, goap=True):
+def make_scenario(seed, *, ecology=True, civilization=True, goap=True, resource_budget=True):
     rng = random.Random(seed)
     config = json.loads((ROOT / "configs/village-food-stress-pilot.json").read_text())
     phase = rng.uniform(0, math.tau)
@@ -67,9 +67,34 @@ def make_scenario(seed, *, ecology=True, civilization=True, goap=True):
     config.update(terrain=terrain, qi=qi)
     config["rules"]["vein_high"] = 735
     config["trees"]["initial"] = trees
+    config["trees"]["lifespan"] = None
+    config["rules"]["remains_enabled"] = True
     config["herbivores"]["initial"] = grazers
     config["predators"]["initial"] = hunters
     config["cultivators"]["initial_mortals"] = people
+    if resource_budget:
+        # Two pairs settle in the best populated woods, with the third as a prey refuge.
+        stands = {tuple(point(x, y)): [] for x, y in woods}
+        for x, y, _ in grazers:
+            stand = min(stands, key=lambda p: (p[0] - x)**2 + (p[1] - y)**2)
+            stands[stand].append((x, y))
+        hunters = []
+        for herd in sorted(stands.values(), key=len, reverse=True)[:2]:
+            if len(herd) < 2:
+                continue
+            cx = sum(x for x, _ in herd) / len(herd)
+            cy = sum(y for _, y in herd) / len(herd)
+            closest = sorted(herd, key=lambda p: (p[0] - cx)**2 + (p[1] - cy)**2)
+            hunters.extend([x, y, 25] for x, y in closest[:2])
+        config["predators"]["initial"] = hunters
+        fertility = [[(4 + abs(soils[y*WIDTH+x]) // 8 if tile == 0 else int(tile in (2, 3)))
+                      for x, tile in enumerate(row)] for y, row in enumerate(terrain)]
+        config["trees"].update(soil_fertility=fertility, cooldown=55, qi_birth_per_million=0)
+        config["herbivores"].update(food_limited=True, qi_birth_per_million=0, bite=4,
+                                    birth_threshold=10, cooldown=48, adulthood=18, birth_energy=4)
+        config["predators"].update(food_limited=True, qi_birth_per_million=0, bite=6,
+                                   birth_threshold=8, cooldown=55, adulthood=16, birth_energy=4,
+                                   absorption_percent=50, defense=4, attack=8, max_hp=22)
     if ecology:
         config["predators"]["contact_strike"] = True
         if goap:
@@ -81,3 +106,15 @@ def make_scenario(seed, *, ecology=True, civilization=True, goap=True):
         if goap:
             config["cultivators"]["goap_enabled"] = True
     return config, soils
+
+
+def make_stewardship_scenario(seed, challenge=None):
+    """Keep normal ecology in the viewer; include recoverable failures in the RL preset."""
+    config, _ = make_scenario(seed)
+    if challenge is None:
+        challenge = ("normal", "normal", "normal", "missing_pack", "lost_herd")[seed % 5]
+    if challenge != "normal":
+        group, field = {"missing_pack": ("predators", "initial"), "lost_herd": ("herbivores", "initial"),
+                        "village_survivors": ("cultivators", "initial_mortals")}[challenge]
+        config[group][field] = config[group][field][:2] if challenge == "village_survivors" else []
+    return config

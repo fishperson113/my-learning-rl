@@ -63,9 +63,27 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	var flags: Array = []
 	var buffer := PackedFloat32Array()
 	# Keep capacity in slabs so normal birth/death does not recreate a GPU buffer each update.
-	var capacity := ceili(ordered.size()/256.) * 256
+	var remains: Array = snapshot.get("remains", [])
+	var capacity := ceili((ordered.size() + remains.size())/256.) * 256
 	buffer.resize(12 * capacity)
 	var count := 0
+	# Ground-level material is drawn first, underneath the animals feeding on it.
+	for item in remains:
+		var source: String = item.source
+		var clip: String = "remains_%s_%s" % [source, item.stage]
+		if not sequences.has(clip):
+			continue
+		var base := count * 12
+		var id := int(item.id)
+		buffer[base] = 1.
+		buffer[base+3] = float(item.x) + .5 + (id % 3 - 1) * .12
+		buffer[base+5] = 1.
+		buffer[base+7] = float(item.y) + .65 + (int(id / 3.) % 3 - 1) * .08
+		buffer[base+8] = sequences[clip][0]
+		buffer[base+9] = 1. # One still frame
+		buffer[base+10] = 4. # Zero movement, visible outdoors
+		buffer[base+11] = float(sizes[source]) * .25
+		count += 1
 	for entity in ordered:
 		var kind: String = entity.kind
 		if not files.has(kind):
@@ -90,6 +108,11 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			if kind == "tree":
 				if key == "tree_blossom" and id % 4 != 0:
 					key = variants[1]
+				var leaf_state: String = entity.get("state", "")
+				if leaf_state == "dormant" or (leaf_state == "browsed" and entity.get("food", 1) == 0):
+					key += "_dormant"
+				elif leaf_state == "browsed" or (snapshot.get("layers", {}).has("forage") and entity.get("food", 5) < 5):
+					key += "_browsed"
 				offset += Vector2(sin(id * 1.7), cos(id * 2.1)) * .17
 				animation_phase = int((at.x * .13 + at.y * .07) * 8)
 			else:

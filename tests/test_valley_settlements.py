@@ -2,6 +2,7 @@ from itertools import count
 
 import numpy as np
 from dataclasses import replace
+from types import SimpleNamespace
 
 from god_model.core.cultivation import Realm
 from god_model.core.cultivators import CultivatorConfig, Cultivators
@@ -19,6 +20,100 @@ def settlement_world():
     world._promote(world.people[1], Realm.FOUNDATION)
     world._promote(world.people[4], Realm.FOUNDATION)
     return world, qi, terrain, UtilityAI(42)
+
+
+def test_hauler_eats_last_ration_before_starving_then_spends_only_real_food():
+    world, qi, terrain, util = settlement_world()
+    for key in (1, 3, 4):
+        world.people.remove(key)
+    world.villages.clear()
+    worker = world.people[2]
+    worker.combat.hp = 1
+    worker.satiety = 0
+    world.civ.cargo[2] = 2
+    initial = qi.sum() + worker.energy
+    for _ in range(2):
+        events = world.tick(qi, terrain, np.random.default_rng(0), utility=util)
+        assert 2 in world.people and worker.combat.hp == 1
+    assert world.civ.cargo.get(2, 0) == 0 and worker.satiety == 0
+    events = world.tick(qi, terrain, np.random.default_rng(0), utility=util)
+    assert any(e["type"] == "death" and e["cause"] == "starvation" for e in events)
+    assert qi.sum() == initial
+
+
+def test_farm_shares_finite_dry_soil_and_does_not_consume_qi_or_overfill():
+    world, qi, terrain, _ = settlement_world()
+    home = (1, 1)
+    qi[home] = 0
+    soil = np.zeros_like(qi)
+    soil[home], soil[0, 2], soil[1, 2] = 1, 3, 7
+    terrain[1, 2] = 1
+    trees = SimpleNamespace(soil=soil)
+    world.village_food[home] = 30
+    before = qi.copy()
+    world._settlements(qi, terrain, collect=False, trees=trees)
+    assert world.village_food[home] == 32 and soil.sum() == 9
+    world._settlements(qi, terrain, collect=False, trees=trees)
+    assert soil.sum() == 9
+    world.village_food[home] = 0
+    world._settlements(qi, terrain, collect=False, trees=trees)
+    assert world.village_food[home] == 2
+    qi[home] = 999
+    world._settlements(qi, terrain, collect=False, trees=trees)
+    assert world.village_food[home] == 2 and soil[1, 2] == 7
+    before[home] = 999
+    np.testing.assert_array_equal(qi, before)
+
+
+def test_late_acting_hungry_villager_can_claim_grain_when_field_feeds_all_three():
+    from god_model.core.trees import TreeRules, Trees
+
+    terrain = np.zeros((3, 3), dtype=int)
+    qi = np.full(terrain.shape, 1000)
+    ids = count(1).__next__
+    world = Cultivators(qi, terrain, CultivatorConfig(
+        initial_mortals=((1, 1, 6),) * 3, mortal_ecology=True, mortal_food_only=True,
+        village_food_growth=4, mortal_initial_satiety=3, mortal_birth_satiety=23,
+        civilization_enabled=True, goap_enabled=True), ids)
+    trees = Trees(qi, terrain, TreeRules((), 1, 10, food_capacity=4), ids)
+    trees.soil = np.full_like(qi, 50)
+    stock = trees.soil.sum()
+    for _ in range(16):
+        world.tick(qi, terrain, np.random.default_rng(3), trees=trees, utility=UtilityAI(3))
+    assert all(key in world.people and world.people[key].combat.hp == 10 for key in (1, 2, 3))
+    assert sum(p.satiety for p in world.people.values()) + world.village_food[1,1] == 9 + stock - trees.soil.sum() - 48
+
+
+def test_food_limited_hunter_can_follow_nearby_wounded_deer_and_consume_meat():
+    from god_model.core.herbivores import HerbivoreRules, Herbivores
+    from god_model.core.remains import Remains
+    from god_model.core.trees import TreeRules, Trees
+
+    terrain = np.zeros((1, 5), dtype=int)
+    qi = np.full(terrain.shape, 20)
+    ids = count(1).__next__
+    world = Cultivators(qi, terrain, CultivatorConfig(
+        initial_mortals=((0, 0, 7),), mortal_ecology=True, mortal_food_only=True,
+        mortal_initial_satiety=1), ids)
+    trees = Trees(qi, terrain, TreeRules((), 1, 8, food_capacity=2), ids)
+    deer = Herbivores(qi, terrain, HerbivoreRules(((3, 0, 1),), max_hp=4, attack=1, defense=0), ids)
+    world.remains = deer.remains = Remains(qi.shape)
+    world.melee_range = 1
+    hunter = world.people[1]
+    animal = deer.population[2]
+    animal.combat.hp = 2
+    util = UtilityAI(13)
+    world._utility_mortal_turn(qi, terrain, trees, 1, hunter, deer, None, util)
+    assert hunter.x == 0  # Existing scenarios keep opportunistic hunting.
+    trees.soil = np.zeros_like(qi)
+    animal.combat.attack = 50
+    world._utility_mortal_turn(qi, terrain, trees, 1, hunter, deer, None, util)
+    assert hunter.x == 0  # A visibly lethal counterattack rules out a pursuit.
+    animal.combat.attack = 1
+    for _ in range(5):
+        world._utility_mortal_turn(qi, terrain, trees, 1, hunter, deer, None, util)
+    assert len(deer.population) == 0 and hunter.satiety > 1 and hunter.state == "scavenge"
+    assert qi.sum() + hunter.energy + world.remains.total_energy == 100
 
 
 def test_hungry_household_tends_commons_and_eats_before_hauling():

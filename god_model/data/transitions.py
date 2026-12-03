@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from god_model.env.baselines import EVAL_SEEDS, heuristic_policy, idle_policy
+from god_model.env.baselines import EVAL_SEEDS, episode_heuristic, idle_policy
 from god_model.env.heaven import HeavenEnv
 
 
@@ -41,6 +41,7 @@ def _episode(env, policy, seed, ppo, reward_keys):
               "total_energy": [info["total_energy"]], "action": [], "reward": [],
               "reward_components": [], "weighted_reward": [],
               "terminated": [], "truncated": [], "intervention_energy": []}
+    select = episode_heuristic(env) if policy == "heuristic" else idle_policy
     counts, events = Counter(), Counter()
     while True:
         if policy == "ppo":
@@ -49,7 +50,6 @@ def _episode(env, policy, seed, ppo, reward_keys):
         elif policy == "random_valid":
             action = _random_action(env, info, rng)
         else:
-            select = idle_policy if policy == "idle" else heuristic_policy
             action = select(env, obs, info)
         obs, reward, terminated, truncated, info = env.step(action)
         if info["invalid_action"]:

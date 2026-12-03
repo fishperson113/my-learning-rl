@@ -1,6 +1,6 @@
 """Gymnasium decision loop over the frozen Thiên Đạo simulation."""
 
-from collections import Counter
+from collections import Counter, deque
 from copy import deepcopy
 
 import gymnasium as gym
@@ -28,7 +28,7 @@ class HeavenEnv(gym.Env):
 
     def __init__(self, scenario, *, region_size=None, max_steps=100, collapse_steps=5, weights=None):
         if region_size is None:
-            region_size = 12 if scenario == {"generator": "idle-valley-v1"} else 3
+            region_size = 12 if scenario.get("generator") in ("idle-valley-v1", "stewardship-valley-v1") else 3
         if any(type(value) is not int or value <= 0 for value in (region_size, max_steps, collapse_steps)):
             raise ValueError("Region size and episode limits must be positive integers")
         self.scenario = deepcopy(scenario)
@@ -41,6 +41,9 @@ class HeavenEnv(gym.Env):
         cultivators = core._cultivators
         self.village_food_growth = cultivators.config.village_food_growth if cultivators is not None else 0
         default_weights = WEIGHTS | (VILLAGE_WEIGHTS if self.village_food_growth else {})
+        self.resource_budget = core._trees is not None and core._trees.soil is not None
+        if self.resource_budget:
+            default_weights = default_weights | {"guild_viability": 1.25, "forage_coverage": .35}
         self.weights = default_weights | (weights or {})
         if self.weights.keys() != default_weights.keys() or not all(np.isfinite(list(self.weights.values()))):
             raise ValueError("Invalid reward weights")
@@ -58,6 +61,12 @@ class HeavenEnv(gym.Env):
         if self.civilization:
             self.env_version = "2.0.0"
             self.layers = (*self.layers, "righteous", "demonic", "damaged_site", "food_in_transit")
+        if core.remains is not None:
+            self.env_version = "2.2.0"
+            self.layers = (*self.layers, "carrion_food", "fallen_forage", "soil_humus")
+        if self.resource_budget:
+            self.env_version = "2.4.0"
+            self.layers = (*self.layers, "soil_nutrients", "browse_recovery", "grazer_trend", "wolf_trend", "mortal_trend")
         height, width = core.qi.shape
         self.shape = height, width
         self.interval = core.rules.decision_interval
@@ -98,6 +107,7 @@ class HeavenEnv(gym.Env):
             self.core._trees, *self.core._animals, self.core._cultivators
         ) if group is not None for entity in group.entities()]
         self.populations = self._population()
+        self.recent_counts = deque([self.populations], maxlen=5)
         self.decisions = self.empty_steps = 0
         self._done = False
         return self._observation(), self._info()
@@ -138,6 +148,19 @@ class HeavenEnv(gym.Env):
                     obs[aligned + 3][pos] += entity["cargo"]
             civic = obs[aligned:]
             civic[[0, 1, 3]] /= 1 + civic[[0, 1, 3]]
+        if self.core.remains is not None:
+            meat = self.core.remains.meat.astype(np.float64)
+            obs[self.layers.index("carrion_food")] = meat / (1 + meat)
+            forage = self.core.remains.forage.astype(np.float64)
+            obs[self.layers.index("fallen_forage")] = forage / (1 + forage)
+            obs[self.layers.index("soil_humus")] = self.core.remains.humus / 32
+        if self.core._trees is not None and self.core._trees.soil is not None:
+            obs[self.layers.index("soil_nutrients")] = self.core._trees.soil / 32
+            trees = self.core._trees
+            obs[self.layers.index("browse_recovery")] = np.clip((trees.rest_until - trees.soil_turn) / 12, 0, 1)
+            for species, layer in (("herbivore", "grazer_trend"), ("predator", "wolf_trend"), ("mortal", "mortal_trend")):
+                then, now = self.recent_counts[0][species], self.populations[species]
+                obs[self.layers.index(layer)].fill((now - then) / max(1, now + then))
         return obs
 
     def _observe_ecology(self, obs, mortal_counts):
@@ -216,8 +239,11 @@ class HeavenEnv(gym.Env):
                 species = action["kind"]
                 mask[index] = species in profiles and profiles[species] != action["preset"]
             elif kind == "support_village":
-                mask[index] = (energy >= rules.intervention_fee
-                               and self.core._cultivators.village_food_target(action["region"]) is not None)
+                if energy >= rules.intervention_fee:
+                    village = self.core._cultivators.village_food_target(action["region"])
+                    if village is not None:
+                        amount, _ = self.core._village_support_load(action["region"], village)
+                        mask[index] = amount > 0
             else:
                 species = action["kind"]
                 cost = self._creation_energy(species)
@@ -264,6 +290,7 @@ class HeavenEnv(gym.Env):
             events.update(event["type"] for event in record["events"])
         self.entities = record["entities"]
         self.populations = self._population()
+        self.recent_counts.append(self.populations)
         self.decisions += 1
         self.empty_steps = self.empty_steps + 1 if not any(self.populations[name] for name in SPECIES) else 0
         terminated = self.empty_steps >= self.collapse_steps
@@ -287,6 +314,18 @@ class HeavenEnv(gym.Env):
             hunger_fraction = (living - food_coverage) / max(12, living)
             raw["food_security"] = food_coverage / (24 + food_coverage) - 0.15 * hunger_fraction
             raw["intervention_frequency"] = float(chosen["type"] != "none")
+        if self.resource_budget:
+            # Saturate once each guild has a small viable group; numbers above
+            # these floors earn no additional population bonus.
+            raw["guild_viability"] = min(1., self.populations["predator"] / 4,
+                                         self.populations["herbivore"] / 12, self.populations["mortal"] / 8)
+            demand = self.populations["herbivore"] + self.populations["mortal"]
+            leaves = int(self.core._trees.food.sum()) if self.core._trees.food is not None else 0
+            if self.core.remains is not None:
+                leaves += int(self.core.remains.forage.sum())
+            raw["forage_coverage"] = min(1., leaves / max(1, 5 * demand)) if demand else 0.
+            if self.village_food_growth:
+                raw["food_security"] = food_coverage / max(8, living)
         weighted = {key: value * self.weights[key] for key, value in raw.items()}
         info = self._info() | {"reward_components": raw, "weighted_reward": weighted,
                               "invalid_action": invalid, "applied_action": deepcopy(chosen),

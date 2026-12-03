@@ -5,6 +5,7 @@ from collections import Counter
 import numpy as np
 
 from .heaven import HeavenEnv, LAYERS
+from .steward import Steward
 
 EVAL_SEEDS = (1000, 1001, 1002, 1003, 1004)
 
@@ -35,12 +36,21 @@ def heuristic_policy(env, obs, info):
     return best_id
 
 
+def episode_heuristic(env):
+    required = {"soil_nutrients", "fallen_forage", "village_food", "blueprint_herbivore"}
+    if required.issubset(env.layers):
+        return Steward()
+    return heuristic_policy
+
+
 def evaluate(scenario, seeds, **env_options):
     env = HeavenEnv(scenario, **env_options)
     rows = []
     for seed in seeds:
         for name, policy in (("idle", idle_policy), ("heuristic", heuristic_policy)):
             obs, info = env.reset(seed=seed)
+            if name == "heuristic":
+                policy = episode_heuristic(env)
             total_reward, actions, cost = 0.0, 0, 0
             components = Counter()
             while True:

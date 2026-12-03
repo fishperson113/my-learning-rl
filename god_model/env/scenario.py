@@ -7,6 +7,9 @@ def build_world(config, *, seed):
     if config == {"generator": "idle-valley-v1"}:
         from .valley import make_scenario
         config, _ = make_scenario(seed)
+    elif config == {"generator": "stewardship-valley-v1"}:
+        from .valley import make_stewardship_scenario
+        config = make_stewardship_scenario(seed)
     constructors = {
         "rules": TerrainRules,
         "trees": TreeRules,

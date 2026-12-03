@@ -34,9 +34,28 @@ class PredatorRules(HerbivoreRules):
 
 
 class Predators(Herbivores):
+    scavenged_food = "meat"
+    food_search_radius = 12
+    digestion_interval = 3
     kind = "predator"
     feed_state = "hunt"
     melee_range = 0
+
+    @property
+    def breeding_food(self):
+        return self.rules.bite + self.rules.metabolism
+
+    def _pursue(self, qi, terrain, animal, prey, first):
+        # A short burst closes on a fleeing grazer; stop once it is within reach.
+        target = prey.y, prey.x
+        if abs(first[0] - target[0]) + abs(first[1] - target[1]) <= self.melee_range:
+            return first
+        trail = nearby_paths(terrain, first, self.food_search_radius).get(target)
+        if trail is None:
+            return first
+        animal.energy -= 1
+        qi[animal.y, animal.x] += 1
+        return trail[1]
 
     def _mark_prey(self, grid, prey, delta):
         y, x = prey.y, prey.x
@@ -100,6 +119,15 @@ class Predators(Herbivores):
 
     def _utility_food_choices(self, paths, animal, food_view, hunger, traits):
         by_position, herbivores, people = food_view
+        if self.rules.food_limited and self.rules.initial:
+            # Return to known hunting grounds after following prey out of range.
+            home_x, home_y, _ = min(self.rules.initial,
+                                    key=lambda p: abs(p[0] - animal.x) + abs(p[1] - animal.y))
+            pos = animal.y, animal.x
+            if abs(home_y - pos[0]) + abs(home_x - pos[1]) > 2:
+                closest = min(paths, key=lambda p: abs(p[0] - home_y) + abs(p[1] - home_x))
+                if closest != pos:
+                    yield Choice("return_home", 0.19, step=paths[closest][1])
         if not by_position:
             return
         approaches = {}
@@ -127,17 +155,21 @@ class Predators(Herbivores):
                     damage = attack_damage(prey.combat.attack, own.defense, bonus)
                     if damage >= own.hp * (0.40 + 0.25 * traits.boldness):
                         threats.add((prey.y, prey.x))
+                if self.rules.food_limited and distance > 1:
+                    # People provide no edible meat. Defend at contact, keep hunting grazers.
+                    continue
             else:
                 continue
-            if own.attack:
+            if own.attack and (not self.rules.food_limited or animal.satiety <= self.rules.bite // 3):
                 yield from self._hunt_choices(animal, prey, key, distance, step, hunger, traits.boldness)
         if threats:
             yield from self._flee_choices(paths, threats, traits.boldness)
 
     def _hunt_choices(self, animal, prey, target_id, distance, step, hunger, boldness):
         rules = self.rules
-        available_qi = animal.energy - distance * rules.metabolism
-        if distance and available_qi <= 0:
+        upkeep = 0 if rules.food_limited else rules.metabolism
+        available_qi = animal.energy - distance * upkeep
+        if distance and available_qi <= 0 and not rules.food_limited:
             return
         own, enemy = animal.combat, prey.combat
         basic = attack_damage(own.attack, enemy.defense)
@@ -152,25 +184,30 @@ class Predators(Herbivores):
                 if boosted == basic or available_qi < rules.mana_cost:
                     continue
                 # A burst can reduce the number of exchanges. Future bursts require upkeep too.
-                affordable = (available_qi + rules.metabolism) // (rules.mana_cost + rules.metabolism)
+                affordable = (available_qi + upkeep) // (rules.mana_cost + upkeep)
                 paid = min(affordable, (enemy.hp + boosted - 1) // boosted)
             unpaid_hp = max(0, enemy.hp - paid * boosted)
             strikes = paid + (unpaid_hp + basic - 1) // basic
             enemy_paid = min(strikes, enemy_boosts)
             damage = strikes * retaliation + enemy_paid * (boosted_retaliation - retaliation)
-            spent = paid * rules.mana_cost + (strikes - 1) * rules.metabolism
+            spent = paid * rules.mana_cost + (strikes - 1) * upkeep
             # An unboosted final strike still needs at least one Qi after upkeep.
-            minimum_qi = spent + int(paid < strikes)
+            minimum_qi = spent + int(paid < strikes and not rules.food_limited)
             if damage >= own.hp or available_qi < minimum_qi:
                 continue
 
             loot = (prey.energy - enemy_paid * rules.mana_cost) * rules.absorption_percent // 100
             reward = loot / (loot + rules.birth_threshold)
+            if rules.food_limited:
+                reward = max(reward, min(1.0, prey.satiety / rules.bite))
             risk = damage / own.hp
             cost = spent / max(1, available_qi)
+            travel_cost = 0.035 if rules.food_limited else 0.07
             score = (0.34 + 0.26 * hunger + 0.42 * reward + 0.07 * boldness
-                     - 0.08 * (strikes - 1) - 0.07 * distance
+                     - 0.08 * (strikes - 1) - travel_cost * distance
                      - (0.15 + 0.55 * (1 - boldness)) * risk - 0.30 * cost)
+            if rules.food_limited:
+                score -= 0.18  # Prefer finishing a carcass over another costly pursuit.
             yield Choice("hunt", score, step=step if distance else None,
                          target_id=target_id, use_mana=use_mana)
 
@@ -220,14 +257,20 @@ class Predators(Herbivores):
         )
         animal.state = "fight"
         animal.energy, prey.energy = result.first_qi, result.second_qi
-        qi[animal.y, animal.x] += result.first_release
-        qi[prey.y, prey.x] += result.second_release
+        qi[animal.y, animal.x] += result.first_spent
+        qi[prey.y, prey.x] += result.second_spent
+        animal.energy += result.first_release - result.first_spent
+        prey.energy += result.second_release - result.second_spent
         events = [{"type": "attack", "attacker_id": key, "target_id": target_id}]
         if not prey.combat.alive:
             if animal.combat.alive:
                 events.append({"type": "kill", "killer_id": key, "target_id": target_id,
                                "absorbed": result.absorbed})
             events.append(herbivores._death(target_id, qi, "hunted"))
+            if self.rules.food_limited and animal.combat.alive and herbivores.remains is not None:
+                amount, energy = herbivores.remains.take("meat", prey.y, prey.x, rules.bite)
+                self._meal(key, animal, amount)
+                animal.energy += energy
         if not animal.combat.alive:
             if prey.combat.alive:
                 events.append({"type": "kill", "killer_id": target_id, "target_id": key,

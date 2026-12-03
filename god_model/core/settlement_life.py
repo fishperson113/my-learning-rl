@@ -7,6 +7,25 @@ def faction(key):
     return "righteous" if key % 2 == 0 else "demonic"
 
 
+def field_food(pos, terrain, qi, soil, limit, *, harvest=False):
+    """An occupied village shares the nine surrounding plots with tree roots and other farms."""
+    if soil is None:
+        return min(limit, int(qi[pos]) // 8)
+    amount = 0
+    y, x = pos
+    for row in range(max(0, y - 1), min(soil.shape[0], y + 2)):
+        for col in range(max(0, x - 1), min(soil.shape[1], x + 2)):
+            if terrain[row, col] == 1:
+                continue
+            crop = min(int(soil[row, col]), limit - amount)
+            if harvest:
+                soil[row, col] -= crop
+            amount += crop
+            if amount == limit:
+                return amount
+    return amount
+
+
 class SettlementLife:
     def __init__(self):
         self.time = 0
@@ -73,7 +92,7 @@ class SettlementLife:
         reserve = world.config.mortal_birth_satiety or world.config.mortal_birth_threshold // 2
         return person.satiety >= reserve
 
-    def home_choices(self, world, person, paths, qi, risks):
+    def home_choices(self, world, person, paths, terrain, qi, soil, risks):
         if not world.config.mortal_food_only or not world.config.village_food_growth:
             return
         stocked = self.has_surplus(world, person)
@@ -94,7 +113,8 @@ class SettlementLife:
                 score = 1.18
             else:
                 # The first resident can restart the field even when its store is empty.
-                if world.village_food.get(pos, 0) or int(qi[pos]) // 8 < world.config.metabolism:
+                if (world.village_food.get(pos, 0) or
+                        not field_food(pos, terrain, qi, soil, 1)):
                     continue
                 score = .66
             yield Choice("return_home", score - .08 * distance - 1.4 * max(risks[pos], risks[step]),

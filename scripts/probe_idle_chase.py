@@ -7,7 +7,9 @@ from audit_idle_valley import ROOT, build_world, make_scenario
 
 
 def probe(seed, contact):
-    config, _ = make_scenario(seed, ecology=False, civilization=False, goap=False)
+    config, _ = make_scenario(seed, ecology=False, civilization=False, goap=False, resource_budget=False)
+    config["rules"]["remains_enabled"] = False
+    config["trees"]["lifespan"] = 140
     core = build_world(config, seed=seed)
     wolves, deer = core._predators, core._herbivores
     choose, turns = core.utility.choose, wolves._utility_turns

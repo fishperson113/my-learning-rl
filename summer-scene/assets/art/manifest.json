@@ -3336,6 +3336,7 @@
     ]
   },
   "stateClips": {
+    "scavenge": "eat",
     "move": "walk",
     "eat": "eat",
     "hunt": "idle",

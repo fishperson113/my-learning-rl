@@ -7,7 +7,9 @@ from run_idle_world import ROOT, build_world, make_scenario
 
 
 def run(seed, ticks, updated, goap=False):
-    config, _ = make_scenario(seed, ecology=updated, civilization=False, goap=goap)
+    config, _ = make_scenario(seed, ecology=updated, civilization=False, goap=goap, resource_budget=False)
+    config["rules"]["remains_enabled"] = False
+    config["trees"]["lifespan"] = 140
     core = build_world(config, seed=seed)
     original = set(core._predators.population)
     kinds = {key: group.kind for group in core._animals for key in group.population}
