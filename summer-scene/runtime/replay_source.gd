@@ -7,6 +7,7 @@ var terrain: Array = []
 var landscape: Array = []
 var layers: Dictionary = {}
 var uses: Dictionary = {}
+var last_power: Dictionary = {}
 var next_tick := 0
 
 
@@ -31,6 +32,7 @@ func open(path: String) -> bool:
 func read_header(header: Variant) -> bool:
 	next_tick = 0
 	uses = {}
+	last_power = {}
 	frames.clear()
 	if header is not Dictionary or header.get("type") != "header" or header.get("schema_version") != "1.1":
 		return _fail("Replay cần header JSONL schema 1.1")
@@ -78,6 +80,8 @@ func append_tick(tick: Variant) -> bool:
 	if action_type != "none":
 		uses = uses.duplicate()
 		uses[action_type] = int(uses.get(action_type, 0)) + 1
+		var events: Array = tick.get("events", [])
+		last_power = {"type": action_type, "at": number, "effect": events[0] if not events.is_empty() else {}}
 	var actors: Dictionary = {}
 	var previous: Dictionary = frames.back().actors if not frames.is_empty() else {}
 	for entity in tick.get("entities", []):
@@ -95,7 +99,7 @@ func append_tick(tick: Variant) -> bool:
 	frames.append({"actors": actors, "tick": number, "terrain": terrain, "layers": layers,
 		"entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"events": tick.get("events", []),
-		"action": action if action is Dictionary else {}, "uses": uses,
+		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power,
 		"total_energy": tick.get("total_energy", null)})
 	next_tick += 1
 	return true

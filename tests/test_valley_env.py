@@ -48,3 +48,33 @@ def test_training_curriculum_and_reference_steward_use_public_inputs():
         assert info["population"].get("predator", 0) == 0
     finally:
         env.close()
+def test_preventive_steward_redistributes_qi_to_a_finite_deficient_stand():
+    from god_model.env.steward import Steward
+
+    env = HeavenEnv({"generator": "idle-valley-v1"}, max_steps=2)
+    try:
+        env.reset(seed=355291)
+        trees = env.core._trees
+        y, x = next((y,x) for x,y,w,h in env.regions
+                    if np.count_nonzero(trees.ids[y:y+h, x:x+w]) >= 3 and w == h == 12)
+        cells = np.s_[y:y+12, x:x+12]
+        planted = trees.ids[cells] > 0
+        trees.food[cells][planted] = 0
+        trees.soil[cells][planted] = 3
+        qi = env.core.qi[cells]
+        bank = int(qi[planted].sum())
+        qi[planted] = 0
+        qi[tuple(np.argwhere(~planted)[0])] += bank
+        info = env._info()
+        smoothing = np.array([a["type"] in ("none", "smooth_qi") for a in env.actions])
+        info["action_mask"] &= smoothing
+        steward = Steward()
+        action, reason = steward.decide(env, env._observation(), info)
+        assert reason == "redistribute_qi_to_depleted_stand"
+        _, _, _, _, after = env.step(action)
+        assert after["intervention_effect"]["qi_gain_at_depleted_trees"] > 0
+        assert after["total_energy"] == info["total_energy"]
+        action, _ = steward.decide(env, env._observation(), info)
+        assert action == 0
+    finally:
+        env.close()

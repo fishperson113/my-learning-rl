@@ -310,6 +310,13 @@ class GridCore:
         if total == 0:
             raise ValueError("Smoothing requires regional qi")
         fee = max(1, total * self.rules.smooth_fee_percent // 100)
+        trees = self._trees
+        needy = None
+        if trees is not None and trees.soil is not None and trees.food is not None:
+            area = np.s_[y:y+h, x:x+w]
+            needy = ((trees.ids[area] != 0) & (trees.food[area] < .6 * trees.rules.food_capacity)
+                     & (trees.soil[area] > 0) & (trees.rest_until[area] <= trees.soil_turn))
+            before = int(local[needy].sum())
         share, extra = divmod(total - fee, local.size)
         local.fill(share)
         rows, columns = divmod(extra, w)
@@ -317,6 +324,7 @@ class GridCore:
         if columns:
             local[rows, :columns] += 1
         self._spread(fee)
+        return {} if needy is None else {"qi_gain_at_depleted_trees": int(local[needy].sum()) - before}
 
     def _village_support_load(self, region, target):
         """Plan a finite local delivery without claiming food during mask evaluation."""
@@ -485,9 +493,9 @@ class GridCore:
             action, changes = {"type": "create_species", "kind": kind, "region": list(region)}, []
         elif action and action.get("type") == "smooth_qi":
             region = self._region(action)
-            self._smooth(region)
+            effect = self._smooth(region)
             action, changes = {"type": "smooth_qi", "region": list(region)}, []
-            events.append(action.copy())
+            events.append(action | effect)
         elif self._cultivators is not None and action and action.get("type") == "support_village":
             region = self._region(action)
             events.append(self._support_village(region))

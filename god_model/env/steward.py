@@ -55,9 +55,10 @@ def choose(env, obs, pop, mask, decision, last, uses):
                 best, index = score, int(i)
         if index:
             return index, "restore_grazers_in_shelter"
-    if (n_people and hungry.sum() >= max(2, n_people * .25)
-            and decision - last.get("support_village", -10) >= 6 and uses["support_village"] < 6):
-        action = regional_action(env, mask, "support_village", hungry * (1 - layer("village_food")))
+    if n_people and decision - last.get("support_village", -10) >= 3:
+        residents = counts("mortal")
+        food_need = hungry + residents * (1 - layer("mortal_satiety"))
+        action = regional_action(env, mask, "support_village", food_need)
         if action:
             return action, "hungry_residents"
     if (n_wolves <= 2 and deer >= 40 and deer_trend >= 0
@@ -65,10 +66,35 @@ def choose(env, obs, pop, mask, decision, last, uses):
         action = regional_action(env, mask, "create_species", counts("herbivore") + layer("carrion_food"), "predator")
         if action:
             return action, "few_hunters_with_prey"
-    if n_people <= 2 and decision - last.get("mortal", -10) >= 8 and uses["mortal"] < 2:
+    if n_people <= 4 and decision - last.get("mortal", -10) >= 8:
         action = regional_action(env, mask, "create_species", forage + layer("village_food"), "mortal")
         if action:
             return action, "few_residents_with_food"
+    if decision - last.get("smooth_qi", -10) >= 5:
+        # Estimate the local transfer to depleted, productive stands. The
+        # normalized qi plane and the public total recover raw local units.
+        qi = np.rint(layer("qi") * env.energy_scale)
+        recovering = layer("browse_recovery") > 0
+        growing = ((layer("tree") > 0) & (forage < .6)
+                   & (layer("soil_nutrients") > 0) & ~recovering)
+        best, selected = 0, 0
+        for i in np.flatnonzero(mask):
+            a = env.actions[i]
+            if a["type"] != "smooth_qi":
+                continue
+            x, y, w, h = a["region"]
+            cells = np.s_[y:y+h, x:x+w]
+            local = qi[cells]
+            target = local[growing[cells]]
+            if target.size < 3:
+                continue
+            level = local.mean() * (1 - env.smooth_fee_percent / 100)
+            gain = level - target
+            score = gain.sum()
+            if (gain >= 3).sum() >= 3 and score >= 12 and score > best:
+                best, selected = score, int(i)
+        if selected:
+            return selected, "redistribute_qi_to_depleted_stand"
     return 0, "observe"
 
 

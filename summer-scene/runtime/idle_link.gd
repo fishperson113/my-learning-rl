@@ -32,7 +32,7 @@ func _decode(bytes: PackedByteArray) -> Dictionary:
 	return {"snapshot":snapshot}
 
 
-func start(seed_value: int) -> void:
+func start(seed_value: int, steward: bool = true) -> void:
 	art = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/manifest.json"))
 	clips = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/world_entity_atlas.json"))
 	if server.listen(0, "127.0.0.1") != OK:
@@ -40,8 +40,11 @@ func start(seed_value: int) -> void:
 		return
 	var root := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 	var python := root.path_join(".venv/Scripts/python.exe" if OS.get_name() == "Windows" else ".venv/bin/python")
-	pid = OS.create_process(python, [root.path_join("scripts/run_idle_world.py"), "--seed", str(seed_value),
+	var arguments := PackedStringArray([root.path_join("scripts/run_idle_world.py"), "--seed", str(seed_value),
 		"--port", str(server.get_local_port())])
+	if steward:
+		arguments.append("--steward")
+	pid = OS.create_process(python, arguments)
 	started_ms = Time.get_ticks_msec()
 	if pid < 0:
 		error = "Không khởi động được Python trong .venv của dự án."

@@ -45,3 +45,16 @@ Mỗi hàng dưới đây là cùng bản đồ chạy hai lần trong 500 lư�
 | 498263, thiếu hươu | 0 / 0 / 7 | 83 / 9 / 7 | 4 | 170,9 → 226,7 |
 
 Cả tám lượt chạy bảo toàn linh khí và mọi quyết định đều hợp lệ. Hai loài bị thiếu đã duy trì được tới cuối kỳ sau can thiệp. Trên seed 721004, đứng yên kiếm nhiều điểm hơn dù cuối kỳ có ít sói và phàm nhân hơn. Reward tích lũy trong cả tập. Vì vậy, khi so sánh model cần giữ cả chuỗi số liệu về thời gian nguy cấp và kết quả cuối kỳ. Seed 355291 chỉ còn một phàm nhân dù đã cứu trợ, cùng 12 tu sĩ Kim Đan ở nhánh điều phối. Khả năng duy trì làng qua nhiều thế hệ vẫn là điểm yếu. Bốn bản đồ đủ mở pilot PPO theo tiêu chí đã định. [Quyết định, chi phí và số liệu từng seed](valley-2.4-evidence.json)
+## Thử Thiên Đạo chủ động
+
+Mục tiêu thiết kế thử nghiệm là khoảng 15–35 quyết định có tác động trong 100 cơ hội khi thung lũng có nhu cầu. Đo số khẩu phần thật được chuyển và lượng linh khí tăng ngay tại cây thiếu lá còn đất tốt. Giữ chi phí của quyền và theo dõi riêng hươu, sói, dân còn sống sau 500 lượt. Thăm dò seed 355291. Xác nhận trên 910231 (thường), 910232 (thiếu sói), 910233 (thiếu hươu), cùng một seed chạy tự nhiên, luật cũ và luật mới.
+
+Trong lượt thăm dò 355291, 30/100 quyết định dùng quyền. Cùng seed đã chạy 5 lần với luật trước. Trên ba seed mới, luật chủ động dùng 38, 40 và 40 lần. Nhịp này cao hơn khoảng 15–35 dự kiến. Giữ kết quả vì mỗi lần tiếp tế đều chuyển lương thật ở vùng có dân cần ăn. Cân bằng linh khí chọn vùng có ít nhất ba cây thiếu lá còn dinh dưỡng và xác nhận linh khí tăng ngay sau quyền. Lượng khí tăng tại cây đo được tác động trực tiếp, sản lượng lá về sau còn phụ thuộc dinh dưỡng và sức gặm. Cả chín nhánh xác nhận giữ nguyên tổng linh khí và mọi quyết định đều hợp lệ.
+
+| Seed | Tình huống | Số quyền cũ → mới | Lương vào kho cũ → mới | Hươu / sói / phàm nhân cuối kỳ (cũ → mới) |
+|---|---|---:|---:|---|
+| 910231 | Bình thường | 2 → 38 | 24 → 316 | 76 / 10 / 3 → 57 / 3 / 8 |
+| 910232 | Thiếu sói | 3 → 40 | 24 → 333 | 70 / 26 / 17 → 103 / 8 / 10 |
+| 910233 | Thiếu hươu | 5 → 40 | 24 → 318 | 66 / 1 / 7 → 73 / 5 / 13 |
+
+Trên seed 910232, thưởng hai cách gần ngang nhau. So sánh phân bố từng loài và diễn biến trước khi kết luận về model. Lần xác nhận này dùng cùng hàm thưởng cho cả ba nhánh. Trong 118 lần dùng quyền của baseline mới có 94 lần tiếp tế, 20 lần điều khí, 4 lần tái thả thú. Đây là baseline cho pilot RL, còn thiên về an sinh làng. Lớp hiển thị live của Summer mặc định chạy baseline. Truyền `--idle` sau dấu `--` của engine để so trên cùng seed. [Số liệu theo seed, chi phí và hiệu quả](active-steward-evidence.json)

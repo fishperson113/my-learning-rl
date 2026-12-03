@@ -45,7 +45,7 @@ func _ready() -> void:
 			world_seed = randi() & 0x7fffffff
 		status_label.text = "Đang gieo thế giới · Seed %d" % world_seed
 		live = preload("res://runtime/idle_link.gd").new()
-		live.start(world_seed)
+		live.start(world_seed, not OS.get_cmdline_user_args().has("--idle"))
 	elif source.open(replay_path):
 		_start_board()
 	else:
@@ -68,6 +68,7 @@ func _start_board() -> void:
 	board.grid = source.size
 	board.landscape = source.landscape
 	board.world_seed = world_seed if live else -1
+	board.steward_active = live != null and not OS.get_cmdline_user_args().has("--idle")
 	add_child(board)
 	board.timeline.max_value = source.frames.size() - 1
 	board.step_requested.connect(func(offset): _seek(clock.index + offset))

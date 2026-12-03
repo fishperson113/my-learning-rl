@@ -34,6 +34,7 @@ var batch: MultiMeshInstance2D
 var terrain_details: Node2D
 var faction_marks: Texture2D
 var world_seed := -1
+var steward_active := false
 var managed := false
 var current_frame: Dictionary = {}
 var playback_phase := 1.0
@@ -640,7 +641,18 @@ func _draw_replay_hud(frame: Dictionary, entry: Dictionary, available: bool, rea
 	_caption("Thiên Đạo", Vector2(18, 43), 28, true)
 	_caption("%d × %d ô" % [grid.x, grid.y], Vector2(182, 41), 15)
 	if world_seed >= 0:
-		_caption("Seed %d · Thiên Đạo tĩnh" % world_seed, Vector2(292, 41), 14)
+		var mode_name := "Thiên Đạo chủ động" if steward_active else "Tự vận hành"
+		_caption("Seed %d · %s" % [world_seed, mode_name], Vector2(292, 41), 14)
+	var power: Dictionary = frame.get("last_power", {})
+	if not power.is_empty() and frame.tick - power.at < 12:
+		var message: String = POWER_LABELS.get(power.type, power.type)
+		if power.effect.has("food_added"):
+			message += " · +%d lương" % int(power.effect.food_added)
+		elif power.effect.has("qi_gain_at_depleted_trees"):
+			message += " · %+d khí ở cây" % int(power.effect.qi_gain_at_depleted_trees)
+		var width := heading_font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		draw_rect(Rect2(252, 62, width + 20, 28), Color("#16201edb"))
+		_caption(message, Vector2(262, 81), 14, true)
 	if not readout.is_empty():
 		draw_rect(Rect2(26, 540, 332, 28), Color("#16201edb"))
 		_caption(readout, Vector2(36, 559), 14)

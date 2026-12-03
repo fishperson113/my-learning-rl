@@ -1,0 +1,291 @@
+[
+  {
+    "seed": 355291,
+    "challenge": "normal",
+    "counts": {
+      "support_village": 21,
+      "none": 70,
+      "smooth_qi": 7,
+      "predator": 1,
+      "mortal": 1
+    },
+    "energy": 1025549,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 911,
+      "golden_core": 10,
+      "qi_refining": 2,
+      "herbivore": 61,
+      "sect": 2,
+      "mortal": 4,
+      "predator": 6
+    },
+    "human_critical": 1,
+    "wolf_critical": 1,
+    "hungry_decisions": 8,
+    "policy": "active",
+    "decisions": 100,
+    "intervention_cost": 24933,
+    "total_reward": 270.96,
+    "food_added": 215,
+    "qi_gain_at_depleted_trees": 2571
+  },
+  {
+    "seed": 910231,
+    "challenge": "normal",
+    "counts": {
+      "support_village": 30,
+      "none": 62,
+      "smooth_qi": 8
+    },
+    "energy": 1024211,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 865,
+      "golden_core": 11,
+      "village": 3,
+      "sect": 2,
+      "mortal": 8,
+      "predator": 3,
+      "herbivore": 57,
+      "qi_refining": 1
+    },
+    "human_critical": 0,
+    "wolf_critical": 0,
+    "hungry_decisions": 7,
+    "policy": "active",
+    "decisions": 100,
+    "intervention_cost": 27369,
+    "total_reward": 311.7,
+    "food_added": 316,
+    "qi_gain_at_depleted_trees": 2568
+  },
+  {
+    "seed": 910231,
+    "challenge": "normal",
+    "counts": {
+      "none": 100
+    },
+    "energy": 1024211,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 857,
+      "golden_core": 8,
+      "sect": 2,
+      "predator": 11,
+      "herbivore": 122
+    },
+    "human_critical": 44,
+    "wolf_critical": 0,
+    "hungry_decisions": 8,
+    "policy": "idle",
+    "decisions": 100,
+    "intervention_cost": 0,
+    "total_reward": 213.75,
+    "food_added": 0,
+    "qi_gain_at_depleted_trees": 0
+  },
+  {
+    "seed": 910231,
+    "challenge": "normal",
+    "counts": {
+      "support_village": 2,
+      "none": 98
+    },
+    "energy": 1024211,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 869,
+      "golden_core": 13,
+      "village": 2,
+      "sect": 1,
+      "predator": 10,
+      "herbivore": 76,
+      "mortal": 3
+    },
+    "human_critical": 0,
+    "wolf_critical": 0,
+    "hungry_decisions": 5,
+    "policy": "previous",
+    "decisions": 100,
+    "intervention_cost": 32,
+    "total_reward": 280.3,
+    "food_added": 24,
+    "qi_gain_at_depleted_trees": 0
+  },
+  {
+    "seed": 910232,
+    "challenge": "missing_pack",
+    "counts": {
+      "support_village": 33,
+      "none": 60,
+      "predator": 1,
+      "smooth_qi": 6
+    },
+    "energy": 1031079,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 803,
+      "golden_core": 16,
+      "village": 3,
+      "mortal": 10,
+      "sect": 5,
+      "predator": 8,
+      "herbivore": 103,
+      "foundation": 1
+    },
+    "human_critical": 0,
+    "wolf_critical": 3,
+    "hungry_decisions": 9,
+    "policy": "active",
+    "decisions": 100,
+    "intervention_cost": 28552,
+    "total_reward": 312.81,
+    "food_added": 333,
+    "qi_gain_at_depleted_trees": 3772
+  },
+  {
+    "seed": 910232,
+    "challenge": "missing_pack",
+    "counts": {
+      "none": 100
+    },
+    "energy": 1031079,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 779,
+      "golden_core": 14,
+      "foundation": 1,
+      "mortal": 1,
+      "herbivore": 206,
+      "sect": 3
+    },
+    "human_critical": 21,
+    "wolf_critical": 100,
+    "hungry_decisions": 6,
+    "policy": "idle",
+    "decisions": 100,
+    "intervention_cost": 0,
+    "total_reward": 155.74,
+    "food_added": 0,
+    "qi_gain_at_depleted_trees": 0
+  },
+  {
+    "seed": 910232,
+    "challenge": "missing_pack",
+    "counts": {
+      "support_village": 2,
+      "none": 97,
+      "predator": 1
+    },
+    "energy": 1031079,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 786,
+      "golden_core": 17,
+      "village": 3,
+      "sect": 2,
+      "mortal": 17,
+      "predator": 26,
+      "herbivore": 70
+    },
+    "human_critical": 0,
+    "wolf_critical": 3,
+    "hungry_decisions": 5,
+    "policy": "previous",
+    "decisions": 100,
+    "intervention_cost": 56,
+    "total_reward": 312.46,
+    "food_added": 24,
+    "qi_gain_at_depleted_trees": 0
+  },
+  {
+    "seed": 910233,
+    "challenge": "lost_herd",
+    "counts": {
+      "herbivore": 1,
+      "support_village": 31,
+      "none": 60,
+      "smooth_qi": 6,
+      "predator": 2
+    },
+    "energy": 1060749,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 873,
+      "golden_core": 14,
+      "sect": 3,
+      "village": 4,
+      "mortal": 13,
+      "qi_refining": 3,
+      "herbivore": 73,
+      "predator": 5
+    },
+    "human_critical": 0,
+    "wolf_critical": 50,
+    "hungry_decisions": 7,
+    "policy": "active",
+    "decisions": 100,
+    "intervention_cost": 18000,
+    "total_reward": 226.97,
+    "food_added": 318,
+    "qi_gain_at_depleted_trees": 602
+  },
+  {
+    "seed": 910233,
+    "challenge": "lost_herd",
+    "counts": {
+      "none": 100
+    },
+    "energy": 1060749,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 885,
+      "golden_core": 10,
+      "mortal": 7,
+      "qi_refining": 1,
+      "foundation": 1,
+      "sect": 4,
+      "village": 2
+    },
+    "human_critical": 0,
+    "wolf_critical": 72,
+    "hungry_decisions": 7,
+    "policy": "idle",
+    "decisions": 100,
+    "intervention_cost": 0,
+    "total_reward": 164.86,
+    "food_added": 0,
+    "qi_gain_at_depleted_trees": 0
+  },
+  {
+    "seed": 910233,
+    "challenge": "lost_herd",
+    "counts": {
+      "herbivore": 1,
+      "support_village": 2,
+      "none": 95,
+      "predator": 2
+    },
+    "energy": 1060749,
+    "core_version": "2.4.0",
+    "final": {
+      "tree": 879,
+      "golden_core": 17,
+      "village": 3,
+      "sect": 3,
+      "mortal": 7,
+      "herbivore": 66,
+      "predator": 1
+    },
+    "human_critical": 0,
+    "wolf_critical": 52,
+    "hungry_decisions": 6,
+    "policy": "previous",
+    "decisions": 100,
+    "intervention_cost": 104,
+    "total_reward": 222.09,
+    "food_added": 24,
+    "qi_gain_at_depleted_trees": 0
+  }
+]

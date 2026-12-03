@@ -35,6 +35,7 @@ class HeavenEnv(gym.Env):
         self.max_steps, self.collapse_steps = max_steps, collapse_steps
         core = build_world(self.scenario, seed=0)
         self.core_version = core.version
+        self.smooth_fee_percent = core.rules.smooth_fee_percent
         enabled = core.blueprints is not None
         self.env_version = "1.2.0" if enabled else ENV_VERSION
         self.layers = (*LAYERS, *(f"blueprint_{kind}" for kind in BLUEPRINT_SPECIES)) if enabled else LAYERS
@@ -273,7 +274,7 @@ class HeavenEnv(gym.Env):
                 "total_energy": self.core.total_energy, "population": dict(self.populations),
                 "action_mask": self.action_masks()}
 
-    def step(self, action):
+    def step(self, action, *, on_tick=None):
         if self._done:
             raise gym.error.ResetNeeded("Call reset before stepping a new episode")
         if not self.action_space.contains(action):
@@ -284,8 +285,14 @@ class HeavenEnv(gym.Env):
         previous = self.populations
         flows = 0
         events = Counter()
+        intervention_effect = {}
         for tick in range(self.interval):
             record = self.core.step(chosen if tick == 0 else None)
+            if on_tick is not None:
+                on_tick(record)
+            if tick == 0 and chosen["type"] in ("smooth_qi", "support_village"):
+                intervention_effect = {key: record["events"][0][key] for key in ("qi_gain_at_depleted_trees", "food_added")
+                                       if key in record["events"][0]}
             flows += int(self.core._flow.sum(where=self.core._flow > 0))
             events.update(event["type"] for event in record["events"])
         self.entities = record["entities"]
@@ -329,5 +336,5 @@ class HeavenEnv(gym.Env):
         weighted = {key: value * self.weights[key] for key, value in raw.items()}
         info = self._info() | {"reward_components": raw, "weighted_reward": weighted,
                               "invalid_action": invalid, "applied_action": deepcopy(chosen),
-                              "intervention_energy": cost, "events": dict(events)}
+                              "intervention_energy": cost, "intervention_effect": intervention_effect, "events": dict(events)}
         return self._observation(), float(sum(weighted.values())), terminated, truncated, info

@@ -51,6 +51,7 @@ def test_relief_caps_the_load_and_only_debits_food_it_delivers():
     _, _, _, _, info = env.step(index)
     assert info["intervention_energy"] == env.core.rules.intervention_fee
     assert info["events"]["village_support"] == 1
+    assert info["intervention_effect"] == {"food_added": 12}
     other, _, order = relief_world(((1,0,15),))
     assert other.core._support_village(order["region"])["food_added"] == 12
     assert other.core._trees.food[0,1] == 3

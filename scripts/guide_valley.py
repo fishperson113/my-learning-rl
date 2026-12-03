@@ -38,7 +38,7 @@ def run(seed, guided, decisions, challenge="normal"):
                 key = "herd_profile"
             counts[key] += 1
             log.append(dict(decision=decision, before=pop, hungry=hungry, reason=reason, action=applied,
-                            after=info["population"], cost=info["intervention_energy"],
+                            after=info["population"], effect=info["intervention_effect"], cost=info["intervention_energy"],
                             score=info["reward_components"], reward=float(sum(info["weighted_reward"].values()))))
             events.update(info["events"])
             if done or truncated:

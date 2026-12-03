@@ -2,6 +2,11 @@
 
 Workbook lưu bảng tổng hợp các lượt thử. Báo cáo thô và checkpoint được lưu cục bộ trong `results/`, `data/` và `checkpoints/`.
 
+## 2026-12-03 — Thiên Đạo chủ động trong cảnh live
+
+- ~~Ưu tiên đứng yên tối thiểu 80/100 quyết định.~~ Chủ động điều lương đến làng có nhu cầu và phân phối lại linh khí tới những khoảnh thiếu lá. Summer mở thung lũng với baseline này. Chế độ đối chứng dùng tham số `--idle`.
+- Ba seed giữ riêng, 500 lượt mỗi nhánh. Baseline cũ dùng 2/3/5 quyền, bản mới dùng 38/40/40 quyền. Ghi lượng thực phẩm thực chuyển và mức tăng khí tại cây sau mỗi quyền. [Số liệu và đánh đổi](docs/thien-dao-baseline.md)
+
 ## 2026-12-03 — Vòng thức ăn và Thiên Đạo trước pilot PPO (2.4.0)
 
 - ~~Hươu, sói và cây có thể tự xuất hiện từ linh khí ở thung lũng.~~ Sinh sản tự nhiên cần cây bố mẹ hoặc cá thể bố mẹ đủ dự trữ. Lá, gỗ, thịt và lương làng có nguồn hữu hạn. Sói tiếp cận và ăn xác, làng chia khẩu phần theo độ đói. Kịch bản đối chứng vẫn chạy được bằng tùy chọn lịch sử.
