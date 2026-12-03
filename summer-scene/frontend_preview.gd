@@ -33,6 +33,7 @@ var realm_label: Label
 
 
 func _ready() -> void:
+	get_window().content_scale_size = Vector2i(384, 256)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	kit = _json("frontend_manifest.json")
 	world_art = _json("art/manifest.json")

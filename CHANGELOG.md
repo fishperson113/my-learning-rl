@@ -1,5 +1,135 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Camera hệ sinh thái và tỉ lệ cảnh
+
+- Camera chấm điểm những gì đang xảy ra trong thung lũng, gồm săn mồi, giao đấu tu sĩ, đột phá và kết quả độ kiếp. Replay có thể lấy khung trước hai tick. Khi hai quyền năng tác động xa nhau, camera có thể lùi để thấy cả hai bàn tay.
+- Khung cận dùng 48 pixel mỗi ô trên viewport 960 pixel, tương đương khoảng 20 ô theo chiều ngang. Cảnh vùng dùng 34 pixel mỗi ô. Cập nhật tỉ lệ nhân vật, thú, cây, làng và tông môn cùng mật độ cụm cỏ. [Quy tắc camera](docs/ecosystem-camera.md).
+
+## Hai quyền năng trên cùng một nhịp
+
+- Thiên Đạo luật tay của thung lũng xét công việc thứ hai ở vùng khác trên cùng quan sát. Core xử lý hai lệnh trước khi tiến hệ sinh thái một tick. Mỗi lệnh ghi hành động và kết quả riêng trong replay, tính phí riêng và hiện một bàn tay tại nơi tác động.
+- Seed 829103 qua 220 tick có 32 lần can thiệp tại 8 vùng, gồm 10 tick làm hai việc. Hai làng nhận mỗi nơi 12 lương thực trong cùng tick 105 và tick 120. PPO vẫn dùng không gian hành động đơn.
+
+## Hai giới hạn sinh tồn của sinh linh phàm trần
+
+- Kiểm chứng riêng việc dùng khí bù đói trên tám seed mới (829100–829107), cùng các luật khác, Idle 500 tick. Tách hai nguồn làm tăng số hươu chết đói trên 7/8 seed (trung bình 35,4 → 64), nhưng số hươu cuối lượt tăng trên bốn seed và giảm trên bốn seed. Trên bốn seed đầu, bỏ sói sáng lập làm đàn ở tick 250 tăng từ trung bình 99,75 lên 191,25. Trong 2.547 lần sinh ở nhánh tách đói, 361 lần xảy ra tại bãi còn dưới ba khẩu phần mỗi hươu trong bán kính hai ô. Giữ hai giới hạn sinh tồn độc lập. [Đối chứng luật đói](docs/herd-survival-pairs.json) · [Đối chứng sói](docs/herd-no-pack-control.json).
+
+- ~~Dùng linh khí bù khẩu phần còn thiếu ở hươu và sói~~. Trong hệ sinh thái dùng sinh khối, thiếu khẩu phần làm mất máu. Hươu và sói chết sau 20 tick liên tiếp ở mức linh khí 0, kể cả khi vẫn đủ thức ăn. Phần linh khí vượt sức chứa của thú và phàm nhân trở về ô chúng đang đứng.
+- A/B Idle, ba seed, mỗi seed khởi đầu với 38 hươu. Sau 150 tick, đàn cũ/mới lần lượt là 77/72, 66/69 và 94/88. Trên seed 811203 ở tick 500, số chết đói tăng từ 17 lên 81 nhưng số sinh cũng tăng từ 289 lên 366. [Dữ liệu đối chứng](docs/mortal-survival-ab.json).
+
+## San khí qua lớp khí chung
+
+- San khí tiến một ô mỗi tick, có thể tản dọc đường và được hút qua cùng cơ chế tụ linh thường. Rìa mây vươn thêm một ô. Trong kỳ độ kiếp, trần hút cố định mỗi tick là 9 cho mây và 4 cho tu sĩ. Mây tích điện mở kiếp cũng chịu trần này. Ở vùng giao nhau, cả hai lấy khí từ cùng trạng thái ô. Replay ghi từng đoạn thật qua ô. Baseline xét lượng có thể tới vùng kiếp trong nhịp sắp tới.
+
+## Trọng số tụ linh trong thiên kiếp
+
+- Tu sĩ và kiếp dùng trọng số đối xứng từ tâm tới rìa khi chia dòng san khí và tranh khí gần tu sĩ. Mây lấy khí mở kiếp theo cùng hướng ưu tiên ở rìa. Nhật ký san khí ghi số kiếp đang hoạt động khi thi phép.
+
+## Baseline sau cập nhật san khí
+
+- Kiểm tra đủ 24 biến thể hành động của môi trường. So sánh Idle, full và biến thể food_distress trên 27 lượt cùng bản đồ theo seed. Giữ full làm mặc định sau đối chứng riêng. Nhật ký san khí ghi bốn lượng gửi, tới đất, vào tu sĩ và vào kiếp. [Kết quả](results/baseline-transit/README.md).
+
+## San khí và hút giữa đường
+
+- Tu sĩ và thiên kiếp đang hoạt động chia nhau linh khí khi dòng san khí đi qua tầm tụ linh. Đất nhận lượng còn lại. Replay ghi đường đi, vị trí bị hút và lượng mỗi bên thu.
+- Dải mây thay cho các xoáy điểm. Độ rộng, độ đậm và thời gian tan phụ thuộc lượng khí thực chuyển. Art Bible A30 cập nhật quy tắc này.
+
+## San khí theo nguồn và đích
+
+- Bỏ khung vuông và màn màu phủ vùng san khí. Replay mới ghi mức tăng giảm của từng ô ngay sau khi phân phối. Cảnh chọn các ô đại diện trong từng cụm để vẽ hạt rời nguồn, dải khí chuyển hướng và xoáy lắng ở đích. Replay cũ thiếu dữ liệu vẫn hiện bàn tay thi phép.
+
+## Phi hành của tu sĩ
+
+- Scene và replay hiển thị tu sĩ tự bay hoặc ngự kiếm khi di chuyển sang ô kề. Mỗi người giữ cùng kiểu bay qua các lần phát. Áo và vệt khí kéo về sau, bóng nằm dưới đất.
+- Ba ngoại hình có đủ bốn hướng và các đoạn cất cánh, lướt, đáp đứng, đáp ngồi. Chuỗi bay nhiều ô chỉ cất cánh một lần. Các khung mới dùng chung atlas thực thể.
+
+## Hình dáng mây và sét độ kiếp
+
+- Bốn dáng mây có chuyển động riêng theo tu sĩ và cảnh giới. Mây tụ cao trên đầu, nở theo khí còn lại và tách ra khi kiếp kết thúc.
+- Sáu đường sét phân nhánh, mỗi đường tám khung. Các đợt liên tiếp đổi đường đánh; năng lượng đòn quyết định độ rộng và quầng sáng chạm hộ thể. Cùng replay luôn cho cùng biến thể.
+
+## Độ kiếp theo từng đợt
+
+- Mây giữ một quỹ linh khí được tính trong tổng năng lượng thế giới. Trong tối đa ba đợt sét, mây và tu sĩ chia phần linh khí có thật tại mỗi ô. Gần thân thuận cho hộ thể; vành ngoài thuận cho mây. Tu sĩ tăng sức hút trong nhịp nghỉ và có thể dùng phần dự trữ dư để đánh tản mây.
+- Hộ thể tiêu khí để đỡ từng đòn; khí đã dùng và sét đã hóa giải trở về đất. Tu sĩ vượt kiếp hấp thụ đòn cuối. Khi tu sĩ chết, phần mây còn lại tan về đất. Thiên phạt chủ động vẫn là đòn kết liễu riêng.
+- Hai cặp dự trữ ban đầu (tu sĩ/mây) 42/50 và 50/42 đều có cả kết quả sống và chết trong kiểm thử đối chứng một ô nguồn và vùng nguồn rộng; mọi lượt bảo toàn tổng linh khí.
+
+## Đột phá, ổn định khí tức rồi mới giáng kiếp
+
+- Thay trình tự thử kiếp trước khi lên cảnh giới. Tu sĩ nhận cảnh giới mới ngay, bùng hào quang rồi ngồi ổn định. Thung lũng dành một chu kỳ quyết định cho giai đoạn này. Sức kháng của cảnh giới cũ được dùng khi cơ thể còn đang ổn định.
+- Mỗi lần thăng cảnh chỉ xét xác suất một lần theo seed: chính đạo và tu sĩ chưa phân phe 30%, ma đạo 60%. Chỉ người có điềm kiếp mới có mây đen kéo tới. Sét lấy khí thực trong vùng khi kiếp đến hạn.
+- Thiên Đạo có thể dùng phép san khí hiện có trong khoảng báo trước. Baseline cân nhắc tăng sức kiếp đối với tu sĩ có hành vi gây hại gần đây khi ước tính lượng khí tăng ở vùng tụ linh. Phép vẫn chịu phí phân phối cũ.
+- Thêm atlas pixel cho ba ấn cảnh giới, hào quang bùng nở và mây giông; replay giữ tư thế ngồi trong thời gian ổn định.
+
+## Kiếp đột phá tự nhiên (phiên bản trước)
+
+- Thung lũng bật kiếp khi tu sĩ thực sự chọn đột phá. Sét rút linh khí tự do trong tầm tụ linh. Lực sét bằng phần nguyên của mật độ trung bình chia bốn khi lên Trúc Cơ, chia hai khi lên Kim Đan. Nếu lực bằng 0, tu sĩ tiến cảnh bình thường.
+- Dự trữ nhân sức kháng của cảnh giới hiện tại quyết định sống chết. Người vượt kiếp hấp thụ lượng khí đã rút. Nếu thất bại, khí của sét phân tán về đất, phần dự trữ theo xác khi cơ chế xác được bật. Quyền Thiên phạt của agent tiếp tục hạ mục tiêu khi thi triển hợp lệ.
+- Replay ghi lực sét, dự trữ, vị trí, hai cảnh giới và kết cục trong sự kiện `breakthrough_trial`. Thử nghiệm ba seed 7, 42, 93 trong 100 lượt tự vận hành mỗi seed ghi nhận 17 lần vượt kiếp, 3 lần tử vong.
+
+## Sườn đồi tụ linh
+
+- Đất chuyển dần giữa hai mức linh khí đo được. Lá rơi khi hươu thực sự ăn cây trong cảnh trực tiếp và replay mới. Khung quay cố định giúp đối chiếu hai lần chạy cùng seed.
+- Kịch bản `scripts/film_hillside.py` ghi hai replay 48 lượt từ cùng trạng thái. Chỉ một nhánh nhận phép san khí ở lượt 28. Video theo dõi bãi ăn của hươu và đếm số ô hết khí trong cùng vùng 7 × 7.
+
+## Phản ứng khi tụ linh và tiếp tế
+
+- Scene trực tiếp và replay mới từ trình chạy thung lũng ghi từng ô đóng góp linh khí. Vệt cong đi từ ô nguồn về tu sĩ, đậm theo lượng thực rút. Bản ghi cũ vẫn dùng hoạt họa tu luyện sẵn có.
+- Khi tiếp tế, bàn tay nhấc bó lương từ nguồn góp nhiều nhất rồi hạ xuống kho. Bó lương nảy nhẹ và cỏ ở điểm chạm rạp xuống nếu kho nằm trên đất cỏ.
+
+## Soi địa hình trên bản đồ
+
+- Bấm **Soi ô** hoặc **I**, rồi rê chuột để đọc địa hình, linh khí và thức ăn tại ô khi bản ghi có dữ liệu tương ứng. Khung quay sạch tự ẩn nhãn.
+
+## Bàn tay Thiên Đạo giữ cả hai thao tác vận chuyển
+
+- Khôi phục chuyển lương thực vào kho làng song song với nhấc–thả thực thể. Khi làng cần ăn, baseline ưu tiên tiếp tế nếu đủ thực phẩm trong vùng. Mỗi thao tác cần 16 linh khí ở vùng đích.
+
+## Hoạt ảnh nhấc–thả và Art Bible
+
+- Áp dụng A11–A14 cho bàn tay hai ngón: ép nhẹ khi kẹp, giữ ngắn trước khi nhấc, tăng tốc và hãm theo cung, nén 12% khi chạm đất rồi hồi 4%. Pivot chân giữ tiếp xúc và bóng co dưới thân khi lên cao. Đồng hồ replay điều khiển toàn bộ nhịp.
+- Workbook cập nhật nhịp pose, spritesheet tay, quyền Di chuyển thực thể và sự kiện entity_moved. Hỗ trợ làng được giữ làm tham chiếu cho replay cũ.
+
+## Bàn tay di chuyển thực thể · core 2.7.0
+
+- Trong thung lũng, ~~Hỗ trợ làng~~ được thay bằng Di chuyển thực thể. Tay kẹp hai ngón nâng và thả một phàm nhân, tu sĩ, thú ăn cỏ hoặc thú săn mồi. Phí vùng đích là 16 khí; ID và tài nguyên trên người được giữ lại.
+- Core nhận ID và ô thả cụ thể. PPO chọn loại và vùng đích; bộ điều khiển chọn ô khô gần tâm vùng và cá thể gần nhất ở ô khác. Replay lịch sử vẫn đọc được sự kiện tiếp tế cũ.
+
+
+## Thất bại khi tu sĩ giữ toàn bộ linh khí · core 2.6.0
+
+- Trong thung lũng, chốt thua ngay cuối tick đầu tiên mà tổng năng lượng dương, khí tự do bằng 0 và toàn bộ năng lượng đang thuộc các tu sĩ sống. Ghi khung hình cuối và lý do `qi_locked_in_cultivators`; kết thúc cả quyết định PPO đang chạy dở.
+- Sau khi chốt, mọi quyền năng đều khóa, kể cả Đổi bản thể vốn miễn phí. Replay và trình xem live giữ lại khung cuối. Các kịch bản lịch sử có thể bật luật qua `rules.heaven_lockout_loss`.
+
+
+## Tụ linh theo vùng · core 2.5.0
+
+- Thung lũng dùng tầm tụ linh 3: tâm và hai vòng, tối đa 13 ô. Quy tắc tầm dựa trên bảng [Game Range](https://amazing-cultivation-simulator.fandom.com/wiki/Game_Range) và cơ chế vật phẩm [Gather Qi](https://amazing-cultivation-simulator.fandom.com/wiki/Gather_Qi). Trong POC, tu sĩ tự làm tâm. Trọng số chia lượt hút là 3/2/1; khí được trừ trực tiếp tại ô nguồn.
+- Tu sĩ đánh giá chỗ ngồi theo nguồn khí trong tầm. Kho tông môn dùng trước như cũ, tổng lượng hấp thụ vẫn chịu trần của cảnh giới. Replay cũ và kịch bản tầm 1 giữ luật cũ.
+
+
+## Dual grid cho toàn bộ nền bản đồ
+
+- Đồng cỏ, đất rừng, sân làng, bờ nước, núi đá, mỏ linh khí, lối qua sông và vùng suy kiệt dùng chung lưới hiển thị bốn góc. Địa hình đổi trong replay cập nhật cả đường biên và các lối qua sông liên quan.
+- Replay kiểm tra seed 42, tick 12, 960 × 540: nền 1 draw call, toàn cảnh 63. Cây, công trình và sinh vật tiếp tục dùng lớp sprite của chúng.
+
+## Dual grid cho nền đất cạn
+
+- Lưới hiển thị lệch nửa ô, dùng bốn ô mô phỏng để chọn một trong 16 mặt nạ chuyển tiếp giữa cỏ, đất cạn và đất tro. Bỏ qua việc tạo lại texture khi các mức cạn giữ nguyên.
+- Đo trên replay kiểm tra seed 42, khung 960 × 540, tick 12: nền 1 draw call trước và sau, toàn cảnh 63 trước và sau (trung vị 30 khung hình).
+
+## Nền đất cạn linh khí
+
+- Cỏ chuyển sang màu rơm khi linh khí ô đất xuống dưới 4. Những ô được ghi nhận bằng 0 qua ít nhất 10 tick chuyển sang nền tro tím xám, có đá vụn và khe nứt. Khi có linh khí trở lại, bản đồ cập nhật theo mẫu mới. Đây là quy ước hình ảnh của scene.
+
+
+## Máy quay cho replay thung lũng
+
+- Bật Đạo diễn bằng C để theo sự kiện của core. Hai phím [ và ] tìm sự kiện trước hoặc sau trong replay hoặc phần lịch sử live đang giữ. Kéo bản đồ hoặc cuộn để lấy lại máy quay.
+- H chuyển sang khung hình 16:9 sạch HUD. Bóng mây trên địa hình chạy theo đồng hồ replay.
+- Có thể lưu thế giới vừa gieo qua `scripts/run_idle_world.py --seed 42 --ticks 100 --steward --replay-out valley.jsonl`. Mở scene với `-- --film --replay=<đường dẫn tuyệt đối tới valley.jsonl>` để phát bằng camera đạo diễn. Chế độ Movie Maker xuất ở 960 × 540.
+
+
 Workbook lưu bảng tổng hợp các lượt thử. Báo cáo thô và checkpoint được lưu cục bộ trong `results/`, `data/` và `checkpoints/`.
 
 ## 2026-12-03 — Nhiều cách điều phối ở chân trời 1.500–2.000 tick

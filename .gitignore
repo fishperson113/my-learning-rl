@@ -14,6 +14,7 @@ kaggle.json
 /checkpoints/*
 !/checkpoints/.gitkeep
 /runs/*
+/summer-scene/.engine.lock
 !/runs/.gitkeep
 /results/*
 !/results/.gitkeep

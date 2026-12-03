@@ -1,5 +1,6 @@
 """Pack replay entity clips into contiguous 64 px runs for one instanced draw."""
 import json
+from math import pi, sin
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -109,6 +110,63 @@ def remains_pose(source, decaying, output, art):
     return pose
 
 
+def flight_pose(body, seated, direction, sword, stage, frame, trim):
+    u = frame / 7
+    ease = u*u*(3-2*u)
+    lift = ease if stage == "rise" else 1-ease if stage.startswith("land") else 1.
+    breeze = sin(2*pi*u)
+    result = Image.new("RGBA", (SIZE,SIZE))
+    draw = ImageDraw.Draw(result)
+    dx,dy = {"east":(1,0),"west":(-1,0),"north":(0,-1),"south":(0,1)}[direction]
+    radius = round(9-3*lift)
+    draw.ellipse((32-radius,51,32+radius,55),fill=(25,41,33,round(92-46*lift)))
+    feet = body.getbbox()[3]-round(14*lift + (breeze if stage=="glide" else 0))
+    if lift > .05:
+        # Foreshorten the blade for north/south travel; keep the hilt and tip distinct.
+        vx,vy = (dx,-.14) if dx else (.42,dy*.69)
+        sx,sy = 32,feet+1
+        def blade(along, across=0):
+            return round(sx+vx*along-vy*across),round(sy+vy*along+vx*across)
+        if sword:
+            draw.polygon([blade(-15,-2),blade(13,-3),blade(29),blade(15,3),blade(-15,2)],
+                         fill="#507575",outline="#304346")
+            draw.line([blade(-14,-1),blade(14,-2),blade(26)], fill="#e1eee0",width=2)
+            draw.line([blade(-23),blade(-15)],fill=trim,width=3)
+            draw.line([blade(-15,-5),blade(-15,5)],fill="#dfbb78",width=2)
+        else:
+            for i in range(2):
+                # A curved slipstream under the heel reads differently from the blade's rigid edge.
+                wake = [blade(-23-i*3,2+i*4+round(breeze)),blade(-16,4+i*3),
+                        blade(-6,4+i*2),blade(2+i*2,1+i)]
+                draw.line(wake,fill=(174,226,206,round((195-i*70)*lift)),width=2-i)
+        for i in range(2):
+            tail = -12-i*5
+            draw.line([blade(tail,4+i),blade(tail-5,5+i),blade(tail-10,round(4+i+breeze))],
+                      fill=(150,218,201,round((155-45*i)*lift)),width=2-i)
+    box = body.getbbox()
+    actor = body.crop(box)
+    if stage == "land_seated" and u > .65 and seated is not None:
+        index = min(len(seated)-1,round((u-.65)/.35*(len(seated)-1)))
+        actor = seated[index]
+        box = actor.getbbox()
+        actor = actor.crop(box)
+        feet = box[3]
+    else:
+        # Bring the knees up and let the hem trail, keeping head and hands recognizable.
+        split = actor.height*2//3
+        hem = actor.crop((0,split,actor.width,actor.height))
+        hem = hem.resize((hem.width,max(1,hem.height-round(8*lift))), Image.Resampling.NEAREST)
+        pose = Image.new("RGBA",(actor.width+6,split+hem.height))
+        pose.paste(actor.crop((0,0,actor.width,split)),(3,0))
+        for row in range(hem.height):
+            drag = round(-dx*(2+.8*breeze)*lift*row/max(1,hem.height-1))
+            pose.paste(hem.crop((0,row,hem.width,row+1)),(3+drag,split+row))
+        actor = pose
+        box = (box[0]-3,box[1],box[2],box[3])
+    result.alpha_composite(actor,(box[0]+round(dx*lift),feet-actor.height))
+    return result
+
+
 def build(output, art):
     clips = {}
     tiles = []
@@ -123,6 +181,15 @@ def build(output, art):
             x = index % columns * SIZE
             y = index // columns * SIZE
             pose = atlas.crop((x, y, x + SIZE, y + SIZE)).convert("RGBA")
+            # Stretch side-on quadrupeds about their foot anchor; keep front views narrow.
+            if name.startswith(("herbivore_", "predator_")) and name.endswith(("_east", "_west")):
+                bounds = pose.getbbox()
+                if bounds:
+                    half_span = max(SIZE / 2 - bounds[0], bounds[2] - SIZE / 2)
+                    factor = min(1.32, (SIZE / 2 - 1) / max(1, half_span))
+                    pose = pose.transform(pose.size, Image.Transform.AFFINE,
+                                          (1/factor, 0, SIZE/2*(1-1/factor), 0, 1, 0),
+                                          resample=Image.Resampling.NEAREST)
             tiles.append(Image.alpha_composite(shadow, pose))
 
     motion = art["ambientMotion"]
@@ -160,6 +227,29 @@ def build(output, art):
                 if len(tiles) % 2:
                     tiles.append(None)
                 pack(f"{name}_{state}", browsed_tree(name, tree.convert("RGBA"), state == "dormant"), 1, [0], 0)
+    # Eight consecutive tiles per run; aligned addresses survive half-float instance data.
+    tiles.extend([None] * (-len(tiles) % 8))
+    for name in art["actorVariants"]["cultivator"]:
+        trim = {"cultivator_plum":"#ab7087","cultivator_sage":"#79aa98"}.get(name,"#859cc0")
+        for direction in ("south","west","east","north"):
+            actor = art["characters"][name]
+            index = actor["clips"]["idle"]["directions"][direction][0]
+            x,y = index % actor["columns"] * SIZE,index // actor["columns"] * SIZE
+            with Image.open(output/actor["file"]) as sheet:
+                body = sheet.crop((x,y,x+SIZE,y+SIZE)).convert("RGBA")
+            seated = None
+            med = art.get("meditation", {})
+            settle = med.get("clips", {}).get(f"{name}_settle_{direction}")
+            if settle:
+                seated = []
+                with Image.open(output/med["file"]) as sheet:
+                    for index in range(settle[0],settle[0]+settle[1]):
+                        x,y = index % med["columns"]*SIZE,index // med["columns"]*SIZE
+                        seated.append(sheet.crop((x,y,x+SIZE,y+SIZE)).convert("RGBA"))
+            for mode in ("float","sword"):
+                for stage in ("rise","glide","land","land_seated"):
+                    clips[f"{name}_{mode}_{stage}_{direction}"] = [len(tiles),8,8]
+                    tiles.extend(flight_pose(body,seated,direction,mode=="sword",stage,i,trim) for i in range(8))
     atlas = Image.new("RGBA", (COLUMNS * SIZE, ((len(tiles) + COLUMNS - 1) // COLUMNS) * SIZE))
     for index, tile in enumerate(tiles):
         if tile:

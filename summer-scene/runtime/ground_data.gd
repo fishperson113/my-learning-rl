@@ -1,8 +1,27 @@
 extends RefCounted
 
+static func dual_image(states: PackedByteArray, grid: Vector2i) -> Image:
+	# A display tile straddles four simulation cells. Clamp its corners at world edges.
+	var width := grid.x + 1
+	var pixels := PackedByteArray()
+	pixels.resize(width * (grid.y+1) * 4)
+	for y in range(grid.y+1):
+		var north := maxi(y-1,0) * grid.x
+		var south := mini(y,grid.y-1) * grid.x
+		for x in width:
+			var west := maxi(x-1,0)
+			var east := mini(x,grid.x-1)
+			var i := (y*width+x)*4
+			pixels[i] = states[north+west]
+			pixels[i+1] = states[north+east]
+			pixels[i+2] = states[south+west]
+			pixels[i+3] = states[south+east]
+	return Image.create_from_data(width,grid.y+1,false,Image.FORMAT_RGBA8,pixels)
+
+
 static func bake(cells: Array, grid: Vector2i) -> Dictionary:
 	var outcrops := PackedInt32Array()
-	var mask := Image.create_empty(grid.x, grid.y, false, Image.FORMAT_RGB8)
+	var terrain := PackedByteArray(cells)
 	for y in range(grid.y):
 		for x in range(grid.x):
 			var i := y * grid.x + x
@@ -10,8 +29,9 @@ static func bake(cells: Array, grid: Vector2i) -> Dictionary:
 			if id == 3:
 				outcrops.append(i)
 			var ford := id == 0 and y > 0 and y + 1 < grid.y and int(cells[i-grid.x]) == 1 and int(cells[i+grid.x]) == 1
-			mask.set_pixel(x, y, Color(float(id == 1), float(id >= 2), float(ford)))
-	return {"mask":mask,"outcrops":outcrops,"ridges":_ridges(cells,grid)}
+			if ford:
+				terrain[i] = 4
+	return {"mask":dual_image(terrain,grid),"outcrops":outcrops,"ridges":_ridges(cells,grid)}
 
 
 static func _ridges(terrain: Array, grid: Vector2i) -> Array:

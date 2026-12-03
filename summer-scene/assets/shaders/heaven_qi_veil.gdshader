@@ -1,0 +1,35 @@
+shader_type canvas_item;
+render_mode unshaded;
+uniform float cast_seconds;
+varying vec4 stream_data;
+void vertex() {
+    stream_data = COLOR;
+}
+float hash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+    q += dot(q,q.yzx+33.33);
+    return fract((q.x+q.y)*q.z);
+}
+float noise(vec2 p) {
+    vec2 i=floor(p), f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+               mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+void fragment() {
+    float seed=stream_data.r*29.;
+    float t=cast_seconds;
+    vec2 p=(floor(UV*vec2(104.,54.))+.5)/vec2(104.,54.)*2.-1.;
+    vec2 v=vec2(p.x*2.0-t*.47+seed,p.y*2.65+seed*.48);
+    float billow=noise(v+vec2(0.,t*.13));
+    float curl=noise(v*2.3+billow*1.6);
+    float fold=p.y+.18*sin(p.x*4.3+seed+t*.64)+.25*(billow-.5);
+    float r=length(vec2(p.x*1.04,fold*1.26));
+    float body=1.-smoothstep(.37,.92,r+.32*(curl-.5));
+    float layers=.52*billow+.32*curl+.16*noise(v*4.7+curl);
+    float strands=.5+.5*sin(fold*14.+4.*billow+seed-t*.9);
+    float density=body*smoothstep(.16,.74,layers+.12*strands);
+    float crest=smoothstep(.48,.8,layers+.16*strands);
+    vec3 color=mix(vec3(.47,.71,.60),vec3(.90,.94,.78),crest);
+    COLOR=vec4(color,density*stream_data.a);
+}

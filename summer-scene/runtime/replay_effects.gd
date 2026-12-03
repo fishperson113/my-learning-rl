@@ -1,14 +1,21 @@
 extends Node2D
 
-const EVENT_POWERS = {"tribulation_strike": "tribulation", "village_support": "support_village",
+const EVENT_POWERS = {"tribulation_strike": "tribulation", "trial_bolt": "tribulation", "trial_counter": "guide_entity", "breakthrough_trial": "tribulation", "village_support": "support_village",
 	"heaven_create": "create_species", "entity_guided": "guide_entity",
 	"blueprint_update": "modify_blueprint"}
-const REGION_POWERS = ["smooth_qi", "change_terrain"]
+const REGION_POWERS = ["change_terrain"]
 const ASSET_ROOT = "res://assets/art/"
 
+const HEAVEN_WINDUP := 0.84
+
+var weather_sheet: Texture2D
 var assets: Dictionary
 var textures: Dictionary
 var active: Array[Dictionary] = []
+var gathers: Array = []
+var leaf_bites: Array = []
+var gather_start := 0.0
+var show_gathering := true
 var time := 0.0
 var to_pixel: Callable
 var map_view := Rect2()
@@ -19,6 +26,8 @@ var size_on_map := 32.0
 func configure(data: Dictionary) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	assets = data
+	var path_weather := ASSET_ROOT+"trial_weather.png"
+	weather_sheet = load(path_weather) if ResourceLoader.exists(path_weather) else ImageTexture.create_from_image(Image.load_from_file(path_weather))
 	for bank in ["powers", "ecologyVfx", "civicVfx"]:
 		var path: String = ASSET_ROOT + assets[bank].file
 		if ResourceLoader.exists(path):
@@ -29,14 +38,27 @@ func configure(data: Dictionary) -> void:
 
 func clear() -> void:
 	active.clear()
+	leaf_bites.clear()
+	gathers.clear()
 	queue_redraw()
 
 
 func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float) -> void:
+	leaf_bites.clear()
+	gathers.clear()
+	gather_start = tick_time
 	var positions: Dictionary = snapshot.get("graphics", {}).get("positions", {})
 	var previous_positions: Dictionary = previous.get("graphics", {}).get("positions", {})
 	for event in snapshot.events:
 		var key: String = event.type
+		if key == "breakthrough_trial" and event.has("waves_faced"):
+			continue # The final bolt already has its own strike visual.
+		if key == "leaf_bite":
+			leaf_bites.append(event)
+			continue
+		if key in ["qi_gather","trial_draw"] and event.has("sources"):
+			gathers.append(event)
+			continue
 		var bank := "powers" if EVENT_POWERS.has(key) else "ecologyVfx"
 		if assets.civicVfx.effects.has(key):
 			bank = "civicVfx"
@@ -66,6 +88,31 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float) ->
 			if key == "demonic_drain" and event.has("source_x") and event.has("source_y"):
 				destination = Vector2(event.source_x, event.source_y)
 			_spawn(bank, effect, point, tick_time, destination)
+			if key == "trial_bolt":
+				active.back()["wave"] = int(event.wave)
+				active.back()["blocked"] = bool(event.blocked)
+				active.back()["caster"] = int(event.id)
+				active.back()["charge"] = int(event.bolt)
+				if not event.blocked or int(event.wave) == int(event.waves):
+					for actor in previous.get("entities",[]):
+						if int(actor.id) == int(event.id):
+							var rank := 2 if actor.get("realm") == "golden_core" else 1
+							active.back()["cloud_variant"] = (int(event.id)+rank)%4
+							active.back()["cloud_qi"] = int(actor.get("cloud_qi",event.bolt))
+							break
+			elif key == "tribulation_strike":
+				var strike := active.back() as Dictionary
+				var id := int(event.target_id)
+				var rank := 1
+				for actor in previous.get("entities",[]):
+					if int(actor.id) == id:
+						rank = 2 if actor.get("realm") == "golden_core" else 1
+						break
+				strike.merge({"wave":1,"blocked":false,"caster":id,"charge":int(event.get("charge",40)),
+					"cloud_qi":int(event.get("charge",40)),"cloud_variant":(id+rank)%4,
+					"windup":HEAVEN_WINDUP})
+			elif key == "trial_counter":
+				active.back()["counter"] = true
 	var action: Dictionary = snapshot.action
 	var region: Variant = action.get("region")
 	if action.get("type") in REGION_POWERS and region is Array and region.size() == 4:
@@ -77,7 +124,10 @@ func present(seconds: float) -> void:
 	time = seconds
 	for i in range(active.size() - 1, -1, -1):
 		var item: Dictionary = active[i]
-		if time - float(item.start) >= float(item.frames.size()) / float(item.fps):
+		var lifetime := float(item.frames.size()) / float(item.fps)
+		if item.has("wave"):
+			lifetime = float(item.get("windup",0.))+.48+float(int(item.caster)%3)*.035
+		if time - float(item.start) >= lifetime:
 			active.remove_at(i)
 	queue_redraw()
 
@@ -90,7 +140,13 @@ func _spawn(bank: String, effect: String, point: Vector2, tick_time: float, dest
 
 
 func _draw() -> void:
+	if show_gathering:
+		_draw_gathering()
+		_draw_leaf_bites()
 	for item in active:
+		if item.has("wave"):
+			_draw_trial_bolt(item,to_pixel.call(item.point))
+			continue
 		var index := int(maxf(0.0, time - float(item.start)) * float(item.fps))
 		if index >= item.frames.size():
 			continue
@@ -100,9 +156,98 @@ func _draw() -> void:
 		var progress := clampf((time - float(item.start)) * float(item.fps) / maxf(1, item.frames.size() - 1), 0, 1)
 		var origin: Vector2 = item.point
 		var point: Vector2 = to_pixel.call(origin.lerp(item.destination, progress))
+		if item.has("counter"):
+			var u := clampf((time-float(item.start))/.32,0.,1.)
+			var tip := point-Vector2(0,lerpf(.28,1.62,u))*size_on_map
+			if u < 1. and map_view.encloses(Rect2(tip-Vector2(3,3),Vector2(6,size_on_map*.23+6))) and not hud_cover.has_point(tip):
+				draw_line(tip,tip+Vector2(0,size_on_map*.23),Color(.5,.94,.88),2.)
+				draw_circle(tip,2.5,Color("#fff2b4"))
+			continue
 		var box := Rect2((point - Vector2(0.5, 0.8125) * size_on_map).round(), Vector2.ONE * size_on_map)
 		var clipped := box.intersection(map_view)
 		if clipped.has_area() and not clipped.intersects(hud_cover):
 			var ratio := 64.0 / size_on_map
 			region = Rect2(region.position + (clipped.position - box.position) * ratio, clipped.size * ratio)
 			draw_texture_rect_region(textures[item.bank], clipped, region)
+
+
+func _draw_trial_bolt(item: Dictionary, point: Vector2) -> void:
+	var id := int(item.caster)
+	var wave := int(item.wave)
+	var age := time-float(item.start)-float(id%3)*.035
+	var windup := float(item.get("windup",0.))
+	var cell := size_on_map/1.55
+	var strength := clampf(sqrt(float(item.charge))*.14,.25,1.5)
+	var variant := (id*3+wave*(1 if id%2 else 5))%6
+	if item.has("cloud_variant"):
+		var growth := smoothstep(0.,windup,age) if windup > 0. else 1.
+		var breadth := lerpf(1.35,2.55+minf(1.5,sqrt(float(item.cloud_qi))/10.),growth)
+		preload("res://runtime/trial_cloud.gd").paint(self,weather_sheet,point,map_view,cell,id,
+			int(item.cloud_variant),time,breadth,growth,smoothstep(.07,.47,age-windup),hud_cover)
+	age -= windup
+	if age < 0. or age >= .48:
+		return
+	var span := Vector2(cell*(1.2+strength),cell*2.52)
+	var contact := point-Vector2(0,cell*.32)
+	var box := Rect2(contact-span*Vector2(.5,57./64.),span)
+	var clipped := box.intersection(map_view)
+	if clipped.has_area() and not clipped.intersects(hud_cover):
+		var frame := mini(7,int(age/.055))
+		var ratio := Vector2(96,64)/span
+		var source := Rect2(Vector2(frame*96,(4+variant)*64)+(clipped.position-box.position)*ratio,clipped.size*ratio)
+		draw_texture_rect_region(weather_sheet,clipped,source)
+	var pulse := clampf((age-.10)/.33,0.,1.)
+	var radius := cell*(.13+(.40+.18*strength)*pulse)
+	if pulse > 0. and map_view.encloses(Rect2(contact-Vector2.ONE*radius,Vector2.ONE*2.*radius)) and not hud_cover.has_point(contact):
+		var tint := Color(.70,.93,1.,1.-pulse) if item.blocked else Color(1.,.60,.35,1.-pulse)
+		draw_arc(contact,radius,0.,TAU,24,tint,2.)
+		for j in 4+wave:
+			var direction := Vector2.from_angle(TAU*j/(4+wave)+id)
+			draw_line(contact+direction*radius,contact+direction*(radius+cell*.13*(1.-pulse)),tint,2.)
+
+
+func _draw_leaf_bites() -> void:
+	var phase := clampf((time-gather_start)/.5,0.,1.)
+	for bite in leaf_bites:
+		var origin: Vector2 = to_pixel.call(Vector2(bite.x,bite.y))
+		for j in mini(3,int(bite.amount)):
+			var u := clampf((phase-j*.09)*1.2,0.,1.)
+			var leaf := origin + size_on_map*Vector2(.16+j*.065 + sin(u*PI)*.08,-.41+.36*u*u)
+			var rect := Rect2(leaf.round(),Vector2(4.,2.))
+			if map_view.encloses(rect) and not rect.intersects(hud_cover):
+				draw_rect(rect,Color(.84,.85,.39,sin(PI*u)))
+
+
+func _draw_gathering() -> void:
+	var phase := clampf((time - gather_start) / .5, 0., 1.)
+	for event in gathers:
+		_draw_streams(event,phase,false)
+		if event.type == "trial_draw":
+			_draw_streams(event,phase,true)
+
+
+func _draw_streams(event: Dictionary, phase: float, to_cloud: bool) -> void:
+		var target: Vector2 = to_pixel.call(Vector2(event.x, event.y))
+		target.y -= size_on_map * (1.6 if to_cloud else .13)
+		if not map_view.has_point(target) or hud_cover.has_point(target):
+			return
+		for src in event.sources:
+			var amount := int(src[3 if to_cloud else 2])
+			if amount <= 0:
+				continue
+			var donor: Vector2 = to_pixel.call(Vector2(src[0], src[1]))
+			var drift := (target - donor).orthogonal() * .18
+			var strength := clampf(float(amount) / 6., .16, 1.)
+			var head := smoothstep(0., 1., phase)
+			var tail := maxf(0., head - .55)
+			var points := PackedVector2Array()
+			for j in 6:
+				var u := lerpf(tail, head, j / 5.)
+				points.append(donor.lerp(target,u) + drift*sin(PI*u))
+			var alpha := sin(PI * phase) * (.38 + .55 * strength)
+			var area := Rect2(donor,Vector2.ZERO).expand(target).expand(donor.lerp(target,.5)+drift).grow(3.)
+			if alpha > .015 and map_view.encloses(area) and not area.intersects(hud_cover):
+				var width := clampf(size_on_map*.035,1.,3.) * (1.+strength)
+				draw_polyline(points, Color(.32,.75,.70,alpha*.38), width*2.)
+				draw_polyline(points, Color(.80,.65,.99,alpha) if to_cloud else Color(.72,.98,.89,alpha), width)
+				draw_circle(points[-1], width, Color(.94,1.,.86,alpha))

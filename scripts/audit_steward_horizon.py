@@ -21,9 +21,15 @@ def play(seed, challenge, horizon, stop, last_pack_floor=None, policy="full", tr
     powers, deaths = Counter(), Counter()
     choices, samples, decisions = [], [], []
     absent = Counter()
+    events = Counter()
+    total_reward = 0.0
+    cost = 0
+    terminal_reason = None
 
     def collect(frame):
+        assert frame["total_energy"] == energy
         for event in frame["events"]:
+            events[event["type"]] += 1
             if event["type"] == "death":
                 deaths[(event.get("kind", "unknown"), event["cause"])] += 1
 
@@ -41,10 +47,17 @@ def play(seed, challenge, horizon, stop, last_pack_floor=None, policy="full", tr
             before = info["population"]
             obs, reward, terminated, _, info = env.step(action, on_tick=collect)
             assert not info["invalid_action"] and info["total_energy"] == energy
+            total_reward += reward
+            cost += info["intervention_energy"]
+            terminal_reason = info.get("terminal_reason")
+            flow = info["intervention_effect"]
+            if "qi_sent" in flow:
+                assert flow["qi_sent"] == flow["qi_landed"] + (flow["qi_to_body"] + flow["qi_to_storm"]
+                                            + flow["qi_dispersed"] + flow["qi_in_transit"])
             if trace:
                 decisions.append(dict(tick=tick, before=before, action=info["applied_action"],
                                       reason=reason, after=info["population"], cost=info["intervention_energy"],
-                                      effect=info["intervention_effect"], events=info["events"],
+                                      effect=info["intervention_effect"], transport=info.get("qi_transport", {}), events=info["events"],
                                       reward=reward, components=info["weighted_reward"]))
             if action:
                 applied = info["applied_action"]
@@ -59,6 +72,8 @@ def play(seed, challenge, horizon, stop, last_pack_floor=None, policy="full", tr
     finally:
         env.close()
     return dict(seed=seed, challenge=challenge, horizon=horizon, stop=stop, energy=energy,
+                core_version=env.core_version, env_version=info["env_version"],
+                events=dict(events), total_reward=total_reward, total_cost=cost, terminal_reason=terminal_reason,
                 policy=policy, last_pack_floor=steward.last_pack_floor, samples=samples,
                 choices=choices, decisions=decisions,
                 deaths={f"{kind}/{cause}": n for (kind, cause), n in deaths.items()})

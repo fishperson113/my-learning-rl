@@ -4,12 +4,12 @@ const ROOT = "res://assets/"
 const MAP_ORIGIN = Vector2(13, 40)
 const CELL = 15
 const VIEW := Rect2(18, 70, 924, 506)
-const SPRITE_SCALE = {"mortal": 1.10, "cultivator": 1.18, "herbivore": 1.10, "predator": 1.16,
-	"tree": 1.78, "village": 2.32, "sect": 2.70}
+const SPRITE_SCALE = {"mortal": 1.80, "cultivator": 1.90, "herbivore": 1.78, "predator": 1.85,
+	"tree": 3.30, "village": 4.40, "sect": 5.30}
 const POPULATION = {"mortal": "Người phàm", "cultivator": "Tu sĩ", "herbivore": "Thú ăn cỏ",
 	"predator": "Thú săn mồi", "village": "Làng", "sect": "Tông môn"}
 const POWER_LABELS = {"smooth_qi": "San linh khí", "tribulation": "Thiên kiếp",
-	"create_species": "Kiến tạo", "support_village": "Hỗ trợ làng", "change_terrain": "Đổi địa hình",
+	"create_species": "Kiến tạo", "support_village": "Hỗ trợ làng", "move_entity": "Di chuyển thực thể", "change_terrain": "Đổi địa hình",
 	"modify_blueprint": "Đổi bản thể", "guide_entity": "Chỉ dẫn"}
 const TERRAIN = ["tile_grass", "tile_water", "tile_mountain", "qi_outcrop"]
 const ENTITY_TEXTURES = {
@@ -23,7 +23,20 @@ signal playback_requested
 signal seek_requested(index: int)
 signal speed_requested(direction: int)
 
+var view_rect := VIEW
+var filming := false
+var directing := false
+var focus_cell := Vector2.INF
+var shot_title := ""
+var next_cut := -1
+var shot_scale := 36.0
+var shot_score := 0
+var last_subject := {}
+var director_button: Button
+
 var ground: ColorRect
+var stress_texture: ImageTexture
+var previous_stress_texture: ImageTexture
 var ground_material: ShaderMaterial
 var ground_cells: Array = []
 var outcrops := PackedInt32Array()
@@ -33,6 +46,8 @@ var landscape: Array = []
 var batch: MultiMeshInstance2D
 var terrain_details: Node2D
 var faction_marks: Texture2D
+var realm_sheet: Texture2D
+var trial_weather: Texture2D
 var world_seed := -1
 var steward_active := false
 var managed := false
@@ -67,6 +82,8 @@ var show_entities := true
 var frame_index := 0
 var inspected := Vector2i(-1, -1)
 var pinned := Vector2i(-1, -1)
+var probe_button: Button
+var probe_label: Label
 var grid := Vector2i.ZERO
 var buttons: Dictionary
 var textures: Dictionary
@@ -82,6 +99,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	kit = _data("frontend_manifest.json")
 	if not managed:
+		get_window().content_scale_size = Vector2i(384, 256)
 		sample = _data("art/overlay_sample.json")
 		grid = Vector2i(int(sample.grid.w), int(sample.grid.h))
 	modes = kit.overlays.modes.keys()
@@ -89,7 +107,7 @@ func _ready() -> void:
 	cell_size = minf(180.0 / grid.x, 180.0 / grid.y)
 	if managed:
 		_build_ground()
-		fit_cell = floorf(minf(VIEW.size.x / grid.x, VIEW.size.y / grid.y))
+		fit_cell = floorf(minf(view_rect.size.x / grid.x, view_rect.size.y / grid.y))
 		fit_cell = maxf(1.0, fit_cell)
 		_layout_map()
 	body_font = _font(kit.ui.fonts.regular)
@@ -124,12 +142,27 @@ func _ready() -> void:
 		add_child(batch)
 		if FileAccess.file_exists(ROOT+"art/faction_marks.png"):
 			faction_marks = _texture("art/faction_marks.png")
+		realm_sheet = _texture("art/realm_signs.png")
+		trial_weather = _texture("art/trial_weather.png")
 		_layout_map()
 	_build_controls()
 	_select("world")
 
 
 func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
+	var stress: Image = snapshot.get("ground_stress")
+	var blend_stress: bool = stress != null and current_frame.get("ground_stress") != stress and not current_frame.is_empty() and int(snapshot.tick) == int(current_frame.tick) + 1
+	if stress != null and stress != current_frame.get("ground_stress"):
+		var reusable := previous_stress_texture
+		previous_stress_texture = stress_texture
+		if reusable == null:
+			stress_texture = ImageTexture.create_from_image(stress)
+		else:
+			stress_texture = reusable
+			stress_texture.update(stress)
+		ground_material.set_shader_parameter("ground_stress", stress_texture)
+	ground_material.set_shader_parameter("prior_stress", previous_stress_texture if blend_stress else stress_texture)
+	ground_material.set_shader_parameter("has_ground_stress", stress != null)
 	var changed_ground := not is_same(snapshot.terrain,ground_cells)
 	if changed_ground:
 		var baked: Dictionary = snapshot.get("ground_art",{})
@@ -149,6 +182,14 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 	if buttons.has("ecology"):
 		var ecology_entry: Dictionary = kit.overlays.forage if snapshot.layers.has("forage") else kit.overlays.modes.ecology
 		buttons.ecology.tooltip_text = ecology_entry.unit + " · F4"
+	if current_frame.is_empty() and managed and (not filming or directing):
+		for entity in snapshot.entities:
+			if entity.kind == "village" or entity.kind == "mortal":
+				zoom = maxf(1., 34. / fit_cell)
+				var center := Vector2(entity.x + 0.5,entity.y + 0.5)
+				view_offset = (Vector2(grid)*0.5-center)*fit_cell*zoom
+				_layout_map()
+				break
 	current_frame = snapshot
 	frame_index = index
 	population = data.population
@@ -165,6 +206,7 @@ func set_playback(fraction: float, seconds: float, active: bool, multiplier: flo
 	playback_phase = fraction
 	playback_seconds = seconds
 	ground_material.set_shader_parameter("world_seconds",seconds)
+	ground_material.set_shader_parameter("stress_phase",smoothstep(0.,.85,fraction))
 	if playing != active:
 		playing = active
 		play_button.icon = _icon("pause" if playing else "play")
@@ -179,6 +221,8 @@ func cell_position(cell: Vector2) -> Vector2:
 
 
 func hud_cover() -> Rect2:
+	if filming:
+		return Rect2()
 	if debug_open:
 		return Rect2(686, 81, 244, 291 + current_frame.get("uses", {}).size() * 19)
 	if layers_open:
@@ -186,18 +230,32 @@ func hud_cover() -> Rect2:
 	return Rect2()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if directing and focus_cell.is_finite():
+		var response := 6.0 if shot_title == "Thiên Đạo ở hai miền" else 2.8
+		var weight := 1.0 - exp(-response * minf(delta, 0.1))
+		zoom = lerpf(zoom, maxf(1.0, shot_scale / fit_cell), weight)
+		var offset := (Vector2(grid) * 0.5 - focus_cell - Vector2(0.5, 0.5)) * fit_cell * zoom
+		view_offset = view_offset.lerp(offset, weight)
+		_layout_map()
+	if filming:
+		return
 	var mouse_pos := get_local_mouse_position()
 	var mouse := mouse_pos - map_origin
 	var cell := Vector2i(floori(mouse.x / cell_size), floori(mouse.y / cell_size))
-	if not Rect2i(Vector2i.ZERO, grid).has_point(cell) or (managed and not VIEW.has_point(mouse_pos)):
+	if not Rect2i(Vector2i.ZERO, grid).has_point(cell) or (managed and not view_rect.has_point(mouse_pos)):
 		cell = Vector2i(-1, -1)
-	if managed and mode == "world" and show_entities and VIEW.has_point(mouse_pos):
+	var probing := managed and probe_button != null and probe_button.button_pressed
+	if managed and mode == "world" and not probing and show_entities and view_rect.has_point(mouse_pos):
 		for j in range(building_hits.size() - 1, -1, -1):
 			var hit: Dictionary = building_hits[j]
 			if hit.box.has_point(mouse_pos):
 				cell = hit.cell
 				break
+	if managed and probe_label != null:
+		probe_label.visible = probing and cell.x >= 0 and not dragging and not hud_cover().has_point(mouse_pos)
+		if probe_label.visible:
+			_update_probe(cell, mouse_pos)
 	if cell != inspected:
 		inspected = cell
 		queue_redraw()
@@ -205,7 +263,16 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if managed and event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_SPACE:
+		if event.keycode == KEY_I and not filming:
+			probe_button.button_pressed = not probe_button.button_pressed
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_H:
+			set_filming(not filming)
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_C:
+			set_directing(not directing)
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_SPACE:
 			playback_requested.emit()
 			get_viewport().set_input_as_handled()
 
@@ -213,9 +280,13 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if managed and event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
-			dragging = event.pressed and VIEW.has_point(event.position)
+			dragging = event.pressed and view_rect.has_point(event.position)
+			if dragging:
+				set_directing(false)
 			return
 		if event.pressed and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			if view_rect.has_point(event.position):
+				set_directing(false)
 			_zoom_at(event.position, 1.18 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.18)
 			return
 	if managed and event is InputEventMouseMotion and dragging:
@@ -255,6 +326,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif managed and event.keycode == KEY_L:
 		_toggle_layers()
 	elif managed and event.keycode == KEY_HOME:
+		set_directing(false)
 		zoom = 1.0
 		view_offset = Vector2.ZERO
 		_layout_map()
@@ -272,13 +344,18 @@ func _build_ground() -> void:
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ground_material = ShaderMaterial.new()
 	ground_material.shader = preload("res://assets/shaders/meadow_terrain.gdshader")
+	ground_material.set_shader_parameter("ground_flora", _texture("art/ground_flora.png"))
 	ground_material.set_shader_parameter("meadow", _texture("art/meadow_ground.png"))
+	ground_material.set_shader_parameter("dual_edges", _texture("art/ground_dual_edges.png"))
+	ground_material.set_shader_parameter("depleted", _texture("art/depleted_ground.png"))
 	ground_material.set_shader_parameter("map_size", Vector2(grid))
-	var soil := Image.create_empty(grid.x, grid.y, false, Image.FORMAT_RGB8)
-	for i in range(landscape.size()):
-		var value := float(landscape[i]) / 100.0
-		soil.set_pixel(i % grid.x, floori(float(i) / grid.x), Color(maxf(value, 0), maxf(-value, 0), 0))
-	ground_material.set_shader_parameter("landscape", ImageTexture.create_from_image(soil))
+	var soil := PackedByteArray()
+	soil.resize(grid.x*grid.y)
+	soil.fill(128)
+	for i in landscape.size():
+		soil[i] = 128 + clampi(int(landscape[i]),-100,100)
+	var dual_soil := preload("res://runtime/ground_data.gd").dual_image(soil,grid)
+	ground_material.set_shader_parameter("landscape", ImageTexture.create_from_image(dual_soil))
 	ground.material = ground_material
 	add_child(ground)
 
@@ -286,10 +363,10 @@ func _build_ground() -> void:
 func _layout_map() -> void:
 	cell_size = fit_cell * zoom
 	var map_size := Vector2(grid) * cell_size
-	var max_offset := ((map_size - VIEW.size) * 0.5).max(Vector2.ZERO)
+	var max_offset := ((map_size - view_rect.size) * 0.5).max(Vector2.ZERO)
 	view_offset = view_offset.clamp(-max_offset, max_offset)
-	map_origin = (VIEW.get_center() - map_size * 0.5 + view_offset).round()
-	var visible_ground := VIEW.intersection(Rect2(map_origin, map_size))
+	map_origin = (view_rect.get_center() - map_size * 0.5 + view_offset).round()
+	var visible_ground := view_rect.intersection(Rect2(map_origin, map_size))
 	ground.position = visible_ground.position
 	ground.size = visible_ground.size
 	ground_material.set_shader_parameter("view_origin", (ground.position - map_origin) / cell_size)
@@ -301,11 +378,11 @@ func _layout_map() -> void:
 
 
 func _zoom_at(anchor: Vector2, factor: float) -> void:
-	if not VIEW.has_point(anchor):
+	if not view_rect.has_point(anchor):
 		return
 	var next := clampf(zoom * factor, 1.0, maxf(3.0, 72.0 / fit_cell))
 	var ratio := next / zoom
-	view_offset = anchor - VIEW.get_center() - (anchor - VIEW.get_center() - view_offset) * ratio
+	view_offset = anchor - view_rect.get_center() - (anchor - view_rect.get_center() - view_offset) * ratio
 	zoom = next
 	_layout_map()
 
@@ -384,6 +461,19 @@ func _build_controls() -> void:
 
 
 func _build_replay_hud() -> void:
+	probe_button = _button("Soi ô", "", Rect2(490, 18, 78, 34), func(): pass)
+	probe_button.toggle_mode = true
+	probe_button.tooltip_text = "I · Rê chuột để xem địa hình và tài nguyên tại ô."
+	probe_label = Label.new()
+	probe_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	probe_label.add_theme_stylebox_override("normal", _style("tooltip"))
+	probe_label.add_theme_font_override("font", body_font)
+	probe_label.add_theme_font_size_override("font_size", 14)
+	probe_label.visible = false
+	hud.add_child(probe_label)
+	director_button = _button("Đạo diễn", "", Rect2(576, 18, 100, 34), func(): set_directing(not directing))
+	director_button.toggle_mode = true
+	director_button.tooltip_text = "C · Máy quay tự tìm sự kiện. H · Khung quay sạch. [ / ] · Sự kiện trước / sau."
 	_button("Lớp bản đồ", "overlay", Rect2(684, 18, 114, 34), _toggle_layers)
 	_button("Thống kê", "population", Rect2(806, 18, 136, 34), _toggle_debug)
 	var previous := _button("‹", "", Rect2(18, 594, 34, 32), _step.bind(-1))
@@ -487,9 +577,9 @@ func _draw() -> void:
 	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
 	var values: Array = frame.layers.get(layer, [])
 	var map_box := Rect2(map_origin, Vector2(grid) * cell_size)
-	var clip_box := map_box.intersection(VIEW) if managed else map_box
+	var clip_box := map_box.intersection(view_rect) if managed else map_box
 	if managed:
-		draw_rect(VIEW.grow(1), Color("#78674c"), false)
+		draw_rect(view_rect.grow(1), Color("#78674c"), false)
 	else:
 		draw_rect(map_box.grow(1), Color("#ad8757"))
 		_caption("Lớp bản đồ", Vector2(13, 23), 15, true)
@@ -507,7 +597,7 @@ func _draw() -> void:
 	if managed and mode == "world" and pinned.x < 0 and not (show_entities and entrances.has(active)):
 		active = Vector2i(-1, -1)
 	var readout := ""
-	if active.x >= 0:
+	if active.x >= 0 and not filming:
 		var box := Rect2(map_origin + Vector2(active) * cell_size, Vector2.ONE * cell_size)
 		if box.intersects(clip_box):
 			draw_rect(box.intersection(clip_box), Color("#fff6d5"), false, 1)
@@ -520,6 +610,8 @@ func _draw() -> void:
 		if managed and show_entities and entrances.has(active):
 			readout += " · Trong nhà: %d" % int(occupants.get(active, 0))
 	if managed:
+		if filming:
+			return
 		_draw_replay_hud(frame, entry, not values.is_empty(), readout)
 	else:
 		_caption(readout if not readout.is_empty() else "Rê lên ô để đọc giá trị", Vector2(13, 240), 9)
@@ -529,7 +621,7 @@ func _draw() -> void:
 func _draw_managed_terrain() -> void:
 	if current_frame.is_empty():
 		return
-	var bounds := VIEW.intersection(Rect2(map_origin,Vector2(grid)*cell_size))
+	var bounds := view_rect.intersection(Rect2(map_origin,Vector2(grid)*cell_size))
 	var layer := _layer_key(current_frame)
 	var values: Array = current_frame.layers.get(layer,[])
 	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
@@ -597,6 +689,33 @@ func _draw_ridges(clip_box: Rect2, muted: bool) -> void:
 func _draw_marks_and_doors(clip_box: Rect2) -> void:
 	building_hits.clear()
 	occupants.clear()
+	for sign_data in batch.realm_signs:
+		if (sign_data[6] and playback_phase <= .30) or (sign_data[7] and playback_phase >= .70):
+			continue
+		var anchor: Vector2 = map_origin + (sign_data[0]+sign_data[1]*playback_phase)*cell_size
+		var rank := int(sign_data[2])
+		var side := clampf(cell_size*.44, 6., 26.)
+		var icon := Rect2(anchor+Vector2(cell_size*.22,-cell_size*.91),Vector2.ONE*side)
+		if clip_box.encloses(icon):
+			draw_texture_rect_region(realm_sheet,icon,Rect2(0,64*rank,64,64))
+		var left := int(sign_data[3])
+		var total := int(sign_data[4])
+		if int(sign_data[9]) > 0:
+			var strength := clampf(sqrt(float(sign_data[8]))/10.,0.,1.5)
+			_draw_trial_cloud(anchor,clip_box,sign_data,2.55+strength,1.)
+			var body_center := anchor-Vector2(0,cell_size*.27)
+			var radius := cell_size*(.32+.18*minf(1.,float(sign_data[10])/maxf(1.,float(sign_data[9]))))
+			if clip_box.encloses(Rect2(body_center-Vector2.ONE*radius,Vector2.ONE*radius*2.)):
+				draw_arc(body_center,radius,0,TAU,20,Color(.67,.92,1.,.55+.28*sin(playback_seconds*9.)),2.)
+		if left > 0 and total > 0:
+			var age := total-left+playback_phase
+			if age < 1.:
+				var aura := Rect2(anchor-Vector2(.5,.60)*cell_size*2.5,Vector2.ONE*cell_size*2.5)
+				if clip_box.encloses(aura):
+					draw_texture_rect_region(realm_sheet,aura,Rect2(floori(age*8)*64,(4+rank)*64,64,64))
+			if sign_data[5]:
+				var progress := clampf(age/total,0.,1.)
+				_draw_trial_cloud(anchor,clip_box,sign_data,lerpf(1.35,3.1,smoothstep(0.,1.,progress)),smoothstep(0.,.42,progress))
 	for b in batch.buildings:
 		var side: float = b.size * cell_size
 		var center: Vector2 = map_origin + b.center * cell_size
@@ -619,6 +738,13 @@ func _draw_marks_and_doors(clip_box: Rect2) -> void:
 				draw_texture_rect_region(faction_marks,rect,Rect2(16*int(m[3]),0,16,16))
 
 
+func _draw_trial_cloud(anchor: Vector2, bounds: Rect2, data: Array, breadth: float, opacity: float) -> void:
+	var id := int(data[11])
+	var variant := (id+int(data[2]))%4
+	preload("res://runtime/trial_cloud.gd").paint(self,trial_weather,anchor,bounds,cell_size,id,
+		variant,playback_seconds,breadth,opacity)
+
+
 func _draw_sample_entities(entities: Array, map_box: Rect2) -> void:
 	var ordered := entities.duplicate()
 	ordered.sort_custom(func(a, b): return a.y < b.y if a.y != b.y else a.id < b.id)
@@ -637,12 +763,37 @@ func _draw_sample_entities(entities: Array, map_box: Rect2) -> void:
 				(visible_box.position-box.position)*ratio,visible_box.size*ratio))
 
 
+func _update_probe(cell: Vector2i, cursor: Vector2) -> void:
+	var i := cell.y * grid.x + cell.x
+	var names := ["Đồng cỏ", "Mặt nước", "Núi đá", "Mạch linh khí"]
+	if i >= current_frame.get("terrain", []).size():
+		probe_label.visible = false
+		return
+	var lines := PackedStringArray(["%s · %d,%d" % [names[int(current_frame.terrain[i])], cell.x, cell.y]])
+	for layer in ["qi", "forage"]:
+		var values: Array = current_frame.layers.get(layer, [])
+		if i < values.size():
+			lines.append("%s  %d" % ["Linh khí" if layer == "qi" else "Thức ăn", int(values[i])])
+	var label_text := "\n".join(lines)
+	if probe_label.text != label_text:
+		probe_label.text = label_text
+		probe_label.reset_size()
+	var pos := cursor + Vector2(16, 12)
+	if pos.x + probe_label.size.x > view_rect.end.x:
+		pos.x = cursor.x - probe_label.size.x - 12
+	probe_label.position = pos.clamp(view_rect.position, view_rect.end - probe_label.size)
+
+
 func _draw_replay_hud(frame: Dictionary, entry: Dictionary, available: bool, readout: String) -> void:
 	_caption("Thiên Đạo", Vector2(18, 43), 28, true)
 	_caption("%d × %d ô" % [grid.x, grid.y], Vector2(182, 41), 15)
 	if world_seed >= 0:
 		var mode_name := "Thiên Đạo chủ động" if steward_active else "Tự vận hành"
-		_caption("Seed %d · %s" % [world_seed, mode_name], Vector2(292, 41), 14)
+		_caption("Seed %d · %s" % [world_seed, mode_name], Vector2(292, 41), 12)
+	if directing and not shot_title.is_empty():
+		var w := body_font.get_string_size(shot_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		draw_rect(Rect2(26, 86, w + 20, 26), Color("#16201edf"))
+		_caption(shot_title, Vector2(36, 104), 14)
 	var power: Dictionary = frame.get("last_power", {})
 	if not power.is_empty() and frame.tick - power.at < 12:
 		var message: String = POWER_LABELS.get(power.type, power.type)
@@ -773,3 +924,103 @@ func _font(relative: String) -> Font:
 	var font := FontFile.new()
 	font.load_dynamic_font(path)
 	return font
+
+func set_filming(enabled: bool) -> void:
+	filming = enabled
+	hud.visible = not filming
+	view_rect = Rect2(0, 0, 960, 540) if filming else VIEW
+	get_window().content_scale_size = Vector2i(960, 540) if filming else Vector2i(960, 640)
+	_layout_map()
+
+
+func set_directing(enabled: bool) -> void:
+	directing = enabled
+	director_button.set_pressed_no_signal(enabled)
+	last_subject.clear()
+	next_cut = -1
+	focus_cell = Vector2.INF
+	if enabled and not current_frame.is_empty():
+		direct_frame(current_frame, {})
+	queue_redraw()
+
+
+const SUBJECTS := {"breakthrough": [9,"Đột phá cảnh giới"], "trial_bolt": [8,"Sét giáng trong kỳ độ kiếp"],
+	"sect_found": [6,"Tông môn lập phái"], "village_found": [4,"Lập làng"],
+	"tribulation_strike": [5, "Giáng thiên kiếp"], "village_burn": [5, "Làng bị tập kích"],
+	"sect_raid": [5, "Giao tranh tông môn"], "demonic_drain": [4, "Ma tu đoạt linh khí"],
+	"village_rebuild": [3, "Dân làng tái thiết"], "sect_rebuild": [3, "Tông môn tái thiết"],
+	"smooth_qi": [4, "San linh khí"], "change_terrain": [4, "Địa hình biến đổi"],
+	"awaken": [3, "Một người thức tỉnh"], "village_support": [3, "Thiên Đạo trợ làng"], "heaven_create": [3, "Thiên Đạo kiến tạo"]}
+
+func direct_frame(frame: Dictionary, previous: Dictionary, lead := 0) -> void:
+	if not directing:
+		return
+	var best := 0
+	var winner := ""
+	for event in frame.events:
+		var subject: Array = SUBJECTS.get(event.type, [])
+		if event.type == "breakthrough_trial":
+			subject = [10, "Vượt kiếp đột phá" if event.survived else "Ngã xuống khi độ kiếp"]
+		if event.type == "attack":
+			var now: Dictionary = frame.get("cultivators", {})
+			var old: Dictionary = previous.get("cultivators", {})
+			var a := int(event.attacker_id)
+			var b := int(event.target_id)
+			if (now.has(a) or old.has(a)) and (now.has(b) or old.has(b)):
+				subject = [8,"Hai tu sĩ giao đấu"]
+		if event.type == "death" and event.get("cause") == "hunted":
+			subject = [2, "Một cuộc săn"]
+		if subject.is_empty():
+			continue
+		if lead > 0 and int(subject[0]) < 8:
+			continue
+		var score := int(subject[0])
+		if int(frame.tick) - int(last_subject.get(event.type,-100)) < 28:
+			score -= 4
+		if score <= best or (int(frame.tick) < next_cut and score < shot_score + 4):
+			continue
+		var point := Vector2.INF
+		var region: Variant = event.get("region")
+		if region is Array and region.size() == 4:
+			point = Vector2(region[0], region[1]) + (Vector2(region[2], region[3]) - Vector2.ONE) * 0.5
+		elif event.has("x") and event.has("y"):
+			point = Vector2(event.x, event.y)
+		else:
+			var id_value := int(event.get("target_id", event.get("id", -1)))
+			var actor: Variant = frame.actors.get(id_value, previous.get("actors", {}).get(id_value))
+			if actor != null:
+				point = Vector2(actor.x, actor.y)
+		if point.is_finite():
+			best = score
+			winner = event.type
+			focus_cell = point
+			shot_title = subject[1]
+	if best > 0:
+		last_subject[winner] = int(frame.tick)
+		shot_score = best
+		shot_scale = 48.0 if winner in ["attack","death","awaken","breakthrough","trial_bolt","breakthrough_trial"] else 34.0
+		if filming:
+			print("SHOT ",int(frame.tick)-lead," ",shot_title)
+		next_cut = int(frame.tick) + 10
+	elif not focus_cell.is_finite():
+		focus_cell = Vector2(grid) * 0.5
+		shot_title = "Toàn cảnh thung lũng"
+		for entity in frame.entities:
+			if entity.kind == "village":
+				focus_cell = Vector2(entity.x, entity.y)
+				shot_title = "Quanh làng"
+				break
+		next_cut = int(frame.tick) + 6
+
+func frame_parallel_casts(a: Vector2, b: Vector2, tick: int) -> void:
+	if a.distance_to(b) < 14 or tick - int(last_subject.get("parallel",-100)) < 32 or (tick < next_cut and shot_score >= 6):
+		return
+	last_subject["parallel"] = tick
+	var span := (a-b).abs() + Vector2(8,8)
+	focus_cell = (a+b)*0.5
+	shot_scale = minf(34., minf(view_rect.size.x/span.x, view_rect.size.y/span.y))
+	shot_title = "Thiên Đạo ở hai miền"
+	shot_score = 5
+	next_cut = tick + 8
+	if filming:
+		print("SHOT ",tick," ",shot_title)

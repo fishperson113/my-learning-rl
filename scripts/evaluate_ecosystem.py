@@ -11,7 +11,7 @@ from statistics import mean
 
 from god_model.env.baselines import EVAL_SEEDS, episode_heuristic, heuristic_policy, idle_policy
 from god_model.env.heaven import HeavenEnv
-from god_model.env.steward import Steward
+from god_model.env.steward import POLICIES, Steward
 from god_model.eval.ecosystem import placement_policy, ppo_policy, replay_episode
 
 
@@ -65,7 +65,7 @@ def _evaluate_seed(seed, *, scenario, max_steps, baselines, checkpoint_entries, 
     env = HeavenEnv(scenario, max_steps=max_steps)
     policies = {}
     for label in baselines:
-        if label in ("population", "resources", "reserve_pack"):
+        if label in POLICIES:
             if not isinstance(episode_heuristic(env), Steward):
                 raise ValueError(f"{label} stewardship requires a finite-soil valley with villages and blueprints")
             policies[label] = Steward(label)
@@ -110,7 +110,7 @@ def main():
     parser.add_argument("--seeds", nargs="+", type=int, default=EVAL_SEEDS)
     parser.add_argument("--steps", "--max-steps", type=int, default=100, help="Maximum Gymnasium decisions per episode")
     parser.add_argument("--workers", type=int, default=1, help="Parallel seed evaluations")
-    parser.add_argument("--policies", nargs="*", choices=(*BASELINES, "population", "resources", "reserve_pack"), default=tuple(BASELINES))
+    parser.add_argument("--policies", nargs="*", choices=(*BASELINES, *POLICIES), default=tuple(BASELINES))
     parser.add_argument("--ppo", type=_checkpoint_entry, action="append", default=[], metavar="LABEL=CHECKPOINT")
     parser.add_argument("--output", type=Path, default=ROOT / "results/ecosystem-eval.json")
     parser.add_argument("--replays", type=Path, metavar="DIRECTORY", help="Write one renderer-compatible JSONL per episode")

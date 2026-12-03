@@ -1,11 +1,13 @@
 extends MultiMeshInstance2D
 
 const DIRECTIONS = ["south", "west", "east", "north"]
+var actor_slots: Dictionary
 var clips: Dictionary
 var palette: ShaderMaterial
 var buildings: Array = []
 var residents: Array = []
 var markers: Array = []
+var realm_signs: Array = []
 
 
 func configure(atlas: Texture2D, sequences: Dictionary) -> void:
@@ -55,17 +57,19 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	else:
 		for entity in previous_frame.get("entities",[]):
 			previous[int(entity.id)] = Vector2(entity.x,entity.y)
-			if entity.kind == "cultivator" and entity.get("state") == "cultivate":
+			if entity.kind == "cultivator" and entity.get("state") in ["cultivate","stabilize","ward"]:
 				was_practicing[int(entity.id)] = true
 	var actors: Dictionary = snapshot.actors
 	var houses: Array = []
 	var indoor: Array = []
 	var flags: Array = []
+	var signs: Array = []
 	var buffer := PackedFloat32Array()
 	# Keep capacity in slabs so normal birth/death does not recreate a GPU buffer each update.
 	var remains: Array = snapshot.get("remains", [])
 	var capacity := ceili((ordered.size() + remains.size())/256.) * 256
 	buffer.resize(12 * capacity)
+	var slots := {}
 	var count := 0
 	# Ground-level material is drawn first, underneath the animals feeding on it.
 	for item in remains:
@@ -82,7 +86,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		buffer[base+8] = sequences[clip][0]
 		buffer[base+9] = 1. # One still frame
 		buffer[base+10] = 4. # Zero movement, visible outdoors
-		buffer[base+11] = float(sizes[source]) * .25
+		buffer[base+11] = float(sizes[source]) / 8.
 		count += 1
 	for entity in ordered:
 		var kind: String = entity.kind
@@ -106,6 +110,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			var variants: Array = art.propVariants[kind]
 			key = variants[int(hash(id)) % variants.size()]
 			if kind == "tree":
+				size_on_grid *= .90 + float(hash(id+127)%21)*.01
 				if key == "tree_blossom" and id % 4 != 0:
 					key = variants[1]
 				var leaf_state: String = entity.get("state", "")
@@ -129,6 +134,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				key = looks[hash(id) % looks.size()]
 			var direction: String = DIRECTIONS[actors[id].z]
 			var state: String = entity.get("state","idle")
+			if state in ["stabilize","ward"]:
+				state = "cultivate"
 			var clip: String = art.stateClips.get(state,"idle")
 			if kind == "cultivator" and state == "cultivate":
 				practicing[id] = true
@@ -142,13 +149,34 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				clip = "idle"
 			if delta != Vector2.ZERO and clip == "idle":
 				clip = "walk"
-			key += "_" + direction if state == "idle" and delta == Vector2.ZERO else "_" + clip + "_" + direction
+			if kind == "cultivator":
+				var flew: bool = previous_frame.get("flying",{}).has(id)
+				var flies: bool = snapshot.get("flying",{}).has(id)
+				var stage := ""
+				if flies:
+					stage = "glide" if flew else "rise"
+				elif flew and delta == Vector2.ZERO and not from_door and state in ["idle","move","cultivate","work"]:
+					stage = "land_seated" if state == "cultivate" else "land"
+				if not stage.is_empty():
+					var flight := ("sword_" if (id+floori(id/4.))%2 else "float_") + stage
+					if sequences.has(key+"_"+flight+"_"+direction):
+						clip = flight
+						once = stage != "glide"
+			key += "_" + direction if clip == "idle" and state == "idle" and delta == Vector2.ZERO else "_" + clip + "_" + direction
 		if from_door and to_door and start == at:
 			continue
+		if kind == "cultivator":
+			var rank: int = ["qi_refining","foundation","golden_core"].find(entity.get("realm",""))
+			if rank >= 0:
+				signs.append([start+offset,delta,rank,entity.get("stabilization_left",0),
+					entity.get("stabilization_total",0),entity.get("storm_gathering",false),from_door,to_door,
+					entity.get("cloud_qi",0),entity.get("cloud_total",0),entity.get("energy",0),id])
 		var faction: String = entity.get("faction","")
 		if faction in ["righteous", "demonic"] and kind in ["sect","cultivator"]:
 			flags.append([start+offset,delta, size_on_grid, int(faction=="demonic"), from_door,to_door,kind=="sect"])
 		var clip_data: Array = sequences[key]
+		if actors.has(id):
+			slots[id] = [count,int(clip_data[0])]
 		var visibility := int(from_door) + 2 * int(to_door) + 4 * int(entity.get("state") == "damaged")
 		var base := count * 12
 		buffer[base] = 1.
@@ -158,16 +186,18 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		buffer[base+8] = clip_data[0]
 		buffer[base+9] = (31 if once else int(clip_data[2])) * 32 + int(clip_data[1])
 		buffer[base+10] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
-		buffer[base+11] = animation_phase + size_on_grid*.25
+		buffer[base+11] = animation_phase + size_on_grid/8.
 		count += 1
-	return {"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,
+	return {"slots":slots,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,
 		"population":population,"positions":positions,"entrances":doors,"practicing":practicing}
 
 
 func install(data: Dictionary) -> void:
+	actor_slots = data.slots
 	buildings = data.houses
 	residents = data.indoor
 	markers = data.flags
+	realm_signs = data.get("realm_signs",[])
 	var buffer: PackedFloat32Array = data.buffer
 	var capacity := floori(buffer.size()/12.)
 	if multimesh.instance_count != capacity:

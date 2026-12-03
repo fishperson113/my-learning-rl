@@ -1,10 +1,17 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-// Continuous terrain weights from the replay. Quantize only the finished surface.
-uniform sampler2D habitats : filter_linear, repeat_disable;
+// Dual tiles are centred on simulation vertices, with TL/TR/BL/BR encoded in RGBA.
+uniform sampler2D habitats : filter_nearest, repeat_disable;
 uniform sampler2D meadow : source_color, filter_nearest, repeat_enable;
-uniform sampler2D landscape : filter_linear, repeat_disable;
+uniform sampler2D ground_flora : source_color, filter_nearest, repeat_disable;
+uniform sampler2D landscape : filter_nearest, repeat_disable;
+uniform sampler2D depleted : source_color, filter_nearest, repeat_disable;
+uniform sampler2D ground_stress : filter_nearest, repeat_disable;
+uniform sampler2D prior_stress : filter_nearest, repeat_disable;
+uniform float stress_phase = 1.;
+uniform sampler2D dual_edges : filter_nearest, repeat_disable;
+uniform bool has_ground_stress = false;
 uniform vec2 map_size;
 uniform float world_seconds;
 uniform vec2 view_origin;
@@ -20,12 +27,38 @@ float noise(vec2 p) {
     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
                mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
+float edge_coverage(vec4 corners, float threshold, vec2 local) {
+    float id = dot(step(vec4(threshold),corners), vec4(1.,2.,4.,8.));
+    if (id == 0.) { return 0.; }
+    if (id == 15.) { return 1.; }
+    vec2 tile = vec2(mod(id,4.),floor(id/4.));
+    return texture(dual_edges,(tile+(floor(local*24.)+.5)/24.)/4.).r;
+}
+vec4 corners_at(sampler2D layer, vec2 dual) {
+    return floor(texture(layer,(floor(dual)+.5)/(map_size+1.))*255.+.5);
+}
+vec4 matching(vec4 ids, float kind) {
+    return 1.-step(vec4(.5),abs(ids-kind));
+}
+float soil_cover(vec4 levels, vec4 weights, vec2 local) {
+    vec4 occupied = step(vec4(.005),levels);
+    return edge_coverage(occupied,.5,local) * dot(levels,weights)/max(.001,dot(occupied,weights));
+}
 void fragment() {
     vec2 cell = view_origin + UV * view_extent;
     vec2 p = floor(cell * 24.);
     float grain = noise(p * .18);
     float drift = noise(p * .052);
-    vec3 weights = texture(habitats, (p+.5) / (24. * map_size)).rgb;
+    vec2 dual = (p+.5)/24. + .5;
+    vec2 local = fract(dual);
+    vec4 terrain = corners_at(habitats,dual);
+    vec4 water_corners = matching(terrain,1.);
+    vec4 vein_corners = matching(terrain,3.);
+    vec3 weights = vec3(edge_coverage(water_corners,.5,local),
+                        edge_coverage(matching(terrain,2.)+vein_corners,.5,local),
+                        edge_coverage(matching(terrain,4.),.5,local));
+    vec4 weights4 = vec4((1.-local.x)*(1.-local.y),local.x*(1.-local.y),
+                         (1.-local.x)*local.y,local.x*local.y);
     float water = weights.r + (drift-.5)*.24 + (grain-.5)*.09;
     float rock = weights.g + (drift-.5)*.40;
     // A short travelling gust crosses the valley, with long quiet intervals.
@@ -33,16 +66,37 @@ void fragment() {
     float gust = smoothstep(.0,1.3,gust_clock) * (1.-smoothstep(2.4,4.0,gust_clock));
     vec2 bend = vec2(floor(gust*(.6 + noise(p*.085)*1.6)),0.);
     vec3 grass = texture(meadow, (p+.5+bend)/256.).rgb;
-    vec2 soil = texture(landscape, cell / map_size).rg;
+    vec4 soil_corners = (corners_at(landscape,dual)-128.)/100.;
+    vec2 soil = vec2(soil_cover(max(vec4(0.),soil_corners),weights4,local),
+                     soil_cover(max(vec4(0.),-soil_corners),weights4,local));
     grass *= mix(vec3(1.), vec3(.68,.82,.67), smoothstep(.1,.9,soil.r+(grain-.5)*.12));
     vec3 yard = grain > .60 ? vec3(.72,.64,.44) : vec3(.66,.59,.40);
     grass = mix(grass, yard, smoothstep(.12,.8,soil.g+(drift-.5)*.30));
+    // Patch density varies over several cells, with open space around settlements.
+    vec2 plot = floor(p/20.);
+    float colony = noise(plot*.22);
+    float pick_flora = hash(plot+51.);
+    float cover = (.18+.75*smoothstep(.30,.70,colony)+.19*soil.r)*(1.-smoothstep(.03,.52,soil.g));
+    if (water < .20 && rock < .25 && pick_flora < cover) {
+        vec2 jitter = floor(vec2(hash(plot+8.),hash(plot+31.))*5.);
+        vec2 pixel = mod(p,20.) - jitter;
+        pixel.x += floor(gust*clamp((12.-pixel.y)/9.,0.,1.)+.25);
+        if (all(greaterThanEqual(pixel,vec2(0.))) && all(lessThan(pixel,vec2(16.)))) {
+            float choice = hash(plot+63.);
+            float family = choice < soil.r*.63 ? 1. : (choice > .80 && colony>.48 ? 2. : 0.);
+            vec2 tile = vec2(floor(hash(plot+93.)*4.),family);
+            vec4 sprig = texture(ground_flora,(tile*16.+pixel+.5)/vec2(64.,48.));
+            grass = mix(grass,sprig.rgb,sprig.a);
+        }
+    }
     vec3 color = grass;
     if (rock > .36) {
         float strata = noise(p * vec2(.09,.18)) + (grain-.5)*.35;
         color = strata > .57 ? vec3(.52,.55,.46) : vec3(.43,.48,.42);
         if (strata < .39) color = vec3(.36,.42,.39);
         if (rock < .53 && grain < .65) color = grass * .91;
+        float vein = edge_coverage(vein_corners,.5,local);
+        color = mix(color,vec3(.32,.50,.47),vein*.65);
     }
     if (water > .36) {
         color = grain > .56 ? vec3(.64,.61,.42) : vec3(.53,.55,.36);
@@ -60,7 +114,8 @@ void fragment() {
     vec2 patch = floor(p / 12.);
     float pick = hash(patch + 17.);
     vec2 foot = patch * 12. + vec2(4.+floor(pick*4.),8.);
-    float bank = texture(habitats, foot / (24. * map_size)).r;
+    vec2 foot_dual = foot/24.+.5;
+    float bank = edge_coverage(matching(corners_at(habitats,foot_dual),1.),.5,fract(foot_dual));
     vec2 d = p-foot;
     if (bank > .20 && bank < .58 && pick > .24) {
         float height = -d.y;
@@ -78,5 +133,22 @@ void fragment() {
     if (weights.b + (grain-.5)*.22 > .48) {
         color = grain > .64 ? vec3(.72,.63,.44) : vec3(.65,.56,.39);
     }
+    if (has_ground_stress && water < .46 && rock < .48) {
+        vec4 corners = corners_at(ground_stress,dual);
+        vec4 prior = corners_at(prior_stress,dual);
+        if (any(greaterThan(max(corners,prior),vec4(0.)))) {
+            float dry_edge = mix(soil_cover(min(prior,vec4(4.))*.25,weights4,local),
+                                 soil_cover(min(corners,vec4(4.))*.25,weights4,local),stress_phase);
+            float ash_edge = mix(edge_coverage(prior,5.,local),edge_coverage(corners,5.,local),stress_phase);
+            vec2 warp = floor(24. * vec2(noise(cell*.35),noise(cell*.31+17.)));
+            vec2 tile_uv = (mod(p+warp,96.)+.5) / vec2(192.,96.);
+            vec3 dry = texture(depleted,tile_uv).rgb;
+            vec3 ash = texture(depleted,tile_uv+vec2(.5,0.)).rgb * mix(.85,1.11,noise(cell*.21));
+            color = mix(color,mix(dry,ash,ash_edge),dry_edge);
+        }
+    }
+    // Cloud shadows travel through world space with the replay clock.
+    float cloud = smoothstep(.43, .72, noise(cell * .073 + vec2(world_seconds * .035, 0.)));
+    color *= mix(vec3(1.025,1.015,1.), vec3(.90,.94,.97), cloud);
     COLOR = vec4(color, 1.);
 }

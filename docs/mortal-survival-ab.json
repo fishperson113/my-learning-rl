@@ -1,0 +1,857 @@
+{
+  "policy": "idle",
+  "branches": {
+    "A": "Original rules",
+    "food": "Only remove qi substitution for animal meals",
+    "B": "Independent hunger and qi depletion plus overflow"
+  },
+  "runs": {
+    "A-811203": {
+      "seed": 811203,
+      "ticks": 500,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "1d530490ab61110cb6f034e2bdf9066c091ad39f79091026ccc3af53994ecc83",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 43,
+            "predator": 6,
+            "mortal": 22,
+            "cultivator": 1,
+            "village": 8
+          },
+          "leaves": 7939,
+          "births": {
+            "herbivore": 19,
+            "predator": 2,
+            "mortal": 5,
+            "tree": 232
+          },
+          "deaths": {
+            "herbivore/hunted": 14,
+            "mortal/starvation": 8,
+            "cultivator/breakthrough_trial": 1
+          },
+          "qi": 1030707
+        },
+        "100": {
+          "population": {
+            "herbivore": 59,
+            "predator": 8,
+            "mortal": 16,
+            "cultivator": 4,
+            "village": 5
+          },
+          "leaves": 10034,
+          "births": {
+            "herbivore": 44,
+            "predator": 4,
+            "mortal": 9,
+            "tree": 359
+          },
+          "deaths": {
+            "herbivore/hunted": 23,
+            "mortal/starvation": 13,
+            "cultivator/breakthrough_trial": 2,
+            "mortal/demonic_drain": 1
+          },
+          "qi": 1030707
+        },
+        "150": {
+          "population": {
+            "herbivore": 77,
+            "predator": 11,
+            "mortal": 11,
+            "cultivator": 7,
+            "village": 3
+          },
+          "leaves": 10058,
+          "births": {
+            "herbivore": 75,
+            "predator": 7,
+            "mortal": 11,
+            "tree": 469
+          },
+          "deaths": {
+            "herbivore/hunted": 36,
+            "mortal/starvation": 16,
+            "cultivator/breakthrough_trial": 3,
+            "mortal/demonic_drain": 1
+          },
+          "qi": 1030707
+        },
+        "250": {
+          "population": {
+            "cultivator": 8,
+            "mortal": 9,
+            "village": 1,
+            "herbivore": 98,
+            "predator": 13
+          },
+          "leaves": 11705,
+          "births": {
+            "herbivore": 149,
+            "predator": 15,
+            "mortal": 12,
+            "tree": 671
+          },
+          "deaths": {
+            "herbivore/hunted": 57,
+            "mortal/starvation": 17,
+            "cultivator/breakthrough_trial": 4,
+            "mortal/demonic_drain": 1,
+            "herbivore/old_age": 32,
+            "predator/old_age": 6
+          },
+          "qi": 1030707
+        },
+        "500": {
+          "population": {
+            "cultivator": 9,
+            "mortal": 1,
+            "village": 1,
+            "predator": 6,
+            "herbivore": 88
+          },
+          "leaves": 14207,
+          "births": {
+            "herbivore": 289,
+            "predator": 24,
+            "mortal": 13,
+            "tree": 1103
+          },
+          "deaths": {
+            "herbivore/hunted": 78,
+            "mortal/starvation": 17,
+            "cultivator/breakthrough_trial": 4,
+            "mortal/demonic_drain": 1,
+            "herbivore/old_age": 144,
+            "predator/old_age": 15,
+            "mortal/old_age": 8,
+            "predator/combat": 6,
+            "herbivore/starvation": 17,
+            "predator/starvation": 1
+          },
+          "qi": 1030707
+        }
+      }
+    },
+    "A-811204": {
+      "seed": 811204,
+      "ticks": 150,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "49186864225907780a518f69a687b57c2129cfff70385d44a208929398524c7d",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 42,
+            "predator": 6,
+            "mortal": 26,
+            "cultivator": 3,
+            "village": 8,
+            "sect": 2
+          },
+          "leaves": 7698,
+          "births": {
+            "herbivore": 18,
+            "predator": 2,
+            "mortal": 6,
+            "tree": 231
+          },
+          "deaths": {
+            "herbivore/hunted": 14,
+            "cultivator/combat": 1,
+            "mortal/starvation": 3
+          },
+          "qi": 1033450
+        },
+        "100": {
+          "population": {
+            "herbivore": 50,
+            "predator": 9,
+            "mortal": 21,
+            "cultivator": 4,
+            "village": 6,
+            "sect": 2
+          },
+          "leaves": 10010,
+          "births": {
+            "herbivore": 40,
+            "predator": 5,
+            "mortal": 9,
+            "tree": 357
+          },
+          "deaths": {
+            "herbivore/hunted": 27,
+            "cultivator/combat": 1,
+            "mortal/starvation": 9,
+            "cultivator/breakthrough_trial": 1,
+            "herbivore/starvation": 1
+          },
+          "qi": 1033450
+        },
+        "150": {
+          "population": {
+            "herbivore": 66,
+            "predator": 11,
+            "mortal": 14,
+            "cultivator": 8,
+            "sect": 2,
+            "village": 3
+          },
+          "leaves": 10812,
+          "births": {
+            "herbivore": 69,
+            "predator": 7,
+            "mortal": 12,
+            "tree": 451
+          },
+          "deaths": {
+            "herbivore/hunted": 40,
+            "cultivator/combat": 2,
+            "mortal/starvation": 14,
+            "cultivator/breakthrough_trial": 1,
+            "herbivore/starvation": 1
+          },
+          "qi": 1033450
+        }
+      }
+    },
+    "A-811299": {
+      "seed": 811299,
+      "ticks": 150,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "370a9db865c804667a2bf1f6dfffc9a37d88dce41747163d933f1a6e2f2220b8",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 46,
+            "predator": 4,
+            "mortal": 27,
+            "cultivator": 3,
+            "village": 6
+          },
+          "leaves": 8783,
+          "births": {
+            "herbivore": 19,
+            "mortal": 6,
+            "tree": 218
+          },
+          "deaths": {
+            "herbivore/hunted": 11,
+            "mortal/starvation": 3
+          },
+          "qi": 1014398
+        },
+        "100": {
+          "population": {
+            "herbivore": 66,
+            "predator": 6,
+            "mortal": 25,
+            "cultivator": 6,
+            "village": 7
+          },
+          "leaves": 10346,
+          "births": {
+            "herbivore": 46,
+            "mortal": 8,
+            "tree": 329,
+            "predator": 2
+          },
+          "deaths": {
+            "herbivore/hunted": 18,
+            "mortal/starvation": 4
+          },
+          "qi": 1014398
+        },
+        "150": {
+          "population": {
+            "herbivore": 94,
+            "predator": 10,
+            "mortal": 16,
+            "cultivator": 7,
+            "village": 4
+          },
+          "leaves": 10012,
+          "births": {
+            "herbivore": 89,
+            "mortal": 10,
+            "tree": 413,
+            "predator": 6
+          },
+          "deaths": {
+            "herbivore/hunted": 33,
+            "mortal/starvation": 12,
+            "cultivator/combat": 2
+          },
+          "qi": 1014398
+        }
+      }
+    },
+    "B-811203": {
+      "seed": 811203,
+      "ticks": 500,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "1d530490ab61110cb6f034e2bdf9066c091ad39f79091026ccc3af53994ecc83",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 43,
+            "predator": 6,
+            "mortal": 22,
+            "cultivator": 1,
+            "village": 7
+          },
+          "leaves": 8031,
+          "births": {
+            "herbivore": 19,
+            "predator": 2,
+            "mortal": 5,
+            "tree": 236
+          },
+          "deaths": {
+            "herbivore/hunted": 14,
+            "mortal/starvation": 8,
+            "cultivator/breakthrough_trial": 1
+          },
+          "qi": 1030707
+        },
+        "100": {
+          "population": {
+            "herbivore": 53,
+            "predator": 10,
+            "mortal": 15,
+            "cultivator": 4,
+            "village": 4,
+            "sect": 2
+          },
+          "leaves": 10319,
+          "births": {
+            "herbivore": 40,
+            "predator": 6,
+            "mortal": 9,
+            "tree": 363
+          },
+          "deaths": {
+            "herbivore/hunted": 25,
+            "mortal/starvation": 15,
+            "cultivator/breakthrough_trial": 1,
+            "cultivator/combat": 1
+          },
+          "qi": 1030707
+        },
+        "150": {
+          "population": {
+            "herbivore": 72,
+            "predator": 12,
+            "mortal": 12,
+            "cultivator": 5,
+            "village": 3,
+            "sect": 2
+          },
+          "leaves": 10483,
+          "births": {
+            "herbivore": 70,
+            "predator": 8,
+            "mortal": 11,
+            "tree": 471
+          },
+          "deaths": {
+            "herbivore/hunted": 36,
+            "mortal/starvation": 17,
+            "cultivator/breakthrough_trial": 2,
+            "cultivator/combat": 2
+          },
+          "qi": 1030707
+        },
+        "250": {
+          "population": {
+            "mortal": 14,
+            "cultivator": 5,
+            "predator": 11,
+            "herbivore": 91,
+            "village": 3,
+            "sect": 2
+          },
+          "leaves": 12352,
+          "births": {
+            "herbivore": 139,
+            "predator": 13,
+            "mortal": 18,
+            "tree": 662
+          },
+          "deaths": {
+            "herbivore/hunted": 43,
+            "mortal/starvation": 18,
+            "cultivator/breakthrough_trial": 4,
+            "cultivator/combat": 3,
+            "herbivore/old_age": 35,
+            "herbivore/starvation": 8,
+            "predator/old_age": 5,
+            "mortal/demonic_drain": 1,
+            "predator/starvation": 1
+          },
+          "qi": 1030707
+        },
+        "500": {
+          "population": {
+            "cultivator": 7,
+            "village": 4,
+            "sect": 2,
+            "mortal": 13,
+            "predator": 4,
+            "herbivore": 111
+          },
+          "leaves": 11322,
+          "births": {
+            "herbivore": 366,
+            "predator": 22,
+            "mortal": 36,
+            "tree": 1176
+          },
+          "deaths": {
+            "herbivore/hunted": 63,
+            "mortal/starvation": 20,
+            "cultivator/breakthrough_trial": 4,
+            "cultivator/combat": 9,
+            "herbivore/old_age": 149,
+            "herbivore/starvation": 81,
+            "predator/old_age": 10,
+            "mortal/demonic_drain": 1,
+            "predator/starvation": 8,
+            "mortal/old_age": 9,
+            "predator/combat": 4
+          },
+          "qi": 1030707
+        }
+      }
+    },
+    "B-811204": {
+      "seed": 811204,
+      "ticks": 150,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "49186864225907780a518f69a687b57c2129cfff70385d44a208929398524c7d",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 42,
+            "predator": 6,
+            "mortal": 27,
+            "cultivator": 3,
+            "village": 7,
+            "sect": 2
+          },
+          "leaves": 7697,
+          "births": {
+            "herbivore": 18,
+            "predator": 2,
+            "mortal": 6,
+            "tree": 230
+          },
+          "deaths": {
+            "herbivore/hunted": 14,
+            "cultivator/combat": 1,
+            "mortal/starvation": 2
+          },
+          "qi": 1033450
+        },
+        "100": {
+          "population": {
+            "herbivore": 53,
+            "predator": 9,
+            "mortal": 23,
+            "cultivator": 4,
+            "village": 8,
+            "sect": 1
+          },
+          "leaves": 9876,
+          "births": {
+            "herbivore": 41,
+            "predator": 5,
+            "mortal": 12,
+            "tree": 358
+          },
+          "deaths": {
+            "herbivore/hunted": 26,
+            "cultivator/combat": 1,
+            "mortal/starvation": 9,
+            "cultivator/breakthrough_trial": 2
+          },
+          "qi": 1033450
+        },
+        "150": {
+          "population": {
+            "herbivore": 69,
+            "predator": 12,
+            "mortal": 25,
+            "cultivator": 8,
+            "sect": 2,
+            "village": 6
+          },
+          "leaves": 10244,
+          "births": {
+            "herbivore": 71,
+            "predator": 8,
+            "mortal": 20,
+            "tree": 453
+          },
+          "deaths": {
+            "herbivore/hunted": 40,
+            "cultivator/combat": 2,
+            "mortal/starvation": 9,
+            "cultivator/breakthrough_trial": 2,
+            "mortal/demonic_drain": 1
+          },
+          "qi": 1033450
+        }
+      }
+    },
+    "B-811299": {
+      "seed": 811299,
+      "ticks": 150,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "370a9db865c804667a2bf1f6dfffc9a37d88dce41747163d933f1a6e2f2220b8",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 45,
+            "predator": 6,
+            "mortal": 27,
+            "cultivator": 3,
+            "village": 6
+          },
+          "leaves": 8850,
+          "births": {
+            "herbivore": 19,
+            "mortal": 6,
+            "predator": 2,
+            "tree": 216
+          },
+          "deaths": {
+            "herbivore/hunted": 12,
+            "mortal/starvation": 3
+          },
+          "qi": 1014398
+        },
+        "100": {
+          "population": {
+            "herbivore": 60,
+            "predator": 8,
+            "mortal": 26,
+            "cultivator": 6,
+            "village": 6
+          },
+          "leaves": 10497,
+          "births": {
+            "herbivore": 44,
+            "mortal": 9,
+            "predator": 4,
+            "tree": 326
+          },
+          "deaths": {
+            "herbivore/hunted": 22,
+            "mortal/starvation": 4
+          },
+          "qi": 1014398
+        },
+        "150": {
+          "population": {
+            "herbivore": 88,
+            "predator": 10,
+            "mortal": 16,
+            "cultivator": 8,
+            "village": 3
+          },
+          "leaves": 10218,
+          "births": {
+            "herbivore": 81,
+            "mortal": 11,
+            "predator": 6,
+            "tree": 420
+          },
+          "deaths": {
+            "herbivore/hunted": 31,
+            "mortal/starvation": 13,
+            "cultivator/combat": 1
+          },
+          "qi": 1014398
+        }
+      }
+    },
+    "food-811203": {
+      "seed": 811203,
+      "ticks": 150,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "1d530490ab61110cb6f034e2bdf9066c091ad39f79091026ccc3af53994ecc83",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 43,
+            "predator": 6,
+            "mortal": 22,
+            "cultivator": 1,
+            "village": 7
+          },
+          "leaves": 7998,
+          "births": {
+            "herbivore": 19,
+            "predator": 2,
+            "mortal": 5,
+            "tree": 233
+          },
+          "deaths": {
+            "herbivore/hunted": 14,
+            "mortal/starvation": 8,
+            "cultivator/breakthrough_trial": 1
+          },
+          "qi": 1030707
+        },
+        "100": {
+          "population": {
+            "herbivore": 55,
+            "predator": 10,
+            "mortal": 14,
+            "cultivator": 4,
+            "village": 5,
+            "sect": 1
+          },
+          "leaves": 10128,
+          "births": {
+            "herbivore": 42,
+            "predator": 6,
+            "mortal": 7,
+            "tree": 361
+          },
+          "deaths": {
+            "herbivore/hunted": 25,
+            "mortal/starvation": 14,
+            "cultivator/breakthrough_trial": 2
+          },
+          "qi": 1030707
+        },
+        "150": {
+          "population": {
+            "herbivore": 69,
+            "predator": 14,
+            "cultivator": 4,
+            "mortal": 12,
+            "village": 3,
+            "sect": 1
+          },
+          "leaves": 10564,
+          "births": {
+            "herbivore": 73,
+            "predator": 10,
+            "mortal": 11,
+            "tree": 474
+          },
+          "deaths": {
+            "herbivore/hunted": 42,
+            "mortal/starvation": 16,
+            "cultivator/breakthrough_trial": 5,
+            "mortal/demonic_drain": 1
+          },
+          "qi": 1030707
+        }
+      }
+    },
+    "food-811204": {
+      "seed": 811204,
+      "ticks": 150,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "49186864225907780a518f69a687b57c2129cfff70385d44a208929398524c7d",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 43,
+            "predator": 6,
+            "mortal": 27,
+            "cultivator": 3,
+            "village": 7,
+            "sect": 2
+          },
+          "leaves": 7710,
+          "births": {
+            "herbivore": 19,
+            "predator": 2,
+            "mortal": 6,
+            "tree": 232
+          },
+          "deaths": {
+            "herbivore/hunted": 14,
+            "cultivator/combat": 1,
+            "mortal/starvation": 2
+          },
+          "qi": 1033450
+        },
+        "100": {
+          "population": {
+            "herbivore": 54,
+            "predator": 8,
+            "mortal": 21,
+            "cultivator": 4,
+            "village": 7,
+            "sect": 1
+          },
+          "leaves": 9921,
+          "births": {
+            "herbivore": 40,
+            "predator": 4,
+            "mortal": 11,
+            "tree": 358
+          },
+          "deaths": {
+            "herbivore/hunted": 24,
+            "cultivator/combat": 1,
+            "mortal/starvation": 10,
+            "cultivator/breakthrough_trial": 2
+          },
+          "qi": 1033450
+        },
+        "150": {
+          "population": {
+            "herbivore": 69,
+            "predator": 12,
+            "mortal": 23,
+            "cultivator": 5,
+            "sect": 1,
+            "village": 6
+          },
+          "leaves": 10252,
+          "births": {
+            "herbivore": 69,
+            "predator": 8,
+            "mortal": 18,
+            "tree": 454
+          },
+          "deaths": {
+            "herbivore/hunted": 37,
+            "cultivator/combat": 3,
+            "mortal/starvation": 10,
+            "cultivator/breakthrough_trial": 4,
+            "herbivore/starvation": 1
+          },
+          "qi": 1033450
+        }
+      }
+    },
+    "food-811299": {
+      "seed": 811299,
+      "ticks": 150,
+      "initial_population": {
+        "herbivore": 38,
+        "predator": 4,
+        "mortal": 27,
+        "village": 9
+      },
+      "scenario_sha256": "370a9db865c804667a2bf1f6dfffc9a37d88dce41747163d933f1a6e2f2220b8",
+      "samples": {
+        "50": {
+          "population": {
+            "herbivore": 45,
+            "predator": 6,
+            "mortal": 27,
+            "cultivator": 3,
+            "village": 6
+          },
+          "leaves": 8850,
+          "births": {
+            "herbivore": 19,
+            "mortal": 6,
+            "predator": 2,
+            "tree": 216
+          },
+          "deaths": {
+            "herbivore/hunted": 12,
+            "mortal/starvation": 3
+          },
+          "qi": 1014398
+        },
+        "100": {
+          "population": {
+            "herbivore": 60,
+            "predator": 8,
+            "mortal": 26,
+            "cultivator": 6,
+            "village": 6
+          },
+          "leaves": 10490,
+          "births": {
+            "herbivore": 44,
+            "mortal": 9,
+            "predator": 4,
+            "tree": 327
+          },
+          "deaths": {
+            "herbivore/hunted": 22,
+            "mortal/starvation": 4
+          },
+          "qi": 1014398
+        },
+        "150": {
+          "population": {
+            "herbivore": 84,
+            "predator": 12,
+            "mortal": 18,
+            "cultivator": 8,
+            "village": 5,
+            "sect": 1
+          },
+          "leaves": 10293,
+          "births": {
+            "herbivore": 80,
+            "mortal": 11,
+            "predator": 8,
+            "tree": 424
+          },
+          "deaths": {
+            "herbivore/hunted": 34,
+            "mortal/starvation": 11,
+            "cultivator/breakthrough_trial": 1
+          },
+          "qi": 1014398
+        }
+      }
+    }
+  }
+}

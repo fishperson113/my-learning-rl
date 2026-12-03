@@ -197,7 +197,10 @@ def props(output, source):
 def terrain(output):
     from build_summer_meadow import meadow
 
+    from build_depleted_ground import paint_depleted_ground
+
     meadow(output)
+    paint_depleted_ground(output)
     tones = {
         "grass": ("#758753", "#86945b", "#66774a"),
         "path": ("#ad9268", "#bfa37a", "#947e58"),
@@ -221,7 +224,7 @@ def terrain(output):
         tile.save(output / f"tile_{key}.png")
         atlas.paste(tile, (index * SIZE, 0))
     atlas.save(output / "terrain_atlas.png")
-    return {"meadow": "meadow_ground.png", "shader": "shaders/meadow_terrain.gdshader",
+    return {"meadow": "meadow_ground.png", "depleted": "depleted_ground.png", "dualEdges": "ground_dual_edges.png", "shader": "shaders/meadow_terrain.gdshader",
             "file": "terrain_atlas.png", "frameSize": [SIZE, SIZE], "columns": len(tones),
             "tiles": {name: i for i, name in enumerate(tones)}}
 
@@ -382,6 +385,7 @@ def powers(output):
         "modify_blueprint": "#b0a0ca", "support_village": "#efc669",
         "guide_entity": "#91adc2",
     }
+    from build_heaven_casts import generate as generate_casts
     atlas = Image.new("RGBA", (SIZE * 6, SIZE * len(colors)))
     effects = {}
     for row, (key, color) in enumerate(colors.items()):
@@ -426,7 +430,7 @@ def powers(output):
                         "impactFrame": 0, "color": color}
     atlas.save(output / "powers_atlas.png")
     return {"file": "powers_atlas.png", "frameSize": [SIZE, SIZE], "pivot": PIVOT,
-            "columns": 6, "effects": effects}
+            "columns": 6, "effects": effects, "casts": generate_casts(output, colors)}
 
 
 def main():

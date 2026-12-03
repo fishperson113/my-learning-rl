@@ -33,7 +33,8 @@ def test_wolf_spreads_one_meat_ration_over_three_ticks():
     assert (wolf.satiety, wolf.energy, wolf.age) == (0, 10, 6)
     for _ in range(3):
         wolves.upkeep(qi)
-    assert wolf.energy == 9 and int(qi.sum()) == 1
+    assert wolf.energy == 10 and int(qi.sum()) == 0
+    assert wolf.combat.hp == wolf.combat.max_hp - 1
 
 
 def test_grazing_uses_standing_food_and_builds_finite_edible_tissue():

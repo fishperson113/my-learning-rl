@@ -1,5 +1,6 @@
 """Run a fresh valley with optional Heaven stewardship, locally or in the Summer viewer."""
 import argparse
+from itertools import islice
 from collections import Counter
 from pathlib import Path
 import secrets
@@ -19,8 +20,11 @@ def main():
     parser.add_argument("--seed", type=int)
     parser.add_argument("--ticks", type=int, default=100)
     parser.add_argument("--port", type=int)
+    parser.add_argument("--replay-out", type=Path, help="Write the seeded simulation as a viewer replay")
     parser.add_argument("--steward", action="store_true", help="Enable the reference Heaven policy")
     args = parser.parse_args()
+    if args.replay_out and (args.port or args.ticks < 1):
+        parser.error("--replay-out requires a positive tick count and offline mode")
     seed = args.seed if args.seed is not None else secrets.randbits(31)
     scenario, soils = make_scenario(seed)
     if args.steward:
@@ -36,25 +40,38 @@ def main():
             nonlocal obs, info
             while True:
                 batch = []
-                obs, _, _, _, info = env.step(policy(env, obs, info), on_tick=batch.append)
+                primary, companion = policy.regional_pair(env, obs, info)
+                obs, _, terminated, truncated, info = env.step(primary, companion=companion, on_tick=batch.append)
                 yield from batch
+                if terminated or truncated:
+                    return
     else:
         core = build_world(scenario, seed=seed)
 
         def frames():
-            while True:
+            while not core.terminal_reason:
                 yield core.step()
 
+    core._cultivators.trace_gathering = bool(args.port or args.replay_out)
+    core._herbivores.trace_browsing = bool(args.port or args.replay_out)
     ticks = frames()
+    if args.replay_out:
+        with args.replay_out.open("xb") as output:
+            output.write(core.json_line(dict(core.header(), landscape=soils)))
+            for tick in islice(ticks, args.ticks):
+                output.write(core.json_line(tick))
+        return
     if args.port:
         with socket.create_connection(("127.0.0.1", args.port)) as peer:
             peer.sendall(core.json_line(dict(core.header(), landscape=soils)))
             while peer.recv(1) == b"+":
-                peer.sendall(core.json_line(next(ticks)))
+                frame = next(ticks, None)
+                if frame is None:
+                    break
+                peer.sendall(core.json_line(frame))
         return
     print(f"seed={seed} size={WIDTH}x{HEIGHT}", flush=True)
-    for i in range(args.ticks):
-        tick = next(ticks)
+    for i, tick in enumerate(islice(ticks, args.ticks)):
         if args.steward and tick["action"]["type"] != "none":
             print(i, tick["action"], flush=True)
         if i in (0,24,49,99,args.ticks-1):

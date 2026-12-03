@@ -2053,5 +2053,485 @@
     2354,
     1,
     0
+  ],
+  "cultivator_robe_01_float_rise_south": [
+    2360,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_glide_south": [
+    2368,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_land_south": [
+    2376,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_land_seated_south": [
+    2384,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_rise_south": [
+    2392,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_glide_south": [
+    2400,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_land_south": [
+    2408,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_land_seated_south": [
+    2416,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_rise_west": [
+    2424,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_glide_west": [
+    2432,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_land_west": [
+    2440,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_land_seated_west": [
+    2448,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_rise_west": [
+    2456,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_glide_west": [
+    2464,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_land_west": [
+    2472,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_land_seated_west": [
+    2480,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_rise_east": [
+    2488,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_glide_east": [
+    2496,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_land_east": [
+    2504,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_land_seated_east": [
+    2512,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_rise_east": [
+    2520,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_glide_east": [
+    2528,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_land_east": [
+    2536,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_land_seated_east": [
+    2544,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_rise_north": [
+    2552,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_glide_north": [
+    2560,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_land_north": [
+    2568,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_land_seated_north": [
+    2576,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_rise_north": [
+    2584,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_glide_north": [
+    2592,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_land_north": [
+    2600,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_land_seated_north": [
+    2608,
+    8,
+    8
+  ],
+  "cultivator_sage_float_rise_south": [
+    2616,
+    8,
+    8
+  ],
+  "cultivator_sage_float_glide_south": [
+    2624,
+    8,
+    8
+  ],
+  "cultivator_sage_float_land_south": [
+    2632,
+    8,
+    8
+  ],
+  "cultivator_sage_float_land_seated_south": [
+    2640,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_rise_south": [
+    2648,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_glide_south": [
+    2656,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_land_south": [
+    2664,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_land_seated_south": [
+    2672,
+    8,
+    8
+  ],
+  "cultivator_sage_float_rise_west": [
+    2680,
+    8,
+    8
+  ],
+  "cultivator_sage_float_glide_west": [
+    2688,
+    8,
+    8
+  ],
+  "cultivator_sage_float_land_west": [
+    2696,
+    8,
+    8
+  ],
+  "cultivator_sage_float_land_seated_west": [
+    2704,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_rise_west": [
+    2712,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_glide_west": [
+    2720,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_land_west": [
+    2728,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_land_seated_west": [
+    2736,
+    8,
+    8
+  ],
+  "cultivator_sage_float_rise_east": [
+    2744,
+    8,
+    8
+  ],
+  "cultivator_sage_float_glide_east": [
+    2752,
+    8,
+    8
+  ],
+  "cultivator_sage_float_land_east": [
+    2760,
+    8,
+    8
+  ],
+  "cultivator_sage_float_land_seated_east": [
+    2768,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_rise_east": [
+    2776,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_glide_east": [
+    2784,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_land_east": [
+    2792,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_land_seated_east": [
+    2800,
+    8,
+    8
+  ],
+  "cultivator_sage_float_rise_north": [
+    2808,
+    8,
+    8
+  ],
+  "cultivator_sage_float_glide_north": [
+    2816,
+    8,
+    8
+  ],
+  "cultivator_sage_float_land_north": [
+    2824,
+    8,
+    8
+  ],
+  "cultivator_sage_float_land_seated_north": [
+    2832,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_rise_north": [
+    2840,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_glide_north": [
+    2848,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_land_north": [
+    2856,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_land_seated_north": [
+    2864,
+    8,
+    8
+  ],
+  "cultivator_plum_float_rise_south": [
+    2872,
+    8,
+    8
+  ],
+  "cultivator_plum_float_glide_south": [
+    2880,
+    8,
+    8
+  ],
+  "cultivator_plum_float_land_south": [
+    2888,
+    8,
+    8
+  ],
+  "cultivator_plum_float_land_seated_south": [
+    2896,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_rise_south": [
+    2904,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_glide_south": [
+    2912,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_land_south": [
+    2920,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_land_seated_south": [
+    2928,
+    8,
+    8
+  ],
+  "cultivator_plum_float_rise_west": [
+    2936,
+    8,
+    8
+  ],
+  "cultivator_plum_float_glide_west": [
+    2944,
+    8,
+    8
+  ],
+  "cultivator_plum_float_land_west": [
+    2952,
+    8,
+    8
+  ],
+  "cultivator_plum_float_land_seated_west": [
+    2960,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_rise_west": [
+    2968,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_glide_west": [
+    2976,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_land_west": [
+    2984,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_land_seated_west": [
+    2992,
+    8,
+    8
+  ],
+  "cultivator_plum_float_rise_east": [
+    3000,
+    8,
+    8
+  ],
+  "cultivator_plum_float_glide_east": [
+    3008,
+    8,
+    8
+  ],
+  "cultivator_plum_float_land_east": [
+    3016,
+    8,
+    8
+  ],
+  "cultivator_plum_float_land_seated_east": [
+    3024,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_rise_east": [
+    3032,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_glide_east": [
+    3040,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_land_east": [
+    3048,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_land_seated_east": [
+    3056,
+    8,
+    8
+  ],
+  "cultivator_plum_float_rise_north": [
+    3064,
+    8,
+    8
+  ],
+  "cultivator_plum_float_glide_north": [
+    3072,
+    8,
+    8
+  ],
+  "cultivator_plum_float_land_north": [
+    3080,
+    8,
+    8
+  ],
+  "cultivator_plum_float_land_seated_north": [
+    3088,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_rise_north": [
+    3096,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_glide_north": [
+    3104,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_land_north": [
+    3112,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_land_seated_north": [
+    3120,
+    8,
+    8
   ]
 }

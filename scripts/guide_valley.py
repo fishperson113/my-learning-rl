@@ -33,7 +33,7 @@ def run(seed, guided, decisions, challenge="normal"):
             obs, _, done, truncated, info = env.step(action)
             assert not info["invalid_action"] and info["total_energy"] == energy
             applied = info["applied_action"]
-            key = applied.get("kind", applied["type"])
+            key = applied.get("kind", applied["type"]) if applied["type"] == "create_species" else applied["type"]
             if applied["type"] == "modify_blueprint":
                 key = "herd_profile"
             counts[key] += 1

@@ -85,6 +85,8 @@ class HeavenEnv(gym.Env):
         if enabled:
             kinds.extend(("modify_blueprint", {"kind": kind, "preset": preset})
                          for kind in BLUEPRINT_SPECIES for preset in PRESETS)
+        if core.rules.relocation_enabled:
+            kinds.extend(("move_entity", {"kind": kind}) for kind in ("mortal","cultivator","herbivore","predator"))
         if self.village_food_growth:
             kinds.append(("support_village", {}))
         self.actions = [{"type": "none", "region": None}]
@@ -232,12 +234,31 @@ class HeavenEnv(gym.Env):
         rules = self.core.rules
         mask = np.zeros(self.action_space.n, dtype=np.bool_)
         mask[0] = True
+        if self.core.terminal_reason:
+            return mask
+        self._moves = {}
+        mobiles = {}
+        if rules.relocation_enabled:
+            for e in self.entities:
+                if e["kind"] in ("mortal","cultivator","herbivore","predator"):
+                    mobiles.setdefault(e["kind"], []).append(e)
         region_stats = {}
         for x, y, w, h in self.regions:
             cells = self.core.terrain[y:y+h, x:x+w]
             energy = int(self.core.qi[y:y+h, x:x+w].sum())
             has_target = any(e["kind"] == "cultivator" and x <= e["x"] < x+w and y <= e["y"] < y+h
                              for e in self.entities)
+            if mobiles and energy >= rules.intervention_fee:
+                dry_y, dry_x = np.nonzero(cells != 1)
+                if dry_x.size:
+                    closest = np.argmin(abs(2*dry_x-w+1) + abs(2*dry_y-h+1))
+                    tx, ty = x+int(dry_x[closest]), y+int(dry_y[closest])
+                    for species, actors in mobiles.items():
+                        candidates = (e for e in actors if (e["x"],e["y"]) != (tx,ty))
+                        source = min(candidates, default=None, key=lambda e: (
+                            abs(e["x"]-tx)+abs(e["y"]-ty), e["id"]))
+                        if source:
+                            self._moves[(species,(x,y,w,h))] = (source["id"],[tx,ty])
             free_trees = 0
             if self.core._trees is not None:
                 free_trees = int(np.count_nonzero((cells != 1) & (self.core._trees.ids[y:y+h, x:x+w] == 0)))
@@ -255,6 +276,8 @@ class HeavenEnv(gym.Env):
                 profiles = self.core.blueprints.profiles
                 species = action["kind"]
                 mask[index] = species in profiles and profiles[species] != action["preset"]
+            elif kind == "move_entity":
+                mask[index] = (action["kind"],tuple(action["region"])) in self._moves
             elif kind == "support_village":
                 if energy >= rules.intervention_fee:
                     village = self.core._cultivators.village_food_target(action["region"])
@@ -273,7 +296,7 @@ class HeavenEnv(gym.Env):
     def _cost(self, action):
         kind = action["type"]
         rules = self.core.rules
-        if kind in ("change_terrain", "support_village"):
+        if kind in ("change_terrain", "support_village", "move_entity"):
             return rules.intervention_fee
         if kind == "tribulation":
             return self.core._cultivators.config.strike
@@ -285,18 +308,42 @@ class HeavenEnv(gym.Env):
         return 0
 
     def _info(self):
-        return {"seed": self.episode_seed, "tick": self.core.tick,
+        info = {"seed": self.episode_seed, "tick": self.core.tick,
                 "env_version": getattr(self, "env_version", ENV_VERSION),
                 "total_energy": self.core.total_energy, "population": dict(self.populations),
                 "action_mask": self.action_masks()}
+        people = self.core._cultivators
+        if self.observe_civic_harm and people.config.breakthrough_trials:
+            warnings = []
+            for key, incidents in sum(self.recent_harm, Counter()).items():
+                if key not in people.storms:
+                    continue
+                person = people.people[key]
+                warnings.append(dict(id=key, x=person.x, y=person.y, incidents=incidents,
+                                     reach=people.config.gather_range, next_realm=int(person.realm)))
+            info["impending_trials"] = warnings
+        return info
 
-    def step(self, action, *, on_tick=None):
+    def step(self, action, *, on_tick=None, companion=None):
         if self._done:
             raise gym.error.ResetNeeded("Call reset before stepping a new episode")
         if not self.action_space.contains(action):
             raise ValueError("Action outside the discrete space")
         invalid = not bool(self.action_masks()[action])
         chosen = self.actions[0 if invalid else action]
+        if chosen["type"] == "move_entity":
+            actor, target = self._moves[(chosen["kind"],tuple(chosen["region"]))]
+            chosen = dict(chosen, entity_id=actor, target=target)
+        secondary = None
+        if companion is not None:
+            if invalid or not self.action_space.contains(companion) or not self.action_masks()[companion]:
+                raise ValueError("Unavailable companion or primary action")
+            secondary = self.actions[companion]
+            if secondary["type"] == "move_entity":
+                actor, target = self._moves[(secondary["kind"],tuple(secondary["region"]))]
+                secondary = dict(secondary, entity_id=actor, target=target)
+        applied_count = int(chosen["type"] != "none")
+        casts = []
         unwitnessed_strike = False
         if self.observe_civic_harm and chosen["type"] == "tribulation":
             target, _ = self.core._cultivators.tribulation_target(chosen["region"])
@@ -307,28 +354,56 @@ class HeavenEnv(gym.Env):
         events = Counter()
         intervention_effect = {}
         harm = Counter()
+        transport_by_cast = {}
+        cast_tick = self.core.tick
+        if chosen["type"] == "smooth_qi":
+            people = self.core._cultivators
+            storms_at_cast = len(people.active_trials) if people is not None else 0
         for tick in range(self.interval):
-            record = self.core.step(chosen if tick == 0 else None)
+            if tick == 0 and secondary is not None:
+                record = self.core.step(chosen, companion=secondary)
+                casts = record["casts"]
+                if len(casts) > 1:
+                    cost += casts[1]["events"][0]["fee"]
+                    applied_count += 1
+            else:
+                record = self.core.step(chosen if tick == 0 else None)
             if on_tick is not None:
                 on_tick(record)
             if tick == 0 and chosen["type"] in ("smooth_qi", "support_village"):
                 intervention_effect = {key: record["events"][0][key] for key in ("qi_gain_at_depleted_trees", "food_added")
                                        if key in record["events"][0]}
+            for event in record["events"]:
+                if event["type"] != "qi_transport":
+                    continue
+                cast = event["cast"]
+                flow = transport_by_cast.setdefault(cast, Counter())
+                for name in ("qi_sent", "qi_landed", "qi_to_body", "qi_to_storm", "qi_dispersed",
+                             "qi_gain_at_depleted_trees"):
+                    flow[name] += event[name]
+                flow["qi_in_transit"] = event["qi_in_transit"]
+            if chosen["type"] == "smooth_qi":
+                intervention_effect.update(transport_by_cast.get(cast_tick, {}))
+                intervention_effect["active_trials_at_cast"] = storms_at_cast
             if self.observe_civic_harm:
                 for event in record["events"]:
                     if event["type"] in ("village_burn", "demonic_drain"):
                         harm[event["attacker_id"]] += 1
+            if tick == 0 and chosen["type"] == "move_entity":
+                intervention_effect = {key: record["events"][0][key] for key in ("entity_id","kind","origin","target")}
             if tick == 0 and chosen["type"] == "tribulation":
                 intervention_effect = {"target_id": record["events"][0]["target_id"]}
             flows += int(self.core._flow.sum(where=self.core._flow > 0))
             events.update(event["type"] for event in record["events"])
+            if self.core.terminal_reason:
+                break
         self.recent_harm.append(harm)
         self.entities = record["entities"]
         self.populations = self._population()
         self.recent_counts.append(self.populations)
         self.decisions += 1
         self.empty_steps = self.empty_steps + 1 if not any(self.populations[name] for name in SPECIES) else 0
-        terminated = self.empty_steps >= self.collapse_steps
+        terminated = self.core.terminal_reason is not None or self.empty_steps >= self.collapse_steps
         truncated = self.decisions >= self.max_steps and not terminated
         self._done = terminated or truncated
         qi = self.core.qi.astype(np.float64)
@@ -348,7 +423,7 @@ class HeavenEnv(gym.Env):
             living = self.populations["mortal"]
             hunger_fraction = (living - food_coverage) / max(12, living)
             raw["food_security"] = food_coverage / (24 + food_coverage) - 0.15 * hunger_fraction
-            raw["intervention_frequency"] = float(chosen["type"] != "none")
+            raw["intervention_frequency"] = float(applied_count)
         if self.resource_budget:
             # Saturate once each guild has a small viable group; numbers above
             # these floors earn no additional population bonus.
@@ -368,4 +443,10 @@ class HeavenEnv(gym.Env):
         info = self._info() | {"reward_components": raw, "weighted_reward": weighted,
                               "invalid_action": invalid, "applied_action": deepcopy(chosen),
                               "intervention_energy": cost, "intervention_effect": intervention_effect, "events": dict(events)}
+        if casts:
+            info["casts"] = casts
+        if transport_by_cast:
+            info["qi_transport"] = {cast: dict(flow) for cast, flow in transport_by_cast.items()}
+        if self.core.terminal_reason:
+            info["terminal_reason"] = self.core.terminal_reason
         return self._observation(), float(sum(weighted.values())), terminated, truncated, info

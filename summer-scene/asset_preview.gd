@@ -57,6 +57,7 @@ var vfx_atlas: AtlasTexture
 
 
 func _ready() -> void:
+	get_window().content_scale_size = Vector2i(384, 256)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	manifest = JSON.parse_string(FileAccess.get_file_as_string(ART + "manifest.json"))
 	sample = JSON.parse_string(FileAccess.get_file_as_string(ART + "qi_sample.json"))

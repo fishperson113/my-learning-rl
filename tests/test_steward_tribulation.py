@@ -1,4 +1,5 @@
 from collections import Counter
+from copy import deepcopy
 
 from god_model.core.cultivation import Realm
 from god_model.env.heaven import HeavenEnv
@@ -62,3 +63,45 @@ def test_dropping_lightning_on_a_peaceful_target_carries_a_cost():
     _, _, _, _, info = measure(env, strike, Counter(), [])
     assert info["intervention_effect"]["target_id"] == target
     assert info["weighted_reward"]["unwitnessed_strike"] == -1.5
+
+
+import pytest
+
+
+@pytest.mark.parametrize("width", [4, 9])
+def test_steward_strengthens_only_when_the_current_can_reach_the_storm(width):
+    config, _ = make_scenario(42)
+    config["terrain"] = [[0] * width]
+    config["qi"] = [[110,110,110,900] if width == 4 else [110,110,110,110,110,600,600,600,600]]
+    config["trees"].update(initial=[], soil_fertility=[[8] * width])
+    config["predators"]["initial"] = config["herbivores"]["initial"] = []
+    config["cultivators"].update(initial_mortals=[[1, 0, 55]], gather_range=2,
+                                 stabilization_ticks=1, awaken_per_million=0,
+                                 trial_percent=100, demonic_trial_percent=100)
+    env = HeavenEnv(config, region_size=width)
+    env.reset(seed=42)
+    people = env.core._cultivators
+    key = next(iter(people.people))
+    person = people.people[key]
+    people._promote(person, Realm.QI_REFINING)
+    people._attempt_breakthrough(key, person, Realm.FOUNDATION, env.core.event_rng)
+    env.entities = people.entities()
+    env.recent_harm.append(Counter({key: 1}))
+    control = deepcopy(env)
+    action, reason = Steward().decide(env, env._observation(), env._info())
+    if width == 9:
+        assert action == 0 and reason == "observe"
+        return
+    assert reason == "strengthen_breakthrough_trial" and env.actions[action]["type"] == "smooth_qi"
+    results = []
+    for branch, choice in ((control, 0), (env, action)):
+        frames = []
+        branch.step(choice, on_tick=frames.append)
+        for _ in range(12):
+            if any(e["type"] == "breakthrough_trial" for f in frames for e in f["events"]):
+                break
+            branch.step(0, on_tick=frames.append)
+        results.append(next(e for f in frames for e in f["events"] if e["type"] == "breakthrough_trial"))
+        assert branch.core.total_energy == env.energy_scale
+    assert results[0]["survived"] and not results[1]["survived"]
+    assert results[0]["strike"] < results[1]["strike"]

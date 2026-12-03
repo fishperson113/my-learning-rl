@@ -1,0 +1,397 @@
+extends Control
+
+const EVENT := {"move_entity":"entity_moved", "support_village":"village_support", "tribulation":"tribulation_strike",
+	"modify_blueprint":"blueprint_update", "create_species":"heaven_create",
+	"guide_entity":"entity_guided", "smooth_qi":"smooth_qi", "change_terrain":"change_terrain"}
+const SPECIES := {"mortal":"người phàm", "cultivator":"tu sĩ", "tree":"cây", "predator":"thú săn mồi", "herbivore":"thú ăn cỏ"}
+const DURATION := 3.6
+
+const MapView = preload("res://overlay_preview.gd")
+var board: MapView
+var paint := Node2D.new()
+var mist := Node2D.new()
+var mist_material := ShaderMaterial.new()
+var mist_pixel: Texture2D
+var currents: Array = []
+var field_currents: Array = []
+var field_start := 0.0
+var field_duration := 0.5
+var field_phase := 0.0
+var donors: Array = []
+var receivers: Array = []
+var cast_sheet: Texture2D
+var pinch_sheet: Texture2D
+var lift_from := Vector2.ZERO
+var carried_id := -1
+var carried_kind := ""
+var carried_tile := -1
+var delivering_food := false
+var hand_sheet: Texture2D
+var casts: Dictionary
+var key := ""
+var detail := ""
+var spot := Vector2.ZERO
+var extent := Vector2.ZERO
+var start := 0.0
+var elapsed := 0.0
+var ink := Color.WHITE
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
+	casts = board.art.powers.casts
+	cast_sheet = board._texture("art/" + str(casts.file))
+	pinch_sheet = board._texture("art/" + str(casts.pinchFile))
+	hand_sheet = board._texture("art/" + str(casts.handFile))
+	mist_material.shader = preload("res://assets/shaders/heaven_qi_veil.gdshader")
+	mist.material = mist_material
+	var pixel := Image.create(1,1,false,Image.FORMAT_RGBA8)
+	pixel.fill(Color.WHITE)
+	mist_pixel = ImageTexture.create_from_image(pixel)
+	add_child(mist)
+	mist.draw.connect(_draw_currents)
+	add_child(paint)
+	paint.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	paint.draw.connect(_paint)
+
+func cue(frame: Dictionary, seconds: float, tick_duration := 0.5) -> void:
+	field_currents.clear()
+	field_start = seconds
+	field_duration = tick_duration
+	var patches := {}
+	for event in frame.events:
+		if event.type != "qi_transport":
+			continue
+		for segment in event.routes:
+			var a := Vector2(segment.source[0],segment.source[1])
+			var b := Vector2(segment.dest[0],segment.dest[1])
+			var group := Vector4i(floori(a.x/2),floori(a.y/2),int(b.x-a.x),int(b.y-a.y))
+			var mass := int(segment.mass)
+			var lane: Dictionary = patches.get(group,{"source":Vector2.ZERO,"basin":Vector2.ZERO,"mass":0})
+			lane.source += a*mass
+			lane.basin += b*mass
+			lane.mass += mass
+			patches[group] = lane
+			for tap in segment.taps:
+				field_currents.append({"source":b,"basin":Vector2(tap.target[0],tap.target[1]),
+					"via":b,"kind":tap.kind,"mass":tap.amount})
+	for lane in patches.values():
+		lane.source /= float(lane.mass)
+		lane.basin /= float(lane.mass)
+		field_currents.append(lane)
+	var action: Dictionary = frame.action
+	var power := str(action.get("type", "none"))
+	if not EVENT.has(power):
+		return
+	var hit: Dictionary = {}
+	for e in frame.events:
+		if e.type == EVENT[power]:
+			hit = e
+			break
+	var region: Variant = action.get("region")
+	extent = Vector2.ZERO
+	if hit.has("x") and hit.has("y"):
+		spot = Vector2(hit.x, hit.y)
+	elif hit.get("target") is Array and hit.target.size() == 2:
+		spot = Vector2(hit.target[0], hit.target[1])
+	elif region is Array and region.size() == 4:
+		extent = Vector2(region[2], region[3])
+		spot = Vector2(region[0], region[1]) + (extent - Vector2.ONE) * .5
+	else:
+		return
+	key = power
+	delivering_food = false
+	start = seconds
+	ink = Color("#e6c388") if key == "move_entity" else Color(board.art.powers.effects[key].color)
+	var kind := str(action.get("kind", ""))
+	match key:
+		"move_entity":
+			lift_from = Vector2(hit.origin[0],hit.origin[1])
+			carried_id = int(hit.entity_id)
+			carried_kind = str(hit.kind)
+			var slots: Array = board.batch.actor_slots.get(carried_id,[])
+			carried_tile = int(slots[1]) if not slots.is_empty() else -1
+			if carried_tile < 0:
+				var variants: Array = board.art.actorVariants.get(carried_kind,[])
+				var file: String = board.ENTITY_TEXTURES[carried_kind] if variants.is_empty() else variants[hash(carried_id)%variants.size()]
+				carried_tile = int(board.batch.clips[file+"_south"][0])
+			detail = "Nhấc %s đến ô (%d, %d)" % [SPECIES.get(carried_kind,carried_kind), int(spot.x), int(spot.y)]
+		"support_village":
+			var biggest := 0
+			for src in hit.get("sources", []):
+				if int(src[2]) > biggest:
+					biggest = int(src[2])
+					lift_from = Vector2(src[0], src[1])
+			delivering_food = biggest > 0
+			detail = "Tiếp tế cho dân làng"
+			if hit.has("food_added"):
+				detail = "Kho làng nhận thêm %d lương thực" % int(hit.food_added)
+		"smooth_qi":
+			donors = _flow_sites(hit.get("qi_changes",[]),region,-1)
+			receivers = _flow_sites(hit.get("qi_changes",[]),region,1)
+			if hit.has("qi_routes"):
+				_routed_currents(hit.qi_routes,region)
+			else:
+				_build_currents()
+			detail = "Phân phối lại linh khí trong vùng"
+			if hit.has("qi_gain_at_depleted_trees"):
+				detail = "Cây cạn khí trong vùng nhận thêm %d linh khí" % int(hit.qi_gain_at_depleted_trees)
+		"tribulation":
+			detail = "Thiên lôi giáng xuống mục tiêu"
+			for e in frame.events:
+				if e.type == "tribulation_result" and not e.survived:
+					detail = "Thiên lôi đã hạ mục tiêu"
+		"guide_entity": detail = "Chỉ đường đến ô được đánh dấu"
+		"change_terrain": detail = "Chuyển đất cỏ thành " + ("mặt nước" if action.get("target") == "water" else "núi đá")
+		"create_species": detail = "Kiến tạo %d %s" % [hit.get("ids", []).size(), SPECIES.get(kind,kind)] if hit.has("ids") else "Gieo sinh linh vào vùng được chọn"
+		"modify_blueprint": detail = "Đổi đặc tính loài %s" % SPECIES.get(kind,kind)
+
+func present(seconds: float) -> void:
+	position = board.view_rect.position
+	size = board.view_rect.size
+	elapsed = seconds - start
+	field_phase = clampf((seconds-field_start)/field_duration,0.,1.)
+	paint.visible = not key.is_empty() and elapsed >= 0 and elapsed < DURATION
+	visible = (paint.visible or not field_currents.is_empty()) and (board.filming or (not board.debug_open and not board.layers_open))
+	if visible:
+		mist.visible = not field_currents.is_empty() or (paint.visible and key == "smooth_qi")
+		if mist.visible:
+			mist_material.set_shader_parameter("cast_seconds",elapsed)
+			mist.queue_redraw()
+		paint.queue_redraw()
+
+func _paint() -> void:
+	if key.is_empty():
+		return
+	var p := board.cell_position(spot) - position
+	var scale_px := board.cell_size
+	var radius := clampf(scale_px * 2.0, 24, 56)
+	var t := elapsed
+	var fade := clampf((DURATION - t) / .40, 0, 1)
+	paint.modulate.a = fade
+	var bright := ink.lightened(.35)
+	if extent != Vector2.ZERO and key != "smooth_qi":
+		var bounds := Rect2(p - extent * scale_px * .5, extent * scale_px)
+		paint.draw_rect(bounds, Color(ink, .10))
+		for corner in [Vector2(-1,-1), Vector2(1,-1), Vector2(-1,1), Vector2(1,1)]:
+			var at: Vector2 = p + corner * bounds.size * .5
+			paint.draw_line(at, at - Vector2(corner.x*14,0), bright, 2)
+			paint.draw_line(at, at - Vector2(0,corner.y*14), bright, 2)
+	if key == "smooth_qi":
+		_draw_smoothing(t,scale_px,p)
+	elif key == "move_entity" or delivering_food:
+		_draw_lift(t, scale_px, bright)
+	else:
+		# The hand leads the eye to the target; the spell remains after it withdraws.
+		var arrival := smoothstep(0., .48, t)
+		var release := smoothstep(1.35, 2.05, t)
+		var cast_size := clampf(scale_px * 3.1, 44., 80.)
+		var sigil := Rect2(p - Vector2(.5,.78)*cast_size, Vector2.ONE*cast_size)
+		var frame := int(maxf(t-.32,0.) * float(casts.fps)) % int(casts.columns)
+		var tile := int(casts.frameSize)
+		var source := Rect2(frame*tile, int(casts.rows[key])*tile, tile, tile)
+		if key != "tribulation":
+			paint.draw_texture_rect_region(cast_sheet, sigil, source, Color(1,1,1,smoothstep(.25,.6,t)))
+		if t < 2.05:
+			var fingertip := p + Vector2(4,-10) + Vector2(38,-48)*(1.-arrival+release)
+			var hand_size := clampf(scale_px*3.6, 62., 88.)
+			var pose := roundi(arrival * (1.-release) * 5.)
+			var hand_box := Rect2(fingertip - Vector2(8,44)*hand_size/64., Vector2.ONE*hand_size)
+			var alpha := smoothstep(0.,.16,t)*(1.-release)
+			paint.draw_texture_rect_region(hand_sheet, hand_box, Rect2(pose*64,0,64,64),Color(1,1,1,alpha))
+			var pulse := sin(PI*clampf((t-.38)/.65,0.,1.))
+			if pulse > .01:
+				paint.draw_arc(fingertip,3.+12.*pulse,0,TAU,24,Color(bright,pulse),2)
+	if board.filming:
+		return
+	var title: String = board.POWER_LABELS[key]
+	var w := maxf(245, board.body_font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+35)
+	var box := Rect2(22,size.y-102,w,80)
+	paint.draw_rect(box,Color("#12251ff2"))
+	paint.draw_rect(Rect2(box.position,Vector2(4,80)),ink)
+	var origin := box.position + Vector2(16,17)
+	paint.draw_string(board.heading_font,origin,"THIÊN ĐẠO",HORIZONTAL_ALIGNMENT_LEFT,-1,12,bright)
+	paint.draw_string(board.heading_font,origin+Vector2(0,25),title,HORIZONTAL_ALIGNMENT_LEFT,-1,23,Color("#fff7de"))
+	paint.draw_string(board.body_font,origin+Vector2(0,49),detail,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4ecdc"))
+
+
+# Each patch is represented by a real changed cell near its qi-weighted centre.
+func _flow_sites(changes: Array, region: Array, polarity: int) -> Array:
+	var groups := {}
+	for change in changes:
+		var amount := int(change[2])*polarity
+		if amount <= 0:
+			continue
+		var cell := Vector2(change[0],change[1])
+		var patch := Vector2i(floori((cell.x-region[0])*3./region[2]),floori((cell.y-region[1])*2./region[3]))
+		if not groups.has(patch):
+			groups[patch] = {"sum":Vector2.ZERO,"amount":0,"cells":[]}
+		var group: Dictionary = groups[patch]
+		group.sum += cell*amount
+		group.amount += amount
+		group.cells.append(cell)
+	var sites := []
+	for group in groups.values():
+		var center: Vector2 = group.sum/float(group.amount)
+		var closest: Vector2 = group.cells[0]
+		for cell: Vector2 in group.cells:
+			if cell.distance_squared_to(center) < closest.distance_squared_to(center):
+				closest = cell
+		sites.append({"cell":closest,"amount":group.amount})
+	sites.sort_custom(func(a,b): return a.amount > b.amount)
+	return sites
+
+
+func _routed_currents(routes: Array, region: Array) -> void:
+	currents.clear()
+	var patches := {}
+	for route in routes:
+		var a := Vector2(route.source[0],route.source[1])
+		var b := Vector2(route.dest[0],route.dest[1])
+		var src := Vector2i(floori((a.x-region[0])*3/region[2]),floori((a.y-region[1])*2/region[3]))
+		var dst := Vector2i(floori((b.x-region[0])*3/region[2]),floori((b.y-region[1])*2/region[3]))
+		var group := Vector4i(src.x,src.y,dst.x,dst.y)
+		if route.landed > 0:
+			var lane: Dictionary = patches.get(group,{"source":Vector2.ZERO,"basin":Vector2.ZERO,"mass":0})
+			lane.source += a*float(route.landed)
+			lane.basin += b*float(route.landed)
+			lane.mass += int(route.landed)
+			patches[group] = lane
+		for tap in route.taps:
+			currents.append({"source":a,"via":Vector2(tap.at[0],tap.at[1]),
+				"basin":Vector2(tap.target[0],tap.target[1]),"kind":tap.kind,"mass":tap.amount})
+	for lane in patches.values():
+		lane.source /= float(lane.mass)
+		lane.basin /= float(lane.mass)
+		currents.push_front(lane)
+
+
+# Match fractions of measured losses and gains; each patch's mass is used only once.
+func _build_currents() -> void:
+	currents.clear()
+	var supply := 0.
+	var demand := 0.
+	for site in donors:
+		supply += site.amount
+	for site in receivers:
+		demand += site.amount
+	if supply <= 0. or demand <= 0.:
+		return
+	var i := 0
+	var j := 0
+	var a := float(donors[0].amount)/supply
+	var b := float(receivers[0].amount)/demand
+	while i < donors.size() and j < receivers.size():
+		var fraction := minf(a,b)
+		currents.append({"source":donors[i].cell,"basin":receivers[j].cell,"mass":fraction*minf(supply,demand)})
+		a -= fraction
+		b -= fraction
+		if a < .0000001:
+			i += 1
+			if i < donors.size():
+				a = float(donors[i].amount)/supply
+		if b < .0000001:
+			j += 1
+			if j < receivers.size():
+				b = float(receivers[j].amount)/demand
+
+
+func _draw_currents() -> void:
+	var cell := board.cell_size
+	var live := not field_currents.is_empty()
+	var lanes := field_currents if live else currents
+	for i in lanes.size():
+		var lane: Dictionary = lanes[i]
+		var amount := float(lane.mass)
+		var strength := amount/(amount+75.)
+		var fullness := sqrt(strength)
+		var end_time := 1.9+1.55*fullness
+		var t := elapsed - fmod(i*.13,.34)
+		if live:
+			t = field_phase*end_time
+		if t <= 0. or t >= end_time:
+			continue
+		var a: Vector2 = board.cell_position(lane.source)-position
+		var b: Vector2 = board.cell_position(lane.basin)-position
+		var delta := b-a
+		var along := delta.normalized()
+		var normal := along.orthogonal()
+		var u := field_phase if live else smoothstep(.12,1.82,t)
+		var drift := smoothstep(1.3,end_time,t)
+		var center := a.lerp(b,u) + normal*cell*(sin(PI*u)*sin(i*2.3)*.53 + drift*sin(i+.8)*.38)
+		center += along*cell*.38*drift
+		if lane.has("via"):
+			var bend: Vector2 = board.cell_position(lane.via)-position
+			if lane.kind == "storm":
+				b -= Vector2(0,cell*1.35)
+			center = a.lerp(bend,minf(1.,u/.6)) if u < .6 else bend.lerp(b,(u-.6)/.4)
+			delta = bend-a if u < .6 else b-bend
+		var span := Vector2(cell*(.7+1.85*fullness+drift)+delta.length()*.68*sin(PI*u),
+			cell*(.45+fullness*1.20+drift*1.35))
+		var opacity := smoothstep(0.,.48,t)*(1.-smoothstep(end_time*.55,end_time,t))*strength*.85
+		mist.draw_set_transform(center,delta.angle(),Vector2.ONE)
+		mist.draw_texture_rect(mist_pixel,Rect2(-span*.5,span),false,
+			Color(fmod(i*.217+.13,1.),drift,1.,opacity))
+	mist.draw_set_transform(Vector2.ZERO,0.,Vector2.ONE)
+
+
+func _draw_smoothing(t: float, cell: float, fallback: Vector2) -> void:
+	var hand := fallback
+	if not donors.is_empty() and not receivers.is_empty():
+		var source: Vector2 = board.cell_position(donors[0].cell)-position
+		var basin: Vector2 = board.cell_position(receivers[0].cell)-position
+		hand = source.lerp(basin,smoothstep(.30,1.48,t))
+	var release := smoothstep(1.36,1.85,t)
+	if t < 1.85:
+		var size_px := clampf(cell*2.1,36.,66.)
+		var reach := smoothstep(0.,.32,t)
+		var tip := hand+Vector2(6,-8)+Vector2(18,-28)*(1.-reach+release)
+		paint.draw_texture_rect_region(hand_sheet,Rect2(tip-Vector2(8,44)*size_px/64.,Vector2.ONE*size_px),
+			Rect2(roundi(5.*reach*(1.-release))*64,0,64,64),Color(1,1,1,reach*(1.-release)))
+
+
+func _draw_lift(t: float, cell: float, bright: Color) -> void:
+	var progress := smoothstep(.32,1.52,t)
+	var from := board.cell_position(lift_from)-position
+	var dest := board.cell_position(spot)-position
+	var landing: Variant = board.current_frame.get("actors",{}).get(carried_id)
+	if not delivering_food and landing != null:
+		dest = dest.lerp(board.cell_position(Vector2(landing.x,landing.y))-position,smoothstep(1.05,1.70,t))
+	var ground_point := from.lerp(dest,progress)
+	var lift := sin(PI*progress)*clampf(cell*1.6,15.,54.)
+	var foot := ground_point - Vector2(0,lift)
+	# Contact compresses around the planted foot; a smaller rebound follows.
+	var load_pose := sin(PI*smoothstep(.08,.32,t))
+	var takeoff := sin(PI*smoothstep(.32,.70,t))
+	var impact := sin(PI*smoothstep(1.52,1.70,t))
+	var rebound := sin(PI*smoothstep(1.70,1.90,t))
+	var height_scale := 1.0 - .06*load_pose + .10*takeoff - .12*impact + .04*rebound
+	var release := smoothstep(1.61,2.16,t)
+	var pinch := smoothstep(.08,.28,t)*(1.-release)
+	if delivering_food:
+		var unit := clampf(cell*.095,1.4,3.5)
+		var sack := foot - Vector2(0,rebound*unit*1.6)
+		var fabric := Vector2(unit/height_scale,unit*height_scale)
+		var alpha := 1.-smoothstep(2.1,2.45,t)
+		paint.draw_rect(Rect2(sack-Vector2(3,4)*fabric,Vector2(6,4)*fabric),Color(Color("#bd8749"),alpha))
+		paint.draw_rect(Rect2(sack-Vector2(2,5)*fabric,Vector2(4,1)*fabric),Color(Color("#efce80"),alpha))
+		paint.draw_rect(Rect2(sack-Vector2(1,6)*fabric,Vector2(2,1)*fabric),Color(Color("#8a5e37"),alpha))
+		var i := int(spot.y)*board.grid.x+int(spot.x)
+		if impact+rebound > .01 and int(board.current_frame.terrain[i]) == 0:
+			for sign_x in [-1.,1.]:
+				var root := dest+Vector2(float(sign_x)*3.*unit,0)
+				paint.draw_line(root,root+Vector2(float(sign_x)*(1.+impact*2.)*unit,-unit*(2.-impact)),Color("#82955a"),2.)
+	elif t < 1.90 and carried_tile >= 0 and board.show_entities and board.current_frame.actors.has(carried_id):
+		var side: float = board.SPRITE_SCALE[carried_kind]*cell
+		var atlas: Texture2D = board.batch.texture
+		var cols := atlas.get_width()/64
+		var src := Rect2(carried_tile%cols*64, floori(float(carried_tile)/cols)*64,64,64)
+		paint.draw_circle(ground_point,clampf(cell*.16,2.,8.)*(1.-.30*sin(PI*progress)), Color("#322f3866"))
+		var body_size := Vector2(side/height_scale,side*height_scale)
+		paint.draw_texture_rect_region(atlas,Rect2((foot-Vector2(.5,.8125)*body_size).round(),body_size),src)
+	if t < 2.16:
+		var side := clampf(cell*3.,52.,86.)
+		var fingertip := foot - Vector2(0,cell*.48*height_scale+16.*(1.-pinch))
+		paint.draw_texture_rect_region(pinch_sheet,Rect2(fingertip-Vector2(32,46)*side/64.,Vector2.ONE*side),
+			Rect2(roundi(7.*pinch)*64,0,64,64),Color(1,1,1,1.-release))
+	paint.draw_arc(board.cell_position(spot)-position,clampf(cell*.5,6.,22.),0,TAU,24,Color(bright,.72),2)

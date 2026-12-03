@@ -2,13 +2,16 @@
 from collections import Counter
 
 import numpy as np
+from god_model.core.grid import GridCore
+from god_model.core.cultivators import _gather_tiles, breakthrough_charge
 
 
 POLICIES = {
     "full": None,
     "reserve_pack": None,
+    "food_distress": None,
     "population": {"create_species", "modify_blueprint"},
-    "resources": {"support_village", "smooth_qi"},
+    "resources": {"support_village", "smooth_qi", "move_entity"},
 }
 
 
@@ -25,7 +28,39 @@ def regional_action(env, mask, power, scores, species=None):
     return best
 
 
-def choose(env, obs, pop, mask, decision, last, uses):
+def _strengthen_trial(env, qi, mask, warnings):
+    best_gain, selected = 0, 0
+    for target in warnings:
+        tx, ty = target["x"], target["y"]
+        tiles = _gather_tiles(qi.shape, (ty, tx), target["reach"])
+        available = sum(int(qi[cell]) for cell, _ in tiles)
+        charge = breakthrough_charge(available, len(tiles), target["next_realm"])
+        for i in np.flatnonzero(mask):
+            action = env.actions[i]
+            if action["type"] != "smooth_qi":
+                continue
+            x, y, w, h = action["region"]
+            if not (x <= tx < x+w and y <= ty < y+h):
+                continue
+            total = int(qi[y:y+h, x:x+w].sum())
+            fee = max(1, total * env.smooth_fee_percent // 100)
+            # Estimate the field at the next beat from public tile densities.
+            local = qi[y:y+h, x:x+w].astype(np.int64)
+            GridCore._take(local, fee)
+            for lane in GridCore._plan_current(local, 0, 0, 0):
+                sx, sy = lane["source"]
+                nx, ny = GridCore._current_cell(lane, 1)
+                local[sy,sx] -= lane["amount"]
+                local[ny,nx] += lane["amount"]
+            change = sum(int(local[row-y,col-x])-int(qi[row,col]) for (row,col), _ in tiles
+                         if x <= col < x+w and y <= row < y+h)
+            gain = breakthrough_charge(available+change, len(tiles), target["next_realm"]) - charge
+            if gain > best_gain:
+                best_gain, selected = gain, int(i)
+    return selected
+
+
+def choose(env, obs, pop, mask, decision, last, uses, impending_trials=(), *, food_distress=False):
     def layer(name):
         return obs[env.layers.index(name)]
 
@@ -33,6 +68,11 @@ def choose(env, obs, pop, mask, decision, last, uses):
         density = layer(name)
         return density / np.maximum(1 - density, 1e-6)
 
+    if impending_trials and decision - last.get("smooth_qi", -5) >= 5:
+        qi = np.rint(layer("qi") * env.energy_scale)
+        action = _strengthen_trial(env, qi, mask, impending_trials)
+        if action:
+            return action, "strengthen_breakthrough_trial"
     if "strike_target_harm" in env.layers and decision - last.get("tribulation", -3) >= 3:
         alerts = layer("strike_target_harm")
         repeated = np.where(alerts >= 2/3, alerts, 0)
@@ -72,10 +112,15 @@ def choose(env, obs, pop, mask, decision, last, uses):
             return index, "restore_grazers_in_shelter"
     if n_people and decision - last.get("support_village", -10) >= 3:
         residents = counts("mortal")
-        food_need = hungry + residents * (1 - layer("mortal_satiety"))
+        food_need = hungry if food_distress else hungry + residents * (1 - layer("mortal_satiety"))
         action = regional_action(env, mask, "support_village", food_need)
         if action:
             return action, "hungry_residents"
+    if n_people and hungry.any() and decision - last.get("move_entity", -10) >= 4:
+        refuge = (forage + layer("village_food")) / (1 + counts("predator"))
+        action = regional_action(env, mask, "move_entity", refuge, "mortal")
+        if action:
+            return action, "relocate_resident_to_food"
     if (n_wolves <= 2 and deer >= 40 and deer_trend >= 0
             and decision - last.get("predator", -10) >= 8 and uses["predator"] < 3):
         action = regional_action(env, mask, "create_species", counts("herbivore") + layer("carrion_food"), "predator")
@@ -116,12 +161,44 @@ def choose(env, obs, pop, mask, decision, last, uses):
 class Steward:
     def __init__(self, policy="full", *, last_pack_floor=None):
         self.allowed_powers = POLICIES[policy]
+        self.food_distress = policy == "food_distress"
         self.last_pack_floor = 65 if policy == "reserve_pack" and last_pack_floor is None else last_pack_floor
         self.last = {}
         self.uses = Counter()
+        self.last_delivery = {}
 
     def __call__(self, env, obs, info):
         return self.decide(env, obs, info)[0]
+
+    def regional_pair(self, env, obs, info):
+        """Choose two independent jobs from the same world observation."""
+        first, _ = self.decide(env, obs, info)
+        primary = env.actions[first]
+        if primary["type"] == "support_village":
+            self.last_delivery[tuple(primary["region"])] = env.decisions
+        if not first or not primary.get("region"):
+            return first, None
+        mask = info["action_mask"].copy()
+        for i in np.flatnonzero(mask):
+            option = env.actions[i]
+            if option["type"] not in ("move_entity", "support_village", "smooth_qi") or option.get("region") == primary["region"]:
+                mask[i] = False
+        second, _ = self.decide(env, obs, dict(info, action_mask=mask))
+        # Village distress and its recovery time belong to that village.
+        # Two distant food shortages can legitimately call for the same power.
+        if not second and (self.allowed_powers is None or "support_village" in self.allowed_powers):
+            for i in np.flatnonzero(mask):
+                option = env.actions[i]
+                if option["type"] == "support_village":
+                    last = self.last_delivery.get(tuple(option["region"]), -10)
+                    mask[i] = env.decisions - last >= 3
+            second = regional_action(env, mask, "support_village", obs[env.layers.index("mortal_hungry")])
+            if second:
+                self.uses["support_village"] += 1
+                self.last["support_village"] = env.decisions
+        if second and env.actions[second]["type"] == "support_village":
+            self.last_delivery[tuple(env.actions[second]["region"])] = env.decisions
+        return first, second or None
 
     def decide(self, env, obs, info):
         mask = info["action_mask"]
@@ -137,9 +214,10 @@ class Steward:
                 if reserve_pack and kind == "create_species" and option["kind"] == "predator":
                     mask[i] = False
         action, reason = choose(env, obs, info["population"], mask,
-                                env.decisions, self.last, self.uses)
+                                env.decisions, self.last, self.uses, info.get("impending_trials", ()),
+                                food_distress=self.food_distress)
         selected = env.actions[action]
-        key = selected.get("kind", selected["type"])
+        key = selected["type"] if selected["type"] == "move_entity" else selected.get("kind", selected["type"])
         if selected["type"] == "modify_blueprint":
             key = "herd_profile"
         self.uses[key] += 1

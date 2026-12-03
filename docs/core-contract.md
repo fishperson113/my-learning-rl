@@ -1,5 +1,7 @@
 # Hợp đồng core mô phỏng
 
+Trong valley dùng thức ăn hữu hạn, hươu và sói tiêu độ no vào kỳ tiêu hóa. Một kỳ thiếu khẩu phần làm mất một máu. Linh khí nhận khi ăn lá hoặc khai thác xác đến từ ô hoặc xác tương ứng. Cuối tick, khí vượt ngưỡng sinh sản cộng lượng khí tạo con được trả về ô hiện tại. Thú còn 0 khí trong 20 tick liên tiếp sẽ chết vì `mana_depletion`. Phàm nhân dùng khoảng chịu cạn khí trong cấu hình và có thể hồi thụ động nếu kịch bản bật khả năng đó. Tu sĩ dùng luật tu luyện riêng.
+
 **Trạng thái**. Core `1.0.0` được freeze cho chương 00–01. Log JSONL dùng schema `1.1`.
 
 ## Hợp đồng đã freeze
@@ -62,3 +64,11 @@ Dùng `core.trace_utility(12)` để ghi `utility_debug` cho cá thể trong cá
 ## Thung lũng 2.4.0
 
 Trong kịch bản đất hữu hạn, lá mới cần linh khí hấp thu và dinh dưỡng trên chính ô cây. Khoáng chuyển từ tầng dưới, chất hữu cơ từ mùn. Sinh hạt và bén rễ tiêu hao nguồn dự trữ. Hươu gặm sát lại trong vòng tám lượt khiến cây hoãn ra lá, ra hạt 12 lượt. Replay có thể ghi trạng thái cây bị gặm và lớp thức ăn thực vật theo ô. Xác động vật giữ thịt, xác cây giữ phần thức ăn sót và gỗ mục. Khi trả lại linh khí, core hạch toán cùng nguồn đã trừ. [Phép thử trên hai khoảnh rừng](thien-dao-baseline.md)
+
+## Lớp khí chung và dòng san khí
+
+Sau khi trả phí, mỗi lần san khí đặt hướng chuyển từ các ô dư về các ô thiếu. Dòng đi tối đa một ô kề (kể cả chéo) mỗi tick. Các ô gửi lấy từ lượng khí hiện có trước khi cộng các ô nhận. Ngay khi tới một ô, khí tham gia khuếch tán, nuôi cây và tụ linh bình thường ở đó. Các lần san khí có thể chồng thời gian. Kế hoạch vận chuyển chỉ ghi lượng khí còn có thể dẫn tiếp.
+
+Mây kiếp và người đang độ kiếp cùng đưa nhu cầu trên lượng khí của ô. Tu sĩ ưu tiên gần, mây vươn thêm một ô bên ngoài tầm tu sĩ. Khi độ kiếp, trần bổ sung mỗi tick là 4 khí cho tu sĩ và 9 cho mây. Mây tích điện mở kiếp qua các nhịp hút theo cùng giới hạn. Khi ô thiếu khí, hai bên chia theo nhu cầu và luân phiên phần lẻ. Nhật ký quy phần hút cho dòng theo tỷ lệ khí đang di chuyển trong ô, có làm tròn theo đơn vị nguyên.
+
+Sự kiện `qi_transport` ghi từng đoạn thực đi theo tick và mã lần thi phép. Tại mỗi mốc, lượng gửi cộng dồn bằng lượng tới đích, lượng hai bên hút giữa đường, lượng tản khỏi luồng và lượng đang đi. Lượng tới đích vẫn là khí tự do. Replay cũ dùng đường vẽ từ định dạng sự kiện trước.

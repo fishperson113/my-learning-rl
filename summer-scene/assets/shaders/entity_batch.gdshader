@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+uniform ivec4 carried_slots = ivec4(-1);
 uniform float phase;
 uniform float seconds;
 uniform vec4 clip_box;
@@ -14,7 +15,7 @@ void vertex() {
     float doors = floor(meta/9.);
     damaged = floor(doors/4.);
     doors = mod(doors,4.);
-    hidden = float((mod(doors, 2.) > .5 && phase <= .30) || (doors >= 2. && phase >= .70));
+    hidden = float(any(equal(ivec4(INSTANCE_ID), carried_slots)) || (mod(doors, 2.) > .5 && phase <= .30) || (doors >= 2. && phase >= .70));
     vec2 texture_cell = vec2(mod(INSTANCE_CUSTOM.x, atlas_tiles.x), floor(INSTANCE_CUSTOM.x/atlas_tiles.x));
     float frames = mod(INSTANCE_CUSTOM.y, 32.);
     float fps = floor(INSTANCE_CUSTOM.y / 32.);
@@ -22,7 +23,7 @@ void vertex() {
     if (fps == 31.) frame = min(floor(phase * frames), frames-1.);
     UV.y = 1.0 - UV.y;
     UV = (texture_cell + vec2(frame, 0.) + UV) / atlas_tiles;
-    float side = fract(INSTANCE_CUSTOM.w) * 4.;
+    float side = fract(INSTANCE_CUSTOM.w) * 8.;
     VERTEX = (VERTEX + vec2(0.,-.3125)) * side + travel * phase;
     screen_position = (MODEL_MATRIX * vec4(VERTEX,0.,1.)).xy;
 }

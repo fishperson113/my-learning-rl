@@ -9,7 +9,10 @@ def test_smoothing_spreads_fee_and_preserves_integer_energy():
         rules=TerrainRules(smooth_fee_percent=20),
     )
     record = core.step({"type": "smooth_qi", "region": [1, 0, 2, 1]})
-    assert record["events"] == [{"type": "smooth_qi", "region": [1, 0, 2, 1]}]
+    event, flow = record["events"]
+    assert event["type"] == "smooth_qi" and event["region"] == [1, 0, 2, 1]
+    assert event["qi_planned"] == flow["qi_sent"] == flow["qi_landed"] == 8
+    assert flow["routes"] == [dict(source=[1, 0], dest=[2, 0], mass=8, taps=[])]
     assert core.qi.tolist() == [[2, 8, 8, 2]]
     assert core.total_energy == 20
 

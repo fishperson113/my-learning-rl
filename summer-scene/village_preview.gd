@@ -18,6 +18,10 @@ var paused := false
 var show_qi := true
 
 
+func _ready() -> void:
+	get_window().content_scale_size = Vector2i(WIDTH, HEIGHT)
+
+
 func _process(delta: float) -> void:
 	if not paused:
 		elapsed += delta

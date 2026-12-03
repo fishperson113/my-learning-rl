@@ -24,6 +24,9 @@ const SPEEDS = [0.25, 0.5, 1.0, 2.0, 4.0]
 var source := Source.new()
 var clock := Clock.new()
 var board: MapView
+const PowerCue = preload("res://runtime/power_cue.gd")
+var power_cue := PowerCue.new()
+var prior_casts: Array[PowerCue] = []
 var effects: Effects
 var current_tick := -1
 var paused := false
@@ -39,6 +42,13 @@ func _ready() -> void:
 			world_seed = int(argument.trim_prefix("--seed="))
 	status_label = Label.new()
 	status_label.position = Vector2(18, 24)
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color("#16251ff2")
+	for side in [SIDE_LEFT, SIDE_RIGHT]:
+		background.set_content_margin(side,12)
+	for side in [SIDE_TOP, SIDE_BOTTOM]:
+		background.set_content_margin(side,6)
+	status_label.add_theme_stylebox_override("normal", background)
 	add_child(status_label)
 	if replay_path.is_empty():
 		if world_seed < 0:
@@ -81,6 +91,13 @@ func _start_board() -> void:
 	effects.to_pixel = board.cell_position
 	effects.map_view = MapView.VIEW
 	add_child(effects)
+	power_cue.board = board
+	add_child(power_cue)
+	if OS.get_cmdline_user_args().has("--film"):
+		board.set_filming(true)
+		board.set_directing(not OS.get_cmdline_user_args().has("--fixed-shot"))
+	if OS.get_cmdline_user_args().has("--film-fast"):
+		clock.ticks_per_second = 4.0
 	clock.tick_changed.connect(_show_tick)
 	clock.start(source.frames.size(), true)
 	if live:
@@ -122,7 +139,7 @@ func _process(delta: float) -> void:
 		if not board:
 			return
 	var available_index := clock.last_index
-	if not live:
+	if not live and not OS.has_feature("movie"):
 		available_index = _prepare_replay_ahead()
 	if live and clock.playing:
 		# With a thin buffer, stretch the current transition to the producer cadence.
@@ -131,13 +148,31 @@ func _process(delta: float) -> void:
 		if headroom < 3 and producer_period > 0.0:
 			target = minf(1.0,1.0/(clock.ticks_per_second*clock.speed*producer_period))
 		pace = lerpf(pace,target,1.0-exp(-4.0*delta))
-	clock.advance(delta*pace, live != null, available_index)
+	clock.advance(delta*pace, live != null and not live.finished, available_index)
 	paused = not clock.playing
 	var seconds := (clock.index + clock.phase) / clock.ticks_per_second
 	board.set_playback(clock.phase, seconds, clock.playing, clock.speed)
+	effects.map_view = board.view_rect
 	effects.size_on_map = board.cell_size * 1.55
 	effects.hud_cover = board.hud_cover()
+	effects.show_gathering = board.show_entities
 	effects.present(seconds)
+	for cast in prior_casts.duplicate():
+		if seconds >= cast.start + cast.DURATION:
+			prior_casts.erase(cast)
+			cast.queue_free()
+		else:
+			cast.present(seconds)
+	power_cue.present(seconds)
+	var hidden_slots := Vector4i(-1,-1,-1,-1)
+	var count := 0
+	for cast in prior_casts + [power_cue]:
+		if cast.visible and cast.key == "move_entity" and cast.elapsed < 1.90 and board.show_entities:
+			var slot: Array = board.batch.actor_slots.get(cast.carried_id, [])
+			if not slot.is_empty() and count < 4:
+				hidden_slots[count] = int(slot[0])
+				count += 1
+	board.batch.palette.set_shader_parameter("carried_slots",hidden_slots)
 
 
 # Decode ahead of the playhead; seeks can always present immediately.
@@ -163,9 +198,31 @@ func _prepare_replay_ahead() -> int:
 	return clock.index
 
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not board or event is not InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode not in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		return
+	var direction := 1 if event.keycode == KEY_BRACKETRIGHT else -1
+	var candidate := clock.index + direction
+	while candidate >= first_tick and candidate <= clock.last_index:
+		var snapshot: Dictionary = source.frames[candidate - first_tick]
+		for item in snapshot.events:
+			if power_cue.EVENT.values().has(item.type) or MapView.SUBJECTS.has(item.type) or (item.type == "death" and item.get("cause") == "hunted"):
+				_seek(candidate)
+				board.set_directing(true)
+				var prev: Dictionary = source.frames[candidate - first_tick - 1] if candidate > first_tick else {}
+				board.next_cut = -1
+				board.direct_frame(snapshot, prev)
+				power_cue.cue(snapshot, candidate / clock.ticks_per_second, 1./clock.ticks_per_second)
+				get_viewport().set_input_as_handled()
+				return
+		candidate += direction
+
+
 func _seek(index: int) -> void:
 	clock.playing = false
-	step_at_frontier = live != null and index > clock.last_index
+	step_at_frontier = live != null and not live.finished and index > clock.last_index
 	if step_at_frontier:
 		live.request_tick()
 	else:
@@ -181,13 +238,62 @@ func _show_tick(index: int, play_events: bool) -> void:
 	var snapshot: Dictionary = source.frames[index - first_tick]
 	var previous: Dictionary = source.frames[index - first_tick - 1] if index > first_tick else {}
 	current_tick = int(snapshot.tick)
+	if snapshot.get("terminal_reason", "") == "qi_locked_in_cultivators":
+		status_label.text = "Thiên Đạo thất bại · Toàn bộ linh khí nằm trong tu sĩ"
+		status_label.z_index = 10
+		status_label.show()
+	else:
+		status_label.hide()
 	board.present(snapshot, previous, index)
+	if not play_events or index == 0:
+		board.focus_cell = Vector2.INF
+		board.next_cut = -1
+		board.last_subject.clear()
+		for cast in prior_casts:
+			cast.queue_free()
+		prior_casts.clear()
+	board.direct_frame(snapshot, previous)
+	if not live and play_events and index + 2 < source.frames.size():
+		board.direct_frame(source.frames[index+2], source.frames[index+1], 2)
+	if not play_events or index == 0:
+		power_cue.key = ""
+	if snapshot.get("terminal_reason","").is_empty():
+		var seconds := index / clock.ticks_per_second
+		var casts: Array = snapshot.get("casts", [])
+		if casts.is_empty():
+			_present_cast(snapshot, seconds, play_events)
+		else:
+			for cast in casts:
+				var view := snapshot.duplicate()
+				view.action = cast.action
+				view.events = cast.events.duplicate()
+				if cast == casts.back():
+					for event in snapshot.events:
+						if event.type == "qi_transport":
+							view.events.append(event)
+				_present_cast(view, seconds, true)
+	else:
+		power_cue.key = ""
+		power_cue.field_currents.clear()
 	if play_events:
 		if index == 0:
 			effects.clear()
 		effects.enter_tick(snapshot, previous, index / clock.ticks_per_second)
 	else:
 		effects.clear()
+
+func _present_cast(snapshot: Dictionary, seconds: float, play_events: bool) -> void:
+	if play_events and power_cue.EVENT.has(snapshot.action.get("type","none")) and not power_cue.key.is_empty() and seconds < power_cue.start + power_cue.DURATION:
+		power_cue.field_currents.clear()
+		prior_casts.append(power_cue)
+		power_cue = PowerCue.new()
+		power_cue.board = board
+		add_child(power_cue)
+	power_cue.cue(snapshot, seconds, 1./clock.ticks_per_second)
+	if board.directing and not prior_casts.is_empty() and is_equal_approx(seconds,power_cue.start):
+		var earlier := prior_casts.back() as PowerCue
+		if seconds - earlier.start < 1.85:
+			board.frame_parallel_casts(earlier.spot, power_cue.spot, int(snapshot.tick))
 
 func _toggle() -> void:
 	if live:

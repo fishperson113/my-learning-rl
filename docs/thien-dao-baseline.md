@@ -84,3 +84,7 @@ Sau khi sửa, ở 712804 kiềm chế giữ 275,548 điểm, còn giáng tất 
 Để kiểm tra vai trò giới hạn của người điều phối, chạy luật tay đến lượt 250 rồi chọn đứng yên đến hết lượt 500. Trên seed 811203, lúc rút tay có 30 phàm nhân và 15 sói, cuối kỳ còn 19 phàm nhân, 2 sói và 8 làng. Trên seed 811204, từ 14 phàm nhân và 12 sói xuống 0 ở cả hai nhóm, trong khi 15 tu sĩ Kim Đan vẫn sống. Nếu tiếp tục điều phối trên cùng seed thì cuối kỳ còn 4 phàm nhân và 3 sói. Hai bản đồ minh họa hai đường diễn biến. Cần truy nguyên sự chuyển cảnh giới, chết đói và mất nguồn mồi khi đánh giá nguyên nhân cụ thể.
 
 Dùng [nguyên tắc thiết kế Thiên Đạo](../.agents/skills/thien-dao-stewardship/SKILL.md) khi thay đổi quyền hạn của cư dân hoặc mục tiêu của agent. Tần suất tiếp tế cao là tín hiệu để điều tra khả năng tự xoay xở của làng. Một quần thể tự suy tàn cũng có thể là kết quả hợp lý của thế giới.
+
+## Baseline sau cập nhật san khí
+
+Giữ full làm mốc mặc định. Biến thể food_distress đợi có người đói để tiếp tế, giúp giảm số lần can thiệp nhưng hụt 46,82 điểm so với full trên seed kiểm tra riêng 811206. Nhật ký ghi lượng khí đến đất, vào tu sĩ và vào kiếp bên cạnh phí dùng quyền. [Bảng 27 lượt, ca rút tay và các đối chứng riêng](../results/baseline-transit/README.md).

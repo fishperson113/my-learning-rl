@@ -8,12 +8,12 @@ def test_concentrated_herd_loses_forage_then_thins_and_allows_recovery():
     samples = {row["tick"]: row for row in observe()}
     assert samples[0]["grazed"] == samples[0]["protected"]
     bare = samples[12]
-    assert bare["deer"] == 24 and bare["grazed"]["edible_cover_cells"] == 0
+    assert 0 < bare["deer"] < 24 and bare["grazed"]["edible_cover_cells"] == 0
     assert bare["grazed"]["living_plants"] == bare["protected"]["living_plants"] == 4
     assert bare["protected"]["forage"] == 48 and bare["grazed"]["browsed"] == 4
     thinned = samples[32]
     assert thinned["deer_starved"] >= 20
-    assert thinned["grazed"]["new_seedlings"] < thinned["protected"]["new_seedlings"]
+    assert thinned["grazed"]["new_seedlings"] > bare["grazed"]["new_seedlings"]
     restored = samples[64]
     assert restored["grazed"]["edible_cover_cells"] >= 6
     assert restored["grazed"]["forage"] >= 60

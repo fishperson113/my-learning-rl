@@ -5,6 +5,34 @@ from god_model.core import GridCore, TerrainRules, TreeRules
 from god_model.core.herbivores import HerbivoreRules, next_food_step
 
 
+def test_food_and_qi_are_independent_and_exhaled_qi_returns_to_the_tile():
+    def barren_world():
+        return GridCore([[0]], [[80]], seed=2, rules=TerrainRules(dwell=100),
+                        trees=TreeRules((), 1, 20, food_capacity=4),
+                        herbivores=HerbivoreRules(((0, 0, 50),), food_limited=True))
+
+    core = barren_world()
+    animal = next(core._herbivores.population.values())
+    frame = core.step()
+    assert (animal.energy, animal.satiety, animal.combat.hp) == (20, 0, 9)
+    assert core.qi.item() == 60 and frame["total_energy"] == 80
+    for _ in range(9):
+        frame = core.step()
+    assert any(e.get("cause") == "starvation" for e in frame["events"])
+
+    core = barren_world()
+    animal = next(core._herbivores.population.values())
+    core.qi[0, 0] += animal.energy
+    animal.energy = 0
+    animal.satiety = 40
+    for _ in range(19):
+        frame = core.step()
+    assert animal.mana_empty_ticks == 19 and animal.combat.hp == 10
+    frame = core.step()
+    assert any(e.get("cause") == "mana_depletion" for e in frame["events"])
+    assert frame["total_energy"] == 80
+
+
 def test_herbivore_walks_around_water_to_nearest_reachable_tree():
     terrain = np.array([[0, 1, 0], [0, 0, 0]])
     tree_energy = np.array([[0, 0, 8], [0, 0, 3]])

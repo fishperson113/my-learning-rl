@@ -9,6 +9,29 @@ var layers: Dictionary = {}
 var uses: Dictionary = {}
 var last_power: Dictionary = {}
 var next_tick := 0
+# Only measured samples advance the visual history. Seeking reads a stored mask.
+const WILT_QI := 4
+const ASH_TICKS := 10
+var zero_since := PackedInt32Array()
+var last_ground_states := PackedByteArray()
+var ground_stress: Image
+
+func _sample_ground(qi: Array, tick: int) -> void:
+	var states := PackedByteArray()
+	states.resize(qi.size())
+	for i in qi.size():
+		var value := int(qi[i])
+		if value > 0:
+			zero_since[i] = -1
+		elif zero_since[i] < 0:
+			zero_since[i] = tick
+		# 0 = healthy, 1..4 = increasing wilt, 5 = persistent ash.
+		states[i] = 5 if value == 0 and tick-zero_since[i] >= ASH_TICKS else clampi(WILT_QI-value,0,WILT_QI)
+	if ground_stress != null and states == last_ground_states:
+		return
+	last_ground_states = states
+	ground_stress = preload("res://runtime/ground_data.gd").dual_image(states,size)
+
 
 
 func open(path: String) -> bool:
@@ -45,10 +68,14 @@ func read_header(header: Variant) -> bool:
 	landscape = header.get("landscape", [])
 	if not landscape.is_empty() and landscape.size() != cells:
 		return _fail("Lớp cảnh quan sai kích thước")
+	zero_since.resize(cells)
+	zero_since.fill(-1)
+	ground_stress = null
 	layers = {}
 	var initial_qi: Array = header.get("initial_qi", [])
 	if initial_qi.size() == cells:
 		layers.qi = initial_qi
+		_sample_ground(initial_qi, 0)
 	return true
 
 
@@ -75,30 +102,45 @@ func append_tick(tick: Variant) -> bool:
 			if values is not Array or values.size() != cells:
 				return _fail("Lớp %s sai kích thước tại dòng %d" % [key, next_tick + 2])
 			layers[key] = values
+			if key == "qi":
+				_sample_ground(values, number)
 	var action: Variant = tick.get("action")
 	var action_type: String = action.get("type", "none") if action is Dictionary else "none"
 	if action_type != "none":
 		uses = uses.duplicate()
 		uses[action_type] = int(uses.get(action_type, 0)) + 1
+		for cast in tick.get("casts",[]).slice(1):
+			var extra: String = cast.action.type
+			uses[extra] = int(uses.get(extra,0)) + 1
 		var events: Array = tick.get("events", [])
 		last_power = {"type": action_type, "at": number, "effect": events[0] if not events.is_empty() else {}}
 	var actors: Dictionary = {}
+	var cultivators := {}
+	var flying: Dictionary = {}
+	var lifted := {}
+	for event in tick.get("events",[]):
+		if event.type == "entity_moved":
+			lifted[int(event.entity_id)] = true
 	var previous: Dictionary = frames.back().actors if not frames.is_empty() else {}
 	for entity in tick.get("entities", []):
 		if entity.kind not in ["mortal", "cultivator", "herbivore", "predator"]:
 			continue
 		var id := int(entity.id)
+		if entity.kind == "cultivator":
+			cultivators[id] = true
 		var cell := Vector2i(entity.x, entity.y)
 		var last: Vector3i = previous.get(id, Vector3i(cell.x, cell.y, 0))
 		var facing := last.z
+		if entity.kind == "cultivator" and not lifted.has(id) and absi(cell.x-last.x)+absi(cell.y-last.y) == 1:
+			flying[id] = true
 		if cell.x != last.x:
 			facing = 2 if cell.x > last.x else 1
 		elif cell.y != last.y:
 			facing = 0 if cell.y > last.y else 3
 		actors[id] = Vector3i(cell.x, cell.y, facing)
-	frames.append({"actors": actors, "tick": number, "terrain": terrain, "layers": layers,
+	frames.append({"terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "tick": number, "terrain": terrain, "layers": layers,
 		"entities": tick.get("entities", []), "remains": tick.get("remains", []),
-		"events": tick.get("events", []),
+		"events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
 		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power,
 		"total_energy": tick.get("total_energy", null)})
 	next_tick += 1

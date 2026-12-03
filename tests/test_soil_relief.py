@@ -4,13 +4,13 @@ import pytest
 from god_model.env.heaven import HeavenEnv
 
 
-def relief_world(trees=(), *, field=True, width=6, region_size=3):
+def relief_world(trees=(), *, field=True, relocation=False, width=6, region_size=3):
     tree_rules = dict(initial=trees, uptake=1, capacity=20, food_capacity=15)
     if field:
         tree_rules["soil_fertility"] = [[8] * width]
     env = HeavenEnv({
         "terrain": [[0] * width], "qi": [[100] * width],
-        "rules": dict(decision_interval=1, remains_enabled=True, utility_ai_enabled=True),
+        "rules": dict(decision_interval=1, remains_enabled=True, utility_ai_enabled=True, relocation_enabled=relocation),
         "trees": tree_rules,
         "cultivators": dict(initial_mortals=[[0,0,6]] * 3, mortal_ecology=True,
                             mortal_food_only=True, mortal_forage=3, village_food_growth=4),
@@ -66,3 +66,17 @@ def test_only_fallen_wood_or_outlying_fruit_cannot_supply_an_empty_village():
     legacy, index, action = relief_world(field=False)
     assert legacy.action_masks()[index]
     assert legacy.core._support_village(action["region"])["food_added"] == 12
+
+def test_food_and_mobile_actor_transport_in_same_episode():
+    env, support, _ = relief_world(((1,0,15),), relocation=True)
+    energy = env.core.total_energy
+    _, _, _, _, delivery = env.step(support)
+    assert delivery["events"]["village_support"] == 1
+    assert delivery["intervention_effect"]["food_added"] == 12
+    index = next(i for i in np.flatnonzero(delivery["action_mask"])
+                 if env.actions[i]["type"] == "move_entity")
+    _, _, _, _, lift = env.step(index)
+    assert lift["events"]["entity_moved"] == 1
+    assert delivery["intervention_energy"] == lift["intervention_energy"] == 16
+    assert delivery["total_energy"] == lift["total_energy"] == energy
+    env.close()

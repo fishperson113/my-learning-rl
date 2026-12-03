@@ -111,10 +111,12 @@ class Herbivore:
 
 
 class Herbivores:
+    trace_browsing = False
     remains = None
     scavenged_food = "forage"
     food_search_radius = 5
     digestion_interval = 1
+    mana_grace_ticks = 20
     kind = "herbivore"
     feed_state = "eat"
     blueprints = None
@@ -210,6 +212,9 @@ class Herbivores:
                 qi[pos] -= 1
                 animal.energy += 1
             animal.state = self.feed_state
+            if self.trace_browsing and amount:
+                return [{"type": "leaf_bite", "id": key, "x": animal.x, "y": animal.y,
+                         "amount": amount}]
             return []
         amount, event = food.eat((animal.y, animal.x), self.rules.bite)
         animal.energy += amount
@@ -227,8 +232,8 @@ class Herbivores:
             ration = 0 if rules.food_limited and animal.age % self.digestion_interval else rules.metabolism
             digested = min(animal.satiety, ration)
             animal.satiety -= digested
-            spent = min(animal.energy, ration - digested)
-            if rules.food_limited and digested + spent < ration:
+            spent = 0 if rules.food_limited else min(animal.energy, ration - digested)
+            if rules.food_limited and digested < ration:
                 animal.combat.hp = max(0, animal.combat.hp - 1)
             animal.energy -= spent
             qi[animal.y, animal.x] += spent
@@ -485,9 +490,24 @@ class Herbivores:
                     events.append({"type": "qi_born", "id": key, "kind": self.kind, "x": x, "y": y})
         return events
 
+    def settle_mana(self, qi):
+        """Account for all meals and combat before judging a day without qi."""
+        events = []
+        capacity = self.rules.birth_threshold + self.birth_energy
+        for key, animal in list(self.population.items()):
+            excess = max(0, animal.energy - capacity)
+            animal.energy -= excess
+            qi[animal.y, animal.x] += excess
+            animal.mana_empty_ticks = 0 if animal.energy else animal.mana_empty_ticks + 1
+            if animal.mana_empty_ticks >= self.mana_grace_ticks:
+                events.append(self._death(key, qi, "mana_depletion"))
+        return events
+
     def entities(self):
         return [{"id": key, "kind": self.kind, "x": animal.x, "y": animal.y,
                  "energy": animal.energy, "state": animal.state,
                  "hp": animal.combat.hp, "max_hp": animal.combat.max_hp,
-                 "attack": animal.combat.attack, "defense": animal.combat.defense}
+                 "attack": animal.combat.attack, "defense": animal.combat.defense,
+                 **({"satiety": animal.satiety, "mana_empty_ticks": animal.mana_empty_ticks}
+                    if self.rules.food_limited else {})}
                 for key, animal in self.population.items()]

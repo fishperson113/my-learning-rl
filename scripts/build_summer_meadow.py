@@ -45,5 +45,41 @@ def meadow(output):
     canvas.save(output / "meadow_ground.png")
 
 
+def ground_flora(output):
+    """Three habitat families, each with four pixel silhouettes in a 16px atlas."""
+    atlas = Image.new("RGBA", (64, 48))
+    for family in range(3):
+        for variant in range(4):
+            rng = random.Random(51 + family * 12 + variant)
+            tile = Image.new("RGBA", (16, 16))
+            d = ImageDraw.Draw(tile)
+            d.ellipse((2, 10, 14, 13), fill=(59, 70, 45, 85))
+            if family == 0:  # Meadow tussocks and small seed heads.
+                for x in range(3, 14, 2):
+                    y = rng.randrange(4, 10)
+                    tip = x + rng.choice((-2, 1, 2))
+                    d.line((8, 12, tip, y), fill="#677943", width=2)
+                    d.line((7, 11, tip, y), fill="#a5af63")
+                    if variant % 2 and x % 4 == 3:
+                        d.point((tip, y-1), fill="#d1c587")
+            elif family == 1:  # Fern fronds, shaded against the forest floor.
+                for x, y in [(1, 7), (4, 5), (8, 2), (12, 5), (14, 8)]:
+                    y += rng.randrange(-1, 2)
+                    d.line((8, 12, x, y), fill="#546d47")
+                    for n in (1, 2, 3):
+                        fx, fy = round(8+(x-8)*n/4), round(12+(y-12)*n/4)
+                        d.line((fx-2,fy-2,fx,fy,fx+2,fy-1), fill="#819852")
+            else:  # Low rounded shrubs with broken, sunlit crowns.
+                for x in (4, 10, 7):
+                    y = rng.randrange(4, 8)
+                    d.ellipse((x-3,y-2,x+3,y+4), fill="#596f41")
+                    d.ellipse((x-3,y-2,x+2,y+1), fill="#879949")
+                    d.line((x-2,y-2,x,y-2), fill="#abb166")
+            atlas.paste(tile, (variant*16, family*16))
+    atlas.save(output / "ground_flora.png")
+
+
 if __name__ == "__main__":
-    meadow(Path(__file__).resolve().parents[1] / "summer-scene/assets/art")
+    output = Path(__file__).resolve().parents[1] / "summer-scene/assets/art"
+    meadow(output)
+    ground_flora(output)

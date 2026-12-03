@@ -10,6 +10,8 @@
   "textureFilter": "nearest",
   "terrain": {
     "meadow": "meadow_ground.png",
+    "depleted": "depleted_ground.png",
+    "dualEdges": "ground_dual_edges.png",
     "shader": "shaders/meadow_terrain.gdshader",
     "file": "terrain_atlas.png",
     "frameSize": [
@@ -214,6 +216,23 @@
         "loop": false,
         "impactFrame": 0,
         "color": "#91adc2"
+      }
+    },
+    "casts": {
+      "pinchFile": "heaven_pinch.png",
+      "handFile": "heaven_hand.png",
+      "file": "heaven_casts.png",
+      "columns": 8,
+      "frameSize": 64,
+      "fps": 8,
+      "rows": {
+        "tribulation": 0,
+        "create_species": 1,
+        "smooth_qi": 2,
+        "change_terrain": 3,
+        "modify_blueprint": 4,
+        "support_village": 5,
+        "guide_entity": 6
       }
     }
   },

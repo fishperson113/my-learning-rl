@@ -1,0 +1,233 @@
+[
+  {
+    "seed": 829100,
+    "branch": "no_initial_pack",
+    "ticks": 250,
+    "samples": {
+      "50": {
+        "deer": 63,
+        "wolves": 0,
+        "births": 25,
+        "deaths": {},
+        "leaves": 6978
+      },
+      "100": {
+        "deer": 110,
+        "wolves": 0,
+        "births": 72,
+        "deaths": {},
+        "leaves": 6856
+      },
+      "150": {
+        "deer": 164,
+        "wolves": 0,
+        "births": 134,
+        "deaths": {
+          "starvation": 8
+        },
+        "leaves": 5138
+      },
+      "200": {
+        "deer": 147,
+        "wolves": 0,
+        "births": 197,
+        "deaths": {
+          "starvation": 38,
+          "old_age": 50
+        },
+        "leaves": 5459
+      },
+      "250": {
+        "deer": 178,
+        "wolves": 0,
+        "births": 267,
+        "deaths": {
+          "starvation": 49,
+          "old_age": 77,
+          "hunted": 1
+        },
+        "leaves": 4299
+      }
+    },
+    "pasture": {
+      "observed": 267,
+      "scarce_at_birth": 34,
+      "followed": 256,
+      "scarce_after_10": 15
+    },
+    "qi": 1048236
+  },
+  {
+    "seed": 829101,
+    "branch": "no_initial_pack",
+    "ticks": 250,
+    "samples": {
+      "50": {
+        "deer": 63,
+        "wolves": 0,
+        "births": 25,
+        "deaths": {},
+        "leaves": 7008
+      },
+      "100": {
+        "deer": 105,
+        "wolves": 0,
+        "births": 67,
+        "deaths": {},
+        "leaves": 7596
+      },
+      "150": {
+        "deer": 161,
+        "wolves": 0,
+        "births": 129,
+        "deaths": {
+          "starvation": 6
+        },
+        "leaves": 6197
+      },
+      "200": {
+        "deer": 162,
+        "wolves": 0,
+        "births": 197,
+        "deaths": {
+          "starvation": 20,
+          "old_age": 53
+        },
+        "leaves": 5959
+      },
+      "250": {
+        "deer": 202,
+        "wolves": 0,
+        "births": 274,
+        "deaths": {
+          "starvation": 34,
+          "old_age": 75,
+          "hunted": 1
+        },
+        "leaves": 4581
+      }
+    },
+    "pasture": {
+      "observed": 274,
+      "scarce_at_birth": 28,
+      "followed": 259,
+      "scarce_after_10": 16
+    },
+    "qi": 1039059
+  },
+  {
+    "seed": 829102,
+    "branch": "no_initial_pack",
+    "ticks": 250,
+    "samples": {
+      "50": {
+        "deer": 65,
+        "wolves": 0,
+        "births": 27,
+        "deaths": {},
+        "leaves": 7506
+      },
+      "100": {
+        "deer": 109,
+        "wolves": 0,
+        "births": 71,
+        "deaths": {},
+        "leaves": 8111
+      },
+      "150": {
+        "deer": 156,
+        "wolves": 0,
+        "births": 133,
+        "deaths": {
+          "starvation": 15
+        },
+        "leaves": 6645
+      },
+      "200": {
+        "deer": 147,
+        "wolves": 0,
+        "births": 197,
+        "deaths": {
+          "starvation": 37,
+          "old_age": 51
+        },
+        "leaves": 6753
+      },
+      "250": {
+        "deer": 180,
+        "wolves": 0,
+        "births": 267,
+        "deaths": {
+          "starvation": 48,
+          "old_age": 77
+        },
+        "leaves": 5656
+      }
+    },
+    "pasture": {
+      "observed": 267,
+      "scarce_at_birth": 36,
+      "followed": 251,
+      "scarce_after_10": 16
+    },
+    "qi": 1033924
+  },
+  {
+    "seed": 829103,
+    "branch": "no_initial_pack",
+    "ticks": 250,
+    "samples": {
+      "50": {
+        "deer": 63,
+        "wolves": 0,
+        "births": 25,
+        "deaths": {},
+        "leaves": 6860
+      },
+      "100": {
+        "deer": 101,
+        "wolves": 0,
+        "births": 63,
+        "deaths": {},
+        "leaves": 7418
+      },
+      "150": {
+        "deer": 165,
+        "wolves": 0,
+        "births": 129,
+        "deaths": {
+          "starvation": 2
+        },
+        "leaves": 5601
+      },
+      "200": {
+        "deer": 176,
+        "wolves": 0,
+        "births": 208,
+        "deaths": {
+          "starvation": 16,
+          "old_age": 54
+        },
+        "leaves": 4915
+      },
+      "250": {
+        "deer": 205,
+        "wolves": 0,
+        "births": 282,
+        "deaths": {
+          "starvation": 33,
+          "old_age": 81,
+          "hunted": 1
+        },
+        "leaves": 3728
+      }
+    },
+    "pasture": {
+      "observed": 282,
+      "scarce_at_birth": 56,
+      "followed": 269,
+      "scarce_after_10": 30
+    },
+    "qi": 1058939
+  }
+]

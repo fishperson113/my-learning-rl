@@ -6,6 +6,7 @@ var peer: StreamPeerTCP
 var pid := -1
 var buffer := PackedByteArray()
 var pending := false
+var finished := false
 var error := ""
 var started_ms := 0
 var worker := Thread.new()
@@ -51,7 +52,7 @@ func start(seed_value: int, steward: bool = true) -> void:
 
 
 func request_tick() -> void:
-	if peer and not pending:
+	if peer and not pending and not finished:
 		if peer.put_data("+".to_ascii_buffer()) == OK:
 			pending = true
 		else:
@@ -59,6 +60,8 @@ func request_tick() -> void:
 
 
 func poll() -> Variant:
+	if finished:
+		return null
 	if worker.is_started():
 		if worker.is_alive():
 			return null
@@ -66,6 +69,8 @@ func poll() -> Variant:
 		if result.has("error"):
 			error = result.error
 			return null
+		if result.has("snapshot") and not result.snapshot.terminal_reason.is_empty():
+			finished = true
 		return result
 	if not peer:
 		if server.is_connection_available():

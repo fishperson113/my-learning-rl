@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from collections import Counter, defaultdict
+from functools import lru_cache
 
 from .combat import CombatStats, attack_damage, in_melee_range, resolve_combat
 from .blueprints import resilient_stats
@@ -13,8 +14,54 @@ from .settlement_life import SettlementLife, faction, field_food
 from .civilization_goap import supply_order, ground_supply, ground_site
 
 
+STORM_INTAKE = 9
+WARD_INTAKE = 4
+
+
 PRACTICE_REQUIRED = (12, 24)
 TERRAIN_PRACTICE = {0: 1, 2: 2, 3: 3}
+
+
+def breakthrough_charge(available, cell_count, next_realm):
+    return available * int(next_realm) // (4 * cell_count)
+
+
+@lru_cache(maxsize=16384)
+def _gather_tiles(shape, pos, reach):
+    # ACS ranges 1..3 are the centre and up to two cardinal-distance rings.
+    y, x = pos
+    radius = reach - 1
+    return tuple(((row, col), reach - abs(row-y) - abs(col-x))
+                 for row in range(max(0, y-radius), min(shape[0], y+radius+1))
+                 for col in range(max(0, x-radius), min(shape[1], x+radius+1))
+                 if abs(row-y) + abs(col-x) <= radius)
+
+
+def _gather_qi(qi, pos, reach, limit, phase, sources=None):
+    if limit <= 0:
+        return 0
+    if reach == 1:
+        amount = min(limit, int(qi[pos]))
+        qi[pos] -= amount
+        if sources is not None and amount:
+            sources[pos] = amount
+        return amount
+    tiles = _gather_tiles(qi.shape, pos, reach)
+    offset = phase % len(tiles)
+    donors = [(cell, weight) for cell, weight in tiles[offset:] + tiles[:offset] if qi[cell] > 0]
+    remaining = limit
+    while remaining and donors:
+        rounds = max(1, remaining // sum(weight for _, weight in donors))
+        for cell, weight in donors:
+            taken = min(int(qi[cell]), rounds * weight, remaining)
+            qi[cell] -= taken
+            if sources is not None and taken:
+                sources[cell] = sources.get(cell, 0) + taken
+            remaining -= taken
+            if not remaining:
+                break
+        donors = [(cell, weight) for cell, weight in donors if qi[cell] > 0]
+    return limit - remaining
 
 
 @dataclass(frozen=True)
@@ -55,9 +102,17 @@ class CultivatorConfig:
     mortal_initial_satiety: int | None = None
     civilization_enabled: bool = False
     goap_enabled: bool = False
+    gather_range: int = 1
+    breakthrough_trials: bool = False
+    stabilization_ticks: int = 4
+    trial_percent: int = 30
+    demonic_trial_percent: int = 60
 
     def __post_init__(self):
         CultivationRules(self.thresholds, self.resistance)
+        if not (type(self.trial_percent) is int and type(self.demonic_trial_percent) is int
+                and 0 <= self.trial_percent <= self.demonic_trial_percent <= 100):
+            raise ValueError("Expected trial percentages in ascending order within 0..100")
         for name in ("uptake", "max_hp", "attack", "defense", "lifespan",
                      "thresholds", "resistance"):
             values = tuple(getattr(self, name))
@@ -70,7 +125,7 @@ class CultivatorConfig:
         object.__setattr__(self, "initial_mortals", tuple(tuple(entry) for entry in self.initial_mortals))
         for name, minimum, maximum in (
             ("awaken_per_million", 0, 1_000_000), ("strike", 1, 2**63 - 1),
-            ("burst_radius", 0, 2**63 - 1), ("mana_cost", 1, 2**63 - 1),
+            ("stabilization_ticks", 1, 2**31 - 1), ("gather_range", 1, 3), ("burst_radius", 0, 2**63 - 1), ("mana_cost", 1, 2**63 - 1),
             ("mana_bonus", 0, 2**63 - 1), ("absorption_percent", 0, 100),
             ("metabolism", 1, 2**63 - 1),
             ("mortal_lifespan", 1, 2**63 - 1), ("mortal_forage", 1, 2**63 - 1),
@@ -86,7 +141,8 @@ class CultivatorConfig:
                 raise ValueError(f"Invalid {name}")
         if any(type(flag) is not bool for flag in (self.mortal_ecology, self.villages_enabled,
                                                   self.sects_enabled, self.civilization_enabled,
-                                                  self.goap_enabled, self.mortal_food_only)) or self.mortal_birth_energy % 2 or (
+                                                  self.goap_enabled, self.mortal_food_only,
+                                                  self.breakthrough_trials)) or self.mortal_birth_energy % 2 or (
             self.mortal_birth_energy // 2 >= self.mortal_birth_threshold
         ):
             raise ValueError("Invalid mortal ecology or birth energy")
@@ -125,6 +181,21 @@ class Person:
 
 
 class Cultivators:
+    trace_gathering = False
+    sample_field = None
+
+    def _gather_for_person(self, qi, person, key, limit):
+        sources = {} if self.trace_gathering or self.sample_field else None
+        person.energy += _gather_qi(qi, (person.y, person.x), self.config.gather_range,
+                                    limit, person.age + key, sources)
+        if self.sample_field and sources:
+            for cell, amount in sources.items():
+                self.sample_field(cell, amount, "body", key, person, int(qi[cell])+amount)
+        if self.trace_gathering and sources:
+            return [{"type": "qi_gather", "id": key, "x": person.x, "y": person.y,
+                     "sources": [[x, y, amount] for (y, x), amount in sources.items()]}]
+        return []
+
     remains = None
     civ = None
     melee_range = 0
@@ -135,6 +206,9 @@ class Cultivators:
         self.rules = CultivationRules(config.thresholds, config.resistance)
         self.people = EntityTable()
         self.allocate_id = allocate_id
+        self.settling_until = {}
+        self.storms = set()
+        self.active_trials = {}
         self.villages = {}
         self.village_food = {}
         self.granary_claims = {}
@@ -214,6 +288,11 @@ class Cultivators:
             events.append(self._burst(qi, person, amount))
         if self.civ:
             self.civ.forget(key)
+        self.settling_until.pop(key, None)
+        cloud = self.active_trials.pop(key, None)
+        if cloud and cloud["remaining"]:
+            events.append(self._burst(qi, person, cloud["remaining"]))
+        self.storms.discard(key)
         self.people.remove(key)
         return events
 
@@ -580,7 +659,7 @@ class Cultivators:
             person.state = "work"
         return []
 
-    def _utility_cultivator_turn(self, qi, terrain, key, person, struck, acted, predators, utility):
+    def _utility_cultivator_turn(self, qi, terrain, key, person, struck, acted, predators, utility, rng=None):
         config = self.config
         pos = person.y, person.x
         realm = person.realm
@@ -612,6 +691,8 @@ class Cultivators:
             if site is not None and self.civ and (site in self.civ.repair_at or self.civ.owners[site] != faction(key)):
                 stored = 0
             available = int(qi[spot]) + stored
+            if config.gather_range > 1 and available < max(reserve, config.uptake[realm], (rank+1)*upkeep):
+                available = stored + sum(int(qi[cell]) for cell, _ in _gather_tiles(qi.shape, spot, config.gather_range))
             limit = min(config.uptake[realm], max(upkeep, config.uptake[realm] * rank // 3))
             collect = min(available, limit, shortfall)
             practice = max(0, min(rank, available // upkeep - 1, required - progress))
@@ -654,10 +735,8 @@ class Cultivators:
         elif choice.action == "found_sect":
             person.state = "work"  # The end-of-turn settlement pass confirms the claim.
         elif choice.action == "breakthrough":
-            self._promote(person, next_realm)
             utility.progress.pop(key, None)
-            return [{"type": "breakthrough", "id": key, "from": realm.name.lower(),
-                     "to": next_realm.name.lower()}]
+            return self._attempt_breakthrough(key, person, next_realm, rng)
         elif choice.action == "fight":
             acted.add(choice.target_id)
             return self._duel(qi, key, person, choice.target_id, self.people[choice.target_id],
@@ -673,12 +752,138 @@ class Cultivators:
                 self.sects[pos] = (sect_id, stored - withdrawn)
                 intake -= withdrawn
                 person.energy += withdrawn
-            qi[pos] -= intake
-            person.energy += intake
             person.state = "cultivate"
             if progress_gain:
                 utility.progress[key] = progress + progress_gain
+            return self._gather_for_person(qi, person, key, intake)
         return []
+
+    def _attempt_breakthrough(self, key, person, next_realm, rng):
+        realm = person.realm
+        self._promote(person, next_realm)
+        if self.config.breakthrough_trials:
+            self.settling_until[key] = person.age + self.config.stabilization_ticks
+            person.state = "stabilize"
+            chance = (self.config.demonic_trial_percent if self.civ and faction(key) == "demonic"
+                      else self.config.trial_percent)
+            if chance == 100 or (chance and rng.integers(100) < chance):
+                self.storms.add(key)
+        return [{"type": "breakthrough", "id": key, "x": person.x, "y": person.y,
+                 "from": realm.name.lower(), "to": next_realm.name.lower()}]
+
+    def _resolve_breakthrough_trial(self, qi, key, person):
+        next_realm = person.realm
+        events = []
+        pos = person.y, person.x
+        tiles = _gather_tiles(qi.shape, pos, self.config.gather_range)
+        available = sum(int(qi[cell]) for cell, _ in tiles)
+        # First ascent draws a quarter of local mean density, second draws half.
+        charge = breakthrough_charge(available, len(tiles), next_realm)
+        if not charge:
+            return events
+        # The intended charge determines formation time, never an instant withdrawal.
+        self.active_trials[key] = dict(total=0, remaining=0, waves=0, sent=0, next_bolt=person.age,
+                                       reserve=person.energy, forming=charge,
+                                       form_until=person.age+(charge-1)//STORM_INTAKE)
+        return self._weather_trial(qi, key, person)
+
+    def _weather_trial(self, qi, key, person):
+        cloud = self.active_trials[key]
+        pos = person.y, person.x
+        person.state = "ward"
+        breathing = person.age < cloud["next_bolt"]
+        reach = self.config.gather_range
+        # The cloud extends one cell beyond the body's gathering radius.
+        tiles = _gather_tiles(qi.shape, pos, reach+1)
+        offset = (person.age + key) % len(tiles)
+        body_gain = cloud_gain = 0
+        cloud_limit = min(STORM_INTAKE, cloud.get("forming", STORM_INTAKE))
+        sources = []
+        for cell, weight in tiles[offset:] + tiles[:offset]:
+            distance = reach + 1 - weight
+            inner = max(0, reach-distance)
+            outer = 1 + distance
+            want_body = min(inner, WARD_INTAKE - body_gain)
+            want_cloud = min(outer, cloud_limit - cloud_gain)
+            demand = want_body + want_cloud
+            if not demand:
+                continue
+            ambient = int(qi[cell])
+            stock = min(ambient, demand)
+            if not stock:
+                continue
+            share, remainder = divmod(stock * want_body, demand)
+            share += int((person.age + key + cell[0] + cell[1]) % demand < remainder)
+            cloud_take = stock - share
+            qi[cell] -= stock
+            if self.sample_field:
+                self.sample_field(cell, share, "body", key, person, ambient, cloud_take)
+            body_gain += share
+            cloud_gain += cloud_take
+            if self.trace_gathering:
+                sources.append([cell[1], cell[0], share, stock-share])
+        person.energy += body_gain
+        cloud["remaining"] += cloud_gain
+        cloud["drawn"] = cloud.get("drawn", 0) + cloud_gain
+        exchange = dict(type="trial_draw", id=key, x=person.x, y=person.y,
+                        body_gain=body_gain, cloud_gain=cloud_gain)
+        if sources:
+            exchange["sources"] = sources
+        if "forming" in cloud:
+            cloud["forming"] -= cloud_gain
+            cloud["total"] += cloud_gain
+            cloud["drawn"] -= cloud_gain  # Opening charge is reported separately.
+            if cloud["forming"] and person.age < cloud["form_until"]:
+                return [exchange]
+            del cloud["forming"]
+            if not cloud["remaining"]:
+                del self.active_trials[key]
+                person.state = "idle"
+                return [exchange]
+            cloud["waves"] = min(3, cloud["remaining"])
+        if breathing:
+            # With a comfortable reserve, push back against the cloud between bolts.
+            resistance = self.config.resistance[person.realm - 1]
+            spare = person.energy - (cloud["remaining"] + resistance - 1) // resistance
+            counter = min(3, spare // 2, cloud["remaining"] - (cloud["waves"] - cloud["sent"]))
+            if counter > 0:
+                person.energy -= counter
+                cloud["remaining"] -= counter
+                return [exchange, dict(type="trial_counter", id=key, x=person.x, y=person.y, amount=counter),
+                        self._burst(qi, person, 2 * counter)]
+            return [exchange, dict(type="trial_breath", id=key, x=person.x, y=person.y, amount=body_gain)]
+        left = cloud["waves"] - cloud["sent"]
+        bolt = cloud["remaining"] if left == 1 else max(1, cloud["remaining"] // (left+1))
+        cloud["remaining"] -= bolt
+        cloud["sent"] += 1
+        cloud["next_bolt"] = person.age + 2
+        resistance = self.config.resistance[person.realm - 1]
+        cost = (bolt + resistance - 1) // resistance
+        blocked = person.energy >= cost
+        spent = cost if blocked else 0
+        person.energy -= spent
+        final = left == 1
+        # A successful final seal retains the last bolt. Other bolts dissipate.
+        retained = bolt if final and blocked else 0
+        person.energy += retained
+        events = [exchange, dict(type="trial_bolt", id=key, x=person.x, y=person.y,
+                       wave=cloud["sent"], waves=cloud["waves"], bolt=bolt, blocked=blocked,
+                       shield_spent=spent, retained=retained, remaining=cloud["remaining"])]
+        released = spent + bolt - retained
+        if released:
+            events.append(self._burst(qi, person, released))
+        if blocked and not final:
+            return events
+        events.append(dict(type="breakthrough_trial", id=key, x=person.x, y=person.y,
+                           strike=cloud["total"], reserve=cloud["reserve"], survived=blocked,
+                           realm=person.realm.name.lower(), target_realm=person.realm.name.lower(),
+                           waves_faced=cloud["sent"], cloud_drawn=cloud["drawn"]))
+        if blocked:
+            del self.active_trials[key]
+            person.state = "idle"
+        else:
+            events.extend(self._death(qi, key, "breakthrough_trial", person.energy))
+        return events
 
     def tribulation_target(self, region):
         x, y, w, h = region
@@ -704,7 +909,7 @@ class Cultivators:
             if remaining == 0:
                 break
         events = [
-            {"type": "tribulation_strike", "target_id": key, "x": person.x, "y": person.y},
+            {"type": "tribulation_strike", "charge": strike, "target_id": key, "x": person.x, "y": person.y},
             {"type": "tribulation_result", "target_id": key, "survived": False},
         ]
         if self.remains is None:
@@ -809,6 +1014,20 @@ class Cultivators:
             if key in acted or key == struck or key not in self.people:
                 continue
             person.state = "idle"
+            if key in self.active_trials:
+                events.extend(self._weather_trial(qi, key, person))
+                acted.add(key)
+                continue
+            if key in self.settling_until:
+                person.state = "stabilize"
+                if person.age >= self.settling_until[key]:
+                    del self.settling_until[key]
+                    person.state = "idle"
+                    if key in self.storms:
+                        self.storms.remove(key)
+                        events.extend(self._resolve_breakthrough_trial(qi, key, person))
+                acted.add(key)
+                continue
             if person.realm is None:
                 local = (person.y, person.x)
                 seed_qi = 0
@@ -828,7 +1047,7 @@ class Cultivators:
                                                                 predators, utility))
                 continue
             if utility is not None:
-                events.extend(self._utility_cultivator_turn(qi, terrain, key, person, struck, acted, predators, utility))
+                events.extend(self._utility_cultivator_turn(qi, terrain, key, person, struck, acted, predators, utility, rng))
                 acted.add(key)
                 continue
             next_realm = self.rules.breakthrough(person.realm, person.energy)
@@ -844,10 +1063,7 @@ class Cultivators:
             utilities["hunt"] = 2 if threat is not None else 0
             action = max(utilities, key=utilities.get)
             if action == "breakthrough":
-                previous = person.realm
-                self._promote(person, next_realm)
-                events.append({"type": "breakthrough", "id": key, "from": previous.name.lower(),
-                               "to": next_realm.name.lower()})
+                events.extend(self._attempt_breakthrough(key, person, next_realm, rng))
             elif action == "fight":
                 other_id, other = rival
                 acted.add(other_id)
@@ -863,20 +1079,22 @@ class Cultivators:
                     self.sects[pos] = (sect_id, stored - withdrawn)
                     person.energy += withdrawn
                     limit -= withdrawn
-                amount = min(limit, int(qi[pos]))
-                qi[person.y, person.x] -= amount
-                person.energy += amount
+                events.extend(self._gather_for_person(qi, person, key, limit))
                 person.state = "cultivate"
             acted.add(key)
         if self.config.mortal_ecology:
             events.extend(self._settlements(qi, terrain, collect=True))
-        if self.config.cultivator_mana_only or self.config.mortal_passive_mana:
+        if self.config.cultivator_mana_only or self.config.mortal_food_only:
             for key, person in list(self.people.items()):
                 if person.realm is None:
-                    if not self.config.mortal_passive_mana:
+                    if not self.config.mortal_food_only:
                         continue
                     local = (person.y, person.x)
-                    if not person.energy and qi[local]:
+                    capacity = self.config.mortal_birth_threshold + self.config.mortal_birth_energy
+                    excess = max(0, person.energy - capacity)
+                    person.energy -= excess
+                    qi[local] += excess
+                    if self.config.mortal_passive_mana and not person.energy and qi[local]:
                         qi[local] -= 1
                         person.energy = 1
                     grace_ticks = self.config.mortal_mana_grace_ticks
@@ -898,12 +1116,19 @@ class Cultivators:
                       "attack": person.combat.attack, "defense": person.combat.defense}
             if person.realm is not None:
                 record.update(kind="cultivator", realm=person.realm.name.lower(), tribe="heaven")
+                if key in self.active_trials:
+                    cloud = self.active_trials[key]
+                    record.update(cloud_qi=cloud["remaining"], cloud_total=cloud["total"],
+                                  trial_wave=cloud["sent"], trial_waves=cloud["waves"])
+                if key in self.settling_until:
+                    record["stabilization_left"] = self.settling_until[key] - person.age
+                    record["stabilization_total"] = self.config.stabilization_ticks
+                    record["storm_gathering"] = key in self.storms
                 if self.config.cultivator_mana_only:
                     record["mana_empty_ticks"] = person.mana_empty_ticks
             elif self.config.mortal_food_only:
                 record["satiety"] = person.satiety
-                if self.config.mortal_passive_mana:
-                    record["mana_empty_ticks"] = person.mana_empty_ticks
+                record["mana_empty_ticks"] = person.mana_empty_ticks
             if self.civ:
                 record["faction"] = faction(key) if person.realm is not None else "commoner"
                 if key in self.civ.plans:

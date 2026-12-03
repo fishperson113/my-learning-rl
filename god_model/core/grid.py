@@ -40,6 +40,8 @@ class TerrainRules:
     blueprints_enabled: bool = False
     utility_ai_enabled: bool = False
     remains_enabled: bool = False
+    heaven_lockout_loss: bool = False
+    relocation_enabled: bool = False
 
     def __post_init__(self, blueprint_fee):
         if len(self.capacities) != 4:
@@ -51,7 +53,7 @@ class TerrainRules:
             raise ValueError("Invalid terrain capacities")
         object.__setattr__(self, "capacities", tuple(self.capacities))
         for name, value in asdict(self).items():
-            if name not in ("capacities", "blueprints_enabled", "utility_ai_enabled", "remains_enabled") and (
+            if name not in ("capacities", "blueprints_enabled", "utility_ai_enabled", "remains_enabled", "heaven_lockout_loss", "relocation_enabled") and (
                 type(value) is not int or not 0 <= value < 2**63
             ):
                 raise ValueError(f"Invalid {name}")
@@ -59,6 +61,10 @@ class TerrainRules:
             raise ValueError("blueprints_enabled must be a boolean")
         if type(self.utility_ai_enabled) is not bool:
             raise ValueError("utility_ai_enabled must be a boolean")
+        if type(self.relocation_enabled) is not bool:
+            raise ValueError("relocation_enabled must be a boolean")
+        if type(self.heaven_lockout_loss) is not bool:
+            raise ValueError("heaven_lockout_loss must be a boolean")
         if type(self.remains_enabled) is not bool:
             raise ValueError("remains_enabled must be a boolean")
         if type(blueprint_fee) is not int or not 0 <= blueprint_fee < 2**63:
@@ -117,6 +123,7 @@ class GridCore:
         self.world_rng, self.agent_rng, self.event_rng = (
             np.random.default_rng(child) for child in np.random.SeedSequence(seed).spawn(3)
         )
+        self.terminal_reason = None
         self.tick = 0
         self._initial_terrain = self.terrain.ravel().tolist()
         self._initial_qi = self.qi.ravel().tolist()
@@ -170,6 +177,7 @@ class GridCore:
         self._candidate = self.terrain.copy()
         self._capacities = np.array(self.rules.capacities, dtype=np.int64)
         self._flow = np.zeros_like(self.qi)
+        self._currents = []
 
     def _allocate_id(self):
         entity_id = self._next_entity_id
@@ -178,6 +186,12 @@ class GridCore:
 
     @property
     def version(self):
+        if self.rules.relocation_enabled:
+            return "2.7.0"
+        if self.rules.heaven_lockout_loss:
+            return "2.6.0"
+        if self._cultivators is not None and self._cultivators.config.gather_range > 1:
+            return "2.5.0"
         if self._trees is not None and self._trees.soil is not None:
             return "2.4.0"
         if self.remains is not None:
@@ -198,17 +212,19 @@ class GridCore:
         animal_energy = sum(group.population.total_energy for group in self._animals)
         people_energy = (
             self._cultivators.people.total_energy
+            + sum(cloud["remaining"] for cloud in self._cultivators.active_trials.values())
             + sum(energy for _, energy in self._cultivators.sects.values())
             if self._cultivators is not None else 0
         )
         dead_energy = self.remains.total_energy if self.remains is not None else 0
         return int(self.qi.sum()) + tree_energy + animal_energy + people_energy + dead_energy
 
-    def _diffuse(self):
+    def _diffuse(self, passing=None):
         capacity = self._capacities[self.terrain]
         quotient, remainder = np.divmod(self.qi, capacity)
         delta = self._flow
         delta.fill(0)
+        outgoing = np.zeros_like(delta) if passing else None
         for a, b in (
             (np.s_[:, :-1], np.s_[:, 1:]),
             (np.s_[:-1, :], np.s_[1:, :]),
@@ -221,8 +237,14 @@ class GridCore:
             borrow = np.where(forward, fractional < 0, fractional > 0) & (magnitude > 0)
             transfer = (magnitude - borrow) // 8
             transfer = np.where(forward, transfer, -transfer)
+            if outgoing is not None:
+                outgoing[a] += np.maximum(transfer, 0)
+                outgoing[b] += np.maximum(-transfer, 0)
             delta[a] -= transfer
             delta[b] += transfer
+        if passing:
+            for cell, lanes in passing.items():
+                self._disperse_current(lanes, int(outgoing[cell]), int(self.qi[cell]))
         self.qi += delta
 
     def _change(self, y, x, target, cause):
@@ -307,24 +329,101 @@ class GridCore:
         x, y, w, h = region
         local = self.qi[y:y+h, x:x+w]
         total = int(local.sum())
-        if total == 0:
+        if not total:
             raise ValueError("Smoothing requires regional qi")
         fee = max(1, total * self.rules.smooth_fee_percent // 100)
-        trees = self._trees
-        needy = None
-        if trees is not None and trees.soil is not None and trees.food is not None:
-            area = np.s_[y:y+h, x:x+w]
-            needy = ((trees.ids[area] != 0) & (trees.food[area] < .6 * trees.rules.food_capacity)
-                     & (trees.soil[area] > 0) & (trees.rest_until[area] <= trees.soil_turn))
-            before = int(local[needy].sum())
-        share, extra = divmod(total - fee, local.size)
-        local.fill(share)
-        rows, columns = divmod(extra, w)
-        local[:rows] += 1
-        if columns:
-            local[rows, :columns] += 1
+        self._take(local, fee)
+        lanes = self._plan_current(local, x, y, self.tick)
         self._spread(fee)
-        return {} if needy is None else {"qi_gain_at_depleted_trees": int(local[needy].sum()) - before}
+        self._currents.extend(lanes)
+        return dict(cast=self.tick, fee=fee, qi_planned=sum(lane["amount"] for lane in lanes))
+
+    @staticmethod
+    def _plan_current(local, x, y, cast):
+        # Plan the redistribution before the independent fee rebate hits the map.
+        lanes = []
+        share, extra = divmod(int(local.sum()), local.size)
+        target = np.full(local.shape, share, dtype=local.dtype)
+        target.flat[:extra] += 1
+        delta = target - local
+        donors = [(x+int(c), y+int(r), -int(delta[r, c])) for r, c in zip(*np.where(delta < 0))]
+        index = 0
+        stock = donors[0][2] if donors else 0
+        for r, c in zip(*np.where(delta > 0)):
+            dest = (x+int(c), y+int(r))
+            demand = int(delta[r, c])
+            while demand:
+                sx, sy, _ = donors[index]
+                amount = min(stock, demand)
+                lanes.append(dict(cast=cast, source=(sx,sy), cell=(sx,sy), dest=dest,
+                                  step=0, length=max(abs(dest[0]-sx), abs(dest[1]-sy)), amount=amount))
+                stock -= amount
+                demand -= amount
+                if stock == 0:
+                    index += 1
+                    if index < len(donors):
+                        stock = donors[index][2]
+        return lanes
+
+    @staticmethod
+    def _current_cell(lane, step):
+        sx, sy = lane["source"]
+        tx, ty = lane["dest"]
+        return (sx+round((tx-sx)*step/lane["length"]), sy+round((ty-sy)*step/lane["length"]))
+
+    @staticmethod
+    def _disperse_current(lanes, withdrawn, stock):
+        if not withdrawn or not stock:
+            return
+        moving = sum(lane["amount"] for lane, _, _ in lanes)
+        lost = min(moving, (min(stock, moving)*withdrawn + stock//2)//stock)
+        for lane, event, _ in lanes:
+            amount = min(lost, lane["amount"])
+            lane["amount"] -= amount
+            event["qi_dispersed"] += amount
+            lost -= amount
+            if not lost:
+                break
+
+    def _advance_currents(self):
+        """Move ambient qi one neighbour per tick using the stock before any arrivals."""
+        arrivals = []
+        events = {}
+        passing = {}
+        for lane in self._currents:
+            cast = lane["cast"]
+            event = events.setdefault(cast, dict(type="qi_transport", cast=cast, routes=[], qi_sent=0,
+                qi_gain_at_depleted_trees=0, qi_landed=0, qi_dispersed=0, qi_to_body=0, qi_to_storm=0, qi_in_transit=0))
+            x,y = lane["cell"]
+            amount = min(lane["amount"], int(self.qi[y,x]))
+            if lane["step"]:
+                event["qi_dispersed"] += lane["amount"] - amount
+            else:
+                event["qi_sent"] += amount
+            lane["amount"] = amount
+            lane["step"] += 1
+            if not amount:
+                continue
+            self.qi[y,x] -= amount
+            at = self._current_cell(lane, lane["step"])
+            trees = self._trees
+            if trees is not None and trees.soil is not None and trees.food is not None:
+                for (cx,cy), flux in (((x,y), -amount), (at, amount)):
+                    if (trees.ids[cy,cx] and trees.food[cy,cx] < .6 * trees.rules.food_capacity
+                            and trees.soil[cy,cx] > 0 and trees.rest_until[cy,cx] <= trees.soil_turn):
+                        event["qi_gain_at_depleted_trees"] += flux
+            arrivals.append((at, amount))
+            segment = dict(source=[x,y], dest=list(at), mass=amount, taps=[])
+            event["routes"].append(segment)
+            lane["cell"] = at
+            if at == lane["dest"]:
+                event["qi_landed"] += amount
+            else:
+                passing.setdefault((at[1],at[0]), []).append((lane, event, segment))
+        for (x,y), amount in arrivals:
+            self.qi[y,x] += amount
+        self._currents = [lane for lane in self._currents if lane["amount"] and lane["cell"] != lane["dest"]]
+        return events, passing
 
     def _village_support_load(self, region, target):
         """Plan a finite local delivery without claiming food during mask evaluation."""
@@ -353,6 +452,35 @@ class GridCore:
                     return amount, load
         return (amount, load) if amount >= min(capacity, config.mortal_forage) else (0, [])
 
+    def _move_entity(self, region, entity_id, target):
+        x, y, w, h = region
+        if type(entity_id) is not int or not isinstance(target, (list, tuple)) or len(target) != 2:
+            raise ValueError("Move requires a living mobile entity and a landing cell")
+        tx, ty = target
+        if (type(tx) is not int or type(ty) is not int or not x <= tx < x+w or not y <= ty < y+h
+                or self.terrain[ty, tx] == 1):
+            raise ValueError("Landing cell must be dry and inside the destination region")
+        actor = None
+        for group in self._animals:
+            if entity_id in group.population:
+                actor, kind = group.population[entity_id], group.kind
+                break
+        if self._cultivators is not None and entity_id in self._cultivators.people:
+            actor = self._cultivators.people[entity_id]
+            kind = "mortal" if actor.realm is None else "cultivator"
+        if actor is None or (actor.x, actor.y) == (tx, ty):
+            raise ValueError("Move requires a mobile entity at a different cell")
+        local = self.qi[y:y+h, x:x+w]
+        fee = self.rules.intervention_fee
+        if int(local.sum()) < fee:
+            raise ValueError("Not enough regional qi for relocation")
+        origin = [actor.x, actor.y]
+        self._take(local, fee)
+        self._spread(fee)
+        actor.x, actor.y = tx, ty
+        return dict(type="entity_moved", entity_id=entity_id, kind=kind,
+                    origin=origin, target=[tx, ty], fee=fee)
+
     def _support_village(self, region):
         x, y, w, h = region
         local = self.qi[y:y+h, x:x+w]
@@ -373,7 +501,8 @@ class GridCore:
                 self.qi[row, col] += released_qi
         self._cultivators.village_food[target] += amount
         row, col = target
-        return {"type": "village_support", "x": col, "y": row, "food_added": amount, "fee": fee}
+        return {"type": "village_support", "x": col, "y": row, "food_added": amount, "fee": fee,
+                "sources": [[x, y, taken] for _, y, x, taken in load]}
 
     def _create(self, region, kind):
         groups = {group.kind: group for group in self._animals}
@@ -471,9 +600,7 @@ class GridCore:
         self.utility.guide(entity_id, (y, x), expires_at=expires_at)
         return {"type": "entity_guided", "entity_id": entity_id, "target": [x, y], "expires_at": expires_at}
 
-    def step(self, action=None):
-        if action is not None and not isinstance(action, dict):
-            raise ValueError("Expected an action mapping")
+    def _apply_power(self, action):
         struck = None
         events = []
         if action and action.get("type") == "guide_entity":
@@ -496,6 +623,10 @@ class GridCore:
             effect = self._smooth(region)
             action, changes = {"type": "smooth_qi", "region": list(region)}, []
             events.append(action | effect)
+        elif self.rules.relocation_enabled and action and action.get("type") == "move_entity":
+            region = self._region(action)
+            events.append(self._move_entity(region, action.get("entity_id"), action.get("target")))
+            changes = []
         elif self._cultivators is not None and action and action.get("type") == "support_village":
             region = self._region(action)
             events.append(self._support_village(region))
@@ -506,6 +637,61 @@ class GridCore:
             action, changes = {"type": "tribulation", "region": list(region)}, []
         else:
             action, changes = self._intervene(action)
+        return action, changes, events, struck
+
+    def step(self, action=None, *, companion=None):
+        if self.terminal_reason:
+            raise RuntimeError(f"Simulation ended: {self.terminal_reason}")
+        if action is not None and not isinstance(action, dict):
+            raise ValueError("Expected an action mapping")
+        if companion is not None:
+            if not action or not isinstance(companion, dict) or companion.get("type") not in ("support_village", "move_entity", "smooth_qi"):
+                raise ValueError("Expected a regional companion power")
+            x, y, w, h = self._region(action)
+            other_x, other_y, other_w, other_h = self._region(companion)
+            if (x < other_x + other_w and other_x < x + w
+                    and y < other_y + other_h and other_y < y + h):
+                raise ValueError("Simultaneous powers require separate regions")
+            if action["type"] == companion["type"] == "smooth_qi" or (
+                action["type"] == companion["type"] == "move_entity" and action.get("entity_id") == companion.get("entity_id")
+            ):
+                raise ValueError("Conflicting simultaneous targets")
+        action, changes, events, struck = self._apply_power(action)
+        casts = []
+        if companion is not None:
+            casts.append(dict(action=action, events=list(events)))
+            try:
+                secondary, extra_changes, effects, _ = self._apply_power(companion)
+            except ValueError as error:
+                events.append(dict(type="companion_skipped", reason=str(error)))
+            else:
+                casts.append(dict(action=secondary, events=effects))
+                changes.extend(extra_changes)
+                events.extend(effects)
+        transport, passing = self._advance_currents()
+        def sample_field(cell, amount, kind, key, person, stock, cloud_amount=0):
+            # Passive attribution of an ordinary withdrawal from mixed air.
+            lanes = passing.get(cell, ())
+            moving = sum(lane["amount"] for lane, _, _ in lanes)
+            total = amount + cloud_amount
+            if not moving or not total:
+                return
+            take = min(moving, (total * min(stock, moving) + stock//2) // stock)
+            cloud_credit, remainder = divmod(take * cloud_amount, total)
+            cloud_credit += int((self.tick + key + sum(cell)) % total < remainder)
+            for lane, event, segment in lanes:
+                used = min(take, lane["amount"])
+                storm = min(used, cloud_credit)
+                for receiver, credit in ((kind, used-storm), ("storm", storm)):
+                    if credit:
+                        event["qi_to_"+receiver] += credit
+                        segment["taps"].append(dict(kind=receiver, id=key, at=list(lane["cell"]),
+                                                    target=[person.x,person.y], amount=credit))
+                lane["amount"] -= used
+                cloud_credit -= storm
+                take -= used
+                if not take:
+                    break
         if self.utility is not None:
             self.utility.begin_tick(self.tick)
         if self.remains is not None:
@@ -516,7 +702,8 @@ class GridCore:
             events.extend(group.flood(self.qi, self.terrain))
         if self._cultivators is not None:
             events.extend(self._cultivators.flood(self.qi, self.terrain))
-        self._diffuse()
+        self._diffuse(passing)
+        field_before_ecology = {cell: int(self.qi[cell]) for cell in passing}
         changes.extend(self._natural_changes())
         entities = []
         if self._trees is not None:
@@ -549,15 +736,24 @@ class GridCore:
                     acted = ()
                 events.extend(group.tick(self.qi, self.terrain, food, self.event_rng, threats,
                                          prepared=prepared, acted=acted, utility=self.utility))
+        for cell, stock in field_before_ecology.items():
+            self._disperse_current(passing[cell], max(0, stock-int(self.qi[cell])), stock)
         if self._cultivators is not None:
             events.extend(self._cultivators.flood(self.qi, self.terrain))
+            self._cultivators.sample_field = sample_field if passing else None
             events.extend(self._cultivators.tick(self.qi, self.terrain, self.event_rng, struck,
                                                  self._trees, self._herbivores, self._predators, utility=self.utility))
+            self._cultivators.sample_field = None
             entities.extend(self._cultivators.entities())
         if self._trees is not None:
             entities.extend(self._trees.entities())
         for group in self._animals:
+            if group.rules.food_limited:
+                events.extend(group.settle_mana(self.qi))
             entities.extend(group.entities())
+        for lane in self._currents:
+            transport[lane["cast"]]["qi_in_transit"] += lane["amount"]
+        events.extend(transport.values())
         entities.sort(key=lambda entity: entity["id"])
         total = self.total_energy
         if total != self._initial_energy or np.any(self.qi < 0):
@@ -566,6 +762,8 @@ class GridCore:
             "type": "tick", "t": self.tick, "total_energy": total,
             "action": action, "terrain_changes": changes, "entities": entities, "events": events,
         }
+        if casts:
+            record["casts"] = casts
         if self.remains is not None:
             record["remains"] = self.remains.records()
         if self.blueprints is not None:
@@ -575,7 +773,13 @@ class GridCore:
             record["guidance"] = self.utility.guidance()
             if self.utility.debug_entity_id is not None:
                 record["utility_debug"] = self.utility.trace
-        if self.tick % self.rules.keyframe_interval == 0:
+        if self.rules.heaven_lockout_loss and self._cultivators is not None and total > 0 and not self.qi.any():
+            held = sum(p.energy for p in self._cultivators.people.values() if p.realm is not None)
+            if held == total:
+                self.terminal_reason = "qi_locked_in_cultivators"
+                record["terminal_reason"] = self.terminal_reason
+                events.append({"type": "heaven_defeat", "free_qi": 0, "cultivator_qi": held})
+        if self.terminal_reason or self.tick % self.rules.keyframe_interval == 0:
             qi_total = int(self.qi.sum())
             record["layers"] = {
                 "qi": self.qi.ravel().tolist(),
@@ -609,6 +813,10 @@ class GridCore:
     def header(self):
         h, w = self.qi.shape
         terrain_rules = asdict(self.rules)
+        if not self.rules.relocation_enabled:
+            del terrain_rules["relocation_enabled"]
+        if not self.rules.heaven_lockout_loss:
+            del terrain_rules["heaven_lockout_loss"]
         if not self.rules.remains_enabled:
             del terrain_rules["remains_enabled"]
         if not self.rules.melee_range:
@@ -662,8 +870,12 @@ class GridCore:
             header[f"{group.kind}_rules"] = animal_rules
             header["env_spec"]["entity_kinds"].append(group.kind)
             header["layer_ranges"]["ecology"] = [0, max(1, self._initial_energy)]
+        if self.rules.relocation_enabled:
+            header["env_spec"]["actions"].append("move_entity")
         if self._cultivators is not None:
             header["cultivator_config"] = asdict(self._cultivators.config)
+            if self._cultivators.config.gather_range == 1:
+                del header["cultivator_config"]["gather_range"]
             if not self._cultivators.config.goap_enabled:
                 del header["cultivator_config"]["goap_enabled"]
             if not self._cultivators.config.civilization_enabled:

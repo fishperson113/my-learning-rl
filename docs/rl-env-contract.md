@@ -4,6 +4,8 @@ Môi trường `1.0.0` bọc core `1.0.0`. `HeavenEnv.environment_spec()` xuất
 
 ## Quan sát và hành động
 
+Trong thung lũng, policy luật tay có thể gọi `step(primary, companion=secondary)` để tác động hai vùng trong tick đầu của cùng một bước. `info["casts"]` ghi từng lệnh đã thực hiện kèm sự kiện; phí và tần suất tính cả hai. PPO tiếp tục gửi một ID rời rạc qua `step(action)`. [Kết quả kiểm chứng đa nhiệm](regional-stewardship.json).
+
 Observation là `float32[C,H,W]`. Thứ tự kênh là bốn kênh one-hot địa hình, linh khí tự do, dòng chảy, cây, thú ăn cỏ, thú săn mồi, người phàm, Luyện Khí, Trúc Cơ, Kim Đan, làng, tông môn và Thiên Đạo. Mật độ ô có `n` thực thể được mã hóa thành `n/(1+n)`. Các lớp năng lượng chia cho tổng linh khí ban đầu. Dòng chảy và lớp Thiên Đạo có dấu.
 
 ID `0` luôn là để yên. Các cụm ID tiếp theo theo thứ tự giáng kiếp, san linh khí, kiến tạo cây, kiến tạo thú ăn cỏ, kiến tạo thú săn mồi, kiến tạo người phàm, đổi thành nước và đổi thành núi. Mỗi cụm duyệt vùng 3×3 theo thứ tự hàng và thu nhỏ vùng ở biên. `action_masks()` trả mảng boolean cùng thứ tự. Nếu ID trong miền nhưng đang bị khóa, môi trường thực thi để yên và ghi `invalid_action`.

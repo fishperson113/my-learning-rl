@@ -65,6 +65,8 @@ def make_scenario(seed, *, ecology=True, civilization=True, goap=True, resource_
     for i,(x,y) in enumerate(rng.sample(forest_floor, 46)):
         (grazers if i<38 else hunters).append([x,y,18 if i<38 else 25])
     config.update(terrain=terrain, qi=qi)
+    config["rules"]["heaven_lockout_loss"] = True
+    config["rules"]["relocation_enabled"] = True
     config["rules"]["vein_high"] = 735
     config["trees"]["initial"] = trees
     config["trees"]["lifespan"] = None
@@ -72,6 +74,9 @@ def make_scenario(seed, *, ecology=True, civilization=True, goap=True, resource_
     config["herbivores"]["initial"] = grazers
     config["predators"]["initial"] = hunters
     config["cultivators"]["initial_mortals"] = people
+    config["cultivators"]["gather_range"] = 3
+    config["cultivators"]["breakthrough_trials"] = True
+    config["cultivators"]["stabilization_ticks"] = config["rules"]["decision_interval"]
     if resource_budget:
         # Two pairs settle in the best populated woods, with the third as a prey refuge.
         stands = {tuple(point(x, y)): [] for x, y in woods}
