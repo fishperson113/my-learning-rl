@@ -25,6 +25,13 @@ def choose(env, obs, pop, mask, decision, last, uses):
         density = layer(name)
         return density / np.maximum(1 - density, 1e-6)
 
+    if "strike_target_harm" in env.layers and decision - last.get("tribulation", -3) >= 3:
+        alerts = layer("strike_target_harm")
+        repeated = np.where(alerts >= 2/3, alerts, 0)
+        if repeated.any():
+            action = regional_action(env, mask, "tribulation", repeated)
+            if action:
+                return action, "stop_repeated_civic_harm"
     hungry = counts("mortal_hungry")
     n_people, n_wolves = pop.get("mortal", 0), pop.get("predator", 0)
     deer = pop.get("herbivore", 0)

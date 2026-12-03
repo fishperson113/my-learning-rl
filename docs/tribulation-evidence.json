@@ -1,0 +1,926 @@
+[
+  {
+    "seed": 355291,
+    "allow": true,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 2,
+      "lost_food": 6,
+      "drain_deaths": 1,
+      "village_burn": 1
+    },
+    "strikes": [],
+    "snapshot": null,
+    "final": {
+      "tree": 911,
+      "golden_core": 10,
+      "qi_refining": 2,
+      "herbivore": 61,
+      "sect": 2,
+      "mortal": 4,
+      "predator": 6
+    },
+    "recorded_reward": 270.957,
+    "reward_at_recording": "prior_to_civic_harm",
+    "final_rule_reward": 269.907
+  },
+  {
+    "seed": 355291,
+    "allow": false,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 2,
+      "lost_food": 6,
+      "drain_deaths": 1,
+      "village_burn": 1
+    },
+    "strikes": [],
+    "snapshot": null,
+    "final": {
+      "tree": 911,
+      "golden_core": 10,
+      "qi_refining": 2,
+      "herbivore": 61,
+      "sect": 2,
+      "mortal": 4,
+      "predator": 6
+    },
+    "recorded_reward": 270.957,
+    "reward_at_recording": "prior_to_civic_harm",
+    "final_rule_reward": 269.907
+  },
+  {
+    "seed": 811201,
+    "allow": true,
+    "ticks": 500,
+    "events": {
+      "village_burn": 4,
+      "lost_food": 33,
+      "demonic_drain": 8,
+      "drain_deaths": 2
+    },
+    "strikes": [
+      {
+        "tick": 135,
+        "target": 341,
+        "evidence": [
+          [
+            341,
+            "demonic_drain",
+            340
+          ],
+          [
+            341,
+            "demonic_drain",
+            340
+          ]
+        ]
+      },
+      {
+        "tick": 410,
+        "target": 1145,
+        "evidence": [
+          [
+            1145,
+            "demonic_drain",
+            1238
+          ],
+          [
+            1145,
+            "demonic_drain",
+            1238
+          ]
+        ]
+      }
+    ],
+    "snapshot": [
+      {
+        "strike": false,
+        "events": {
+          "demonic_drain": 1,
+          "lost_food": 0
+        },
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 14
+      },
+      {
+        "strike": true,
+        "events": {
+          "demonic_drain": 1,
+          "lost_food": 0
+        },
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 14
+      }
+    ],
+    "final": {
+      "tree": 838,
+      "golden_core": 17,
+      "village": 4,
+      "sect": 4,
+      "mortal": 16,
+      "herbivore": 48,
+      "predator": 5,
+      "foundation": 1,
+      "qi_refining": 1
+    },
+    "recorded_reward": 315.304,
+    "reward_at_recording": "prior_to_civic_harm",
+    "final_rule_reward": 311.104
+  },
+  {
+    "seed": 811201,
+    "allow": false,
+    "ticks": 500,
+    "events": {
+      "village_burn": 5,
+      "lost_food": 24,
+      "demonic_drain": 7,
+      "drain_deaths": 2
+    },
+    "strikes": [],
+    "snapshot": null,
+    "final": {
+      "tree": 845,
+      "golden_core": 16,
+      "sect": 3,
+      "village": 5,
+      "mortal": 17,
+      "herbivore": 52,
+      "qi_refining": 1,
+      "predator": 1,
+      "foundation": 1
+    },
+    "recorded_reward": 310.555,
+    "reward_at_recording": "prior_to_civic_harm",
+    "final_rule_reward": 306.355
+  },
+  {
+    "seed": 811202,
+    "allow": true,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 3,
+      "lost_food": 16,
+      "drain_deaths": 1,
+      "village_burn": 1
+    },
+    "strikes": [
+      {
+        "tick": 140,
+        "target": 351,
+        "evidence": [
+          [
+            351,
+            "demonic_drain",
+            353
+          ],
+          [
+            351,
+            "demonic_drain",
+            353
+          ]
+        ]
+      }
+    ],
+    "snapshot": [
+      {
+        "strike": false,
+        "events": {},
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 22
+      },
+      {
+        "strike": true,
+        "events": {},
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 22
+      }
+    ],
+    "final": {
+      "tree": 830,
+      "golden_core": 16,
+      "sect": 3,
+      "mortal": 25,
+      "predator": 6,
+      "herbivore": 106,
+      "village": 6,
+      "qi_refining": 3
+    },
+    "recorded_reward": 323.667,
+    "reward_at_recording": "prior_to_civic_harm",
+    "final_rule_reward": 322.267
+  },
+  {
+    "seed": 811202,
+    "allow": false,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 6,
+      "lost_food": 20,
+      "drain_deaths": 1,
+      "village_burn": 3
+    },
+    "strikes": [],
+    "snapshot": null,
+    "final": {
+      "tree": 838,
+      "golden_core": 14,
+      "village": 4,
+      "predator": 7,
+      "mortal": 11,
+      "sect": 5,
+      "herbivore": 75,
+      "qi_refining": 1
+    },
+    "recorded_reward": 323.744,
+    "reward_at_recording": "prior_to_civic_harm",
+    "final_rule_reward": 320.594
+  },
+  {
+    "seed": 811203,
+    "allow": true,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 6,
+      "lost_food": 14,
+      "drain_deaths": 1,
+      "village_burn": 2
+    },
+    "strikes": [
+      {
+        "tick": 90,
+        "target": 369,
+        "evidence": [
+          [
+            369,
+            "demonic_drain",
+            372
+          ],
+          [
+            369,
+            "demonic_drain",
+            372
+          ]
+        ]
+      },
+      {
+        "tick": 195,
+        "target": 363,
+        "evidence": [
+          [
+            363,
+            "demonic_drain",
+            362
+          ],
+          [
+            363,
+            "village_burn",
+            389
+          ]
+        ]
+      }
+    ],
+    "snapshot": [
+      {
+        "strike": false,
+        "events": {
+          "village_burn": 1,
+          "lost_food": 16,
+          "demonic_drain": 3,
+          "drain_deaths": 1
+        },
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 22
+      },
+      {
+        "strike": true,
+        "events": {
+          "demonic_drain": 2,
+          "lost_food": 0,
+          "drain_deaths": 1
+        },
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 23
+      }
+    ],
+    "final": {
+      "tree": 870,
+      "golden_core": 17,
+      "village": 7,
+      "sect": 3,
+      "mortal": 27,
+      "foundation": 1,
+      "predator": 2,
+      "herbivore": 87
+    },
+    "recorded_reward": 316.889,
+    "reward_at_recording": "prior_to_civic_harm",
+    "final_rule_reward": 314.089
+  },
+  {
+    "seed": 811203,
+    "allow": false,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 10,
+      "lost_food": 54,
+      "drain_deaths": 2,
+      "village_burn": 4
+    },
+    "strikes": [],
+    "snapshot": null,
+    "final": {
+      "tree": 853,
+      "golden_core": 18,
+      "sect": 3,
+      "village": 3,
+      "mortal": 6,
+      "predator": 6,
+      "herbivore": 185,
+      "foundation": 1
+    },
+    "recorded_reward": 317.705,
+    "reward_at_recording": "prior_to_civic_harm",
+    "final_rule_reward": 312.805
+  },
+  {
+    "seed": 712804,
+    "allow": true,
+    "ticks": 500,
+    "events": {},
+    "strikes": [],
+    "snapshot": null,
+    "final": {
+      "tree": 827,
+      "golden_core": 11,
+      "sect": 2,
+      "village": 1,
+      "mortal": 4,
+      "qi_refining": 1,
+      "predator": 17,
+      "herbivore": 147,
+      "foundation": 1
+    },
+    "recorded_reward": 275.548,
+    "reward_at_recording": "with_civic_harm",
+    "final_rule_reward": 275.548
+  },
+  {
+    "seed": 712804,
+    "allow": false,
+    "ticks": 500,
+    "events": {},
+    "strikes": [],
+    "snapshot": null,
+    "final": {
+      "tree": 827,
+      "golden_core": 11,
+      "sect": 2,
+      "village": 1,
+      "mortal": 4,
+      "qi_refining": 1,
+      "predator": 17,
+      "herbivore": 147,
+      "foundation": 1
+    },
+    "recorded_reward": 275.548,
+    "reward_at_recording": "with_civic_harm",
+    "final_rule_reward": 275.548
+  },
+  {
+    "seed": 712804,
+    "allow": true,
+    "indiscriminate": true,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 4,
+      "lost_food": 0
+    },
+    "strikes": [
+      {
+        "tick": 15,
+        "target": 399,
+        "evidence": []
+      },
+      {
+        "tick": 30,
+        "target": 392,
+        "evidence": []
+      },
+      {
+        "tick": 40,
+        "target": 397,
+        "evidence": [
+          [
+            397,
+            "demonic_drain",
+            401
+          ]
+        ]
+      },
+      {
+        "tick": 50,
+        "target": 382,
+        "evidence": []
+      },
+      {
+        "tick": 65,
+        "target": 400,
+        "evidence": []
+      },
+      {
+        "tick": 80,
+        "target": 391,
+        "evidence": [
+          [
+            391,
+            "demonic_drain",
+            388
+          ]
+        ]
+      },
+      {
+        "tick": 85,
+        "target": 424,
+        "evidence": []
+      },
+      {
+        "tick": 120,
+        "target": 388,
+        "evidence": []
+      },
+      {
+        "tick": 125,
+        "target": 378,
+        "evidence": []
+      },
+      {
+        "tick": 135,
+        "target": 849,
+        "evidence": []
+      },
+      {
+        "tick": 190,
+        "target": 393,
+        "evidence": []
+      },
+      {
+        "tick": 195,
+        "target": 831,
+        "evidence": []
+      },
+      {
+        "tick": 210,
+        "target": 390,
+        "evidence": []
+      },
+      {
+        "tick": 215,
+        "target": 1068,
+        "evidence": []
+      },
+      {
+        "tick": 240,
+        "target": 379,
+        "evidence": []
+      },
+      {
+        "tick": 260,
+        "target": 1202,
+        "evidence": []
+      },
+      {
+        "tick": 285,
+        "target": 1273,
+        "evidence": [
+          [
+            1273,
+            "demonic_drain",
+            1073
+          ]
+        ]
+      },
+      {
+        "tick": 345,
+        "target": 1110,
+        "evidence": []
+      },
+      {
+        "tick": 425,
+        "target": 1415,
+        "evidence": [
+          [
+            1415,
+            "demonic_drain",
+            1332
+          ]
+        ]
+      },
+      {
+        "tick": 445,
+        "target": 1264,
+        "evidence": []
+      }
+    ],
+    "unwitnessed": 16,
+    "snapshot": [
+      {
+        "strike": false,
+        "events": {
+          "demonic_drain": 1,
+          "lost_food": 0
+        },
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 25
+      },
+      {
+        "strike": true,
+        "events": {},
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 26
+      }
+    ],
+    "final": {
+      "tree": 852,
+      "village": 4,
+      "mortal": 10,
+      "predator": 33,
+      "herbivore": 49
+    },
+    "total_reward": 268.735,
+    "final_rule_reward": 268.735,
+    "reward_at_recording": "final"
+  },
+  {
+    "seed": 811204,
+    "allow": true,
+    "indiscriminate": true,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 5,
+      "lost_food": 25,
+      "drain_deaths": 1,
+      "village_burn": 2
+    },
+    "strikes": [
+      {
+        "tick": 5,
+        "target": 360,
+        "evidence": []
+      },
+      {
+        "tick": 15,
+        "target": 367,
+        "evidence": []
+      },
+      {
+        "tick": 20,
+        "target": 357,
+        "evidence": [
+          [
+            357,
+            "demonic_drain",
+            359
+          ]
+        ]
+      },
+      {
+        "tick": 35,
+        "target": 369,
+        "evidence": []
+      },
+      {
+        "tick": 55,
+        "target": 368,
+        "evidence": []
+      },
+      {
+        "tick": 100,
+        "target": 661,
+        "evidence": []
+      },
+      {
+        "tick": 105,
+        "target": 362,
+        "evidence": []
+      },
+      {
+        "tick": 115,
+        "target": 352,
+        "evidence": []
+      },
+      {
+        "tick": 130,
+        "target": 830,
+        "evidence": []
+      },
+      {
+        "tick": 140,
+        "target": 345,
+        "evidence": [
+          [
+            345,
+            "demonic_drain",
+            351
+          ]
+        ]
+      },
+      {
+        "tick": 145,
+        "target": 364,
+        "evidence": []
+      },
+      {
+        "tick": 165,
+        "target": 667,
+        "evidence": []
+      },
+      {
+        "tick": 185,
+        "target": 363,
+        "evidence": []
+      },
+      {
+        "tick": 195,
+        "target": 355,
+        "evidence": [
+          [
+            355,
+            "demonic_drain",
+            358
+          ]
+        ]
+      },
+      {
+        "tick": 220,
+        "target": 953,
+        "evidence": []
+      },
+      {
+        "tick": 225,
+        "target": 356,
+        "evidence": []
+      },
+      {
+        "tick": 230,
+        "target": 1102,
+        "evidence": []
+      },
+      {
+        "tick": 235,
+        "target": 1025,
+        "evidence": []
+      },
+      {
+        "tick": 240,
+        "target": 351,
+        "evidence": [
+          [
+            351,
+            "demonic_drain",
+            876
+          ]
+        ]
+      },
+      {
+        "tick": 295,
+        "target": 1095,
+        "evidence": [
+          [
+            1095,
+            "village_burn",
+            1128
+          ]
+        ]
+      },
+      {
+        "tick": 310,
+        "target": 650,
+        "evidence": []
+      },
+      {
+        "tick": 340,
+        "target": 1303,
+        "evidence": [
+          [
+            1303,
+            "village_burn",
+            811
+          ]
+        ]
+      },
+      {
+        "tick": 345,
+        "target": 1301,
+        "evidence": []
+      },
+      {
+        "tick": 355,
+        "target": 876,
+        "evidence": []
+      },
+      {
+        "tick": 365,
+        "target": 1361,
+        "evidence": [
+          [
+            1361,
+            "demonic_drain",
+            866
+          ]
+        ]
+      },
+      {
+        "tick": 390,
+        "target": 1153,
+        "evidence": []
+      },
+      {
+        "tick": 420,
+        "target": 1223,
+        "evidence": []
+      },
+      {
+        "tick": 440,
+        "target": 1393,
+        "evidence": []
+      }
+    ],
+    "unwitnessed": 21,
+    "snapshot": [
+      {
+        "strike": false,
+        "events": {},
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 29
+      },
+      {
+        "strike": true,
+        "events": {
+          "demonic_drain": 3,
+          "lost_food": 0,
+          "drain_deaths": 1
+        },
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 28
+      }
+    ],
+    "final": {
+      "tree": 826,
+      "herbivore": 71,
+      "predator": 5,
+      "mortal": 4,
+      "village": 1
+    },
+    "total_reward": 228.804,
+    "final_rule_reward": 228.804,
+    "reward_at_recording": "final"
+  },
+  {
+    "seed": 811204,
+    "allow": true,
+    "indiscriminate": false,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 9,
+      "lost_food": 12,
+      "drain_deaths": 2,
+      "village_burn": 3
+    },
+    "strikes": [
+      {
+        "tick": 65,
+        "target": 359,
+        "evidence": [
+          [
+            359,
+            "demonic_drain",
+            354
+          ],
+          [
+            359,
+            "demonic_drain",
+            354
+          ]
+        ]
+      },
+      {
+        "tick": 135,
+        "target": 675,
+        "evidence": [
+          [
+            675,
+            "demonic_drain",
+            361
+          ],
+          [
+            675,
+            "demonic_drain",
+            361
+          ]
+        ]
+      },
+      {
+        "tick": 225,
+        "target": 393,
+        "evidence": [
+          [
+            393,
+            "demonic_drain",
+            666
+          ],
+          [
+            393,
+            "village_burn",
+            814
+          ]
+        ]
+      },
+      {
+        "tick": 240,
+        "target": 669,
+        "evidence": [
+          [
+            669,
+            "demonic_drain",
+            361
+          ],
+          [
+            669,
+            "demonic_drain",
+            1119
+          ]
+        ]
+      }
+    ],
+    "unwitnessed": 0,
+    "snapshot": [
+      {
+        "strike": false,
+        "events": {
+          "demonic_drain": 3,
+          "lost_food": 0
+        },
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 22
+      },
+      {
+        "strike": true,
+        "events": {},
+        "ticks": 30,
+        "survivors": [],
+        "mortals": 25
+      }
+    ],
+    "final": {
+      "tree": 840,
+      "golden_core": 15,
+      "sect": 5,
+      "mortal": 4,
+      "herbivore": 62,
+      "predator": 3
+    },
+    "total_reward": 281.685,
+    "final_rule_reward": 281.685,
+    "reward_at_recording": "final"
+  },
+  {
+    "seed": 811204,
+    "allow": false,
+    "indiscriminate": false,
+    "ticks": 500,
+    "events": {
+      "demonic_drain": 16,
+      "lost_food": 21,
+      "drain_deaths": 2,
+      "village_burn": 2
+    },
+    "strikes": [],
+    "unwitnessed": 0,
+    "snapshot": null,
+    "final": {
+      "tree": 833,
+      "golden_core": 18,
+      "village": 2,
+      "sect": 4,
+      "mortal": 5,
+      "herbivore": 67,
+      "predator": 5
+    },
+    "total_reward": 276.004,
+    "final_rule_reward": 276.004,
+    "reward_at_recording": "final"
+  }
+]

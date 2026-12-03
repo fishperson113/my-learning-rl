@@ -58,3 +58,29 @@ Trong lượt thăm dò 355291, 30/100 quyết định dùng quyền. Cùng seed
 | 910233 | Thiếu hươu | 5 → 40 | 24 → 318 | 66 / 1 / 7 → 73 / 5 / 13 |
 
 Trên seed 910232, thưởng hai cách gần ngang nhau. So sánh phân bố từng loài và diễn biến trước khi kết luận về model. Lần xác nhận này dùng cùng hàm thưởng cho cả ba nhánh. Trong 118 lần dùng quyền của baseline mới có 94 lần tiếp tế, 20 lần điều khí, 4 lần tái thả thú. Đây là baseline cho pilot RL, còn thiên về an sinh làng. Lớp hiển thị live của Summer mặc định chạy baseline. Truyền `--idle` sau dấu `--` của engine để so trên cùng seed. [Số liệu theo seed, chi phí và hiệu quả](active-steward-evidence.json)
+
+
+## Quyết định giáng Thiên Kiếp
+
+Thăm dò 355291, xác nhận 811201, 811202 và 811203. Điều phối tối đa 500 lượt mỗi thung lũng. Khi cùng một tu sĩ hút sinh lực dân hoặc đốt làng ít nhất hai lần trong ba quyết định gần nhất, thử giáng nếu chính họ là người quyền theo vùng sẽ đánh. Ở cơ hội đầu tiên, so cùng trạng thái và RNG với bỏ qua, rồi để hai nhánh tự chạy thêm 30 lượt. Đếm vụ gây hại, tổn thất lương, số phàm nhân và danh tính người bị đánh. Ngoài phép thử ngắn, đối chiếu luật có/không sét trong toàn bộ 500 lượt.
+
+Trong lượt đầu ở seed 811203, dù nhánh có sét giảm sáu vụ gây hại và còn thêm 21 phàm nhân, reward lại thấp hơn 0,816. Đặt phí hậu quả −0,35 cho mỗi vụ hút sinh lực hoặc đốt làng xảy ra, áp dụng ở cả hai nhánh. Kiểm tra thêm seed mới 712804 sau khi cố định trọng số.
+Ở lượt làng nhỏ được dựng để thử quyền, có tám người ban đầu, gồm một người được khởi tạo ở cảnh giới Trúc Cơ. Tới quyết định thử, người số 3 đã hút sinh lực người số 4 hai lần. Nạn nhân đã chết và làng còn sáu phàm nhân. Từ đúng trạng thái đó, để mặc trong 30 lượt khiến làng bị đốt, mất 16 lương và còn 0 phàm nhân. Giáng một lần vào số 3 rồi đứng yên cho kết quả sáu phàm nhân, làng không bị đốt. Bài thử tái lập ở `tests/test_steward_tribulation.py`.
+
+| Seed xác nhận | Lần giáng | Hút sinh lực (kiêng sét → có sét) | Đốt làng | Dân cuối lượt 500 |
+|---|---:|---:|---:|---:|
+| 811201 | 2 | 7 → 8 | 5 → 4 | 17 → 16 |
+| 811202 | 1 | 6 → 3 | 3 → 1 | 11 → 25 |
+| 811203 | 2 | 10 → 6 | 4 → 2 | 6 → 27 |
+
+Tại lần giáng đầu, hai trong ba cặp không chênh số dân hoặc số vụ trong 30 lượt. Riêng ở seed 811203, sét giúp tránh một lần đốt làng và còn thêm một phàm nhân. Kết quả ở lượt 500 gồm cả quyết định về lương và sinh vật sau khi thế giới đã rẽ nhánh. Seed thăm dò 355291 không giáng lần nào. Khi vùng có nhiều tu sĩ, Thiên Kiếp hiện đánh người đầu tiên theo thứ tự core. Baseline bỏ qua nếu người này không có lịch sử gây hại lặp lại. Hạn chế này cần được tính đến khi đọc số lần ra tay.
+
+Phép thử lạm dụng trên seed 712804 cho thấy đánh ngay khi có thể được 292,735 điểm dù giáng 20 lần, trong khi chính sách kiềm chế đạt 275,548. Bổ sung chi phí −1,5 nếu đích sét không có vụ gây hại đã chứng kiến trong cửa sổ trước đó. Giữ nguyên quyền và kiểm tra lại seed này cùng seed giữ riêng 811204, cả ba nhánh 500 lượt.
+
+Sau khi sửa, ở 712804 kiềm chế giữ 275,548 điểm, còn giáng tất cả giảm xuống 268,735. Ở seed mới 811204, luật tay giáng 4 lần đúng mục tiêu gần đây và đạt 281,685; khóa sét đạt 276,004; đánh mọi khi có thể giáng 28 lần được 228,804. Dân cuối kỳ lần lượt 4, 5 và 4. [Nhật ký các cặp thử](tribulation-evidence.json).
+
+## Khi Thiên Đạo rút tay
+
+Để kiểm tra vai trò giới hạn của người điều phối, chạy luật tay đến lượt 250 rồi chọn đứng yên đến hết lượt 500. Trên seed 811203, lúc rút tay có 30 phàm nhân và 15 sói, cuối kỳ còn 19 phàm nhân, 2 sói và 8 làng. Trên seed 811204, từ 14 phàm nhân và 12 sói xuống 0 ở cả hai nhóm, trong khi 15 tu sĩ Kim Đan vẫn sống. Nếu tiếp tục điều phối trên cùng seed thì cuối kỳ còn 4 phàm nhân và 3 sói. Hai bản đồ minh họa hai đường diễn biến. Cần truy nguyên sự chuyển cảnh giới, chết đói và mất nguồn mồi khi đánh giá nguyên nhân cụ thể.
+
+Dùng [nguyên tắc thiết kế Thiên Đạo](../.agents/skills/thien-dao-stewardship/SKILL.md) khi thay đổi quyền hạn của cư dân hoặc mục tiêu của agent. Tần suất tiếp tế cao là tín hiệu để điều tra khả năng tự xoay xở của làng. Một quần thể tự suy tàn cũng có thể là kết quả hợp lý của thế giới.

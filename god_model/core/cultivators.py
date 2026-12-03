@@ -680,10 +680,14 @@ class Cultivators:
                 utility.progress[key] = progress + progress_gain
         return []
 
+    def tribulation_target(self, region):
+        x, y, w, h = region
+        return next(((key, p) for key, p in self.people.items() if p.realm is not None
+                     and x <= p.x < x + w and y <= p.y < y + h), None)
+
     def tribulation(self, qi, region):
         x, y, w, h = region
-        target = next(((key, p) for key, p in self.people.items() if p.realm is not None
-                       and x <= p.x < x + w and y <= p.y < y + h), None)
+        target = self.tribulation_target(region)
         local = qi[y:y+h, x:x+w]
         strike = self.config.strike
         if target is None or int(local.sum()) < strike:

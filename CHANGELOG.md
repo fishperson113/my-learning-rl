@@ -2,6 +2,11 @@
 
 Workbook lưu bảng tổng hợp các lượt thử. Báo cáo thô và checkpoint được lưu cục bộ trong `results/`, `data/` và `checkpoints/`.
 
+## 2026-12-03 — Thiên Kiếp trong quyết định Thiên Đạo
+
+- ~~Baseline chỉ hỗ trợ, điều khí và tái thả.~~ Baseline xét giáng Thiên Kiếp khi chính đối tượng mà vùng sẽ đánh đã đốt làng hoặc hút sinh lực phàm nhân lặp lại. Lưu đích thật, sự kiện trước khi đánh, hậu quả, và cho PPO thấy lịch sử của mục tiêu.
+- So từ cùng trạng thái trước khi giáng và chạy thêm các thung lũng 500 lượt. Có tình huống tránh được cháy làng cùng tổn thất lương, cũng có tình huống số dân cuối kỳ thấp hơn. Bổ sung hậu quả dân sự vào reward. [Kết quả theo seed](docs/thien-dao-baseline.md)
+
 ## 2026-12-03 — Thiên Đạo chủ động trong cảnh live
 
 - ~~Ưu tiên đứng yên tối thiểu 80/100 quyết định.~~ Chủ động điều lương đến làng có nhu cầu và phân phối lại linh khí tới những khoảnh thiếu lá. Summer mở thung lũng với baseline này. Chế độ đối chứng dùng tham số `--idle`.

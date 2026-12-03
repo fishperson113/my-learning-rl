@@ -7,7 +7,7 @@ def test_seeded_valley_inputs_and_mask_match_actual_simulation():
     env = HeavenEnv({"generator": "idle-valley-v1"}, max_steps=2)
     try:
         first, info = env.reset(seed=9023)
-        assert env.core_version == env.env_version == "2.4.0"
+        assert env.core_version == "2.4.0" and env.env_version == "2.5.0"
         assert {"carrion_food", "soil_humus"} <= set(env.layers)
         assert env.core._trees.rules.lifespan is None
         assert env.observation_space.contains(first)

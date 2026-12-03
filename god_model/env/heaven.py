@@ -45,6 +45,9 @@ class HeavenEnv(gym.Env):
         self.resource_budget = core._trees is not None and core._trees.soil is not None
         if self.resource_budget:
             default_weights = default_weights | {"guild_viability": 1.25, "forage_coverage": .35}
+        self.observe_civic_harm = self.resource_budget and cultivators is not None and cultivators.config.civilization_enabled
+        if self.observe_civic_harm:
+            default_weights = default_weights | {"civilian_harm": -0.35, "unwitnessed_strike": -1.5}
         self.weights = default_weights | (weights or {})
         if self.weights.keys() != default_weights.keys() or not all(np.isfinite(list(self.weights.values()))):
             raise ValueError("Invalid reward weights")
@@ -68,6 +71,9 @@ class HeavenEnv(gym.Env):
         if self.resource_budget:
             self.env_version = "2.4.0"
             self.layers = (*self.layers, "soil_nutrients", "browse_recovery", "grazer_trend", "wolf_trend", "mortal_trend")
+        if self.observe_civic_harm:
+            self.env_version = "2.5.0"
+            self.layers = (*self.layers, "strike_target_harm")
         height, width = core.qi.shape
         self.shape = height, width
         self.interval = core.rules.decision_interval
@@ -108,6 +114,7 @@ class HeavenEnv(gym.Env):
             self.core._trees, *self.core._animals, self.core._cultivators
         ) if group is not None for entity in group.entities()]
         self.populations = self._population()
+        self.recent_harm = deque(maxlen=3)
         self.recent_counts = deque([self.populations], maxlen=5)
         self.decisions = self.empty_steps = 0
         self._done = False
@@ -162,6 +169,15 @@ class HeavenEnv(gym.Env):
             for species, layer in (("herbivore", "grazer_trend"), ("predator", "wolf_trend"), ("mortal", "mortal_trend")):
                 then, now = self.recent_counts[0][species], self.populations[species]
                 obs[self.layers.index(layer)].fill((now - then) / max(1, now + then))
+        if self.observe_civic_harm and self.recent_harm:
+            harm = sum(self.recent_harm, Counter())
+            if harm:
+                alerts = obs[self.layers.index("strike_target_harm")]
+                for region in self.regions:
+                    target = self.core._cultivators.tribulation_target(region)
+                    if target and harm[target[0]]:
+                        key, person = target
+                        alerts[person.y, person.x] = min(harm[key], 3) / 3
         return obs
 
     def _observe_ecology(self, obs, mortal_counts):
@@ -281,11 +297,16 @@ class HeavenEnv(gym.Env):
             raise ValueError("Action outside the discrete space")
         invalid = not bool(self.action_masks()[action])
         chosen = self.actions[0 if invalid else action]
+        unwitnessed_strike = False
+        if self.observe_civic_harm and chosen["type"] == "tribulation":
+            target, _ = self.core._cultivators.tribulation_target(chosen["region"])
+            unwitnessed_strike = not any(window[target] for window in self.recent_harm)
         cost = self._cost(chosen)
         previous = self.populations
         flows = 0
         events = Counter()
         intervention_effect = {}
+        harm = Counter()
         for tick in range(self.interval):
             record = self.core.step(chosen if tick == 0 else None)
             if on_tick is not None:
@@ -293,8 +314,15 @@ class HeavenEnv(gym.Env):
             if tick == 0 and chosen["type"] in ("smooth_qi", "support_village"):
                 intervention_effect = {key: record["events"][0][key] for key in ("qi_gain_at_depleted_trees", "food_added")
                                        if key in record["events"][0]}
+            if self.observe_civic_harm:
+                for event in record["events"]:
+                    if event["type"] in ("village_burn", "demonic_drain"):
+                        harm[event["attacker_id"]] += 1
+            if tick == 0 and chosen["type"] == "tribulation":
+                intervention_effect = {"target_id": record["events"][0]["target_id"]}
             flows += int(self.core._flow.sum(where=self.core._flow > 0))
             events.update(event["type"] for event in record["events"])
+        self.recent_harm.append(harm)
         self.entities = record["entities"]
         self.populations = self._population()
         self.recent_counts.append(self.populations)
@@ -333,6 +361,9 @@ class HeavenEnv(gym.Env):
             raw["forage_coverage"] = min(1., leaves / max(1, 5 * demand)) if demand else 0.
             if self.village_food_growth:
                 raw["food_security"] = food_coverage / max(8, living)
+        if self.observe_civic_harm:
+            raw["civilian_harm"] = sum(harm.values())
+            raw["unwitnessed_strike"] = float(unwitnessed_strike)
         weighted = {key: value * self.weights[key] for key, value in raw.items()}
         info = self._info() | {"reward_components": raw, "weighted_reward": weighted,
                               "invalid_action": invalid, "applied_action": deepcopy(chosen),
