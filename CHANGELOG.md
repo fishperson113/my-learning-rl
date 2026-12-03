@@ -1,4 +1,8 @@
 # Changelog Mô phỏng Thiên Đạo
+
+## Thiết kế tài nguyên định cư
+
+- Đặc tả gỗ, đá và lương thực từ nguồn đến kho, nền xây chặn cây, bảo trì và trang trí do cư dân dựng. Đang ở bước thiết kế. [Thiết kế và tiêu chí A/B](docs/settlement-resources.md).
 ## Thăm dò khi lạc đàn và aura cảnh giới
 
 - Giữ thăm dò cục bộ cho hươu lạc đàn ở thung lũng v2. Trong 48 cặp seed cho mỗi khoảng cách, số lượt ăn được ở 6 ô tăng từ 0 lên 10, ở 7 ô từ 0 lên 1. Cả hai bản ăn được ở cả 48 lượt khi cây cách 2 ô. Trên đất trống cả hai đều chết đói. Ba thung lũng × 120 tick cho tổng 206 và 207 hươu, 27 sói mỗi bản. [Số liệu từng seed](docs/isolated-herbivore-pairs.json).
