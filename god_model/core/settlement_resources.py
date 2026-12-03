@@ -1,0 +1,498 @@
+"""Local hauling, finite construction stock and occupied ground for the valley."""
+
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .cultivation import Realm
+from .settlement_life import faction, field_food
+from .utility import Choice, nearby_paths
+
+
+COST = {"village": (6, 2), "sect": (10, 8)}
+
+
+@dataclass
+class Site:
+    id: int
+    kind: str
+    field: tuple
+    owner: str
+    last_seen: int
+    stock: Counter = field(default_factory=Counter)
+    built: bool = False
+    due: int = 0
+    food_qi: int = 0
+    decoration: str = ""
+
+
+class SettlementResources:
+    def __init__(self, world, trees, terrain, seed):
+        self.terrain = terrain
+        self.world = world
+        self.trees = trees
+        self.sites = {}
+        self.cargo = {}
+        self.workplace = {}
+        self.piles = defaultdict(Counter)
+        self.pile_qi = Counter()
+        self.time = 0
+        self.blocked = np.zeros(terrain.shape, dtype=bool)
+        trees.blocked = self.blocked
+        rng = np.random.default_rng(seed)
+        roll = rng.random(terrain.shape)
+        self.stone = np.where(
+            ((terrain == 2) & (roll < 0.28)) | ((terrain == 0) & (roll < 0.025)), 12, 0
+        )
+        self.initial_stone = int(self.stone.sum())
+        self.deposit_cells = np.argwhere(self.stone > 0)
+        self.extracted = Counter()
+        self.spent = Counter()
+        self.food_in = 0
+        self.food_out = 0
+
+    @property
+    def energy(self):
+        return (
+            sum(load[2] for load in self.cargo.values())
+            + sum(self.pile_qi.values())
+            + sum(s.food_qi for s in self.sites.values())
+        )
+
+    def withdraw_food_qi(self, pos, amount):
+        site = self.sites.get(pos)
+        if site is None or not amount:
+            return 0
+        self.food_out += amount
+        share = site.food_qi * amount // self.world.village_food[pos]
+        site.food_qi -= share
+        return share
+
+    def drop(self, key, pos):
+        self.workplace.pop(key, None)
+        if key in self.cargo:
+            item, amount, energy, _ = self.cargo.pop(key)
+            self.piles[pos][item] += amount
+            self.pile_qi[pos] += energy
+
+    def claim(self, pos, kind, terrain, owner, events):
+        if (
+            pos in self.sites
+            or self.blocked[pos]
+            or self.trees.ids[pos]
+            or terrain[pos] == 1
+        ):
+            return
+        y, x = pos
+        for r, c in ((y + 1, x), (y, x + 1), (y - 1, x), (y, x - 1)):
+            if (
+                0 <= r < terrain.shape[0]
+                and 0 <= c < terrain.shape[1]
+                and terrain[r, c] != 1
+                and (kind == "sect" or terrain[r, c] == 0)
+                and not self.blocked[r, c]
+                and not self.trees.ids[r, c]
+            ):
+                key = self.world.allocate_id()
+                self.sites[pos] = Site(key, kind, (r, c), owner, self.time)
+                self.blocked[pos] = self.blocked[r, c] = True
+                self.world.village_food[pos] = 0
+                events.append(
+                    dict(type="construction_claim", id=key, kind=kind, x=x, y=y)
+                )
+                return
+
+    def advance(self, terrain, qi):
+        self.time += 1
+        w = self.world
+        events = []
+        for pos, site in list(self.sites.items()):
+            nearby = any(
+                abs(p.y - pos[0]) + abs(p.x - pos[1]) <= 5
+                for k, p in w.people.items()
+                if k not in w.yao
+                and (
+                    site.kind == "village"
+                    or (p.realm is not None and faction(k) == site.owner)
+                )
+            )
+            if nearby:
+                site.last_seen = self.time
+            damaged = site.id in w.civ.repair_at
+            if damaged and site.built:
+                site.due = min(site.due, self.time)
+            abandoned = (
+                self.time - site.last_seen > 35
+                or terrain[pos] == 1
+                or terrain[site.field] == 1
+            )
+            if abandoned or (site.built and self.time - site.due > 80):
+                w.villages.pop(pos, None)
+                _, stored = w.sects.pop(pos, (0, 0))
+                qi[pos] += stored
+                w.civ.forget(site.id)
+                if site.built:
+                    for item, cost in zip(("wood", "stone"), COST[site.kind]):
+                        salvage = cost // 2
+                        self.piles[pos][item] += salvage
+                        self.spent[item] -= salvage
+                self.piles[pos].update(site.stock)
+                self.piles[pos]["food"] += w.village_food.pop(pos, 0)
+                self.pile_qi[pos] += site.food_qi
+                self.blocked[pos] = self.blocked[site.field] = False
+                del self.sites[pos]
+                events.append(
+                    dict(type=site.kind + "_abandon", id=site.id, x=pos[1], y=pos[0])
+                )
+                continue
+            if site.built and self.time >= site.due:
+                w.civ.repair_at.setdefault(site.id, self.time)
+        residents = defaultdict(list)
+        for key, p in w.people.items():
+            if key not in w.yao:
+                residents[p.y, p.x].append((key, p))
+        for pos, group in sorted(residents.items()):
+            if pos in self.sites:
+                continue
+            if (
+                w.config.villages_enabled
+                and sum(p.realm is None for _, p in group) >= w.config.village_minimum
+            ):
+                if all(
+                    s.kind != "village" or abs(pos[0] - q[0]) + abs(pos[1] - q[1]) >= 7
+                    for q, s in self.sites.items()
+                ):
+                    self.claim(pos, "village", terrain, "", events)
+            elif w.config.sects_enabled and any(
+                p.realm is not None and p.realm >= Realm.FOUNDATION for _, p in group
+            ):
+                leader = next(
+                    k
+                    for k, p in group
+                    if p.realm is not None and p.realm >= Realm.FOUNDATION
+                )
+                y, x = pos
+                if any(
+                    terrain[r, c] in (2, 3)
+                    for r, c in ((y, x), (y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                    if 0 <= r < terrain.shape[0] and 0 <= c < terrain.shape[1]
+                ):
+                    if all(
+                        s.kind != "sect" or abs(y - q[0]) + abs(x - q[1]) > 5
+                        for q, s in self.sites.items()
+                    ):
+                        self.claim(pos, "sect", terrain, faction(leader), events)
+        return events
+
+    def order(self, key, p, paths, risks):
+        if key in self.world.yao:
+            return None
+        pos = p.y, p.x
+        load = self.cargo.get(key)
+        homes = [
+            q
+            for q, s in self.sites.items()
+            if q in paths
+            and (s.kind == "village" or p.realm is None or s.owner == faction(key))
+        ]
+        remembered = load[3] if load else self.workplace.get(key)
+        if remembered not in self.sites:
+            remembered = None
+        # Published jobs are local; the worker can navigate back to a known depot.
+        if remembered is not None and remembered not in paths:
+            route = nearby_paths(self.terrain, pos, 10).get(remembered)
+            if route:
+                paths = {**paths, remembered: route}
+                homes.append(remembered)
+        if not homes:
+            return None
+        home = min(
+            homes,
+            key=lambda q: (
+                q != remembered,
+                self.sites[q].kind != "sect"
+                if p.realm is not None
+                else self.sites[q].kind != "village",
+                paths[q][0],
+                q,
+            ),
+        )
+        if p.realm is not None and self.sites[home].kind == "village":
+            sects = [
+                q
+                for q in homes
+                if self.sites[q].kind == "sect" and self.sites[q].owner == faction(key)
+            ]
+            if sects and not load:
+                home = min(sects, key=lambda q: paths[q][0])
+        self.workplace[key] = home
+        site = self.sites[home]
+
+        def order(action, target, priority):
+            distance, step = paths[target]
+            score = (
+                priority
+                - 0.045 * distance
+                - 1.5 * max(risks.get(target, 0), risks.get(step, 0))
+            )
+            return Choice("resource_job", score, step if distance else None), (
+                action,
+                target,
+                home,
+            )
+
+        if (
+            p.realm is None
+            and p.satiety < (self.world.config.mortal_birth_satiety or 12)
+            and paths[home][0] <= 2
+            and self.world.village_food[home] >= 3
+        ):
+            return None
+        if load:
+            return order("deliver", home, 1.68)
+        hungry = p.realm is None and p.satiety <= 4
+        wood, stone = (1, 1) if site.built else COST[site.kind]
+        building = not site.built or self.time >= site.due
+        if p.realm is not None and p.energy <= 3 * self.world.config.metabolism:
+            return None
+        if (
+            site.built
+            and not building
+            and not site.decoration
+            and not hungry
+            and site.stock["wood"] >= 2
+            and site.stock["stone"] >= 2
+            and (site.kind == "sect" or self.world.village_food[home] >= 12)
+        ):
+            return order("decorate", home, 0.99)
+        if (
+            building
+            and site.stock["wood"] >= wood
+            and site.stock["stone"] >= stone
+            and not hungry
+        ):
+            return order("build", home, 1.8)
+        outstanding = Counter()
+        for name, n, _, dest in self.cargo.values():
+            if dest == home:
+                outstanding[name] += n
+        choices = []
+        for q in paths:
+            piles = self.piles.get(q, {})
+            if paths[q][0] > 5:
+                continue
+            if building and not hungry:
+                for item, need in (("wood", wood), ("stone", stone)):
+                    if site.stock[item] + outstanding[item] >= need:
+                        continue
+                    donor = self.sites.get(q)
+                    if donor and donor is not site and self.spare(donor, site, item):
+                        choices.append(order("transfer_" + item, q, 1.64))
+                    if (
+                        piles.get(item)
+                        or (
+                            item == "wood"
+                            and self.trees.ids[q]
+                            and self.trees.wood[q]
+                            and self.trees.age[q] >= 3
+                        )
+                        or (item == "stone" and self.stone[q])
+                    ):
+                        choices.append(order(item, q, 1.60))
+            if (
+                site.kind == "village"
+                and self.world.village_food[home] + outstanding["food"]
+                < 5 * self.world.config.village_food_growth
+            ):
+                if (
+                    piles.get("food")
+                    or self.trees.food[q]
+                    or (
+                        q == site.field
+                        and field_food(q, self.terrain, None, self.trees.soil, 1)
+                    )
+                    or (self.world.remains and self.world.remains.meat[q])
+                ):
+                    priority = (
+                        1.65
+                        if self.world.village_food[home] < 6
+                        and (key % 3 == 0 or hungry)
+                        else 0.86
+                    )
+                    if q == site.field and self.trees.soil[q]:
+                        priority += 0.12
+                    if (
+                        p.realm is None
+                        and p.satiety < 12
+                        and self.world.village_food[home]
+                    ):
+                        continue
+                    choices.append(order("food", q, priority))
+        if (
+            building
+            and not hungry
+            and not any(
+                job[1][0] in ("wood", "stone", "transfer_wood", "transfer_stone")
+                for job in choices
+            )
+        ):
+            # Search a different part of the district in each short outing.
+            bearing = (key + self.time // 6) % 8
+            dx, dy = (
+                (1, 0),
+                (1, 1),
+                (0, 1),
+                (-1, 1),
+                (-1, 0),
+                (-1, -1),
+                (0, -1),
+                (1, -1),
+            )[bearing]
+            target = min(
+                (q for q in paths if abs(q[0] - home[0]) + abs(q[1] - home[1]) <= 7),
+                key=lambda q: (
+                    abs(q[0] - home[0] - 4 * dy) + abs(q[1] - home[1] - 4 * dx)
+                ),
+                default=pos,
+            )
+            if target != pos:
+                choices.append(order("scout", target, 1.0))
+        return max(choices, key=lambda pair: pair[0].score, default=None)
+
+    @staticmethod
+    def spare(donor, recipient, item):
+        index = 0 if item == "wood" else 1
+        reserve = 1 if donor.built else COST[donor.kind][index]
+        if not donor.built and not recipient.built and recipient.id < donor.id:
+            reserve = 0
+        return max(0, donor.stock[item] - reserve)
+
+    def perform(self, key, p, job, qi):
+        action, pos, home = job
+        site = self.sites[home]
+        p.state = "work"
+        event = dict(
+            id=key,
+            site_id=site.id,
+            x=p.x,
+            y=p.y,
+            home_x=home[1],
+            home_y=home[0],
+            worker="mortal" if p.realm is None else "cultivator",
+        )
+        if action == "decorate":
+            site.stock.subtract(wood=1, stone=1)
+            self.spent.update(wood=1, stone=1)
+            site.decoration = (
+                ("well", "fence")[site.id % 2] if site.kind == "village" else "lantern"
+            )
+            return [
+                dict(event, type="settlement_decoration", decoration=site.decoration)
+            ]
+        if action == "build":
+            wood, stone = (1, 1) if site.built else COST[site.kind]
+            site.stock.subtract(wood=wood, stone=stone)
+            self.spent.update(wood=wood, stone=stone)
+            verb = "_rebuild" if site.built else "_found"
+            site.built = True
+            site.due = self.time + 60
+            self.world.civ.repair_at.pop(site.id, None)
+            if site.kind == "village":
+                self.world.villages[home] = site.id
+            else:
+                self.world.sects.setdefault(home, (site.id, 0))
+                self.world.civ.owners[site.id] = site.owner
+            return [
+                dict(
+                    event,
+                    type=site.kind + verb,
+                    id=site.id,
+                    builder_id=key,
+                    wood=wood,
+                    stone=stone,
+                )
+            ]
+        if action == "deliver":
+            item, load, energy, _ = self.cargo[key]
+            stock = self.world.village_food if item == "food" else site.stock
+            index = home if item == "food" else item
+            limit = 8 * self.world.config.village_food_growth if item == "food" else 32
+            amount = min(load, max(0, limit - stock.get(index, 0)))
+            stock[index] = stock.get(index, 0) + amount
+            share = energy * amount // load
+            site.food_qi += share
+            del self.cargo[key]
+            if amount < load:
+                self.piles[pos][item] += load - amount
+                self.pile_qi[pos] += energy - share
+            return [dict(event, type="resource_delivery", item=item, amount=amount)]
+        if action.startswith("transfer_"):
+            item = action.removeprefix("transfer_")
+            donor = self.sites[pos]
+            amount = min(3, self.spare(donor, site, item))
+            donor.stock[item] -= amount
+            self.cargo[key] = item, amount, 0, home
+            return [
+                dict(
+                    event,
+                    type="warehouse_transfer",
+                    source_id=donor.id,
+                    item=item,
+                    amount=amount,
+                )
+            ]
+        energy = 0
+        pile = self.piles.get(pos)
+        from_pile = bool(pile and pile[action])
+        if from_pile:
+            amount = min(3, pile[action])
+            if action == "food":
+                energy = self.pile_qi[pos] * amount // pile[action]
+                self.pile_qi[pos] -= energy
+            pile[action] -= amount
+        elif action == "wood":
+            event["tree_id"] = int(self.trees.ids[pos])
+            amount = min(3, int(self.trees.wood[pos]))
+            remainder = int(self.trees.wood[pos]) - amount
+            if remainder:
+                self.piles[pos]["wood"] += remainder
+            self.trees.wood[pos] = 0
+            mask = np.zeros_like(self.blocked)
+            mask[pos] = True
+            self.trees._remove(qi, mask)
+            self.extracted[action] += amount + remainder
+        elif action == "stone":
+            amount = min(3, int(self.stone[pos]))
+            self.stone[pos] -= amount
+            event.update(from_mine=True, remaining=int(self.stone[pos]))
+            self.extracted[action] += amount
+        elif self.trees.food[pos]:
+            amount = self.trees.harvest(pos, 12)
+        elif self.world.remains and self.world.remains.meat[pos]:
+            amount, energy = self.world.remains.take("meat", *pos, 12)
+        else:
+            amount = field_food(
+                pos, self.terrain, qi, self.trees.soil, 12, harvest=True
+            )
+        if action == "food" and not from_pile:
+            self.food_in += amount
+        if amount:
+            self.cargo[key] = (action, amount, energy, home)
+        return [dict(event, type="resource_harvest", item=action, amount=amount)]
+
+    def project_records(self):
+        for (y, x), s in self.sites.items():
+            if not s.built:
+                yield dict(
+                    id=s.id,
+                    kind=s.kind,
+                    x=x,
+                    y=y,
+                    energy=0,
+                    state="construction",
+                    field=[s.field[1], s.field[0]],
+                    food=self.world.village_food[y, x],
+                    wood=s.stock["wood"],
+                    stone=s.stock["stone"],
+                )

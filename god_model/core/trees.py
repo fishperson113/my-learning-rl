@@ -52,6 +52,7 @@ class TreeRules:
 
 class Trees:
     blueprints = None
+    blocked = None
     capacities = None
     remains = None
 
@@ -263,7 +264,7 @@ class Trees:
                     for row, col in neighbors:
                         if not (0 <= row < height and 0 <= col < width):
                             continue
-                        if (self.ids[row, col] or terrain[row, col] == 1 or self.soil[row, col] < 5
+                        if ((self.blocked is not None and self.blocked[row,col]) or self.ids[row, col] or terrain[row, col] == 1 or self.soil[row, col] < 5
                                 or qi[row, col] < rules.qi_birth_threshold):
                             continue
                         canopy = self.ids[max(0,row-1):row+2, max(0,col-1):col+2]
@@ -277,7 +278,7 @@ class Trees:
                     if self.food is not None:
                         self.food[y, x] -= 3
                 for row, col in neighbors:
-                    if 0 <= row < height and 0 <= col < width and terrain[row, col] != 1 and not self.ids[row, col]:
+                    if 0 <= row < height and 0 <= col < width and terrain[row, col] != 1 and not self.ids[row, col] and (self.blocked is None or not self.blocked[row,col]):
                         self.energy[y, x] -= birth_energy
                         self.wait[y, x] = rules.cooldown
                         tree_id = self._spawn(row, col)
@@ -286,6 +287,8 @@ class Trees:
                         break
         if self.soil is None and rules.qi_birth_per_million:
             rich = (terrain != 1) & (self.ids == 0) & (qi > rules.qi_birth_threshold)
+            if self.blocked is not None:
+                rich &= ~self.blocked
             self.rich_ticks[~rich] = 0
             self.rich_ticks[rich & (self.rich_ticks < rules.qi_birth_dwell)] += 1
             eligible = (self.rich_ticks >= rules.qi_birth_dwell) & (qi >= birth_energy)

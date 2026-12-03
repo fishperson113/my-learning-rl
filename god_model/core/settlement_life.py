@@ -245,6 +245,8 @@ class SettlementLife:
             self.repair_at[choice.target_id] = self.time + 14
             if action == "village_burn":
                 lost = (world.village_food.get(pos, 0) + 1) // 2
+                if world.resources:
+                    qi[pos] += world.resources.withdraw_food_qi(pos,lost)
                 world.village_food[pos] = world.village_food.get(pos, 0) - lost
                 event["lost_food"] = lost
             else:

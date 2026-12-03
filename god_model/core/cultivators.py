@@ -108,6 +108,7 @@ class CultivatorConfig:
     trial_percent: int = 30
     demonic_trial_percent: int = 60
 
+    settlement_resources: bool = False
     initial_yao: tuple[tuple[int, int, int], ...] = ()
 
     def __post_init__(self):
@@ -143,7 +144,7 @@ class CultivatorConfig:
             if type(value) is not int or not minimum <= value <= maximum:
                 raise ValueError(f"Invalid {name}")
         if any(type(flag) is not bool for flag in (self.mortal_ecology, self.villages_enabled,
-                                                  self.sects_enabled, self.civilization_enabled,
+                                                  self.sects_enabled, self.civilization_enabled, self.settlement_resources,
                                                   self.goap_enabled, self.mortal_food_only,
                                                   self.breakthrough_trials)) or self.mortal_birth_energy % 2 or (
             self.mortal_birth_energy // 2 >= self.mortal_birth_threshold
@@ -184,6 +185,7 @@ class Person:
 
 
 class Cultivators:
+    resources = None  # Older saved worlds predate settlement inventories.
     trace_gathering = False
     sample_field = None
 
@@ -212,6 +214,7 @@ class Cultivators:
         self.settling_until = {}
         self.storms = set()
         self.active_trials = {}
+        self.resources = None
         self.villages = {}
         self.village_food = {}
         self.granary_claims = {}
@@ -229,7 +232,7 @@ class Cultivators:
             if config.mortal_initial_satiety is not None:
                 person.satiety = config.mortal_initial_satiety
             self.people[allocate_id()] = person
-        if config.village_food_growth:
+        if config.village_food_growth and not config.settlement_resources:
             residents = Counter((person.y, person.x) for person in self.people.values())
             for pos, count in sorted(residents.items()):
                 if count >= config.village_minimum:
@@ -340,6 +343,8 @@ class Cultivators:
         if key in self.domains:
             x,y,_ = self.domains.pop(key)
             events.append(dict(type="yao_domain_lost", id=key, x=x, y=y))
+        if self.resources:
+            self.resources.drop(key,(person.y,person.x))
         self.people.remove(key)
         return events
 
@@ -351,6 +356,15 @@ class Cultivators:
         return events
 
     def _settlements(self, qi, terrain, *, collect, trees=None):
+        if self.resources:
+            if not collect:
+                return self.resources.advance(terrain,qi)
+            for pos,(key,stored) in self.sects.items():
+                if key not in self.civ.repair_at and any((p.y,p.x)==pos and p.realm is not None for p in self.people.values()):
+                    added = min(int(qi[pos]),self.config.sect_uptake,self.config.sect_capacity-stored)
+                    qi[pos] -= added
+                    self.sects[pos] = key,stored+added
+            return []
         mortals = defaultdict(list)
         cultivators = defaultdict(list)
         for key, person in self.people.items():
@@ -449,6 +463,12 @@ class Cultivators:
     def _birth_partner(self, key, person):
         pos = person.y, person.x
         threshold = max(self.config.mortal_birth_threshold, self.birth_energy // 2 + 1)
+        if (self.resources and self._family_ration(pos) and person.wait == 0
+                and person.age >= 12 and person.satiety >= 4):
+            # One parent collects the ration at the granary; the other can work the adjoining plot.
+            return next((other for other in self.people.values() if other is not person and other.realm is None
+                         and abs(other.y-pos[0])+abs(other.x-pos[1]) <= 2 and other.age >= 12
+                         and other.wait == 0 and other.satiety >= 4), None)
         if pos in self.villages and self._can_provision_birth(person, threshold) and person.wait == 0:
             return next((other for other_id, other in self.people.items() if other_id != key
                          and other.realm is None and (other.y, other.x) == pos
@@ -464,6 +484,10 @@ class Cultivators:
                     if y <= pos[0] < y + h and x <= pos[1] < x + w and stock <= growth)
         return min(eligible, key=lambda item: (item[1], item[0]), default=(None, 0))[0]
 
+    def _family_ration(self, pos):
+        return (pos in self.villages and self.villages[pos] not in self.civ.repair_at
+                and self.village_food.get(pos,0) >= self.config.mortal_birth_energy + 6)
+
     def _can_provision_birth(self, person, threshold):
         if self.config.mortal_food_only:
             satiety_threshold = self.config.mortal_birth_satiety or self.config.mortal_birth_threshold // 2
@@ -474,14 +498,20 @@ class Cultivators:
         birth_energy = self.birth_energy
         food_only = self.config.mortal_food_only
         newborn_food = self.config.mortal_birth_energy
+        pos = person.y, person.x
+        communal = self.resources and self._family_ration(pos)
+        food_qi = 0
+        if communal:
+            food_qi = self.resources.withdraw_food_qi(pos, newborn_food)
+            self.village_food[pos] -= newborn_food
         for parent in (person, partner):
-            if food_only:
+            if food_only and not communal:
                 parent.satiety -= newborn_food // 2
-            else:
+            elif not food_only:
                 parent.energy -= birth_energy // 2
             parent.wait = self.config.mortal_cooldown
         new_id = self.allocate_id()
-        newborn = self._mortal(person.x, person.y, 0 if food_only else birth_energy)
+        newborn = self._mortal(person.x, person.y, food_qi if food_only else birth_energy)
         if food_only:
             newborn.satiety = newborn_food
         self.people[new_id] = newborn
@@ -662,14 +692,22 @@ class Cultivators:
                         score = .38 + .43 * hunger - .08 * distance - .35 * risk
                         choices.append(Choice("pursue_game", score - max(risks[spot], risks[first]), first, enemy_id))
         order = None
-        if self.civ and self.config.goap_enabled:
+        if self.civ and not self.resources and self.config.goap_enabled:
             self.civ.plans.pop(key, None)
             order = supply_order(self, person, key, paths, trees, risks)
             if order:
                 choices.append(order[0])
-        elif self.civ:
+        elif self.civ and not self.resources:
             choices.extend(self.civ.work_choices(self, person, key, paths, trees, risks))
+        job = self.resources.order(key, person, paths, risks) if self.resources else None
+        if job:
+            choices.append(job[0])
         choice = utility.choose(key, terrain, pos, choices)
+        if choice.action == "resource_job":
+            if choice.step is None:
+                return self.resources.perform(key, person, job[1], qi)
+            self._move(person, choice)
+            return []
         if choice.action == "supply_village":
             choice = ground_supply(self, key, pos, order, paths, trees)
         if choice.step is not None:
@@ -688,6 +726,8 @@ class Cultivators:
             person.state = "scavenge"
         elif choice.action == "eat_village_food":
             amount = min(local_ration, forage)
+            if self.resources:
+                person.energy += self.resources.withdraw_food_qi(pos, amount)
             self.village_food[pos] -= amount
             person.satiety = min(self._mortal_satiety_limit, person.satiety + amount)
             person.state = "work"
@@ -772,7 +812,9 @@ class Cultivators:
             if realm >= Realm.FOUNDATION and self.config.sects_enabled:
                 civic_paths = nearby_paths(terrain, pos, max_distance=10)
             choices.extend(self.civ.objectives(self, key, person, paths, acted, civic_paths))
-            if civic_paths is not paths:
+            if civic_paths is not paths and not (self.resources and any(
+                    site.kind == "sect" and site.owner == faction(key) and q in civic_paths
+                    for q,site in self.resources.sites.items())):
                 choices.extend(self.civ.strategic_choices(self, key, person, civic_paths, terrain))
         if predators is not None:
             for enemy_id, enemy in predators.population.items():
@@ -780,7 +822,15 @@ class Cultivators:
                     choices.extend(self._combat_choices(person, enemy_id, enemy, "hunt", traits.ambition,
                                                         traits.boldness, risks[pos]))
 
+        job = self.resources.order(key, person, paths, risks) if self.resources else None
+        if job:
+            choices.append(job[0])
         choice = utility.choose(key, terrain, pos, choices)
+        if choice.action == "resource_job":
+            if choice.step is None:
+                return self.resources.perform(key, person, job[1], qi)
+            self._move(person, choice)
+            return []
         if self.civ and self.config.goap_enabled:
             self.civ.plans.pop(key, None)
             choice = ground_site(self, key, choice, pos, civic_paths, acted, terrain.shape[1])
@@ -1046,6 +1096,20 @@ class Cultivators:
                 provisions = person.satiety
                 upkeep = self.config.metabolism
                 ration = 0
+                if self.resources and provisions <= upkeep:
+                    load = self.resources.cargo.get(key)
+                    if load and load[0] == "food":
+                        item,count,energy,home = load
+                        ration = min(count,upkeep)
+                        share = energy*ration//count
+                        person.energy += share
+                        provisions += ration
+                        self.resources.food_out += ration
+                        if ration == count:
+                            del self.resources.cargo[key]
+                        else:
+                            self.resources.cargo[key] = (item,count-ration,energy-share,home)
+                        events.append(dict(type="eat_cargo",id=key,x=person.x,y=person.y,amount=ration))
                 if self.civ and provisions <= upkeep and self.civ.cargo.get(key, 0):
                     ration = min(self.civ.cargo[key], max(1, upkeep - provisions))
                     self.civ.cargo[key] -= ration
@@ -1194,6 +1258,9 @@ class Cultivators:
                     record["plan_goal"], record["plan_step"], record["plan_target"] = self.civ.plans[key]
                 if person.realm is None:
                     record["cargo"] = self.civ.cargo.get(key, 0)
+            if self.resources and key in self.resources.cargo:
+                item, amount, _, home = self.resources.cargo[key]
+                record.update(cargo_item=item,cargo=amount,destination=[home[1],home[0]])
             if key in self.yao:
                 record["tribe"] = "yao"
                 if key in self.domains:
@@ -1211,4 +1278,12 @@ class Cultivators:
                        | ({"faction": self.civ.owners[key],
                            "state": "damaged" if key in self.civ.repair_at else "idle"} if self.civ else {})
                        for (y, x), (key, energy) in self.sects.items())
+        if self.resources:
+            for rec in records:
+                if rec["kind"] in ("village","sect"):
+                    pos = rec["y"],rec["x"]
+                    site = self.resources.sites[pos]
+                    rec.update(wood=site.stock["wood"],stone=site.stock["stone"],food=self.village_food[pos],
+                               field=[site.field[1],site.field[0]],decoration=site.decoration)
+            records.extend(self.resources.project_records())
         return records

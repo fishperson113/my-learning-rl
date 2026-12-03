@@ -1,0 +1,1387 @@
+[
+  {
+    "seed": 3101,
+    "enabled": false,
+    "ticks": 500,
+    "first": {
+      "village": 0
+    },
+    "events": {
+      "attack": 126,
+      "kill": 64,
+      "death": 876,
+      "yao_domain_found": 2,
+      "farm_harvest": 943,
+      "birth": 1495,
+      "awaken": 21,
+      "breakthrough": 25,
+      "harvest_food": 276,
+      "village_found": 8,
+      "deposit_food": 258,
+      "eat_cargo": 11,
+      "trial_draw": 111,
+      "demonic_drain": 10,
+      "village_abandon": 13,
+      "trial_bolt": 33,
+      "energy_burst": 48,
+      "trial_counter": 15,
+      "breakthrough_trial": 11,
+      "trial_breath": 7,
+      "village_burn": 1
+    },
+    "deliveries": {},
+    "village_ticks_without_food": 271,
+    "mortal_starvation": 6,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 8,
+        "sects": 0,
+        "working_villages": 8,
+        "working_sects": 0,
+        "trees": 652,
+        "mortals": 18
+      },
+      {
+        "tick": 200,
+        "villages": 6,
+        "sects": 0,
+        "working_villages": 6,
+        "working_sects": 0,
+        "trees": 702,
+        "mortals": 15
+      },
+      {
+        "tick": 300,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 2,
+        "working_sects": 0,
+        "trees": 796,
+        "mortals": 9
+      },
+      {
+        "tick": 400,
+        "villages": 4,
+        "sects": 0,
+        "working_villages": 3,
+        "working_sects": 0,
+        "trees": 824,
+        "mortals": 7
+      },
+      {
+        "tick": 500,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 2,
+        "working_sects": 0,
+        "trees": 829,
+        "mortals": 5
+      }
+    ]
+  },
+  {
+    "seed": 3101,
+    "enabled": true,
+    "ticks": 500,
+    "first": {
+      "village": 57
+    },
+    "events": {
+      "attack": 143,
+      "kill": 69,
+      "death": 654,
+      "yao_domain_found": 2,
+      "construction_claim": 7,
+      "resource_harvest": 156,
+      "birth": 1111,
+      "resource_delivery": 152,
+      "awaken": 6,
+      "breakthrough": 10,
+      "trial_draw": 54,
+      "trial_bolt": 12,
+      "energy_burst": 17,
+      "trial_counter": 5,
+      "breakthrough_trial": 4,
+      "village_found": 2,
+      "village_burn": 25,
+      "demonic_drain": 1,
+      "trial_breath": 3,
+      "village_abandon": 5,
+      "recover": 1,
+      "village_rebuild": 24
+    },
+    "deliveries": {
+      "mortal_food": 923,
+      "cultivator_stone": 33,
+      "mortal_wood": 12,
+      "cultivator_food": 359,
+      "cultivator_wood": 39
+    },
+    "village_ticks_without_food": 2,
+    "mortal_starvation": 15,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 626,
+        "mortals": 2
+      },
+      {
+        "tick": 200,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 680,
+        "mortals": 0
+      },
+      {
+        "tick": 300,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 752,
+        "mortals": 0
+      },
+      {
+        "tick": 400,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 782,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 788,
+        "mortals": 0
+      }
+    ]
+  },
+  {
+    "seed": 3102,
+    "enabled": false,
+    "ticks": 500,
+    "first": {
+      "village": 0,
+      "sect": 206
+    },
+    "events": {
+      "attack": 260,
+      "kill": 130,
+      "death": 992,
+      "yao_domain_found": 2,
+      "farm_harvest": 1272,
+      "birth": 1490,
+      "breakthrough": 17,
+      "harvest_food": 189,
+      "trial_draw": 85,
+      "trial_bolt": 21,
+      "energy_burst": 28,
+      "trial_counter": 7,
+      "deposit_food": 171,
+      "trial_breath": 7,
+      "breakthrough_trial": 7,
+      "yao_domain_lost": 1,
+      "awaken": 11,
+      "recover": 1,
+      "village_found": 14,
+      "demonic_drain": 2,
+      "village_burn": 1,
+      "village_abandon": 23,
+      "eat_cargo": 19,
+      "sect_found": 1,
+      "sect_abandon": 1
+    },
+    "deliveries": {},
+    "village_ticks_without_food": 766,
+    "mortal_starvation": 18,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 9,
+        "sects": 0,
+        "working_villages": 9,
+        "working_sects": 0,
+        "trees": 578,
+        "mortals": 29
+      },
+      {
+        "tick": 200,
+        "villages": 8,
+        "sects": 0,
+        "working_villages": 8,
+        "working_sects": 0,
+        "trees": 633,
+        "mortals": 23
+      },
+      {
+        "tick": 300,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 730,
+        "mortals": 7
+      },
+      {
+        "tick": 400,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 2,
+        "working_sects": 0,
+        "trees": 782,
+        "mortals": 4
+      },
+      {
+        "tick": 500,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 809,
+        "mortals": 1
+      }
+    ]
+  },
+  {
+    "seed": 3102,
+    "enabled": true,
+    "ticks": 500,
+    "first": {
+      "village": 92
+    },
+    "events": {
+      "attack": 201,
+      "kill": 103,
+      "death": 800,
+      "yao_domain_found": 2,
+      "construction_claim": 11,
+      "resource_harvest": 187,
+      "resource_delivery": 177,
+      "birth": 1251,
+      "breakthrough": 5,
+      "trial_draw": 72,
+      "trial_bolt": 12,
+      "energy_burst": 16,
+      "trial_counter": 4,
+      "trial_breath": 4,
+      "breakthrough_trial": 4,
+      "yao_domain_lost": 2,
+      "awaken": 3,
+      "demonic_drain": 1,
+      "village_found": 1,
+      "village_abandon": 9,
+      "sect_abandon": 1
+    },
+    "deliveries": {
+      "mortal_food": 1591,
+      "mortal_stone": 18,
+      "mortal_wood": 18,
+      "cultivator_food": 81,
+      "cultivator_wood": 12,
+      "cultivator_stone": 15
+    },
+    "village_ticks_without_food": 0,
+    "mortal_starvation": 23,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 560,
+        "mortals": 1
+      },
+      {
+        "tick": 200,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 617,
+        "mortals": 0
+      },
+      {
+        "tick": 300,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 694,
+        "mortals": 0
+      },
+      {
+        "tick": 400,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 730,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 764,
+        "mortals": 0
+      }
+    ]
+  },
+  {
+    "seed": 3103,
+    "enabled": false,
+    "ticks": 500,
+    "first": {
+      "village": 0,
+      "sect": 15
+    },
+    "events": {
+      "attack": 288,
+      "kill": 141,
+      "death": 943,
+      "yao_domain_found": 2,
+      "farm_harvest": 1067,
+      "birth": 1461,
+      "breakthrough": 29,
+      "awaken": 26,
+      "demonic_drain": 9,
+      "harvest_food": 179,
+      "trial_draw": 142,
+      "sect_found": 3,
+      "village_found": 8,
+      "deposit_food": 162,
+      "trial_bolt": 39,
+      "energy_burst": 53,
+      "trial_breath": 12,
+      "breakthrough_trial": 13,
+      "yao_domain_lost": 1,
+      "village_abandon": 15,
+      "recover": 2,
+      "trial_counter": 14,
+      "eat_cargo": 4,
+      "sect_abandon": 2,
+      "village_burn": 2,
+      "village_defend": 1
+    },
+    "deliveries": {},
+    "village_ticks_without_food": 626,
+    "mortal_starvation": 9,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 6,
+        "sects": 1,
+        "working_villages": 6,
+        "working_sects": 1,
+        "trees": 611,
+        "mortals": 15
+      },
+      {
+        "tick": 200,
+        "villages": 4,
+        "sects": 1,
+        "working_villages": 4,
+        "working_sects": 1,
+        "trees": 669,
+        "mortals": 12
+      },
+      {
+        "tick": 300,
+        "villages": 1,
+        "sects": 1,
+        "working_villages": 1,
+        "working_sects": 1,
+        "trees": 776,
+        "mortals": 5
+      },
+      {
+        "tick": 400,
+        "villages": 3,
+        "sects": 1,
+        "working_villages": 3,
+        "working_sects": 1,
+        "trees": 815,
+        "mortals": 8
+      },
+      {
+        "tick": 500,
+        "villages": 2,
+        "sects": 1,
+        "working_villages": 2,
+        "working_sects": 1,
+        "trees": 833,
+        "mortals": 5
+      }
+    ]
+  },
+  {
+    "seed": 3103,
+    "enabled": true,
+    "ticks": 500,
+    "first": {
+      "village": 42
+    },
+    "events": {
+      "attack": 204,
+      "kill": 99,
+      "death": 758,
+      "yao_domain_found": 2,
+      "construction_claim": 10,
+      "resource_harvest": 167,
+      "birth": 1227,
+      "resource_delivery": 159,
+      "breakthrough": 13,
+      "awaken": 9,
+      "trial_draw": 85,
+      "trial_bolt": 24,
+      "energy_burst": 32,
+      "trial_counter": 8,
+      "trial_breath": 8,
+      "breakthrough_trial": 8,
+      "yao_domain_lost": 2,
+      "village_found": 3,
+      "village_abandon": 7,
+      "recover": 1,
+      "village_burn": 4,
+      "village_rebuild": 3
+    },
+    "deliveries": {
+      "mortal_food": 1403,
+      "mortal_wood": 9,
+      "cultivator_stone": 27,
+      "cultivator_food": 144,
+      "mortal_stone": 3,
+      "cultivator_wood": 30
+    },
+    "village_ticks_without_food": 4,
+    "mortal_starvation": 18,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 593,
+        "mortals": 4
+      },
+      {
+        "tick": 200,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 649,
+        "mortals": 0
+      },
+      {
+        "tick": 300,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 724,
+        "mortals": 0
+      },
+      {
+        "tick": 400,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 756,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 809,
+        "mortals": 0
+      }
+    ]
+  },
+  {
+    "seed": 3104,
+    "enabled": false,
+    "ticks": 500,
+    "first": {
+      "village": 0,
+      "sect": 286
+    },
+    "events": {
+      "attack": 199,
+      "kill": 99,
+      "death": 930,
+      "yao_domain_found": 2,
+      "farm_harvest": 985,
+      "birth": 1501,
+      "breakthrough": 32,
+      "trial_draw": 169,
+      "harvest_food": 226,
+      "trial_bolt": 48,
+      "energy_burst": 66,
+      "awaken": 27,
+      "trial_breath": 14,
+      "breakthrough_trial": 16,
+      "yao_domain_lost": 1,
+      "deposit_food": 214,
+      "village_found": 8,
+      "village_abandon": 15,
+      "demonic_drain": 9,
+      "eat_cargo": 4,
+      "trial_counter": 18,
+      "village_burn": 1,
+      "village_defend": 1,
+      "village_rebuild": 1,
+      "sect_found": 1,
+      "sect_abandon": 1
+    },
+    "deliveries": {},
+    "village_ticks_without_food": 394,
+    "mortal_starvation": 8,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 5,
+        "sects": 0,
+        "working_villages": 5,
+        "working_sects": 0,
+        "trees": 611,
+        "mortals": 22
+      },
+      {
+        "tick": 200,
+        "villages": 4,
+        "sects": 0,
+        "working_villages": 4,
+        "working_sects": 0,
+        "trees": 667,
+        "mortals": 16
+      },
+      {
+        "tick": 300,
+        "villages": 2,
+        "sects": 1,
+        "working_villages": 2,
+        "working_sects": 1,
+        "trees": 795,
+        "mortals": 5
+      },
+      {
+        "tick": 400,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 2,
+        "working_sects": 0,
+        "trees": 827,
+        "mortals": 6
+      },
+      {
+        "tick": 500,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 2,
+        "working_sects": 0,
+        "trees": 857,
+        "mortals": 5
+      }
+    ]
+  },
+  {
+    "seed": 3104,
+    "enabled": true,
+    "ticks": 500,
+    "first": {
+      "village": 59
+    },
+    "events": {
+      "attack": 268,
+      "kill": 132,
+      "death": 826,
+      "yao_domain_found": 2,
+      "construction_claim": 10,
+      "resource_harvest": 219,
+      "birth": 1373,
+      "resource_delivery": 210,
+      "breakthrough": 6,
+      "trial_draw": 64,
+      "trial_bolt": 18,
+      "energy_burst": 23,
+      "trial_counter": 5,
+      "trial_breath": 7,
+      "breakthrough_trial": 6,
+      "yao_domain_lost": 2,
+      "awaken": 5,
+      "village_found": 3,
+      "village_burn": 1,
+      "village_abandon": 10
+    },
+    "deliveries": {
+      "mortal_food": 2179,
+      "mortal_wood": 21,
+      "cultivator_stone": 9,
+      "cultivator_food": 56,
+      "mortal_stone": 3,
+      "cultivator_wood": 6
+    },
+    "village_ticks_without_food": 0,
+    "mortal_starvation": 19,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 598,
+        "mortals": 7
+      },
+      {
+        "tick": 200,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 664,
+        "mortals": 3
+      },
+      {
+        "tick": 300,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 779,
+        "mortals": 0
+      },
+      {
+        "tick": 400,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 820,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 840,
+        "mortals": 0
+      }
+    ]
+  },
+  {
+    "seed": 3105,
+    "enabled": false,
+    "ticks": 500,
+    "first": {
+      "village": 0,
+      "sect": 32
+    },
+    "events": {
+      "attack": 258,
+      "kill": 130,
+      "death": 1182,
+      "yao_domain_found": 2,
+      "farm_harvest": 1994,
+      "birth": 1708,
+      "awaken": 39,
+      "breakthrough": 37,
+      "harvest_food": 724,
+      "village_found": 24,
+      "trial_draw": 162,
+      "trial_bolt": 33,
+      "energy_burst": 47,
+      "trial_counter": 14,
+      "deposit_food": 682,
+      "trial_breath": 8,
+      "breakthrough_trial": 11,
+      "yao_domain_lost": 1,
+      "village_abandon": 28,
+      "sect_found": 8,
+      "eat_cargo": 17,
+      "sect_abandon": 6,
+      "village_burn": 2,
+      "demonic_drain": 1,
+      "village_defend": 1,
+      "sect_raid": 1
+    },
+    "deliveries": {},
+    "village_ticks_without_food": 666,
+    "mortal_starvation": 13,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 8,
+        "sects": 2,
+        "working_villages": 8,
+        "working_sects": 2,
+        "trees": 610,
+        "mortals": 24
+      },
+      {
+        "tick": 200,
+        "villages": 10,
+        "sects": 2,
+        "working_villages": 10,
+        "working_sects": 2,
+        "trees": 660,
+        "mortals": 32
+      },
+      {
+        "tick": 300,
+        "villages": 8,
+        "sects": 2,
+        "working_villages": 8,
+        "working_sects": 2,
+        "trees": 737,
+        "mortals": 27
+      },
+      {
+        "tick": 400,
+        "villages": 6,
+        "sects": 2,
+        "working_villages": 6,
+        "working_sects": 2,
+        "trees": 784,
+        "mortals": 22
+      },
+      {
+        "tick": 500,
+        "villages": 5,
+        "sects": 2,
+        "working_villages": 5,
+        "working_sects": 2,
+        "trees": 793,
+        "mortals": 20
+      }
+    ]
+  },
+  {
+    "seed": 3105,
+    "enabled": true,
+    "ticks": 500,
+    "first": {
+      "village": 34
+    },
+    "events": {
+      "attack": 341,
+      "kill": 169,
+      "death": 1089,
+      "yao_domain_found": 2,
+      "construction_claim": 11,
+      "resource_harvest": 441,
+      "birth": 1551,
+      "resource_delivery": 433,
+      "awaken": 10,
+      "breakthrough": 15,
+      "trial_draw": 64,
+      "trial_bolt": 15,
+      "energy_burst": 21,
+      "trial_counter": 6,
+      "trial_breath": 4,
+      "breakthrough_trial": 5,
+      "yao_domain_lost": 2,
+      "village_found": 5,
+      "village_abandon": 8,
+      "village_rebuild": 9
+    },
+    "deliveries": {
+      "mortal_food": 2991,
+      "mortal_wood": 24,
+      "mortal_stone": 6,
+      "cultivator_wood": 33,
+      "cultivator_food": 632,
+      "cultivator_stone": 34
+    },
+    "village_ticks_without_food": 44,
+    "mortal_starvation": 14,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 3,
+        "sects": 0,
+        "working_villages": 2,
+        "working_sects": 0,
+        "trees": 593,
+        "mortals": 14
+      },
+      {
+        "tick": 200,
+        "villages": 5,
+        "sects": 0,
+        "working_villages": 3,
+        "working_sects": 0,
+        "trees": 630,
+        "mortals": 8
+      },
+      {
+        "tick": 300,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 700,
+        "mortals": 1
+      },
+      {
+        "tick": 400,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 723,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 746,
+        "mortals": 0
+      }
+    ]
+  },
+  {
+    "seed": 3106,
+    "enabled": false,
+    "ticks": 500,
+    "first": {
+      "village": 0,
+      "sect": 171
+    },
+    "events": {
+      "attack": 151,
+      "kill": 75,
+      "death": 710,
+      "yao_domain_found": 2,
+      "farm_harvest": 1421,
+      "birth": 1289,
+      "awaken": 25,
+      "breakthrough": 28,
+      "harvest_food": 325,
+      "demonic_drain": 11,
+      "deposit_food": 316,
+      "trial_draw": 130,
+      "trial_bolt": 30,
+      "energy_burst": 43,
+      "trial_counter": 13,
+      "trial_breath": 7,
+      "breakthrough_trial": 10,
+      "yao_domain_lost": 1,
+      "village_found": 10,
+      "village_abandon": 18,
+      "eat_cargo": 9,
+      "sect_found": 6,
+      "sect_abandon": 4,
+      "village_burn": 3,
+      "sect_raid": 1,
+      "recover": 1
+    },
+    "deliveries": {},
+    "village_ticks_without_food": 631,
+    "mortal_starvation": 18,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 7,
+        "sects": 0,
+        "working_villages": 7,
+        "working_sects": 0,
+        "trees": 599,
+        "mortals": 24
+      },
+      {
+        "tick": 200,
+        "villages": 8,
+        "sects": 1,
+        "working_villages": 8,
+        "working_sects": 1,
+        "trees": 678,
+        "mortals": 18
+      },
+      {
+        "tick": 300,
+        "villages": 3,
+        "sects": 2,
+        "working_villages": 3,
+        "working_sects": 2,
+        "trees": 805,
+        "mortals": 10
+      },
+      {
+        "tick": 400,
+        "villages": 3,
+        "sects": 2,
+        "working_villages": 2,
+        "working_sects": 2,
+        "trees": 875,
+        "mortals": 7
+      },
+      {
+        "tick": 500,
+        "villages": 1,
+        "sects": 2,
+        "working_villages": 1,
+        "working_sects": 2,
+        "trees": 887,
+        "mortals": 4
+      }
+    ]
+  },
+  {
+    "seed": 3106,
+    "enabled": true,
+    "ticks": 500,
+    "first": {
+      "village": 37
+    },
+    "events": {
+      "attack": 151,
+      "kill": 76,
+      "death": 660,
+      "yao_domain_found": 2,
+      "construction_claim": 11,
+      "resource_harvest": 305,
+      "birth": 1218,
+      "resource_delivery": 296,
+      "awaken": 5,
+      "breakthrough": 8,
+      "trial_draw": 58,
+      "trial_bolt": 12,
+      "energy_burst": 17,
+      "trial_counter": 5,
+      "trial_breath": 3,
+      "breakthrough_trial": 4,
+      "yao_domain_lost": 1,
+      "village_found": 2,
+      "village_burn": 1,
+      "village_abandon": 10
+    },
+    "deliveries": {
+      "mortal_food": 2036,
+      "mortal_stone": 3,
+      "cultivator_wood": 27,
+      "mortal_wood": 18,
+      "cultivator_food": 292,
+      "cultivator_stone": 19
+    },
+    "village_ticks_without_food": 33,
+    "mortal_starvation": 18,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 586,
+        "mortals": 8
+      },
+      {
+        "tick": 200,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 643,
+        "mortals": 4
+      },
+      {
+        "tick": 300,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 735,
+        "mortals": 0
+      },
+      {
+        "tick": 400,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 801,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 866,
+        "mortals": 0
+      }
+    ]
+  },
+  {
+    "seed": 3107,
+    "enabled": false,
+    "ticks": 500,
+    "first": {
+      "village": 0,
+      "sect": 81
+    },
+    "events": {
+      "attack": 243,
+      "kill": 124,
+      "death": 821,
+      "yao_domain_found": 2,
+      "farm_harvest": 873,
+      "birth": 1373,
+      "breakthrough": 23,
+      "harvest_food": 148,
+      "trial_draw": 164,
+      "awaken": 20,
+      "demonic_drain": 7,
+      "village_found": 7,
+      "trial_bolt": 48,
+      "energy_burst": 66,
+      "trial_counter": 18,
+      "deposit_food": 132,
+      "trial_breath": 14,
+      "breakthrough_trial": 16,
+      "yao_domain_lost": 2,
+      "eat_cargo": 10,
+      "village_abandon": 14,
+      "village_burn": 2,
+      "sect_found": 3,
+      "sect_abandon": 2
+    },
+    "deliveries": {},
+    "village_ticks_without_food": 449,
+    "mortal_starvation": 14,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 5,
+        "sects": 1,
+        "working_villages": 5,
+        "working_sects": 1,
+        "trees": 604,
+        "mortals": 18
+      },
+      {
+        "tick": 200,
+        "villages": 3,
+        "sects": 1,
+        "working_villages": 3,
+        "working_sects": 1,
+        "trees": 669,
+        "mortals": 11
+      },
+      {
+        "tick": 300,
+        "villages": 1,
+        "sects": 1,
+        "working_villages": 1,
+        "working_sects": 1,
+        "trees": 762,
+        "mortals": 4
+      },
+      {
+        "tick": 400,
+        "villages": 1,
+        "sects": 1,
+        "working_villages": 1,
+        "working_sects": 1,
+        "trees": 807,
+        "mortals": 3
+      },
+      {
+        "tick": 500,
+        "villages": 1,
+        "sects": 1,
+        "working_villages": 1,
+        "working_sects": 1,
+        "trees": 843,
+        "mortals": 3
+      }
+    ]
+  },
+  {
+    "seed": 3107,
+    "enabled": true,
+    "ticks": 500,
+    "first": {
+      "village": 42
+    },
+    "events": {
+      "attack": 172,
+      "kill": 83,
+      "death": 698,
+      "yao_domain_found": 2,
+      "construction_claim": 10,
+      "resource_harvest": 162,
+      "resource_delivery": 154,
+      "birth": 1213,
+      "breakthrough": 11,
+      "trial_draw": 69,
+      "awaken": 7,
+      "trial_bolt": 12,
+      "energy_burst": 16,
+      "trial_breath": 4,
+      "breakthrough_trial": 4,
+      "yao_domain_lost": 1,
+      "village_found": 3,
+      "village_burn": 3,
+      "village_rebuild": 1,
+      "village_abandon": 8,
+      "trial_counter": 4
+    },
+    "deliveries": {
+      "mortal_food": 1388,
+      "mortal_wood": 18,
+      "cultivator_food": 72,
+      "cultivator_wood": 18,
+      "cultivator_stone": 27
+    },
+    "village_ticks_without_food": 3,
+    "mortal_starvation": 16,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 588,
+        "mortals": 6
+      },
+      {
+        "tick": 200,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 635,
+        "mortals": 1
+      },
+      {
+        "tick": 300,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 731,
+        "mortals": 0
+      },
+      {
+        "tick": 400,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 790,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 0,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 817,
+        "mortals": 0
+      }
+    ]
+  },
+  {
+    "seed": 3108,
+    "enabled": false,
+    "ticks": 500,
+    "first": {
+      "village": 0,
+      "sect": 79
+    },
+    "events": {
+      "attack": 210,
+      "kill": 106,
+      "death": 842,
+      "yao_domain_found": 2,
+      "farm_harvest": 678,
+      "birth": 1354,
+      "breakthrough": 13,
+      "harvest_food": 16,
+      "trial_draw": 96,
+      "village_found": 2,
+      "deposit_food": 10,
+      "trial_bolt": 18,
+      "energy_burst": 26,
+      "trial_breath": 4,
+      "breakthrough_trial": 6,
+      "yao_domain_lost": 1,
+      "awaken": 8,
+      "demonic_drain": 6,
+      "eat_cargo": 9,
+      "village_abandon": 11,
+      "village_burn": 1,
+      "sect_found": 2,
+      "trial_counter": 8
+    },
+    "deliveries": {},
+    "village_ticks_without_food": 407,
+    "mortal_starvation": 20,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 4,
+        "sects": 1,
+        "working_villages": 4,
+        "working_sects": 1,
+        "trees": 624,
+        "mortals": 9
+      },
+      {
+        "tick": 200,
+        "villages": 2,
+        "sects": 1,
+        "working_villages": 2,
+        "working_sects": 1,
+        "trees": 674,
+        "mortals": 8
+      },
+      {
+        "tick": 300,
+        "villages": 0,
+        "sects": 2,
+        "working_villages": 0,
+        "working_sects": 2,
+        "trees": 804,
+        "mortals": 0
+      },
+      {
+        "tick": 400,
+        "villages": 0,
+        "sects": 2,
+        "working_villages": 0,
+        "working_sects": 2,
+        "trees": 848,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 0,
+        "sects": 2,
+        "working_villages": 0,
+        "working_sects": 2,
+        "trees": 860,
+        "mortals": 0
+      }
+    ]
+  },
+  {
+    "seed": 3108,
+    "enabled": true,
+    "ticks": 500,
+    "first": {
+      "village": 77
+    },
+    "events": {
+      "attack": 174,
+      "kill": 87,
+      "death": 700,
+      "yao_domain_found": 2,
+      "construction_claim": 9,
+      "resource_harvest": 227,
+      "birth": 1163,
+      "resource_delivery": 214,
+      "breakthrough": 9,
+      "trial_draw": 9,
+      "trial_bolt": 3,
+      "energy_burst": 4,
+      "trial_counter": 1,
+      "trial_breath": 1,
+      "breakthrough_trial": 1,
+      "yao_domain_lost": 1,
+      "awaken": 4,
+      "village_found": 4,
+      "village_burn": 37,
+      "village_abandon": 8,
+      "village_rebuild": 34
+    },
+    "deliveries": {
+      "mortal_food": 1542,
+      "mortal_wood": 9,
+      "mortal_stone": 3,
+      "cultivator_stone": 44,
+      "cultivator_wood": 57,
+      "cultivator_food": 338
+    },
+    "village_ticks_without_food": 12,
+    "mortal_starvation": 23,
+    "samples": [
+      {
+        "tick": 100,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 606,
+        "mortals": 0
+      },
+      {
+        "tick": 200,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 653,
+        "mortals": 0
+      },
+      {
+        "tick": 300,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 719,
+        "mortals": 0
+      },
+      {
+        "tick": 400,
+        "villages": 2,
+        "sects": 0,
+        "working_villages": 0,
+        "working_sects": 0,
+        "trees": 761,
+        "mortals": 0
+      },
+      {
+        "tick": 500,
+        "villages": 1,
+        "sects": 0,
+        "working_villages": 1,
+        "working_sects": 0,
+        "trees": 778,
+        "mortals": 0
+      }
+    ]
+  }
+]

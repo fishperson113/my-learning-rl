@@ -58,7 +58,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			airborne.append(entity)
 		else:
 			ground_actors.append(entity)
-		if entity.kind in ["sect","village"]:
+		if entity.kind in ["sect","village"] and entity.get("state") != "construction":
 			doors[Vector2i(entity.x,entity.y)] = true
 	var previous: Dictionary = {}
 	var practicing := {}
@@ -115,7 +115,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	scenery.append_array(airborne)
 	for entity in scenery:
 		var kind: String = entity.kind
-		if not files.has(kind):
+		if not files.has(kind) or entity.get("state") == "construction":
 			continue
 		var id := int(entity.id)
 		var at := Vector2(entity.x, entity.y)

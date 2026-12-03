@@ -1,6 +1,26 @@
 # Gỗ, đá, lương thực và đất định cư
 
-**Trạng thái** — Thiết kế POC. Cảnh nghiệm thu là theo chân được một người từ lúc thấy cây, đốn và vác gỗ về, đến khi khung nhà được dựng. Khi làng mất mùa hoặc cạn vật liệu, người xem cũng phải đọc được nguyên nhân qua replay.
+**Trạng thái** — POC đã chạy trong core 2.8, preset `resource-valley-v1`. Để xem trực tiếp trong Summer, thêm `-- --idle --settlement-resources` sau các tham số khởi chạy engine. Trong **Lớp bản đồ → Đất và kho**, chọn nền công trình để đọc tồn kho và chuyến hàng. [Ảnh chụp từ replay](art/settlement-hauling.png).
+
+Để ghi một replay mới trên Windows:
+
+```powershell
+.venv/Scripts/python.exe scripts/run_idle_world.py --seed 3401 --ticks 500 --settlement-resources --replay-out runs/settlement-3401.jsonl
+```
+
+**Luật đang chạy.** Kho trại chứa lương từ trước khi xây xong. Kho gia đình cấp một suất sinh con khi có đủ chi phí và còn dư sáu phần lương. Người vận chuyển có thể ăn lương đang mang khi đói. Một chuyến chở tối đa ba gỗ/đá, hoặc thu đến 12 phần lương. Mức lương cao hơn là thay đổi sau thử nghiệm vì luân phiên lấy hàng, đi đường và giao hàng tiêu tốn nhiều lượt lao động. Người nhận việc biết nguồn trong năm bước, nhớ kho cũ khi về và có thể chở vật liệu thừa từ kho lân cận.
+
+POC dành một ô nền và một ô tiếp cận/ruộng cho mỗi công trình. Việc trồng cây, lan hạt và kiến tạo cây đều xét đất dành chỗ. Nhà cần 6 gỗ + 2 đá, chính điện 10 gỗ + 8 đá. Một người có mặt mới thi công được. Sửa nhà sau 60 tick hao mòn hoặc sau đột kích tốn 1 gỗ + 1 đá. Trại có 35 tick chờ người quay lại. Bỏ đất hoặc công trình ngập sẽ giải phóng nền, để lại tồn kho và thu hồi một phần vật liệu xây. Đất mở lại ngay lúc bỏ công trình trong bản POC. Giếng, hàng rào và đèn đá tiêu thêm 1 gỗ + 1 đá khi có dư.
+
+Để tái lập đối chứng cuối:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.audit_settlement_resources --seeds 3401 3402 3403 3404 3405 3406 3407 3408 --ticks 500 --output runs/settlement-family-pairs.json
+```
+
+**Kết quả đối chứng cuối.** A dùng cơ chế cũ và có làng từ tick 0. B bắt đầu bằng trại và xây làng ở cả tám seed (tick 22–113, trung vị 53). B có sáu làng hoạt động ở năm seed và một tông môn hoạt động ở một seed lúc kết thúc. Bốn seed còn cả phàm nhân và làng hoạt động. Trên cùng tám bản đồ, A có 12 làng, 13 tông môn hoạt động và 54 phàm nhân; B có 34 phàm nhân. Các lượt B ghi nhận 114 ca sinh phàm nhân và 160 lần sửa làng/tông môn. Cả hai giới đều giao đủ ba mặt hàng. Phép thử kiểm tra sổ gỗ, đá, lương, linh khí và nền cấm cây mỗi tick ở B. [Số liệu từng seed](settlement-family-pairs.json).
+
+Giữ preset thử riêng. Bước cân bằng kế tiếp là truy vết sáu seed chưa xây được chính điện, xác định mỗi công trường thiếu người xây, thiếu gỗ hay thiếu đường giao. Cũng cần đo riêng thế hệ phàm nhân sau đợt khai thác đầu. Các mục dưới đây lưu thiết kế ban đầu và tiêu chí đánh giá.
 
 WorldBox cho làng thu tài nguyên để xây, nâng nhà khi đủ vật liệu, có vùng làng và ưu tiên cây mọc ở vùng chưa xây. POC mượn cách đọc cảnh này. Luật cấm cây trên nền công trình là lựa chọn riêng của Thiên Đạo. [Changelog WorldBox, các mục 0.2.90 và 0.8.0](https://www.superworldbox.com/changelog).
 

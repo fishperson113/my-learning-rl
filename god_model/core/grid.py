@@ -150,6 +150,12 @@ class GridCore:
         self._cultivators = (
             Cultivators(self.qi, self.terrain, cultivators, allocate_id) if cultivators is not None else None
         )
+        if cultivators and cultivators.settlement_resources:
+            from .settlement_resources import SettlementResources
+            if not (self.utility and self._cultivators.civ and cultivators.mortal_ecology and cultivators.village_food_growth
+                    and self._trees and self._trees.soil is not None and self._trees.food is not None):
+                raise ValueError("Settlement resources require utility AI, civilization, farms and soil-backed trees")
+            self._cultivators.resources = SettlementResources(self._cultivators,self._trees,self.terrain,seed)
         self.remains = Remains(self.qi.shape) if self.rules.remains_enabled else None
         if self.remains is not None:
             for group in (self._trees, *self._animals, self._cultivators):
@@ -186,6 +192,8 @@ class GridCore:
 
     @property
     def version(self):
+        if self._cultivators and self._cultivators.resources:
+            return "2.8.0"
         if self.rules.relocation_enabled:
             return "2.7.0"
         if self.rules.heaven_lockout_loss:
@@ -212,6 +220,7 @@ class GridCore:
         animal_energy = sum(group.population.total_energy for group in self._animals)
         people_energy = (
             self._cultivators.people.total_energy
+            + (self._cultivators.resources.energy if self._cultivators.resources else 0)
             + sum(cloud["remaining"] for cloud in self._cultivators.active_trials.values())
             + sum(energy for _, energy in self._cultivators.sects.values())
             if self._cultivators is not None else 0
@@ -498,7 +507,12 @@ class GridCore:
                 self._trees.harvest((row, col), take)
             else:
                 _, released_qi = self.remains.take("forage", row, col, take)
-                self.qi[row, col] += released_qi
+                if self._cultivators.resources:
+                    self._cultivators.resources.sites[target].food_qi += released_qi
+                else:
+                    self.qi[row, col] += released_qi
+        if self._cultivators.resources:
+            self._cultivators.resources.food_in += amount
         self._cultivators.village_food[target] += amount
         row, col = target
         return {"type": "village_support", "x": col, "y": row, "food_added": amount, "fee": fee,
@@ -514,6 +528,8 @@ class GridCore:
             group = self._trees
             population = int(np.count_nonzero(group.ids))
             available &= group.ids[y:y+h, x:x+w] == 0
+            if group.blocked is not None:
+                available &= ~group.blocked[y:y+h,x:x+w]
             energy = group.birth_energy
             create = group._spawn
         elif kind in groups:
@@ -764,6 +780,13 @@ class GridCore:
             "type": "tick", "t": self.tick, "total_energy": total,
             "action": action, "terrain_changes": changes, "entities": entities, "events": events,
         }
+        if self._cultivators and self._cultivators.resources:
+            resources = self._cultivators.resources
+            if not self.tick or self.tick % self.rules.keyframe_interval == 0:
+                record["stone_deposits"] = [[int(x),int(y),int(resources.stone[y,x])]
+                                             for y,x in resources.deposit_cells]
+            record["resource_piles"] = [dict(x=x,y=y,items={k:n for k,n in pile.items() if n})
+                                        for (y,x),pile in resources.piles.items() if any(pile.values())]
         if casts:
             record["casts"] = casts
         if self.remains is not None:
@@ -876,6 +899,8 @@ class GridCore:
             header["env_spec"]["actions"].append("move_entity")
         if self._cultivators is not None:
             header["cultivator_config"] = asdict(self._cultivators.config)
+            if not self._cultivators.resources:
+                del header["cultivator_config"]["settlement_resources"]
             if not self._cultivators.config.initial_yao:
                 del header["cultivator_config"]["initial_yao"]
             if self._cultivators.config.gather_range == 1:

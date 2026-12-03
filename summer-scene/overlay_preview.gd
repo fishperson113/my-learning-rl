@@ -62,6 +62,11 @@ var map_origin := MAP_ORIGIN
 var zoom := 1.0
 var view_offset := Vector2.ZERO
 var debug_open := false
+var show_plots := false
+var selected_store := -1
+var store_records: Array = []
+var carrier_records: Array = []
+var goods_sheet: Texture2D
 var layers_open := false
 var speed := 1.0
 var speed_label: Label
@@ -142,6 +147,7 @@ func _ready() -> void:
 		add_child(batch)
 		if FileAccess.file_exists(ROOT+"art/faction_marks.png"):
 			faction_marks = _texture("art/faction_marks.png")
+		goods_sheet = _texture("art/settlement_goods.png")
 		body_aura = _texture("art/realm_aura.png")
 		realm_sheet = _texture("art/realm_signs.png")
 		trial_weather = _texture("art/trial_weather.png")
@@ -177,6 +183,15 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 	if data.is_empty():
 		data = batch.prepare(snapshot, previous, ENTITY_TEXTURES, SPRITE_SCALE, art, batch.clips)
 	batch.install(data)
+	store_records = []
+	carrier_records = []
+	if snapshot.get("has_resources",false):
+		for e in snapshot.entities:
+			if e.has("field"):
+				store_records.append(e)
+			elif e.has("cargo_item"):
+				var prev: Vector2 = previous.get("graphics",{}).get("positions",{}).get(int(e.id),Vector2(e.x,e.y))
+				carrier_records.append([e,prev])
 	var layer := _layer_key(snapshot)
 	var layer_changed := mode != "world" and not is_same(current_frame.get("layers",{}).get(layer),
 		snapshot.layers.get(layer))
@@ -194,7 +209,7 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 	current_frame = snapshot
 	frame_index = index
 	population = data.population
-	if changed_ground or layer_changed:
+	if changed_ground or layer_changed or snapshot.get("has_resources",false):
 		terrain_details.queue_redraw()
 	timeline.set_value_no_signal(index)
 	queue_redraw()
@@ -226,7 +241,7 @@ func hud_cover() -> Rect2:
 	if debug_open:
 		return Rect2(594, 76, 338, 225 + current_frame.get("uses", {}).size() * 20)
 	if layers_open:
-		return Rect2(696, 70, 246, 254)
+		return Rect2(696, 70, 246, 289)
 	return Rect2()
 
 
@@ -266,6 +281,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if managed and event is InputEventMouse:
 		event = make_input_local(event)
 	if managed and event is InputEventMouseButton:
+		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and show_plots and view_rect.has_point(event.position):
+			selected_store = -1
+			var tile := Vector2i(((event.position-map_origin)/cell_size).floor())
+			for e in current_frame.get("entities",[]):
+				if e.has("field") and Vector2i(e.x,e.y)==tile:
+					selected_store = int(e.id)
+					break
+			queue_redraw()
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			dragging = event.pressed and view_rect.has_point(event.position)
 			if dragging:
@@ -440,6 +463,13 @@ func _build_controls() -> void:
 	entities.set_pressed_no_signal(show_entities)
 	_button("‹", "", Rect2(146, 12, 21, 21), _step.bind(-1))
 	_button("›", "", Rect2(174, 12, 21, 21), _step.bind(1))
+	var plots := _button("Đất và kho", "overlay", Rect2(706, 324, 224, 30), func():
+		show_plots = not show_plots
+		terrain_details.queue_redraw()
+		queue_redraw())
+	plots.toggle_mode = true
+	plots.tooltip_text = "Chọn công trình để xem lượng gỗ, đá, lương và các chuyến hàng."
+	layer_controls.append(plots)
 	var opacity := HSlider.new()
 	opacity.position = Vector2(274, 205)
 	opacity.size = Vector2(78, 15)
@@ -502,6 +532,13 @@ func _build_replay_hud() -> void:
 	entities.toggle_mode = true
 	entities.set_pressed_no_signal(show_entities)
 	layer_controls.append(entities)
+	var plots := _button("Đất và kho", "overlay", Rect2(706, 324, 224, 30), func():
+		show_plots = not show_plots
+		terrain_details.queue_redraw()
+		queue_redraw())
+	plots.toggle_mode = true
+	plots.tooltip_text = "Chọn công trình để xem lượng gỗ, đá, lương và các chuyến hàng."
+	layer_controls.append(plots)
 	var opacity := HSlider.new()
 	opacity.position = Vector2(807, 298)
 	opacity.size = Vector2(119, 18)
@@ -579,6 +616,7 @@ func _draw() -> void:
 		batch.animate(playback_phase,playback_seconds)
 		if show_entities:
 			_draw_marks_and_doors(clip_box)
+			_draw_loads(clip_box)
 	else:
 		_draw_tiles(frame, clip_box, values, entry, self)
 		if show_entities:
@@ -613,6 +651,30 @@ func _draw_managed_terrain() -> void:
 	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
 	_draw_tiles(current_frame,bounds,values,entry,terrain_details)
 	_draw_ridges(bounds,not values.is_empty())
+	for stone_cell: Vector2i in current_frame.get("stone_deposits",{}):
+		var stone_center := cell_position(Vector2(stone_cell))
+		if bounds.has_point(stone_center):
+			_goods(terrain_details,8,stone_center,cell_size*(.72 if current_frame.stone_deposits[stone_cell] else .34),bounds)
+	for e in store_records:
+		var center := cell_position(Vector2(e.x,e.y))
+		var field_pos := cell_position(Vector2(e.field[0],e.field[1]))
+		_goods(terrain_details,7,field_pos,cell_size*.85,bounds)
+		if e.get("state") == "construction":
+			_goods(terrain_details,3,center,cell_size*1.18,bounds)
+		var ornament: int = ["well","fence","lantern"].find(e.get("decoration",""))
+		if ornament >= 0:
+			_goods(terrain_details,4+ornament,field_pos+Vector2(.25,-.2)*cell_size,.6*cell_size,bounds)
+		if show_plots:
+			for cell in [Vector2(e.x,e.y),Vector2(e.field[0],e.field[1])]:
+				var plot := Rect2(map_origin+Vector2(cell)*cell_size,Vector2.ONE*cell_size)
+				if bounds.encloses(plot):
+					terrain_details.draw_rect(plot,Color(.96,.76,.35,.65),false,1.)
+	for pile in current_frame.get("resource_piles",[]):
+		var index := 0
+		for item in ["wood","stone","food"]:
+			if pile["items"].get(item,0)>0:
+				_goods(terrain_details,index,cell_position(Vector2(pile.x,pile.y))+Vector2(index*.12,0)*cell_size,cell_size*.6,bounds)
+			index += 1
 	for site in batch.domains:
 		var point := cell_position(Vector2(site.x,site.y))
 		var side := cell_size*1.65
@@ -622,6 +684,33 @@ func _draw_managed_terrain() -> void:
 			var tile := 0 if site.site == "mountain_cave" else 1
 			var uv := Rect2(Vector2(tile*48,0)+(visible_box.position-box.position)*48./side,visible_box.size*48./side)
 			terrain_details.draw_texture_rect_region(textures.yao_sites,visible_box,uv)
+
+
+func _goods(canvas: Node2D, index: int, center: Vector2, side: float, bounds: Rect2) -> void:
+	var rect := Rect2((center-Vector2.ONE*side*.5).round(),Vector2.ONE*side)
+	if goods_sheet and bounds.encloses(rect):
+		canvas.draw_texture_rect_region(goods_sheet,rect,Rect2(index*16,0,16,16))
+
+
+func _draw_loads(bounds: Rect2) -> void:
+	var selection: Dictionary = {}
+	var shipments := 0
+	for e in store_records:
+		if int(e.id) == selected_store and e.has("field"):
+			selection = e
+	for carrier in carrier_records:
+		var e: Dictionary = carrier[0]
+		if e.has("cargo_item"):
+			var index: int = ["wood","stone","food"].find(e.cargo_item)
+			if index >= 0:
+				var prior: Vector2 = carrier[1]
+				var at := cell_position(prior.lerp(Vector2(e.x,e.y),playback_phase))
+				_goods(self,index,at+Vector2(.2,-.25)*cell_size,cell_size*.52,bounds)
+	if show_plots and not filming and not selection.is_empty():
+		for carrier in carrier_records:
+			if carrier[0].get("destination",[]) == [selection.x,selection.y]:
+				shipments += 1
+		_caption("Kho · Gỗ %d   Đá %d   Lương %d   ·   %d chuyến tới" % [selection.wood,selection.stone,selection.food,shipments], Vector2(24,73),14,true)
 
 
 func _draw_tiles(frame: Dictionary, clip_box: Rect2, values: Array, entry: Dictionary, canvas: Node2D) -> void:
@@ -780,8 +869,8 @@ func _draw_replay_hud() -> void:
 		hud_ink.draw_rect(Rect2(252, 62, width + 20, 28), Color("#16201edb"))
 		_caption(message, Vector2(262, 81), 14, true)
 	if layers_open:
-		hud_ink.draw_rect(Rect2(696, 70, 246, 254), Color("#192521f2"))
-		hud_ink.draw_rect(Rect2(696, 70, 246, 254), Color("#78674c"), false)
+		hud_ink.draw_rect(Rect2(696, 70, 246, 289), Color("#192521f2"))
+		hud_ink.draw_rect(Rect2(696, 70, 246, 289), Color("#78674c"), false)
 		_caption("Độ đậm", Vector2(711, 311), 14)
 	if mode != "world":
 		var legend_y := 302 if layers_open else 84

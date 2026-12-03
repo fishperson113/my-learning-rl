@@ -14,6 +14,7 @@ const WILT_QI := 4
 const ASH_TICKS := 10
 var zero_since := PackedInt32Array()
 var last_ground_states := PackedByteArray()
+var stone_deposits := {}
 var ground_stress: Image
 
 func _sample_ground(qi: Array, tick: int) -> void:
@@ -54,6 +55,7 @@ func open(path: String) -> bool:
 
 func read_header(header: Variant) -> bool:
 	next_tick = 0
+	stone_deposits = {}
 	uses = {}
 	last_power = {}
 	frames.clear()
@@ -118,7 +120,18 @@ func append_tick(tick: Variant) -> bool:
 	var cultivators := {}
 	var flying: Dictionary = {}
 	var lifted := {}
+	if tick.has("stone_deposits"):
+		stone_deposits = {}
+		for deposit in tick.stone_deposits:
+			stone_deposits[Vector2i(deposit[0],deposit[1])] = int(deposit[2])
+	var copied_deposits := false
 	for event in tick.get("events",[]):
+		if not tick.has("stone_deposits") and event.type == "resource_harvest" and event.get("from_mine",false):
+			if not copied_deposits:
+				stone_deposits = stone_deposits.duplicate()
+				copied_deposits = true
+			var stone_cell := Vector2i(event.x,event.y)
+			stone_deposits[stone_cell] = int(event.remaining)
 		if event.type == "entity_moved":
 			lifted[int(event.entity_id)] = true
 	var previous: Dictionary = frames.back().actors if not frames.is_empty() else {}
@@ -139,7 +152,7 @@ func append_tick(tick: Variant) -> bool:
 			facing = 0 if cell.y > last.y else 3
 		actors[id] = Vector3i(cell.x, cell.y, facing)
 	frames.append({"terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "tick": number, "terrain": terrain, "layers": layers,
-		"entities": tick.get("entities", []), "remains": tick.get("remains", []),
+		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
 		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power,
 		"total_energy": tick.get("total_energy", null)})

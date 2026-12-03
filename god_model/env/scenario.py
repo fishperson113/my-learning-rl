@@ -7,6 +7,10 @@ def build_world(config, *, seed):
     if config in ({"generator": "idle-valley-v1"}, {"generator": "idle-valley-v2"}):
         from .valley import make_scenario
         config, _ = make_scenario(seed, clustered=config["generator"] == "idle-valley-v2")
+    elif config == {"generator": "resource-valley-v1"}:
+        from .valley import make_scenario
+        config, _ = make_scenario(seed, clustered=True)
+        config["cultivators"]["settlement_resources"] = True
     elif config == {"generator": "stewardship-valley-v1"}:
         from .valley import make_stewardship_scenario
         config = make_stewardship_scenario(seed)

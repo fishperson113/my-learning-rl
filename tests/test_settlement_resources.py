@@ -1,0 +1,205 @@
+"""Small accessible valley for testing funded construction independently of population balance."""
+
+from god_model.core import CultivatorConfig, GridCore, TerrainRules, TreeRules
+from god_model.core.cultivation import Realm
+
+
+def stocked_world(seed=12, enabled=True):
+    terrain = [[0] * 15 for _ in range(11)]
+    terrain[6][10] = 2
+    people = [(3, 4, 30)] * 4 + [(10, 5, 36)] * 3
+    woods = [(x, y, 12) for x in (2, 3, 4, 8, 9, 10, 11, 12) for y in (2, 7, 8)]
+    config = CultivatorConfig(
+        initial_mortals=tuple(people),
+        civilization_enabled=True,
+        mortal_ecology=True,
+        goap_enabled=True,
+        village_food_growth=4,
+        mortal_food_only=True,
+        mortal_initial_satiety=25,
+        mortal_birth_threshold=28,
+        cultivator_mana_only=True,
+        mortal_passive_mana=True,
+        settlement_resources=enabled,
+    )
+    world = GridCore(
+        terrain,
+        [[180] * 15 for _ in range(11)],
+        seed=seed,
+        rules=TerrainRules(utility_ai_enabled=True, remains_enabled=True),
+        cultivators=config,
+        trees=TreeRules(
+            tuple(woods),
+            2,
+            24,
+            lifespan=None,
+            food_capacity=20,
+            soil_fertility=tuple((16,) * 15 for _ in range(11)),
+        ),
+    )
+    group = world._cultivators
+    # Only one faction at the sect; their realm is a controlled initial condition.
+    for key, p in group.people.items():
+        if p.x == 10 and key % 2 == 0:
+            group._promote(p, Realm.FOUNDATION)
+    if group.resources:
+        group.resources.stone.fill(0)
+        for pos in [(3, 4), (6, 10)]:
+            group.resources.stone[pos] = 30
+        group.resources.initial_stone = 60
+    return world
+
+
+def test_settlers_build_both_kinds_and_conserve_materials():
+    w = stocked_world()
+    events = []
+    for _ in range(120):
+        events.extend(w.step()["events"])
+    kinds = {e["type"] for e in events}
+    assert {"sect_found", "village_found"} <= kinds
+    deliveries = {
+        (e["worker"], e["item"]) for e in events if e["type"] == "resource_delivery"
+    }
+    assert {t for _, t in deliveries} == {"food", "wood", "stone"}
+    assert {s for s, _ in deliveries} == {"mortal", "cultivator"}
+
+
+def test_no_stone_no_build_and_no_tree_on_a_reserved_site():
+    world = stocked_world()
+    resources = world._cultivators.resources
+    resources.stone.fill(0)
+    for _ in range(50):
+        frame = world.step()
+        assert not any(
+            e["type"] in ("village_found", "sect_found") for e in frame["events"]
+        )
+        assert not (resources.blocked & (world._trees.ids != 0)).any()
+    assert resources.sites
+
+
+def test_partial_food_delivery_death_and_recovery_keep_food_and_qi():
+    world = stocked_world()
+    world.step()
+    group = world._cultivators
+    resources = group.resources
+    home, site = next(iter(resources.sites.items()))
+    key, p = next(iter(group.people.items()))
+    resources.drop(key, home)
+    food_limit = 8 * group.config.village_food_growth
+    group.village_food[home] = food_limit - 1
+    resources.cargo[key] = ("food", 3, 9, home)
+    initial = world.total_energy
+    (event,) = resources.perform(key, p, ("deliver", home, home), world.qi)
+    assert event["amount"] == 1 and resources.piles[home]["food"] >= 2
+    assert site.food_qi == 3 and resources.pile_qi[home] == 6
+    resources.perform(key, p, ("food", home, home), world.qi)
+    resources.drop(key, home)
+    assert world.total_energy == initial and key not in resources.cargo
+
+
+def test_raid_requires_actual_materials_and_one_builder():
+    world = stocked_world()
+    group = world._cultivators
+    resources = group.resources
+    for _ in range(100):
+        world.step()
+        if group.villages:
+            break
+    assert group.villages
+    pos, site_id = next(iter(group.villages.items()))
+    site = resources.sites[pos]
+    site.stock.clear()
+    group.civ.repair_at[site_id] = group.civ.time
+    resources.advance(world.terrain, world.qi)
+    assert site_id in group.civ.repair_at
+    key, p = next(iter(group.people.items()))
+    site.stock.update(wood=1, stone=1)
+    (repaired,) = resources.perform(key, p, ("build", pos, pos), world.qi)
+    assert repaired["type"] == "village_rebuild" and site_id not in group.civ.repair_at
+    assert site.stock["wood"] == site.stock["stone"] == 0
+
+
+def test_reserved_footprint_survives_reload_and_releases_after_flood():
+    import pickle
+
+    w = stocked_world()
+    w.step()
+    restored = pickle.loads(pickle.dumps(w))
+    assert restored.step() == w.step()
+    group = restored._cultivators
+    pos, site = next(iter(group.resources.sites.items()))
+    restored.terrain[pos] = 1
+    group.resources.advance(restored.terrain, restored.qi)
+    assert not group.resources.blocked[pos] and not group.resources.blocked[site.field]
+    assert pos not in group.resources.sites
+
+
+def test_granary_provisions_child_and_keeps_a_reserve():
+    w = stocked_world()
+    group = w._cultivators
+    for _ in range(100):
+        w.step()
+        if group.villages:
+            break
+    pos = next(iter(group.villages))
+    parents = [(k, p) for k, p in group.people.items() if p.realm is None][:2]
+    for _, p in parents:
+        p.y, p.x = pos
+        p.age, p.satiety, p.wait = 21, 6, 0
+    group.village_food[pos] = group.config.mortal_birth_energy + 6
+    group.resources.sites[pos].food_qi = 14
+    before = w.total_energy
+    k, parent = parents[0]
+    partner = group._birth_partner(k, parent)
+    assert partner is not None
+    (event,) = group._birth(k, parent, partner)
+    assert group.village_food[pos] == 6
+    assert group.people[event["id"]].satiety == group.config.mortal_birth_energy
+    assert w.total_energy == before
+
+
+def test_failed_harvest_does_not_create_grain_on_exhausted_field():
+    w = stocked_world()
+    w.step()
+    r = w._cultivators.resources
+    home, site = next(iter(r.sites.items()))
+    w._trees.soil.fill(0)
+    w._trees.subsoil.fill(0)
+    key, p = next(iter(w._cultivators.people.items()))
+    r.drop(key, home)
+    before = r.food_in
+    (event,) = r.perform(key, p, ("food", site.field, home), w.qi)
+    assert event["amount"] == 0 and key not in r.cargo and r.food_in == before
+
+
+def test_burn_consumes_food_then_residents_repair_the_damage():
+    from god_model.core.utility import Choice
+
+    w = stocked_world()
+    g = w._cultivators
+    for _ in range(80):
+        w.step()
+        if g.villages and g.sects:
+            break
+    pos, site_id = next(iter(g.villages.items()))
+    # Direct one actual raid in this fixture, then leave subsequent turns autonomous.
+    key, raider = next((k, p) for k, p in g.people.items() if p.realm is not None)
+    old = (raider.y, raider.x)
+    raider.y, raider.x = pos
+    g.civ.act(
+        g, w.qi, key, raider, Choice("village_burn", 1, target_id=site_id), w.utility
+    )
+    raider.y, raider.x = old
+    assert site_id in g.civ.repair_at
+    events = []
+    for _ in range(50):
+        events.extend(w.step()["events"])
+        if site_id not in g.civ.repair_at:
+            break
+    assert any(
+        e["type"] == "village_rebuild"
+        and e["id"] == site_id
+        and e["stone"] == 1
+        and e["wood"] == 1
+        for e in events
+    )

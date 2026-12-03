@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Kho, vận chuyển và đất định cư · core 2.8
+
+- Preset `resource-valley-v1` cho phàm nhân và tu sĩ lấy gỗ, đá và lương, mang về kho, dựng làng và tông môn, sửa hư hỏng và chuyển vật liệu giữa kho. Người đang đói ăn được lương mang theo. Kho cấp phần ăn cho con khi còn đủ dự trữ. Core ghi hành trang, nguồn hàng, kho, nền, ruộng và vật rơi vào replay. Summer có khung công trường, hàng vác theo người và lớp **Đất và kho**.
+- Thử bốn đợt, mỗi đợt 8 cặp seed, mỗi lượt 500 tick, Thiên Đạo đứng ngoài. Các đợt trước lưu riêng: [trại độc lập](docs/settlement-resource-pairs.json), [tính hàng đang chở](docs/settlement-resource-validation.json), [nhớ kho, thăm dò và chia vật liệu](docs/settlement-resource-final.json). Mỗi đợt dùng seed mới nên không suy ra hiệu quả của một thay đổi từ chênh lệch giữa hai đợt.
+- [Đối chứng cuối, seed 3401–3408](docs/settlement-family-pairs.json): B tự dựng làng ở 8/8 seed, làng đầu tiên tại tick 22–113. B lập tông môn ở 2/8 seed. Cuối tick 500, A/B còn làng hoạt động ở 5/8 và 5/8 seed, tổng số làng là 12 và 6. Còn phàm nhân ở 7/8 và 4/8 seed; còn tông môn hoạt động ở 7/8 và 1/8 seed. Giữ hệ tài nguyên ở preset chơi riêng trong khi tiếp tục cân bằng sinh kế và hậu cần tông môn. [Luật và cách chạy](docs/settlement-resources.md).
+
 ## Thiết kế tài nguyên định cư
 
 - Đặc tả gỗ, đá và lương thực từ nguồn đến kho, nền xây chặn cây, bảo trì và trang trí do cư dân dựng. Đang ở bước thiết kế. [Thiết kế và tiêu chí A/B](docs/settlement-resources.md).
