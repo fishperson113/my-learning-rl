@@ -2559,18 +2559,38 @@
     1,
     0
   ],
-  "yao_stag_seated": [
+  "yao_stag_west": [
     3148,
     1,
     0
   ],
-  "yao_lynx": [
+  "yao_stag_seated": [
     3152,
     1,
     0
   ],
-  "yao_lynx_seated": [
+  "yao_stag_seated_west": [
     3156,
+    1,
+    0
+  ],
+  "yao_lynx": [
+    3160,
+    1,
+    0
+  ],
+  "yao_lynx_west": [
+    3164,
+    1,
+    0
+  ],
+  "yao_lynx_seated": [
+    3168,
+    1,
+    0
+  ],
+  "yao_lynx_seated_west": [
+    3172,
     1,
     0
   ]

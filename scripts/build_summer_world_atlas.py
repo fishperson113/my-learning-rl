@@ -261,6 +261,9 @@ def build(output, art):
         for i,name in enumerate(("yao_stag","yao_stag_seated","yao_lynx","yao_lynx_seated")):
             tiles.extend([None] * (-len(tiles) % 4))
             pack(name, beasts, 4, [i], 0)
+            tiles.extend([None] * (-len(tiles) % 4))
+            pose = beasts.crop((i*SIZE, 0, (i+1)*SIZE, SIZE))
+            pack(name+"_west", pose.transpose(Image.Transpose.FLIP_LEFT_RIGHT), 1, [0], 0)
     atlas = Image.new("RGBA", (COLUMNS * SIZE, ((len(tiles) + COLUMNS - 1) // COLUMNS) * SIZE))
     for index, tile in enumerate(tiles):
         if tile:

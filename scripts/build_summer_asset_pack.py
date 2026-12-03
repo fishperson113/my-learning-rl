@@ -297,8 +297,7 @@ def animal_atlas(output, prop, kind):
     key = prop + "_01"
     profile = Image.open(output / f"{prop}.png").convert("RGBA")
     # The source art faces left. Mirror it once to establish the east-facing pose.
-    if kind == "herbivore":
-        profile = profile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    profile = profile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     specs = {"idle": (3, 8, True), "walk": (4, 10, True), "flee": (4, 12, True),
              "eat": (4, 8, True), "attack": (4, 10, False), "death": (5, 10, False)}
     count = 4 * sum(spec[0] for spec in specs.values())

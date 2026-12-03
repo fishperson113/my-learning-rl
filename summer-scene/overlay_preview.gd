@@ -67,9 +67,6 @@ var speed_label: Label
 var play_button: Button
 var layer_controls: Array[Control] = []
 var dragging := false
-var entrances: Dictionary
-var building_hits: Array = []
-var occupants: Dictionary
 var population: Dictionary
 var timeline: HSlider
 var kit: Dictionary
@@ -82,8 +79,8 @@ var show_entities := true
 var frame_index := 0
 var inspected := Vector2i(-1, -1)
 var pinned := Vector2i(-1, -1)
-var probe_button: Button
-var probe_label: Label
+var layers_button: Button
+var stats_button: Button
 var grid := Vector2i.ZERO
 var buttons: Dictionary
 var textures: Dictionary
@@ -91,6 +88,7 @@ var actor_frames: Dictionary
 var art: Dictionary
 var heading_font: Font
 var body_font: Font
+var hud_ink: Node2D
 var hud: Control
 var icon_atlas: Texture2D
 
@@ -194,7 +192,6 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 	current_frame = snapshot
 	frame_index = index
 	population = data.population
-	entrances = data.entrances
 	if changed_ground or layer_changed:
 		terrain_details.queue_redraw()
 	timeline.set_value_no_signal(index)
@@ -213,7 +210,7 @@ func set_playback(fraction: float, seconds: float, active: bool, multiplier: flo
 		play_button.icon = _icon("pause" if playing else "play")
 	if speed != multiplier:
 		speed = multiplier
-		speed_label.text = "%s×" % str(speed)
+		speed_label.text = "%s×" % String.num(speed, 2).trim_suffix(".00")
 	queue_redraw()
 
 
@@ -225,7 +222,7 @@ func hud_cover() -> Rect2:
 	if filming:
 		return Rect2()
 	if debug_open:
-		return Rect2(686, 81, 244, 291 + current_frame.get("uses", {}).size() * 19)
+		return Rect2(594, 76, 338, 225 + current_frame.get("uses", {}).size() * 20)
 	if layers_open:
 		return Rect2(696, 70, 246, 254)
 	return Rect2()
@@ -239,24 +236,12 @@ func _process(delta: float) -> void:
 		var offset := (Vector2(grid) * 0.5 - focus_cell - Vector2(0.5, 0.5)) * fit_cell * zoom
 		view_offset = view_offset.lerp(offset, weight)
 		_layout_map()
-	if filming:
+	if managed:
 		return
-	var mouse_pos := get_local_mouse_position()
-	var mouse := mouse_pos - map_origin
+	var mouse := get_local_mouse_position() - map_origin
 	var cell := Vector2i(floori(mouse.x / cell_size), floori(mouse.y / cell_size))
-	if not Rect2i(Vector2i.ZERO, grid).has_point(cell) or (managed and not view_rect.has_point(mouse_pos)):
+	if not Rect2i(Vector2i.ZERO, grid).has_point(cell):
 		cell = Vector2i(-1, -1)
-	var probing := managed and probe_button != null and probe_button.button_pressed
-	if managed and mode == "world" and not probing and show_entities and view_rect.has_point(mouse_pos):
-		for j in range(building_hits.size() - 1, -1, -1):
-			var hit: Dictionary = building_hits[j]
-			if hit.box.has_point(mouse_pos):
-				cell = hit.cell
-				break
-	if managed and probe_label != null:
-		probe_label.visible = probing and cell.x >= 0 and not dragging and not hud_cover().has_point(mouse_pos)
-		if probe_label.visible:
-			_update_probe(cell, mouse_pos)
 	if cell != inspected:
 		inspected = cell
 		queue_redraw()
@@ -264,10 +249,7 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if managed and event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_I and not filming:
-			probe_button.button_pressed = not probe_button.button_pressed
-			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_H:
+		if event.keycode == KEY_H:
 			set_filming(not filming)
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_C:
@@ -313,6 +295,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_select("world")
 		if managed:
 			debug_open = false
+			stats_button.set_pressed_no_signal(false)
 			if layers_open:
 				_toggle_layers()
 	elif event.keycode == KEY_RIGHT:
@@ -414,7 +397,10 @@ func _build_controls() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var theme := Theme.new()
 	theme.default_font = body_font
-	theme.default_font_size = 15 if managed else 9
+	theme.default_font_size = 20 if managed else 9
+	if managed:
+		hud.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		theme.set_constant("h_separation", "Button", 7)
 	theme.set_color("font_color", "Button", Color(kit.ui.colors.text))
 	theme.set_color("font_hover_color", "Button", Color("#fff6d5"))
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
@@ -423,6 +409,9 @@ func _build_controls() -> void:
 	hud.theme = theme
 	add_child(hud)
 	if managed:
+		hud_ink = Node2D.new()
+		hud.add_child(hud_ink)
+		hud_ink.draw.connect(_draw_replay_hud)
 		_build_replay_hud()
 		return
 	var emblem := TextureRect.new()
@@ -464,21 +453,13 @@ func _build_controls() -> void:
 
 
 func _build_replay_hud() -> void:
-	probe_button = _button("Soi ô", "", Rect2(490, 18, 78, 34), func(): pass)
-	probe_button.toggle_mode = true
-	probe_button.tooltip_text = "I · Rê chuột để xem địa hình và tài nguyên tại ô."
-	probe_label = Label.new()
-	probe_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	probe_label.add_theme_stylebox_override("normal", _style("tooltip"))
-	probe_label.add_theme_font_override("font", body_font)
-	probe_label.add_theme_font_size_override("font_size", 14)
-	probe_label.visible = false
-	hud.add_child(probe_label)
-	director_button = _button("Đạo diễn", "", Rect2(576, 18, 100, 34), func(): set_directing(not directing))
+	director_button = _button("Đạo diễn", "", Rect2(499, 12, 129, 39), func(): set_directing(not directing))
 	director_button.toggle_mode = true
 	director_button.tooltip_text = "C · Máy quay tự tìm sự kiện. H · Khung quay sạch. [ / ] · Sự kiện trước / sau."
-	_button("Lớp bản đồ", "overlay", Rect2(684, 18, 114, 34), _toggle_layers)
-	_button("Thống kê", "population", Rect2(806, 18, 136, 34), _toggle_debug)
+	layers_button = _button("Lớp bản đồ", "overlay", Rect2(637, 12, 152, 39), _toggle_layers)
+	layers_button.toggle_mode = true
+	stats_button = _button("Thống kê", "population", Rect2(798, 12, 144, 39), _toggle_debug)
+	stats_button.toggle_mode = true
 	var previous := _button("‹", "", Rect2(18, 494, 34, 32), _step.bind(-1))
 	previous.tooltip_text = "Lùi một bước"
 	play_button = _button("", "play", Rect2(57, 494, 38, 32), func(): playback_requested.emit())
@@ -540,6 +521,8 @@ func _toggle_layers() -> void:
 	layers_open = not layers_open
 	if layers_open:
 		debug_open = false
+	layers_button.set_pressed_no_signal(layers_open)
+	stats_button.set_pressed_no_signal(debug_open)
 	for control in layer_controls:
 		control.visible = layers_open
 	queue_redraw()
@@ -549,6 +532,7 @@ func _toggle_debug() -> void:
 	debug_open = not debug_open
 	if debug_open and layers_open:
 		_toggle_layers()
+	stats_button.set_pressed_no_signal(debug_open)
 	queue_redraw()
 
 
@@ -597,8 +581,6 @@ func _draw() -> void:
 		if show_entities:
 			_draw_sample_entities(frame.entities, clip_box)
 	var active := inspected if pinned.x < 0 else pinned
-	if managed and mode == "world" and pinned.x < 0 and not (show_entities and entrances.has(active)):
-		active = Vector2i(-1, -1)
 	var readout := ""
 	if active.x >= 0 and not filming:
 		var box := Rect2(map_origin + Vector2(active) * cell_size, Vector2.ONE * cell_size)
@@ -610,12 +592,10 @@ func _draw() -> void:
 			readout += " · %d %s" % [int(values[index]), entry.unit]
 			if mode == "flow" and int(values[index]) > 0:
 				readout = "%d,%d · +%d %s" % [active.x, active.y, int(values[index]), entry.unit]
-		if managed and show_entities and entrances.has(active):
-			readout += " · Trong nhà: %d" % int(occupants.get(active, 0))
 	if managed:
 		if filming:
 			return
-		_draw_replay_hud(frame, entry, not values.is_empty(), readout)
+		hud_ink.queue_redraw()
 	else:
 		_caption(readout if not readout.is_empty() else "Rê lên ô để đọc giá trị", Vector2(13, 240), 9)
 		_draw_legend(entry, not values.is_empty())
@@ -699,8 +679,6 @@ func _draw_ridges(clip_box: Rect2, muted: bool) -> void:
 
 
 func _draw_marks_and_doors(clip_box: Rect2) -> void:
-	building_hits.clear()
-	occupants.clear()
 	for sign_data in batch.realm_signs:
 		if (sign_data[6] and playback_phase <= .30) or (sign_data[7] and playback_phase >= .70):
 			continue
@@ -728,16 +706,6 @@ func _draw_marks_and_doors(clip_box: Rect2) -> void:
 			if sign_data[5]:
 				var progress := clampf(age/total,0.,1.)
 				_draw_trial_cloud(anchor,clip_box,sign_data,lerpf(1.35,3.1,smoothstep(0.,1.,progress)),smoothstep(0.,.42,progress))
-	for b in batch.buildings:
-		var side: float = b.size * cell_size
-		var center: Vector2 = map_origin + b.center * cell_size
-		var facade := Rect2(center - Vector2(.35,.52)*side,Vector2(.70,.55)*side)
-		building_hits.append({"cell":b.cell,"box":facade.intersection(clip_box)})
-	for r in batch.residents:
-		if r[0] == r[1] or (r[2] and playback_phase <= .30):
-			occupants[r[0]] = int(occupants.get(r[0],0)) + 1
-		elif r[3] and playback_phase >= .70:
-			occupants[r[1]] = int(occupants.get(r[1],0)) + 1
 	if faction_marks:
 		for m in batch.markers:
 			if (m[4] and playback_phase <= .30) or (m[5] and playback_phase >= .70):
@@ -775,39 +743,23 @@ func _draw_sample_entities(entities: Array, map_box: Rect2) -> void:
 				(visible_box.position-box.position)*ratio,visible_box.size*ratio))
 
 
-func _update_probe(cell: Vector2i, cursor: Vector2) -> void:
-	var i := cell.y * grid.x + cell.x
-	var names := ["Đồng cỏ", "Mặt nước", "Núi đá", "Mạch linh khí"]
-	if i >= current_frame.get("terrain", []).size():
-		probe_label.visible = false
+func _draw_replay_hud() -> void:
+	var frame := current_frame
+	if frame.is_empty():
 		return
-	var lines := PackedStringArray(["%s · %d,%d" % [names[int(current_frame.terrain[i])], cell.x, cell.y]])
-	for site in batch.domains:
-		if cell == Vector2i(site.x,site.y):
-			lines.append("Động yêu vương" if site.site == "mountain_cave" else "Trại yêu vương")
-	for layer in ["qi", "forage"]:
-		var values: Array = current_frame.layers.get(layer, [])
-		if i < values.size():
-			lines.append("%s  %d" % ["Linh khí" if layer == "qi" else "Thức ăn", int(values[i])])
-	var label_text := "\n".join(lines)
-	if probe_label.text != label_text:
-		probe_label.text = label_text
-		probe_label.reset_size()
-	var pos := cursor + Vector2(16, 12)
-	if pos.x + probe_label.size.x > view_rect.end.x:
-		pos.x = cursor.x - probe_label.size.x - 12
-	probe_label.position = pos.clamp(view_rect.position, view_rect.end - probe_label.size)
-
-
-func _draw_replay_hud(frame: Dictionary, entry: Dictionary, available: bool, readout: String) -> void:
-	_caption("Thiên Đạo", Vector2(18, 43), 28, true)
-	_caption("%d × %d ô" % [grid.x, grid.y], Vector2(182, 41), 15)
+	var layer := _layer_key(frame)
+	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
+	var available := not (frame.layers.get(layer, []) as Array).is_empty()
+	hud_ink.draw_rect(Rect2(18,18,4,27),Color("#b9c88c"))
+	_caption("Thiên Đạo", Vector2(32, 42), 29, true)
+	if world_seed < 0:
+		_caption("%d × %d ô" % [grid.x, grid.y], Vector2(207, 39), 18)
 	if world_seed >= 0:
 		var mode_name := "Thiên Đạo chủ động" if steward_active else "Tự vận hành"
-		_caption("Seed %d · %s" % [world_seed, mode_name], Vector2(292, 41), 12)
+		_caption(mode_name, Vector2(207, 39), 18)
 	if directing and not shot_title.is_empty():
 		var w := body_font.get_string_size(shot_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		draw_rect(Rect2(26, 86, w + 20, 26), Color("#16201edf"))
+		hud_ink.draw_rect(Rect2(26, 86, w + 20, 26), Color("#16201edf"))
 		_caption(shot_title, Vector2(36, 104), 14)
 	var power: Dictionary = frame.get("last_power", {})
 	if not power.is_empty() and frame.tick - power.at < 12:
@@ -817,19 +769,16 @@ func _draw_replay_hud(frame: Dictionary, entry: Dictionary, available: bool, rea
 		elif power.effect.has("qi_gain_at_depleted_trees"):
 			message += " · %+d khí ở cây" % int(power.effect.qi_gain_at_depleted_trees)
 		var width := heading_font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		draw_rect(Rect2(252, 62, width + 20, 28), Color("#16201edb"))
+		hud_ink.draw_rect(Rect2(252, 62, width + 20, 28), Color("#16201edb"))
 		_caption(message, Vector2(262, 81), 14, true)
-	if not readout.is_empty():
-		draw_rect(Rect2(26, 444, 332, 28), Color("#16201edb"))
-		_caption(readout, Vector2(36, 463), 14)
 	if layers_open:
-		draw_rect(Rect2(696, 70, 246, 254), Color("#192521f2"))
-		draw_rect(Rect2(696, 70, 246, 254), Color("#78674c"), false)
+		hud_ink.draw_rect(Rect2(696, 70, 246, 254), Color("#192521f2"))
+		hud_ink.draw_rect(Rect2(696, 70, 246, 254), Color("#78674c"), false)
 		_caption("Độ đậm", Vector2(711, 311), 14)
 	if mode != "world":
 		var legend_y := 302 if layers_open else 84
 		var legend := Rect2(24, legend_y, 202, 48 + entry.get("labels", []).size() * 19)
-		draw_rect(legend, Color("#16201ee8"))
+		hud_ink.draw_rect(legend, Color("#16201ee8"))
 		_caption(entry.label, legend.position + Vector2(12, 24), 16, true)
 		if not available:
 			_caption("Chưa có dữ liệu", legend.position + Vector2(12, 45), 13)
@@ -837,7 +786,7 @@ func _draw_replay_hud(frame: Dictionary, entry: Dictionary, available: bool, rea
 			for i in range(entry.labels.size()):
 				var row := legend.position + Vector2(12, 38 + i * 19)
 				var swatch := Color(entry.colors[i])
-				draw_rect(Rect2(row, Vector2(11, 11)), swatch if swatch.a else Color("#57594b"), swatch.a > 0)
+				hud_ink.draw_rect(Rect2(row, Vector2(11, 11)), swatch if swatch.a else Color("#57594b"), swatch.a > 0)
 				_caption(entry.labels[i], row + Vector2(19, 11), 13)
 	if debug_open:
 		_draw_debug(frame)
@@ -846,29 +795,34 @@ func _draw_replay_hud(frame: Dictionary, entry: Dictionary, available: bool, rea
 func _draw_debug(frame: Dictionary) -> void:
 	var uses: Dictionary = frame.get("uses", {})
 	var box := hud_cover()
-	draw_rect(box, Color("#16201ef2"))
-	draw_rect(box, Color("#816f53"), false)
-	_caption("Thống kê · Tick %d" % int(frame.tick), Vector2(701, 111), 17, true)
-	draw_line(Vector2(701, 124), Vector2(915, 124), Color("#5a604d"))
+	hud_ink.draw_rect(box, Color("#16201ef2"))
+	hud_ink.draw_rect(box, Color("#816f53"), false)
+	_caption("Thống kê", Vector2(611, 109), 21, true)
+	if world_seed >= 0:
+		_caption("Seed %d" % world_seed, Vector2(774, 109), 16)
+	hud_ink.draw_line(Vector2(611, 124), Vector2(915, 124), Color("#5a604d"))
 	var y := 148
+	var col := 0
 	for kind in POPULATION:
-		_caption(POPULATION[kind], Vector2(701, y), 14)
-		_caption(str(population.get(kind, 0)), Vector2(882, y), 14, true)
-		y += 22
-	draw_line(Vector2(701, y - 7), Vector2(915, y - 7), Color("#5a604d"))
+		_caption(POPULATION[kind], Vector2(611 + col*158, y), 17)
+		_caption(str(population.get(kind, 0)), Vector2(724 + col*158, y), 18, true)
+		col = 1-col
+		if col == 0:
+			y += 27
+	hud_ink.draw_line(Vector2(611, y - 7), Vector2(915, y - 7), Color("#5a604d"))
 	var total: Variant = frame.get("total_energy")
-	_caption("Tổng linh khí", Vector2(701, y + 15), 14)
-	_caption(str(int(total)) if total != null else "—", Vector2(852, y + 15), 14, true)
+	_caption("Tổng linh khí", Vector2(611, y + 15), 18)
+	_caption(str(int(total)) if total != null else "—", Vector2(824, y + 15), 18, true)
 	var interventions := 0
 	for count in uses.values():
 		interventions += int(count)
-	_caption("Lần can thiệp", Vector2(701, y + 39), 14)
-	_caption(str(interventions), Vector2(882, y + 39), 14, true)
+	_caption("Lần can thiệp", Vector2(611, y + 39), 18)
+	_caption(str(interventions), Vector2(882, y + 39), 18, true)
 	for key in uses:
-		y += 19
-		_caption(POWER_LABELS.get(key, key), Vector2(715, y + 39), 12)
-		_caption(str(uses[key]), Vector2(882, y + 39), 12, true)
-	_caption("B · Ẩn thống kê", Vector2(701, y + 67), 12)
+		y += 20
+		_caption(POWER_LABELS.get(key, key), Vector2(621, y + 39), 16)
+		_caption(str(uses[key]), Vector2(882, y + 39), 16, true)
+	_caption("B · Ẩn thống kê", Vector2(611, y + 62), 16)
 
 
 func _draw_legend(entry: Dictionary, available: bool) -> void:
@@ -886,7 +840,8 @@ func _draw_legend(entry: Dictionary, available: bool) -> void:
 
 
 func _caption(text: String, pos: Vector2, size: int, title := false) -> void:
-	draw_string(heading_font if title else body_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
+	var canvas: CanvasItem = hud_ink if managed else self
+	canvas.draw_string(heading_font if title else body_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
 		Color(kit.ui.colors.text))
 
 
@@ -902,7 +857,19 @@ func _button(label: String, icon: String, box: Rect2, pressed: Callable) -> Butt
 	return button
 
 
-func _style(key: String) -> StyleBoxTexture:
+func _style(key: String) -> StyleBox:
+	if managed and key in ["normal","hover","pressed","focus","disabled","track"]:
+		var panel := StyleBoxFlat.new()
+		panel.bg_color = Color({"normal":"#2c3c35","hover":"#405849","pressed":"#4a604a","focus":"#2c3c35","disabled":"#27322c","track":"#536258"}[key])
+		panel.set_corner_radius_all(4)
+		if key == "pressed" or key == "focus":
+			panel.border_color = Color("#c7d6a2")
+			panel.set_border_width_all(1)
+			panel.draw_center = key != "focus"
+		if key == "track":
+			panel.content_margin_top = 2
+			panel.content_margin_bottom = 2
+		return panel
 	var style := StyleBoxTexture.new()
 	var data: Dictionary = kit.ui.slices[key]
 	style.texture = _texture("ui/" + data.file)

@@ -1,5 +1,7 @@
 """Short plans for a grounded pursuit or retreat already selected by utility AI."""
 
+import random
+
 from .goap import Action, plan
 
 
@@ -20,7 +22,7 @@ ESCAPE = (
 )
 
 
-def escape_step(choices, by_position, origin):
+def escape_step(choices, by_position, origin, *, variation=None):
     """Only choose among legal flee steps that increase distance to nearby threats."""
     routes = {}
     for option in choices:
@@ -37,8 +39,18 @@ def escape_step(choices, by_position, origin):
     if any(company for _, company in routes.values()):
         facts.add("herd_nearby")
     sequence = plan(frozenset(facts), frozenset(["safer"]), ESCAPE)
-    if sequence[0] == "regroup":
-        step = max(routes, key=lambda cell: routes[cell][1] - 2 * routes[cell][0])
-    else:
-        step = min(routes, key=lambda cell: routes[cell][0])
+    scores = {cell: (company if sequence[0] == "regroup" else 0) -
+              (2 if sequence[0] == "regroup" else 1) * density
+              for cell, (density, company) in routes.items()}
+    best_score = max(scores.values())
+    tied = [cell for cell, score in scores.items() if score == best_score]
+    step = tied[0]
+    if variation is not None:
+        rng = random.Random(variation)
+        if sequence[0] == "scatter":
+            # A companion can take the same opening; heavily occupied routes still lose.
+            openings = sorted(cell for cell, score in scores.items() if score >= best_score-1)
+            step = rng.choices(openings, weights=[3 if scores[c] == best_score else 1 for c in openings])[0]
+        elif len(tied) > 1:
+            step = rng.choice(sorted(tied))
     return step, sequence

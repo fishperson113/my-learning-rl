@@ -212,3 +212,20 @@ def test_escape_plans_use_nearby_herd_or_uncrowded_route():
     assert (step, plan) == (north, ("scatter", "escape"))
     step, plan = escape_step(options, {(1,1):{2}}, (1,1))
     assert (step, plan) == (north, ("retreat", "escape"))
+
+def test_panic_routes_vary_by_individual_and_replay_from_seed():
+    from god_model.core.animal_tactics import escape_step
+    from god_model.core.utility import Choice
+
+    origin = (2, 2)
+    north, east, south = (1, 2), (2, 3), (3, 2)
+    options = [Choice("flee", 1.0, p) for p in (north, east, south)]
+    occupancy = {origin: {1, 2, 3}, south: {7, 8, 9, 10}}
+
+    def openings(seed):
+        return [escape_step(options, occupancy, origin, variation=f"{seed}:{k}:0")[0]
+                for k in range(12)]
+
+    assert openings(1504) == openings(1504)
+    assert openings(9023) != openings(1504)
+    assert set(openings(1504)) == {north, east}

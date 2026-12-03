@@ -125,4 +125,4 @@ Trong POC, yêu tộc đã khai linh và tu sĩ dùng chung enum Realm của cor
 
 ### Yêu vương giữ một cõi
 
-Lấy cảm hứng từ Tây Du Ký. Trên núi đá hoặc mạch khí, yêu thú dựng động. Ở đồng bằng nó dựng trại. Mỗi chủ giữ một căn cứ, giữ khoảng cách Manhattan trên 5 ô với căn cứ khác. Chủ ưu tiên tu tại nhà và quay về khi ở gần. Nó có thể bỏ đất để tự cứu, mất động khi chết, khi địa hình đổi loại hoặc khi đi xa hơn 5 ô. Dấu trên bản đồ lấy từ căn cứ đã ghi trong replay. Soi ô cho biết loại căn cứ. Hai loại dùng cùng cơ chế giữ đất.
+Lấy cảm hứng từ Tây Du Ký. Trên núi đá hoặc mạch khí, yêu thú dựng động. Ở đồng bằng nó dựng trại. Mỗi chủ giữ một căn cứ, giữ khoảng cách Manhattan trên 5 ô với căn cứ khác. Chủ ưu tiên tu tại nhà và quay về khi ở gần. Nó có thể bỏ đất để tự cứu, mất động khi chết, khi địa hình đổi loại hoặc khi đi xa hơn 5 ô. Dấu trên bản đồ lấy từ căn cứ đã ghi trong replay. Cửa hang và mái trại cho biết loại căn cứ ngay trên bản đồ. Hai loại dùng cùng cơ chế giữ đất.

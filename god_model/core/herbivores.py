@@ -426,7 +426,9 @@ class Herbivores:
                 step = choice.step
                 sequence = None
                 if self.rules.goap_enabled and choice.action == "flee" and self.kind == "herbivore":
-                    step, sequence = escape_step(choices, by_position, pos)
+                    # Keep an individual heading preference for a short burst of flight.
+                    variation = f"{utility.seed}:{key}:{animal.age // 3}"
+                    step, sequence = escape_step(choices, by_position, pos, variation=variation)
                 elif self.rules.goap_enabled and choice.action == "hunt" and choice.target_id in food[0].population:
                     prey = food[0].population[choice.target_id]
                     step, sequence = self._pack_step(choice, prey, paths, pack_slots, animal.energy, terrain)

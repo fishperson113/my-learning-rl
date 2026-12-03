@@ -198,6 +198,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			key = "yao_lynx" if id%2 else "yao_stag"
 			if entity.get("state") in ["cultivate","stabilize","ward"]:
 				key += "_seated"
+			if actors[id].z == 1:
+				key += "_west"
 			from_door = false
 			to_door = false
 			if entity.has("domain"):

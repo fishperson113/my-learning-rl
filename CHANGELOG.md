@@ -288,3 +288,8 @@ Số liệu theo seed, thống kê hành vi và mã kiểm tra toàn vẹn file 
 ## Đọc nhân vật trước mái nhà
 
 - Sprite cây và công trình vẽ trước sinh vật đi dưới đất, sau cùng mới tới sinh vật bay. Người trong nhà vẫn gộp tại cửa. Yêu tộc và tu sĩ đang bay không góp vào số dân trong nhà. [Cảnh đối chiếu](docs/art/roof-layer-ab.png).
+
+## HUD và hướng chạy của đàn
+
+- HUD dùng thanh công cụ gọn, màu nhấn cho chế độ đang mở và chữ có lọc riêng với lớp pixel của thế giới. Bỏ Soi ô khỏi scene chơi. Thống kê và lớp bản đồ vẫn bật/tắt độc lập với chế độ quay sạch.
+- Chỉnh hướng mõm ba biến thể sói ở atlas nguồn và atlas game. Hai yêu thú có pose lật theo hướng tây. Khi đàn hoảng, các con chọn trong những ô thoát hợp lệ bằng seed và ID riêng. Một con có thể theo bạn vào một ô hơi đông hơn, ô đã quá đông có thể bị loại. Cơ chế tụ đàn thường ngày tiếp tục áp dụng khi an toàn.
