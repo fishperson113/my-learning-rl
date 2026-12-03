@@ -284,3 +284,7 @@ Số liệu theo seed, thống kê hành vi và mã kiểm tra toàn vẹn file 
 
 - Bản chơi gieo thế giới idle-valley-v2. Các khoảnh rừng có lõi dày, rìa thưa, cây lẻ. Đàn ăn cỏ xuất phát quanh cây thức ăn, khu dân cư có hai điểm lập làng gần nhau và một điểm ngoài rìa. Dãy núi có nhánh nhỏ tách khỏi sườn. Preset v1 còn dùng được cho replay và đối chiếu RL.
 - Renderer gom ngọn cỏ và đá vụn theo địa hình, thêm tầng tán phụ cho một số cây thật. Tán dùng cùng trạng thái lá với gốc. [A/B lớp cảnh](docs/art/scene-scatter-ab.mp4) · [A/B hai thế giới cùng seed](docs/art/valley-layout-ab.mp4).
+
+## Đọc nhân vật trước mái nhà
+
+- Sprite cây và công trình vẽ trước sinh vật đi dưới đất, sau cùng mới tới sinh vật bay. Người trong nhà vẫn gộp tại cửa. Yêu tộc và tu sĩ đang bay không góp vào số dân trong nhà. [Cảnh đối chiếu](docs/art/roof-layer-ab.png).

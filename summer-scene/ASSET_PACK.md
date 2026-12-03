@@ -44,3 +44,9 @@ Mở `res://overlay_preview.tscn`. Dùng **F1–F5** hoặc nút để chọn Th
 - Tám PNG 16×16 dưới `assets/ui/` dùng lề 4 px cho 9-slice. Với Control, chọn `StyleBoxTexture` và đặt texture margin mỗi cạnh bằng 4. Với khung độc lập, dùng `NinePatchRect` và đặt patch margin tương ứng. Giữ phần nội dung cách mép theo layout của từng widget. Dùng nearest cho texture pixel.
 - `mask_disc.png` và `mask_inset.png` là mask alpha 16×16. Shader `assets/shaders/ui_alpha_mask.gdshader` lấy alpha từ một texture mask riêng và có cờ đảo. Dùng cho texture độc lập hoặc texture đã tách riêng khỏi atlas. Với panel chữ nhật, dùng `clip_contents`; bản đồ demo cắt cả sprite và vùng texture tại biên.
 - Giữ các mask, khung, icon và font là asset riêng để tái dùng cho tab, tooltip, avatar, panel cuộn và HUD mới. Art Bible quy định cách dùng và kiểm tra khi kéo giãn.
+
+## Thứ tự hiển thị trong replay
+
+Nền đất, đá, núi và sào huyệt → xác và lương thực → cây và công trình → sinh vật ngoài trời → sinh vật bay → dấu trạng thái, quyền năng và HUD. Trong từng nhóm sprite, sắp theo chân rồi ID. Phàm nhân và tu sĩ dưới đất đứng trong ô cửa được gộp vào nhà. Tu sĩ bay qua ô cửa và yêu thú ở ngoài vẫn hiển thị.
+
+Atlas yêu tộc hiện có hai loài, mỗi loài một hình đứng và một hình ngồi. Hang núi và trại đồng bằng có hai hình riêng. Vệt móng, khí đạn và khiên đã có mẫu, trong khi replay chủ yếu dùng sự kiện attack chung. Bộ hoạt họa đi, đánh, ngã đủ hướng cho từng yêu thú vẫn thiếu. [So mái nhà trong Summer](../docs/art/roof-layer-ab.png)

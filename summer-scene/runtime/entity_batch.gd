@@ -42,11 +42,22 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	var ordered: Array = snapshot.entities.duplicate()
 	ordered.sort_custom(func(a,b): return a.y < b.y if a.y != b.y else a.id < b.id)
 	var doors := {}
+	var scenery: Array = []
+	var ground_actors: Array = []
+	var airborne: Array = []
+	var flying: Dictionary = snapshot.get("flying", {})
+	var previously_flying: Dictionary = previous_frame.get("flying", {})
 	var population := {}
 	var positions := {}
 	for entity in ordered:
 		population[entity.kind] = int(population.get(entity.kind,0)) + 1
 		positions[int(entity.id)] = Vector2(entity.x, entity.y)
+		if art.propVariants.has(entity.kind):
+			scenery.append(entity)
+		elif flying.has(int(entity.id)):
+			airborne.append(entity)
+		else:
+			ground_actors.append(entity)
 		if entity.kind in ["sect","village"]:
 			doors[Vector2i(entity.x,entity.y)] = true
 	var previous: Dictionary = {}
@@ -99,7 +110,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		buffer[base+10] = 4. # Zero movement, visible outdoors
 		buffer[base+11] = float(sizes[source]) / 8.
 		count += 1
-	for entity in ordered:
+	# Preserve foot-Y ordering within each pass while sharing one atlas and draw call.
+	scenery.append_array(ground_actors)
+	scenery.append_array(airborne)
+	for entity in scenery:
 		var kind: String = entity.kind
 		if not files.has(kind):
 			continue
@@ -140,8 +154,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			else:
 				houses.append({"cell":Vector2i(at),"center":at+offset,"size":size_on_grid})
 		else:
-			if kind in ["cultivator","mortal"]:
-				from_door = doors.has(Vector2i(start))
+			if kind in ["cultivator","mortal"] and entity.get("tribe") != "yao" and not flying.has(id):
+				from_door = doors.has(Vector2i(start)) and not previously_flying.has(id)
 				to_door = doors.has(Vector2i(at))
 				if from_door or to_door:
 					indoor.append([Vector2i(start),Vector2i(at),from_door,to_door])
@@ -167,8 +181,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			if delta != Vector2.ZERO and clip == "idle":
 				clip = "walk"
 			if kind == "cultivator":
-				var flew: bool = previous_frame.get("flying",{}).has(id)
-				var flies: bool = snapshot.get("flying",{}).has(id)
+				var flew: bool = previously_flying.has(id)
+				var flies: bool = flying.has(id)
 				var stage := ""
 				if flies:
 					stage = "glide" if flew else "rise"
