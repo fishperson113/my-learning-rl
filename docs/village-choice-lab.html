@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiên Đạo · Làng thiếu lương</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.55 system-ui,sans-serif;background:#16271f;color:#f5f0df;margin:0}main{max-width:62rem;margin:auto;padding:5vh 5vw}h1{font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:.3em 0}h2{font-size:1.25rem}label{display:inline-grid;gap:.25rem;margin:0 1rem .65rem 0}button,select{font:inherit;background:#e9dfbd;color:#172920;border:0;border-radius:4px;padding:.45rem .7rem}button{cursor:pointer}button:disabled{opacity:.5}section{margin:1.4rem 0;padding:1rem 0;border-top:1px solid #718774}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:.45rem;border-bottom:1px solid #526753}.scroll{overflow:auto}output{display:block;color:#ffdf93}small{color:#c4d2ba}
+</style>
+<main><h1>Làng thiếu lương</h1><p>Chọn cách xử lý, rồi theo dõi dân làng sau khi Thiên Đạo rút tay.</p>
+<label>Thế giới<select id="seed"></select></label><label>Tình huống<select id="kind"><option value="delivery_delay">I</option><option value="depleted_soil">II</option></select></label>
+<label>Góc quan sát<select id="mode"><option value="status">Chỉ xem kho</option><option value="cause">Xem ruộng và vận chuyển</option></select></label>
+<section><h2 id="site"></h2><p id="clue"></p>
+<label>Mục tiêu<select id="goal"><option value="person">Giữ người đang đói nhất trong nhóm sống sót</option><option value="village">Giữ làng gốc hoạt động</option></select></label>
+<label>Quyền năng<select id="act"><option value="idle">Chờ</option><option value="supply">Chuyển lương về kho</option><option value="move">Dời một người sang vùng khác</option></select></label>
+<label>Dự đoán ở cuối lượt thử<select id="guess"><option value="yes">Đạt mục tiêu</option><option value="no">Mất mục tiêu</option></select></label>
+<button id="reveal">Xem kết quả</button></section>
+<section id="result" hidden><h2 id="verdict"></h2><output id="cost"></output>
+<p id="timing"></p><div class="scroll"><table><thead><tr><th>Sau lượt</th><th>Kho gốc</th><th>Kho nơi đến</th><th>Dân quanh làng gốc / nơi đến</th><th>Nhóm còn sống</th><th>Người được theo dõi</th><th>Làng gốc</th></tr></thead><tbody id="timeline"></tbody></table></div>
+<p id="compare"></p></section><button id="save" disabled>Tải lịch sử dự đoán</button> <small>Lịch sử chỉ giữ trong tab này.</small>
+</main><script src="village-choice-data.js"></script><script>
+'use strict';
+const el=id=>document.getElementById(id), labels={idle:'Chờ',supply:'Chuyển lương',move:'Dời người',monitor:'Theo dõi và dời thêm'}, historyRows=[];
+for(const r of villageTrials) el('seed').add(new Option(r.seed,r.seed));
+let started;
+const trial=()=>villageTrials.find(r=>r.seed===Number(el('seed').value));
+const branches=()=>trial().cases[el('kind').value];
+const wins=(o,goal)=>goal==='person'?o.tracked_alive:o.origin.functioning;
+function reset(){
+ const r=trial(),b=branches().idle.observations[0],o=b.origin;
+ const opt=el('act').querySelector('[value=monitor]');if(branches().monitor&&!opt)el('act').add(new Option('Theo dõi và dời thêm','monitor'));if(!branches().monitor&&opt)opt.remove();
+ el('site').textContent='Làng '+r.origin+' · nhóm '+b.alive+' người · theo dõi người '+r.actor;
+ el('clue').textContent='Kho gốc còn '+o.food+' lương. Kho vùng đến có '+b.shelter.food+'. '+(el('mode').value==='cause'?'Dân đang chở '+o.incoming+' lương về. Một lần thu ở thửa tốt nhất hiện được '+o.harvest+' lương.':'');
+ el('result').hidden=true;el('reveal').disabled=false;started=performance.now();
+}
+for(const id of ['seed','kind','mode','goal']) el(id).onchange=reset;
+el('act').onchange=()=>{el('result').hidden=true;el('reveal').disabled=false};
+el('guess').onchange=()=>{el('result').hidden=true;el('reveal').disabled=false};
+el('reveal').onclick=()=>{
+ const r=trial(),action=el('act').value,b=branches()[action],last=b.observations.at(-1),goal=el('goal').value,win=wins(last,goal);
+ const correct=win===(el('guess').value==='yes');
+ historyRows.push({seed:r.seed,case:el('kind').value,overlay:el('mode').value,goal,action,prediction:el('guess').value,correct,seconds:(performance.now()-started)/1000});
+ el('verdict').textContent=(correct?'Dự đoán đúng':'Khác dự đoán')+' · sau '+last.dt+' lượt';
+ el('cost').textContent='Chi phí '+(b.uses?b.uses.reduce((n,u)=>n+u.fee,0):b.action?.fee||0)+' linh khí'+(b.action?.food_added?' · đã chuyển '+b.action.food_added+' lương từ '+b.action.sources.map(s=>'('+s[0]+', '+s[1]+')').join(', '):'');
+ el('timing').textContent='Bữa ăn đầu tiên ghi nhận trong nhóm: '+(b.first_meal??'chưa thấy')+'. Lần đầu dân tự lấy lương tại vùng gốc: '+(b.first_harvest??'chưa thấy')+'.';
+ if(b.tracked_death){const cause={old_age:'già',starvation:'đói'};el('timing').textContent+=' Người được theo dõi mất ở lượt '+b.tracked_death.dt+' do '+(cause[b.tracked_death.cause]||b.tracked_death.cause)+'.';}
+ if(action==='monitor')el('cost').textContent+=' · '+b.uses.length+' lần dời người';
+ el('timeline').replaceChildren();for(const o of b.observations){const row=el('timeline').insertRow();for(const value of [o.dt,o.origin.food,o.shelter.food,o.origin.residents+" / "+o.shelter.residents,o.alive,o.tracked_alive?'Sống':'Mất',o.origin.functioning?'Hoạt động':'Ngừng'])row.insertCell().textContent=value;}
+ el('compare').textContent='Cùng thế giới và cùng mục tiêu · '+Object.entries(branches()).map(([key,v])=>labels[key]+' '+(wins(v.observations.at(-1),goal)?'đạt':'không đạt')).join(' / ');
+ el('result').hidden=false;el('reveal').disabled=true;el('save').disabled=false;
+};
+el('save').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(historyRows,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='du-doan-thien-dao.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+reset();
+</script></html>

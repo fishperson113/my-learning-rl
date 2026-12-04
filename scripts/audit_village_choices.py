@@ -106,13 +106,44 @@ def run_branch(snapshot, origin, shelter, cohort, choice, horizon):
     observations = []
     first_meal = first_harvest = None
     action_event = None
+    tracked_death = None
+    uses = []
+    moved = set()
     for dt in range(horizon + 1):
         if dt:
-            frame = w.step(actions[choice] if dt == 1 else None)
+            if choice == "monitor":
+                action = None
+                if dt <= 41 and (dt - 1) % 10 == 0 and len(uses) < 3:
+                    local = measure(w, origin)
+                    dest = measure(w, shelter)
+                    if (
+                        local["food"] <= 4
+                        and local["harvest"] == 0
+                        and dest["harvest"] >= 6
+                    ):
+                        candidates = sorted(
+                            (p.satiety, k)
+                            for k, p in w._cultivators.people.items()
+                            if k in cohort
+                            and k not in moved
+                            and p.realm is None
+                            and abs(p.x - origin["x"]) + abs(p.y - origin["y"]) <= 3
+                        )
+                        if candidates:
+                            action = dict(actions["move"], entity_id=candidates[0][1])
+            else:
+                action = actions[choice] if dt == 1 else None
+            frame = w.step(action)
             assert w.total_energy == energy
             for e in frame["events"]:
-                if dt == 1 and e["type"] in ("village_support", "entity_moved"):
-                    action_event = e
+                if e["type"] == "death" and e.get("id") == actor:
+                    tracked_death = {"dt": dt, "cause": e.get("cause")}
+                if e["type"] in ("village_support", "entity_moved"):
+                    uses.append(dict(dt=dt, **e))
+                    if e["type"] == "entity_moved":
+                        moved.add(e["entity_id"])
+                    if dt == 1:
+                        action_event = e
                 if (
                     first_meal is None
                     and e.get("id") in cohort
@@ -132,7 +163,7 @@ def run_branch(snapshot, origin, shelter, cohort, choice, horizon):
                     )
                 ):
                     first_harvest = dt
-        if dt in (0, 1, 5, 10, 20, 40, horizon) or w.terminal_reason:
+        if dt in (0, 1, 5, 10, 20, 40, 100, horizon) or w.terminal_reason:
             alive = [
                 w._cultivators.people[k] for k in cohort if k in w._cultivators.people
             ]
@@ -148,9 +179,11 @@ def run_branch(snapshot, origin, shelter, cohort, choice, horizon):
             )
         if w.terminal_reason:
             break
-    assert choice == "idle" or action_event is not None
+    assert choice in ("idle", "monitor") or action_event is not None
     return dict(
         action=action_event,
+        tracked_death=tracked_death,
+        uses=uses,
         first_meal=first_meal,
         first_harvest=first_harvest,
         observations=observations,
@@ -159,7 +192,7 @@ def run_branch(snapshot, origin, shelter, cohort, choice, horizon):
 
 
 def trial(job):
-    seed, horizon = job
+    seed, horizon, choices = job
     w = build_world({"generator": "resource-valley-v1"}, seed=seed)
     for _ in range(350):
         f = w.step()
@@ -188,7 +221,7 @@ def trial(job):
             w._trees.soil[patch] = 0
             w._trees.subsoil[patch] = 0
         result["cases"][case] = {
-            c: run_branch(w, v, d, ids, c, horizon) for c in ("idle", "supply", "move")
+            c: run_branch(w, v, d, ids, c, horizon) for c in choices
         }
     return result
 
@@ -198,11 +231,17 @@ if __name__ == "__main__":
     p.add_argument("--seeds", nargs="+", type=int, required=True)
     p.add_argument("--horizon", type=int, default=100)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument(
+        "--choices",
+        nargs="+",
+        choices=("idle", "supply", "move", "monitor"),
+        default=("idle", "supply", "move"),
+    )
     a = p.parse_args()
     if a.horizon < 1:
         p.error("horizon must be positive")
     with ProcessPoolExecutor(max_workers=4) as pool:
-        rows = list(pool.map(trial, [(s, a.horizon) for s in a.seeds]))
+        rows = list(pool.map(trial, [(s, a.horizon, a.choices) for s in a.seeds]))
     a.output.write_text(
         json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

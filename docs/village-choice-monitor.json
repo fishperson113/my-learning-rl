@@ -1,0 +1,1638 @@
+[
+  {
+    "seed": 3721,
+    "tick": 100,
+    "origin": 398,
+    "shelter": 399,
+    "actor": 378,
+    "cohort": [
+      378,
+      377,
+      380,
+      417
+    ],
+    "cases": {
+      "delivery_delay": {
+        "monitor": {
+          "action": null,
+          "tracked_death": {
+            "dt": 87,
+            "cause": "starvation"
+          },
+          "uses": [],
+          "first_meal": 1,
+          "first_harvest": 1,
+          "observations": [
+            {
+              "dt": 0,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 21,
+                "residents": 4,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 16,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 1,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 21,
+                "residents": 4,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 16,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 5,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 21,
+                "residents": 4,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 26,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 10,
+              "origin": {
+                "food": 6,
+                "harvest": 12,
+                "incoming": 21,
+                "residents": 1,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 4,
+                "harvest": 12,
+                "incoming": 10,
+                "residents": 5,
+                "functioning": false
+              },
+              "alive": 4,
+              "mortals": 3,
+              "tracked_alive": true
+            },
+            {
+              "dt": 20,
+              "origin": {
+                "food": 18,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 2,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 17,
+                "residents": 7,
+                "functioning": true
+              },
+              "alive": 4,
+              "mortals": 3,
+              "tracked_alive": true
+            },
+            {
+              "dt": 40,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 28,
+                "residents": 1,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 1,
+                "residents": 8,
+                "functioning": true
+              },
+              "alive": 4,
+              "mortals": 3,
+              "tracked_alive": true
+            },
+            {
+              "dt": 100,
+              "origin": {
+                "food": 1,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 3,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 6,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 9,
+                "functioning": true
+              },
+              "alive": 2,
+              "mortals": 1,
+              "tracked_alive": false
+            },
+            {
+              "dt": 220,
+              "origin": {
+                "food": 7,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 5,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 25,
+                "residents": 5,
+                "functioning": true
+              },
+              "alive": 0,
+              "mortals": 0,
+              "tracked_alive": false
+            }
+          ],
+          "terminal": null
+        }
+      },
+      "depleted_soil": {
+        "monitor": {
+          "action": {
+            "type": "entity_moved",
+            "entity_id": 378,
+            "kind": "mortal",
+            "origin": [
+              31,
+              17
+            ],
+            "target": [
+              73,
+              30
+            ],
+            "fee": 16
+          },
+          "tracked_death": {
+            "dt": 160,
+            "cause": "old_age"
+          },
+          "uses": [
+            {
+              "dt": 1,
+              "type": "entity_moved",
+              "entity_id": 378,
+              "kind": "mortal",
+              "origin": [
+                31,
+                17
+              ],
+              "target": [
+                73,
+                30
+              ],
+              "fee": 16
+            },
+            {
+              "dt": 11,
+              "type": "entity_moved",
+              "entity_id": 417,
+              "kind": "mortal",
+              "origin": [
+                30,
+                17
+              ],
+              "target": [
+                73,
+                30
+              ],
+              "fee": 16
+            }
+          ],
+          "first_meal": 2,
+          "first_harvest": 3,
+          "observations": [
+            {
+              "dt": 0,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 21,
+                "residents": 4,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 16,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 1,
+              "origin": {
+                "food": 12,
+                "harvest": 0,
+                "incoming": 9,
+                "residents": 3,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 16,
+                "residents": 7,
+                "functioning": false
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 5,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 3,
+                "residents": 4,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 26,
+                "residents": 7,
+                "functioning": false
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 10,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 2,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 14,
+                "residents": 5,
+                "functioning": true
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 20,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 7,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": true
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 40,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 16,
+                "residents": 10,
+                "functioning": true
+              },
+              "alive": 3,
+              "mortals": 3,
+              "tracked_alive": true
+            },
+            {
+              "dt": 100,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 31,
+                "residents": 10,
+                "functioning": true
+              },
+              "alive": 2,
+              "mortals": 2,
+              "tracked_alive": true
+            },
+            {
+              "dt": 220,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 15,
+                "residents": 8,
+                "functioning": false
+              },
+              "alive": 0,
+              "mortals": 0,
+              "tracked_alive": false
+            }
+          ],
+          "terminal": null
+        }
+      }
+    },
+    "removed_soil": 795,
+    "removed_subsoil": 16463
+  },
+  {
+    "seed": 3722,
+    "tick": 170,
+    "origin": 356,
+    "shelter": 355,
+    "actor": 326,
+    "cohort": [
+      326,
+      331,
+      522,
+      676,
+      665,
+      333
+    ],
+    "cases": {
+      "delivery_delay": {
+        "monitor": {
+          "action": null,
+          "tracked_death": {
+            "dt": 80,
+            "cause": "old_age"
+          },
+          "uses": [],
+          "first_meal": 1,
+          "first_harvest": 1,
+          "observations": [
+            {
+              "dt": 0,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 5,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 2,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 1,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 2,
+                "harvest": 12,
+                "incoming": 18,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 5,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 29,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 14,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 10,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 6,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 14,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 2,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 20,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 22,
+                "residents": 5,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 17,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 40,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 17,
+                "residents": 5,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 2,
+                "harvest": 12,
+                "incoming": 9,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 5,
+              "tracked_alive": true
+            },
+            {
+              "dt": 100,
+              "origin": {
+                "food": 12,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 3,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 3,
+              "mortals": 2,
+              "tracked_alive": false
+            },
+            {
+              "dt": 220,
+              "origin": {
+                "food": 10,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 2,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "alive": 0,
+              "mortals": 0,
+              "tracked_alive": false
+            }
+          ],
+          "terminal": null
+        }
+      },
+      "depleted_soil": {
+        "monitor": {
+          "action": {
+            "type": "entity_moved",
+            "entity_id": 326,
+            "kind": "mortal",
+            "origin": [
+              10,
+              27
+            ],
+            "target": [
+              66,
+              19
+            ],
+            "fee": 16
+          },
+          "tracked_death": {
+            "dt": 90,
+            "cause": "old_age"
+          },
+          "uses": [
+            {
+              "dt": 1,
+              "type": "entity_moved",
+              "entity_id": 326,
+              "kind": "mortal",
+              "origin": [
+                10,
+                27
+              ],
+              "target": [
+                66,
+                19
+              ],
+              "fee": 16
+            },
+            {
+              "dt": 11,
+              "type": "entity_moved",
+              "entity_id": 676,
+              "kind": "mortal",
+              "origin": [
+                9,
+                27
+              ],
+              "target": [
+                66,
+                19
+              ],
+              "fee": 16
+            }
+          ],
+          "first_meal": 1,
+          "first_harvest": null,
+          "observations": [
+            {
+              "dt": 0,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 5,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 2,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 1,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 12,
+                "residents": 5,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 14,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 5,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 2,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 10,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 10,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 1,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 1,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 20,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 40,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 9,
+                "harvest": 12,
+                "incoming": 3,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 100,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 1,
+                "residents": 2,
+                "functioning": true
+              },
+              "alive": 3,
+              "mortals": 2,
+              "tracked_alive": false
+            },
+            {
+              "dt": 220,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 18,
+                "residents": 4,
+                "functioning": true
+              },
+              "alive": 0,
+              "mortals": 0,
+              "tracked_alive": false
+            }
+          ],
+          "terminal": null
+        }
+      }
+    },
+    "removed_soil": 436,
+    "removed_subsoil": 8979
+  },
+  {
+    "seed": 3723,
+    "tick": 95,
+    "origin": 387,
+    "shelter": 389,
+    "actor": 366,
+    "cohort": [
+      366,
+      371,
+      367,
+      369,
+      611,
+      368
+    ],
+    "cases": {
+      "delivery_delay": {
+        "monitor": {
+          "action": null,
+          "tracked_death": {
+            "dt": 165,
+            "cause": "old_age"
+          },
+          "uses": [],
+          "first_meal": 1,
+          "first_harvest": 1,
+          "observations": [
+            {
+              "dt": 0,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 12,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 5,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 1,
+              "origin": {
+                "food": 9,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 6,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 5,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 5,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 10,
+              "origin": {
+                "food": 12,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 20,
+              "origin": {
+                "food": 9,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 8,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 40,
+              "origin": {
+                "food": 12,
+                "harvest": 12,
+                "incoming": 14,
+                "residents": 8,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 1,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 100,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 17,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 21,
+                "residents": 7,
+                "functioning": true
+              },
+              "alive": 6,
+              "mortals": 5,
+              "tracked_alive": true
+            },
+            {
+              "dt": 220,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 4,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 22,
+                "residents": 5,
+                "functioning": false
+              },
+              "alive": 2,
+              "mortals": 0,
+              "tracked_alive": false
+            }
+          ],
+          "terminal": null
+        }
+      },
+      "depleted_soil": {
+        "monitor": {
+          "action": {
+            "type": "entity_moved",
+            "entity_id": 366,
+            "kind": "mortal",
+            "origin": [
+              28,
+              15
+            ],
+            "target": [
+              71,
+              29
+            ],
+            "fee": 16
+          },
+          "tracked_death": {
+            "dt": 165,
+            "cause": "old_age"
+          },
+          "uses": [
+            {
+              "dt": 1,
+              "type": "entity_moved",
+              "entity_id": 366,
+              "kind": "mortal",
+              "origin": [
+                28,
+                15
+              ],
+              "target": [
+                71,
+                29
+              ],
+              "fee": 16
+            },
+            {
+              "dt": 21,
+              "type": "entity_moved",
+              "entity_id": 369,
+              "kind": "mortal",
+              "origin": [
+                28,
+                13
+              ],
+              "target": [
+                71,
+                29
+              ],
+              "fee": 16
+            }
+          ],
+          "first_meal": 1,
+          "first_harvest": 7,
+          "observations": [
+            {
+              "dt": 0,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 24,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 12,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 5,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 1,
+              "origin": {
+                "food": 9,
+                "harvest": 0,
+                "incoming": 12,
+                "residents": 5,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 2,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 5,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 5,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 5,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 7,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 10,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 8,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 10,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 6,
+              "mortals": 6,
+              "tracked_alive": true
+            },
+            {
+              "dt": 20,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 3,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 22,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 4,
+              "mortals": 4,
+              "tracked_alive": true
+            },
+            {
+              "dt": 40,
+              "origin": {
+                "food": 18,
+                "harvest": 3,
+                "incoming": 0,
+                "residents": 1,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 22,
+                "residents": 5,
+                "functioning": false
+              },
+              "alive": 2,
+              "mortals": 2,
+              "tracked_alive": true
+            },
+            {
+              "dt": 100,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 8,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 1,
+              "mortals": 1,
+              "tracked_alive": true
+            },
+            {
+              "dt": 220,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "alive": 0,
+              "mortals": 0,
+              "tracked_alive": false
+            }
+          ],
+          "terminal": null
+        }
+      }
+    },
+    "removed_soil": 885,
+    "removed_subsoil": 17001
+  },
+  {
+    "seed": 3724,
+    "tick": 75,
+    "origin": 398,
+    "shelter": 396,
+    "actor": 372,
+    "cohort": [
+      372,
+      367,
+      369,
+      586,
+      370,
+      371,
+      602
+    ],
+    "cases": {
+      "delivery_delay": {
+        "monitor": {
+          "action": null,
+          "tracked_death": {
+            "dt": 185,
+            "cause": "old_age"
+          },
+          "uses": [],
+          "first_meal": 1,
+          "first_harvest": 1,
+          "observations": [
+            {
+              "dt": 0,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 1,
+              "origin": {
+                "food": 6,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 5,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 10,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 26,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 6,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 20,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 26,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 12,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 40,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 6,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 100,
+              "origin": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 24,
+                "residents": 9,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 30,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 2,
+                "functioning": false
+              },
+              "alive": 5,
+              "mortals": 5,
+              "tracked_alive": true
+            },
+            {
+              "dt": 220,
+              "origin": {
+                "food": 12,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 4,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "alive": 2,
+              "mortals": 2,
+              "tracked_alive": false
+            }
+          ],
+          "terminal": null
+        }
+      },
+      "depleted_soil": {
+        "monitor": {
+          "action": {
+            "type": "entity_moved",
+            "entity_id": 372,
+            "kind": "mortal",
+            "origin": [
+              15,
+              25
+            ],
+            "target": [
+              62,
+              17
+            ],
+            "fee": 16
+          },
+          "tracked_death": {
+            "dt": 185,
+            "cause": "old_age"
+          },
+          "uses": [
+            {
+              "dt": 1,
+              "type": "entity_moved",
+              "entity_id": 372,
+              "kind": "mortal",
+              "origin": [
+                15,
+                25
+              ],
+              "target": [
+                62,
+                17
+              ],
+              "fee": 16
+            }
+          ],
+          "first_meal": 1,
+          "first_harvest": 12,
+          "observations": [
+            {
+              "dt": 0,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 24,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 1,
+              "origin": {
+                "food": 6,
+                "harvest": 0,
+                "incoming": 12,
+                "residents": 6,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 12,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 5,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 7,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 10,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 8,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 7,
+              "mortals": 7,
+              "tracked_alive": true
+            },
+            {
+              "dt": 20,
+              "origin": {
+                "food": 3,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 12,
+                "harvest": 12,
+                "incoming": 4,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 5,
+              "mortals": 5,
+              "tracked_alive": true
+            },
+            {
+              "dt": 40,
+              "origin": {
+                "food": 10,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 2,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 5,
+                "functioning": false
+              },
+              "alive": 1,
+              "mortals": 1,
+              "tracked_alive": true
+            },
+            {
+              "dt": 100,
+              "origin": {
+                "food": 30,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": true
+              },
+              "shelter": {
+                "food": 0,
+                "harvest": 12,
+                "incoming": 30,
+                "residents": 4,
+                "functioning": false
+              },
+              "alive": 1,
+              "mortals": 1,
+              "tracked_alive": true
+            },
+            {
+              "dt": 220,
+              "origin": {
+                "food": 0,
+                "harvest": 0,
+                "incoming": 0,
+                "residents": 0,
+                "functioning": false
+              },
+              "shelter": {
+                "food": 2,
+                "harvest": 12,
+                "incoming": 0,
+                "residents": 3,
+                "functioning": false
+              },
+              "alive": 0,
+              "mortals": 0,
+              "tracked_alive": false
+            }
+          ],
+          "terminal": null
+        }
+      }
+    },
+    "removed_soil": 854,
+    "removed_subsoil": 16827
+  }
+]

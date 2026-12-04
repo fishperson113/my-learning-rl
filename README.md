@@ -4,6 +4,8 @@ Scaffold học RL và world model cho **Mô phỏng Thiên Đạo**, theo lộ t
 
 Mô phỏng để cư dân, bầy thú và các phe tự đưa ra quyết định. Người chơi hoặc agent đóng vai Thiên Đạo, chọn một tác động hữu hạn rồi quan sát hệ quả khi rút tay. Khi đề xuất thay đổi mechanic, quyền năng hoặc bài học RL, dùng [nguyên tắc thiết kế Thiên Đạo](.agents/skills/thien-dao-stewardship/SKILL.md).
 
+Mở [Làng thiếu lương](docs/village-choice-lab.html) từ bản tải về để thử dự đoán, so các lựa chọn của Thiên Đạo và theo dấu dân làng. [Báo cáo thử nghiệm](docs/village-choice-trials.md) có kết quả theo seed và lệnh tái lập.
+
 Dùng Python 3.11 và `uv sync` để tạo môi trường notebook. Notebook hiện chứa mục tiêu và bài tập cần triển khai. Dependencies mô hình sẽ được thêm ở chương sử dụng.
 
 ## Thứ tự triển khai và freeze
