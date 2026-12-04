@@ -67,14 +67,19 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 	# Several workers can unload the same commodity onto the same tile in a tick.
 	var work_cues := {}
 	var releases := {}
+	var already_alarmed := {}
 	var approaches := {}
 	for prior in previous.get("events",[]):
+		if prior.type == "battle_alarm":
+			already_alarmed[int(prior.id)] = true
 		if prior.type == "blade_windup":
 			approaches[[int(prior.id), "blade_impact"]] = Vector2(prior.x,prior.y)
 		if prior.type == "qi_volley":
 			releases[int(prior.id)] = Vector2(prior.x,prior.y)
 	for event in snapshot.events:
 		var key: String = event.type
+		if key == "battle_alarm" and already_alarmed.has(int(event.id)):
+			continue
 		if key == "qi_volley" and event.get("ballistic",false):
 			key = "palm_release"
 		if key in ["palm_release","qi_volley","bullet_travel","blade_windup","blade_impact","volley_impact","battle_alarm"]:

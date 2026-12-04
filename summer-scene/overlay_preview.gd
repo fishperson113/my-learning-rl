@@ -1063,6 +1063,10 @@ func direct_frame(frame: Dictionary, previous: Dictionary, lead := 0) -> void:
 	var winner := ""
 	for event in frame.events:
 		var subject: Array = SUBJECTS.get(event.type, [])
+		if event.type == "blade_windup":
+			subject = [4,"Kiếm tu vào thế"]
+		if event.type == "formation_step" and event.get("maneuver","") == "retreat":
+			subject = [8,"Kiếm tu ép đối thủ lùi bước"]
 		if event.type == "breakthrough_trial":
 			subject = [10, "Vượt kiếp đột phá" if event.survived else "Ngã xuống khi độ kiếp"]
 		if event.type == "attack":
@@ -1094,6 +1098,10 @@ func direct_frame(frame: Dictionary, previous: Dictionary, lead := 0) -> void:
 			var actor: Variant = frame.actors.get(id_value, previous.get("actors", {}).get(id_value))
 			if actor != null:
 				point = Vector2(actor.x, actor.y)
+		if event.type == "blade_windup":
+			point = point.lerp(Vector2(event.aim_x,event.aim_y),.5)
+		if event.type == "formation_step" and event.has("threat_x"):
+			point = point.lerp(Vector2(event.threat_x,event.threat_y),.5)
 		if point.is_finite():
 			best = score
 			winner = event.type
@@ -1124,7 +1132,7 @@ func direct_frame(frame: Dictionary, previous: Dictionary, lead := 0) -> void:
 			film_note.text = shot_title if filming and winner == "village_story" else ""
 		last_subject[winner] = int(frame.tick)
 		shot_score = best
-		shot_scale = 48.0 if winner in ["attack","death","awaken","breakthrough","trial_bolt","breakthrough_trial"] else 36.0
+		shot_scale = 48.0 if winner in ["blade_windup","formation_step","attack","death","awaken","breakthrough","trial_bolt","breakthrough_trial"] else 36.0
 		if filming:
 			print("SHOT ",int(frame.tick)-lead," ",shot_title)
 		next_cut = int(frame.tick) + 10

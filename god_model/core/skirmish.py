@@ -49,6 +49,7 @@ def steps(terrain, origin):
 class Skirmish:
     def __init__(self):
         self.shots = []
+        self.setbacks = {}
 
     def flee(self, terrain, key, actor):
         if not self.shots:
@@ -82,6 +83,42 @@ class Skirmish:
         if actor.realm < Realm.FOUNDATION:
             return None
         origin = actor.y, actor.x
+        if key in self.setbacks:
+            source, attacker = self.setbacks.pop(key)
+            occupied = {(p.y, p.x) for p in world.people.values()}
+            safe = [
+                p
+                for p in steps(terrain, origin)
+                if terrain[p] != 2
+                and p not in occupied
+                and distance(p, source) > distance(origin, source)
+            ]
+            danger = {
+                c
+                for shot in incoming
+                if faction(shot["caster"]) != faction(key)
+                for c in shot["path"][:BOLT_SPEED]
+            }
+            dest = max(
+                [origin, *safe], key=lambda p: (p not in danger, distance(p, source))
+            )
+            actor.y, actor.x = dest
+            actor.state = "guard" if dest == origin else "move"
+            return [
+                dict(
+                    type="formation_step",
+                    id=key,
+                    x=dest[1],
+                    y=dest[0],
+                    from_x=origin[1],
+                    from_y=origin[0],
+                    target_id=attacker,
+                    threat_x=source[1],
+                    threat_y=source[0],
+                    dodge=False,
+                    maneuver="recover" if dest == origin else "retreat",
+                )
+            ]
         allies = []
         enemies = []
         for other_id, other in world.people.items():
@@ -114,6 +151,36 @@ class Skirmish:
         choices = [
             p for p in steps(terrain, origin) if p not in occupied and terrain[p] != 2
         ]
+        flank = None
+        if blade and gap > 1:
+            # Approach an open side, with allies already in that lane making it less attractive.
+            lateral_axis = int(abs(origin[0] - aim[0]) > abs(origin[1] - aim[1]))
+            sides = [
+                p for p in steps(terrain, aim) if p not in occupied and terrain[p] != 2
+            ]
+
+            def lane(pos):
+                room = min((distance(pos, ally) for ally in allies), default=4)
+                on_flank = pos[lateral_axis] != aim[lateral_axis]
+                return (
+                    room // 2 + 2 * on_flank,
+                    -distance(pos, origin),
+                    pos if key % 2 else (-pos[0], -pos[1]),
+                )
+
+            flank = max(sides, key=lane, default=None)
+            # Corner steps need both shoulders clear to avoid slipping through terrain or a fighter.
+            for dy in (-1, 1):
+                for dx in (-1, 1):
+                    y, x = origin
+                    dest = y + dy, x + dx
+                    if (
+                        (y + dy, x) in choices
+                        and (y, x + dx) in choices
+                        and dest not in occupied
+                        and terrain[dest] not in (1, 2)
+                    ):
+                        choices.append(dest)
         preferred = 1 if blade else 7
 
         def score(pos):
@@ -121,7 +188,13 @@ class Skirmish:
             return (
                 not can_react or pos not in danger,
                 visible(terrain, pos, aim),
-                -2 * abs(distance(pos, aim) - preferred) + min(clearance, 5),
+                -2
+                * (
+                    distance(pos, flank)
+                    if flank
+                    else abs(distance(pos, aim) - preferred)
+                )
+                + min(clearance, 5),
                 min(clearance, 5),
             )
 
@@ -143,6 +216,11 @@ class Skirmish:
                     from_x=origin[1],
                     from_y=origin[0],
                     dodge=dodge,
+                    maneuver="flank"
+                    if flank and not dodge
+                    else "evade"
+                    if dodge
+                    else "space",
                 )
             ]
         if not ready or not in_range:
@@ -181,6 +259,7 @@ class Skirmish:
 
     def land(self, world, terrain, qi, incoming, flying):
         events = []
+        self.setbacks.clear()
         for shot in incoming:
             previous = shot["source"]
             victim_id = None
@@ -241,6 +320,8 @@ class Skirmish:
             )
             if victim:
                 victim.combat.hp -= damage
+                if blade and damage and victim.combat.alive:
+                    self.setbacks[victim_id] = previous, shot["caster"]
                 if not victim.combat.alive:
                     events.extend(world._death(qi, victim_id, "combat", victim.energy))
         return events

@@ -1,5 +1,13 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Đọc ý định giao tranh ở zoom chơi
+
+- Mốc đối chứng: seed 3417. Cần nhìn ra người ép góc, người mất thế và phản ứng của người đứng gần. Đối chiếu các lượt bằng cùng bố cục và tốc độ.
+
+- Lượt 1 thêm đường chéo vào sườn trống. Lượt 2 cho người sống sót sau nhát kiếm lùi hoặc giữ thế một lượt. Lượt 3 giữ bước chân dưới đất và chỉ báo động lúc bắt đầu chạy. Lượt 4 cho camera bắt cả hai người khi vào thế, ưu tiên pha đối thủ mất đất.
+- Ba seed 3417, 3418, 3419 chạy 33 lượt mỗi seed. Bản cuối có 8 bước lùi sau đòn kiếm. Với seed 3417, 34 lượt chạy tránh nguy hiểm chỉ cần 8 lần hiện dấu chấm than.
+- [Cùng góc máy để so với bản trước](docs/art/ep-suon-nhuong-the.mp4) · [Cảnh do camera chọn](docs/art/ep-suon-camera.mp4).
+
 ## Tu sĩ chịu đòn và lách người
 
 - Tu sĩ trúng đòn giật vai theo hướng lực và hồi thế trên chân trụ. Vài giọt máu bật ra khi thực mất HP. Khi né, tu sĩ hạ trọng tâm và nghiêng theo bước thoát. Có thể bật lại số sát thương và chữ HỤT trong bảng thống kê.

@@ -159,11 +159,14 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	var combat_actions := {}
 	var ready_poses := {}
 	var footwork := {}
+	var backing := {}
 	var jobs := {}
 	for event in snapshot.get("events", []):
 		var worker := int(event.get("builder_id", event.get("id", -1)))
 		if event.type == "formation_step":
 			footwork[worker] = true
+			if event.get("maneuver","") in ["retreat","recover"]:
+				backing[worker] = Vector2(event.threat_x,event.threat_y)
 			if event.get("dodge",false) and not slips.has(worker):
 				var escape := Vector2(event.x-event.from_x,event.y-event.from_y)
 				if escape != Vector2.ZERO:
@@ -338,6 +341,11 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 					once = not job.begins_with("carry_")
 			if not diagonal.is_empty() and sequences.has(key + "_" + clip + "_" + diagonal):
 				direction = diagonal
+			if backing.has(id):
+				var face: Vector2 = backing[id]-at
+				direction = ("west" if face.x < 0 else "east") if absf(face.x)>absf(face.y) else ("north" if face.y<0 else "south")
+				clip = "walk" if delta != Vector2.ZERO else "idle"
+				once = false
 			if combat_actions.has(id):
 				var action: Array = combat_actions[id]
 				if sequences.has(key + "_" + action[0] + "_" + action[1]):
@@ -345,7 +353,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 					clip = action[0]
 					direction = action[1]
 					once = true
-			elif state == "guard" and previous_frame.get("graphics",{}).get("ready_poses",{}).has(id):
+			elif not backing.has(id) and state == "guard" and previous_frame.get("graphics",{}).get("ready_poses",{}).has(id):
 				var held: Array = previous_frame.graphics.ready_poses[id]
 				ready_poses[id] = held
 				clip = held[0] + "_ready"

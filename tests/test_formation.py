@@ -43,6 +43,37 @@ def test_ranged_and_melee_fighters_share_a_field(tmp_path):
                 )
             if event["type"] == "formation_step":
                 tracking.append(event)
+    assert any(
+        step.get("maneuver") == "flank"
+        and step["x"] != step["from_x"]
+        and step["y"] != step["from_y"]
+        for step in tracking
+    )
+    retreats = 0
+    for prior, frame in zip(frames, frames[1:]):
+        hits = {
+            (e["victim_id"], e["id"])
+            for e in prior["events"]
+            if e["type"] == "blade_impact" and e["hit"]
+        }
+        for step in frame["events"]:
+            if step.get("maneuver") not in {"retreat", "recover"}:
+                continue
+            assert (step["id"], step["target_id"]) in hits
+            assert not any(
+                e["type"] in {"qi_volley", "blade_windup"} and e["id"] == step["id"]
+                for e in frame["events"]
+            )
+            if step["maneuver"] == "retreat":
+                old = abs(step["from_x"] - step["threat_x"]) + abs(
+                    step["from_y"] - step["threat_y"]
+                )
+                new = abs(step["x"] - step["threat_x"]) + abs(
+                    step["y"] - step["threat_y"]
+                )
+                assert new > old
+                retreats += 1
+    assert retreats > 0
     assert outcomes == {
         (kind, hit)
         for kind in ("blade_impact", "volley_impact")

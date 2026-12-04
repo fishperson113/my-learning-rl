@@ -120,6 +120,7 @@ func append_tick(tick: Variant) -> bool:
 	var cultivators := {}
 	var flying: Dictionary = {}
 	var lifted := {}
+	var grounded := {}
 	if tick.has("stone_deposits"):
 		stone_deposits = {}
 		for deposit in tick.stone_deposits:
@@ -132,6 +133,8 @@ func append_tick(tick: Variant) -> bool:
 				copied_deposits = true
 			var stone_cell := Vector2i(event.x,event.y)
 			stone_deposits[stone_cell] = int(event.remaining)
+		if event.type == "formation_step" and event.get("maneuver","") in ["flank","retreat","recover"]:
+			grounded[int(event.id)] = true
 		if event.type == "entity_moved":
 			lifted[int(event.entity_id)] = true
 	var steps := {}
@@ -148,7 +151,7 @@ func append_tick(tick: Variant) -> bool:
 		var step := cell - Vector2i(last.x,last.y)
 		if step != Vector2i.ZERO and maxi(absi(step.x),absi(step.y)) == 1 and not lifted.has(id):
 			steps[id] = step
-		if entity.kind == "cultivator" and steps.has(id):
+		if entity.kind == "cultivator" and steps.has(id) and not grounded.has(id):
 			flying[id] = true
 		if cell.x != last.x:
 			facing = 2 if cell.x > last.x else 1
