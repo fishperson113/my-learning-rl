@@ -35,6 +35,7 @@ class SettlementResources:
         self.sites = {}
         self.cargo = {}
         self.workplace = {}
+        self.timber_seen = {}
         self.piles = defaultdict(Counter)
         self.pile_qi = Counter()
         self.time = 0
@@ -71,6 +72,7 @@ class SettlementResources:
 
     def drop(self, key, pos):
         self.workplace.pop(key, None)
+        getattr(self, "timber_seen", {}).pop(key, None)
         if key in self.cargo:
             item, amount, energy, _ = self.cargo.pop(key)
             self.piles[pos][item] += amount
@@ -190,6 +192,21 @@ class SettlementResources:
             return None
         pos = p.y, p.x
         load = self.cargo.get(key)
+        if p.realm is not None:
+            # Learn a timber location by visiting it or passing within ordinary sight.
+            seen = getattr(self, "timber_seen", None)
+            if seen is None:
+                seen = self.timber_seen = {}
+            if seen.get(key) in paths:
+                del seen[key]
+            for cell in paths:
+                if (
+                    self.trees.ids[cell]
+                    and self.trees.wood[cell]
+                    and self.trees.age[cell] >= 3
+                ):
+                    seen[key] = cell
+                    break
         homes = [
             q
             for q, s in self.sites.items()
@@ -201,7 +218,9 @@ class SettlementResources:
             remembered = None
         # Published jobs are local; the worker can navigate back to a known depot.
         if remembered is not None and remembered not in paths:
-            route = nearby_paths(self.terrain, pos, 10).get(remembered)
+            route = nearby_paths(
+                self.terrain, pos, 24 if self.sites[remembered].kind == "sect" else 10
+            ).get(remembered)
             if route:
                 paths = {**paths, remembered: route}
                 homes.append(remembered)
@@ -249,6 +268,14 @@ class SettlementResources:
             and self.world.village_food[home] >= 3
         ):
             return None
+        if (
+            p.realm is None
+            and paths[home][0] > 0
+            and p.satiety <= paths[home][0] + 2
+            and (load is None or load[0] != "food")
+            and self.world.village_food[home]
+        ):
+            return order("restock", home, 1.78)
         if load:
             return order("deliver", home, 1.68)
         hungry = p.realm is None and p.satiety <= 4
@@ -338,7 +365,27 @@ class SettlementResources:
             )
         ):
             # Search a different part of the district in each short outing.
-            bearing = (key + self.time // 6) % 8
+            expedition = site.kind == "sect"
+            if expedition and site.stock["wood"] + outstanding["wood"] < wood:
+                timber = getattr(self, "timber_seen", {}).get(key)
+                if timber is not None and timber not in paths:
+                    route = nearby_paths(self.terrain, pos, 24).get(timber)
+                    if (
+                        route
+                        and abs(timber[0] - home[0]) + abs(timber[1] - home[1]) <= 20
+                    ):
+                        choices.append(
+                            (
+                                Choice(
+                                    "resource_job",
+                                    1.50 - risks.get(route[1], 0),
+                                    route[1],
+                                ),
+                                ("scout", timber, home),
+                            )
+                        )
+            radius = 14 if expedition else 4
+            bearing = (key + self.time // (22 if expedition else 6)) % 8
             dx, dy = (
                 (1, 0),
                 (1, 1),
@@ -350,14 +397,20 @@ class SettlementResources:
                 (1, -1),
             )[bearing]
             target = min(
-                (q for q in paths if abs(q[0] - home[0]) + abs(q[1] - home[1]) <= 7),
+                (
+                    q
+                    for q in paths
+                    if abs(q[0] - home[0]) + abs(q[1] - home[1])
+                    <= (20 if expedition else 7)
+                ),
                 key=lambda q: (
-                    abs(q[0] - home[0] - 4 * dy) + abs(q[1] - home[1] - 4 * dx)
+                    abs(q[0] - home[0] - radius * dy)
+                    + abs(q[1] - home[1] - radius * dx)
                 ),
                 default=pos,
             )
             if target != pos:
-                choices.append(order("scout", target, 1.0))
+                choices.append(order("scout", target, 1.42 if expedition else 1.0))
         return max(choices, key=lambda pair: pair[0].score, default=None)
 
     @staticmethod

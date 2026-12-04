@@ -1,5 +1,7 @@
 """Small accessible valley for testing funded construction independently of population balance."""
 
+import pytest
+
 from god_model.core import CultivatorConfig, GridCore, TerrainRules, TreeRules
 from god_model.core.cultivation import Realm
 
@@ -203,3 +205,128 @@ def test_burn_consumes_food_then_residents_repair_the_damage():
         and e["wood"] == 1
         for e in events
     )
+
+
+def test_paid_upkeep_does_not_kill_worker_on_last_ration():
+    world = stocked_world()
+    group = world._cultivators
+    key, p = next((k, p) for k, p in group.people.items() if p.realm is None)
+    p.satiety = group.config.metabolism
+    p.combat.hp = 1
+    frame = world.step()
+    assert key in group.people
+    assert not any(e["type"] == "death" and e["id"] == key for e in frame["events"])
+
+
+def test_granary_cannot_count_the_same_parent_twice():
+    w = stocked_world()
+    g = w._cultivators
+    k, p = next((k, p) for k, p in g.people.items() if p.realm is None)
+    w.step()
+    pos, site = next(
+        (q, s) for q, s in g.resources.sites.items() if s.kind == "village"
+    )
+    p.y, p.x = pos
+    g.villages[pos] = site.id
+    g.village_food[pos] = 30
+    for other in g.people.values():
+        other.wait = 10
+    p.satiety, p.age, p.wait = 12, 30, 0
+    assert g._birth_partner(k, p) is None
+
+
+def test_nearby_depot_does_not_feed_a_distant_worker():
+    w = stocked_world()
+    w.step()
+    g = w._cultivators
+    pos = next(iter(g.resources.sites))
+    key, p = next((k, p) for k, p in g.people.items() if p.realm is None)
+    p.y, p.x = pos[0], pos[1] + 1
+    p.satiety = 1
+    g.village_food[pos] = 25
+    frame = w.step()
+    assert not any(
+        e["type"] == "take_rations" and e["id"] == key for e in frame["events"]
+    )
+
+
+def test_cultivator_can_return_to_known_sect_from_a_distant_timber_trip():
+    from god_model.core.utility import nearby_paths
+
+    w = stocked_world()
+    w.step()
+    g = w._cultivators
+    r = g.resources
+    home = next(q for q, s in r.sites.items() if s.kind == "sect")
+    key, p = next((k, p) for k, p in g.people.items() if p.realm is not None)
+    p.y, p.x = 0, 0
+    r.cargo[key] = ("wood", 3, 0, home)
+    paths = nearby_paths(w.terrain, (0, 0))
+    assert home not in nearby_paths(w.terrain, (0, 0), 10)
+    choice, job = r.order(key, p, paths, dict.fromkeys(paths, 0))
+    assert job == ("deliver", home, home)
+    assert choice.step in ((0, 1), (1, 0))
+
+
+def test_founder_can_survey_when_no_ridge_is_visible():
+    from god_model.core.utility import nearby_paths
+
+    w = stocked_world()
+    g = w._cultivators
+    key, p = next((k, p) for k, p in g.people.items() if p.realm is not None)
+    p.y, p.x = 4, 3
+    paths = nearby_paths(w.terrain, (p.y, p.x), 3)
+    assert all(w.terrain[q] == 0 for q in paths)
+    choices = list(g.civ.strategic_choices(g, key, p, paths, w.terrain))
+    assert any(c.action == "survey_ridge" and c.step in paths for c in choices)
+
+
+def test_hungry_worker_can_eat_a_real_harvest_on_the_field():
+    world = stocked_world()
+    world.step()
+    group = world._cultivators
+    resources = group.resources
+    home, site = next((q, s) for q, s in resources.sites.items() if s.kind == "village")
+    key, p = next((k, p) for k, p in group.people.items() if p.realm is None)
+    pos = site.field
+    p.y, p.x = pos
+    p.satiety = 0
+    world._trees.food.fill(0)
+    for q in group.village_food:
+        group.village_food[q] = 0
+    before = int(world._trees.soil.sum())
+    events = group._utility_mortal_turn(
+        world.qi, world.terrain, world._trees, key, p, None, None, world.utility
+    )
+    (event,) = events
+    assert event["type"] == "eat_field"
+    assert p.satiety == event["amount"] == before - int(world._trees.soil.sum())
+
+
+@pytest.mark.parametrize("built", [False, True])
+def test_two_available_parents_meet_at_a_provisioned_village(built):
+    world = stocked_world()
+    world.step()
+    g = world._cultivators
+    home, site = next(
+        (q, s) for q, s in g.resources.sites.items() if s.kind == "village"
+    )
+    site.built = built
+    if built:
+        g.villages[home] = site.id
+    g.village_food[home] = 20
+    (key, p), (_, mate) = [(k, p) for k, p in g.people.items() if p.realm is None][:2]
+    for adult in g.people.values():
+        adult.wait = 15
+    for adult in (p, mate):
+        adult.age, adult.wait, adult.satiety = 22, 0, 9
+    p.y, p.x = site.field
+    mate.y, mate.x = home
+    g._utility_mortal_turn(
+        world.qi, world.terrain, world._trees, key, p, None, None, world.utility
+    )
+    assert (p.y, p.x) == home and g.village_food[home] == 20
+    (event,) = g._utility_mortal_turn(
+        world.qi, world.terrain, world._trees, key, p, None, None, world.utility
+    )
+    assert event["type"] == "birth" and p.wait and mate.wait

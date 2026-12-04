@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Truy vết tông môn và sinh kế · core 2.8.1
+
+- Tu sĩ thăm dò núi, nhớ nguồn gỗ đã thấy và tìm đường chở về kho. Phàm nhân ưu tiên bữa ăn khi sắp đói, nhận khẩu phần đi đường và có thể ăn ngay sản lượng vừa thu. Hai người trưởng thành khác ID mới có thể lập gia đình bằng lương dự trữ ở làng hoặc trại.
+- Cùng tám seed, 500 lượt tự vận hành, chính điện tăng từ 2 lên 6 seed. Còn phàm nhân ở 2/8 seed, so với 1/8 khi chỉ sửa nhận dạng cha mẹ và 4/8 ở bản gốc. Giữ nguyên giá xây. [Bảng từng seed và nguyên nhân](docs/settlement-failure-trace.md).
+
 ## Kho, vận chuyển và đất định cư · core 2.8
 
 - Preset `resource-valley-v1` cho phàm nhân và tu sĩ lấy gỗ, đá và lương, mang về kho, dựng làng và tông môn, sửa hư hỏng và chuyển vật liệu giữa kho. Người đang đói ăn được lương mang theo. Kho cấp phần ăn cho con khi còn đủ dự trữ. Core ghi hành trang, nguồn hàng, kho, nền, ruộng và vật rơi vào replay. Summer có khung công trường, hàng vác theo người và lớp **Đất và kho**.

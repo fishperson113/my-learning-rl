@@ -466,7 +466,7 @@ class Cultivators:
         if (self.resources and self._family_ration(pos) and person.wait == 0
                 and person.age >= 12 and person.satiety >= 4):
             # One parent collects the ration at the granary; the other can work the adjoining plot.
-            return next((other for other in self.people.values() if other is not person and other.realm is None
+            return next((other for other_key,other in self.people.items() if other_key != key and other.realm is None
                          and abs(other.y-pos[0])+abs(other.x-pos[1]) <= 2 and other.age >= 12
                          and other.wait == 0 and other.satiety >= 4), None)
         if pos in self.villages and self._can_provision_birth(person, threshold) and person.wait == 0:
@@ -485,8 +485,11 @@ class Cultivators:
         return min(eligible, key=lambda item: (item[1], item[0]), default=(None, 0))[0]
 
     def _family_ration(self, pos):
-        return (pos in self.villages and self.villages[pos] not in self.civ.repair_at
-                and self.village_food.get(pos,0) >= self.config.mortal_birth_energy + 6)
+        # A staffed founding camp already has a physical granary. A household
+        # can use it before the hall opens, under the same cost and reserve.
+        site = self.resources.sites.get(pos)
+        return (site is not None and site.kind == "village" and site.id not in self.civ.repair_at
+                and self.village_food.get(pos, 0) >= self.config.mortal_birth_energy + 6)
 
     def _can_provision_birth(self, person, threshold):
         if self.config.mortal_food_only:
@@ -620,7 +623,20 @@ class Cultivators:
             choices.extend(self.civ.home_choices(self, person, paths, terrain, qi, getattr(trees, "soil", None), risks))
         partner = self._birth_partner(key, person)
         if partner is not None:
-            choices.append(Choice("birth", 1.45 - 1.7 * risks[pos]))
+            priority = 2.05 if self.resources else 1.45
+            choices.append(Choice("birth", priority - 1.7 * risks[pos]))
+        elif self.resources and person.age >= 12 and not person.wait and person.satiety >= 4:
+            neighbors = [(other.y, other.x) for other_key, other in self.people.items()
+                         if other_key != key and other.realm is None and other.age >= 12
+                         and not other.wait and other.satiety >= 4 and (other.y,other.x) in paths]
+            if neighbors:
+                for home in self.village_food:
+                    if home not in paths or not self._family_ration(home):
+                        continue
+                    distance, step = paths[home]
+                    if any(abs(y-home[0])+abs(x-home[1]) <= 5 for y,x in neighbors):
+                        choices.append(Choice("meet_family",1.85-.07*distance-1.7*risks[step],
+                                              step if distance else None))
         reserve = max(config.mortal_birth_threshold, self.birth_energy // 2 + 1, 3 * config.metabolism)
         food_reserve = person.satiety if config.mortal_food_only else person.energy
         hunger = max(0.0, 1 - food_reserve / reserve)
@@ -699,6 +715,26 @@ class Cultivators:
                 choices.append(order[0])
         elif self.civ and not self.resources:
             choices.extend(self.civ.work_choices(self, person, key, paths, trees, risks))
+        if self.resources and person.satiety <= 2 * config.metabolism:
+            # Compare time to the first bite when a worker is already missing meals.
+            # A long haul must not outrank eating food within reach.
+            fields = {s.field for s in self.resources.sites.values() if s.kind == "village"}
+            for spot, (distance, step) in paths.items():
+                if distance > travel_budget:
+                    continue
+                at_store = self.village_food.get(spot, 0) if distance else local_ration
+                if at_store:
+                    meal = "eat_village_food"
+                elif trees.food[spot]:
+                    meal = "forage_tree"
+                elif self.remains and self.remains.meat[spot]:
+                    meal = "scavenge"
+                elif spot in fields and field_food(spot,terrain,qi,trees.soil,1):
+                    meal = "eat_field"
+                else:
+                    continue
+                score = 2.15 - .17 * distance - 1.6 * max(risks[spot], risks[step or pos])
+                choices.append(Choice("seek_food" if distance else meal, score, step if distance else None))
         job = self.resources.order(key, person, paths, risks) if self.resources else None
         if job:
             choices.append(job[0])
@@ -724,6 +760,13 @@ class Cultivators:
             person.satiety = min(self._mortal_satiety_limit, person.satiety + amount)
             person.energy += energy
             person.state = "scavenge"
+        elif choice.action == "eat_field":
+            amount = field_food(pos,terrain,qi,trees.soil,forage,harvest=True)
+            person.satiety += amount
+            person.state = "work"
+            self.resources.food_in += amount
+            self.resources.food_out += amount
+            return [dict(type="eat_field",id=key,x=person.x,y=person.y,amount=amount)]
         elif choice.action == "eat_village_food":
             amount = min(local_ration, forage)
             if self.resources:
@@ -1096,11 +1139,22 @@ class Cultivators:
                 provisions = person.satiety
                 upkeep = self.config.metabolism
                 ration = 0
-                if self.resources and provisions <= upkeep:
+                pos = person.y, person.x
+                if self.resources and provisions < 5 * upkeep:
+                    # Fill a short travel reserve only while physically at a stocked depot.
+                    packed = min(self.village_food.get(pos, 0), min(self._mortal_satiety_limit, 11 * upkeep) - provisions)
+                    if packed > 0:
+                        person.energy += self.resources.withdraw_food_qi(pos, packed)
+                        self.village_food[pos] -= packed
+                        provisions += packed
+                        events.append(dict(type="take_rations", id=key, x=person.x, y=person.y, amount=packed))
+                if self.resources and provisions < 4 * upkeep:
                     load = self.resources.cargo.get(key)
                     if load and load[0] == "food":
                         item,count,energy,home = load
-                        ration = min(count,upkeep)
+                        steps_home = abs(home[0]-person.y) + abs(home[1]-person.x)
+                        needed = min(self._mortal_satiety_limit,(steps_home+3)*upkeep)
+                        ration = min(count,max(upkeep,needed-provisions))
                         share = energy*ration//count
                         person.energy += share
                         provisions += ration
@@ -1116,7 +1170,10 @@ class Cultivators:
                     provisions += ration
                     events.append(dict(type="eat_cargo", id=key, x=person.x, y=person.y, amount=ration))
                 person.satiety = max(0, provisions - upkeep)
-                if not person.satiety and not (ration and provisions >= upkeep):
+                missed_meal = provisions < upkeep if self.resources else (
+                    not person.satiety and not (ration and provisions >= upkeep)
+                )
+                if missed_meal:
                     person.combat.hp -= 1
                 starved = not person.combat.alive
             else:

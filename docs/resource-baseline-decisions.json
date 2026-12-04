@@ -1,0 +1,99 @@
+[
+  {
+    "seed": 3401,
+    "founder": {
+      "qualified_decisions": 546,
+      "offered": 0
+    },
+    "last_choice_before_starvation": {
+      "resource_job": 16,
+      "flee": 2,
+      "idle": 9,
+      "return_home": 2,
+      "eat_village_food": 1
+    }
+  },
+  {
+    "seed": 3402,
+    "founder": {
+      "qualified_decisions": 564,
+      "offered": 2,
+      "chose_found_sect": 2
+    },
+    "last_choice_before_starvation": {
+      "resource_job": 16,
+      "idle": 9,
+      "flee": 2
+    }
+  },
+  {
+    "seed": 3403,
+    "founder": {},
+    "last_choice_before_starvation": {
+      "resource_job": 10,
+      "idle": 7,
+      "flee": 4
+    }
+  },
+  {
+    "seed": 3404,
+    "founder": {
+      "qualified_decisions": 2130,
+      "offered": 3,
+      "chose_found_sect": 3
+    },
+    "last_choice_before_starvation": {
+      "idle": 8,
+      "resource_job": 7,
+      "flee": 2
+    }
+  },
+  {
+    "seed": 3405,
+    "founder": {
+      "qualified_decisions": 2078,
+      "offered": 0
+    },
+    "last_choice_before_starvation": {
+      "resource_job": 5,
+      "idle": 8,
+      "flee": 3
+    }
+  },
+  {
+    "seed": 3406,
+    "founder": {
+      "qualified_decisions": 510,
+      "offered": 0
+    },
+    "last_choice_before_starvation": {
+      "resource_job": 15,
+      "idle": 8,
+      "eat_village_food": 3
+    }
+  },
+  {
+    "seed": 3407,
+    "founder": {
+      "qualified_decisions": 7,
+      "offered": 0
+    },
+    "last_choice_before_starvation": {
+      "resource_job": 12,
+      "idle": 14,
+      "flee": 2
+    }
+  },
+  {
+    "seed": 3408,
+    "founder": {
+      "qualified_decisions": 335,
+      "offered": 0
+    },
+    "last_choice_before_starvation": {
+      "resource_job": 18,
+      "idle": 5,
+      "eat_village_food": 1
+    }
+  }
+]

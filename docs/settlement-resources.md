@@ -57,3 +57,5 @@ Core lưu chủ đất, mục đích và footprint. Ranh làng có thể chứa 
 3. Gắn phiếu xây vào hai luồng lập làng và lập tông môn. Test hai công trình tranh nền, bốn đường sinh cây, giải phóng nền và mọc lại. Replay ghi nguồn, đích, tài nguyên, số lượng, hoàn thành và hư hỏng.
 4. Chạy ít nhất 8 cặp seed × 500 tick, A lập làng như hiện tại, B dùng tài nguyên và quy hoạch. Có vùng đủ vật liệu, thiếu đá, mất mùa và sau đột kích. Đo thời gian tới nhà đầu tiên, số làng/tông môn hoạt động, ngày thiếu lương, chết đói, diện tích rừng và số lần sửa thành công.
 5. Chỉ bật mặc định khi sổ tài nguyên và khí khớp, cây mọc trên nền bị chặn bằng 0, vùng đủ nguồn tự hoàn thành cả làng lẫn tông môn và replay chỉ rõ vì sao vùng thiếu nguồn đình trệ. Chạy lại baseline Thiên Đạo trước khi đổi dữ liệu train.
+
+Đợt truy vết 2.8.1 giữ giá hiện tại. Trại làng đang xây có thể cấp lương nuôi con nếu đủ dự trữ và có hai người trưởng thành. Xem [lượt xây đầu, đường giao hàng và số dân từng seed](settlement-failure-trace.md).

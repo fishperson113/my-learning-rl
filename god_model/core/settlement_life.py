@@ -141,6 +141,20 @@ class SettlementLife:
             return
         if any(pos in paths and self.owners.get(site) == side for pos,(site,_) in world.sects.items()):
             return
+        if world.resources and not any(terrain[cell] in (2, 3) for cell in paths):
+            # A qualified founder without a known ridge can survey beyond the village.
+            # Hold a heading across several moves, using only the local path search.
+            heading = (key + self.time // 20) % 4
+            dy, dx = ((0, 1), (1, 0), (0, -1), (-1, 0))[heading]
+            front = max(
+                paths,
+                key=lambda q: (
+                    dy * (q[0] - person.y) + dx * (q[1] - person.x),
+                    -paths[q][0],
+                ),
+            )
+            if front != (person.y, person.x):
+                yield Choice("survey_ridge",1.54,paths[front][1])
         # A founder can deliberately travel to a suitable ridge in the surrounding district.
         for pos, (distance, step) in paths.items():
             if terrain[pos] not in (2,3) or pos in world.sects:
