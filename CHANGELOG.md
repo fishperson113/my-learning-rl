@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Linh mạch nhân gian
+
+- [Phim giới thiệu thế giới](docs/art/thien-dao-linh-mach-nhan-gian.mp4), có lời kể tiếng Việt và phụ đề. Ba hồi theo đời sống tự vận hành, kiếp nạn và sự can thiệp của Thiên Đạo. Kịch bản biên giới seed 88 đặt các phe cạnh kho tông môn trước khi chạy. Các trận đánh và lượng khí bị đoạt do mô phỏng quyết định. Cảnh cạn khí và cảnh hồi khí lấy từ các lượt chạy riêng.
+
 ## Hồi khí ở thung lũng 42
 
 - [Cạn khí và hồi phục](docs/art/can-khi-va-hoi-phuc.mp4). Replay theo cùng vùng 5 × 5 ô từ 198 khí xuống 0 rồi về 59. Tới lượt 199 vùng còn một cây, so với ba cây lúc đầu.
