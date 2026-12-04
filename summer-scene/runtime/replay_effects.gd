@@ -56,10 +56,20 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 	gather_start = tick_time
 	var positions: Dictionary = snapshot.get("graphics", {}).get("positions", {})
 	var previous_positions: Dictionary = previous.get("graphics", {}).get("positions", {})
+	# File replays can arrive without the live decoder's cached positions.
+	if not snapshot.has("graphics"):
+		for actor in snapshot.get("entities",[]):
+			positions[int(actor.id)] = Vector2(actor.x,actor.y)
+	if not previous.has("graphics"):
+		for actor in previous.get("entities",[]):
+			previous_positions[int(actor.id)] = Vector2(actor.x,actor.y)
 	# Several workers can unload the same commodity onto the same tile in a tick.
 	var work_cues := {}
 	var releases := {}
+	var approaches := {}
 	for prior in previous.get("events",[]):
+		if prior.type == "blade_windup":
+			approaches[[int(prior.id), "blade_impact"]] = Vector2(prior.x,prior.y)
 		if prior.type == "qi_volley":
 			releases[int(prior.id)] = Vector2(prior.x,prior.y)
 	for event in snapshot.events:
@@ -69,11 +79,32 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 		if key in ["palm_release","qi_volley","bullet_travel","blade_windup","blade_impact","volley_impact","battle_alarm"]:
 			var origin := Vector2(event.x, event.y)
 			var dest := Vector2(event.get("aim_x",event.x), event.get("aim_y",event.y))
+			if key == "bullet_travel":
+				approaches[[int(event.id), "volley_impact"]] = origin
+			if key in ["volley_impact","blade_impact"]:
+				var source: Vector2 = approaches.get([int(event.id),key],previous_positions.get(int(event.id),origin))
+				var axis := source.direction_to(origin)
+				if axis == Vector2.ZERO:
+					axis = Vector2.RIGHT if int(event.id)%2 else Vector2.LEFT
+				var damage := int(event.get("damage",0))
+				var hit := bool(event.get("hit",false)) and damage > 0
+				var target_id := int(event.target_id)
+				var evaded: bool = (not hit and previous_positions.get(target_id) == origin
+					and positions.has(target_id) and positions[target_id] != origin)
+				var arrival := 1. if key == "volley_impact" else .02
+				if hit and key == "blade_impact":
+					var victim: int = int(event.get("victim_id",event.target_id))
+					if previous_positions.get(victim,origin) != origin:
+						arrival = .85
+				active.append({"duel":key,"point":origin,"destination":origin,"axis":axis,
+					"start":tick_time+arrival*tick_duration,"hit":hit,"damage":damage,
+					"evaded":evaded,"frames":[0],"fps":1./(tick_duration*(1.12 if hit else .80))})
+				continue
 			if key == "bullet_travel" and releases.get(int(event.id)) == origin:
 				origin += origin.direction_to(dest)*.78
 			if key == "battle_alarm":
 				origin = Vector2(event.from_x,event.from_y)
-			active.append({"duel":key,"point":origin,"destination":dest,"start":tick_time + (.96*tick_duration if key == "volley_impact" else .02*tick_duration if key == "blade_impact" else 0.),
+			active.append({"duel":key,"point":origin,"destination":dest,"start":tick_time,
 				"amount":event.get("amount",0),"hit":event.get("hit",false),
 				"dark":event.get("faction","") == "demonic","frames":[0],
 				"fps":1./((1.72 if key=="qi_volley" else 1.)*tick_duration)})
@@ -358,10 +389,68 @@ func _draw_skirmish(item: Dictionary) -> void:
 		draw_line(tail,tip,c,4.)
 		draw_line(tail.lerp(tip,.42),tip,Color("#fff1c8"),2.)
 		draw_circle(tip,2.4,c)
-	elif item.hit:
-		for j in 5:
-			var ray := Vector2.RIGHT.rotated(TAU*j/5.)
-			draw_line(point + ray*(1.+u*4.),point + ray*(2.+u*9.),Color("#ffe5a6",1.-u),2.)
+	elif item.duel in ["volley_impact","blade_impact"]:
+		_draw_contact(item, point, u)
+
+
+func _draw_contact(item: Dictionary, at: Vector2, u: float) -> void:
+	var cell := size_on_map/1.55
+	var axis: Vector2 = item.axis
+	var normal := axis.orthogonal()
+	var blade: bool = item.duel == "blade_impact"
+	var fade := 1.-smoothstep(.42,1.,u)
+	var expand := 1.-pow(1.-u,3.)
+	if not item.hit:
+		# A missed edge cuts two hollow air curls. A spent bolt unravels along its path.
+		var drift := at+axis*cell*(.06+.38*expand)
+		for side in [-1.,1.]:
+			var wisp := PackedVector2Array()
+			for i in 8:
+				var t := float(i)/7.
+				var length := (.57 if blade else .74)*cell
+				var bend := (.19 if blade else .09)*sin(PI*t)
+				wisp.append((drift-axis*length*(1.-t)*(1.-u*.48)
+					+normal*side*cell*(.04+bend+.12*expand*t)).round())
+			draw_polyline(wisp,Color("#455859",fade*.82),2.5)
+			draw_polyline(wisp,Color("#c9e0d8",fade*.94),1.)
+		if item.evaded:
+			var away := drift+axis*cell*.20+Vector2(0,-cell*(.30+.15*expand))
+			_contact_label("HỤT",away,cell*.34,Color("#d3e4de",fade*.86))
+		return
+
+	# A compact ivory core bursts across the blow, followed by slowing copper shards.
+	var power := clampf(sqrt(float(item.damage)/6.),.7,1.5)
+	if u < .38:
+		var radius := cell*power*(.12+.30*sin(PI*u/.38))
+		var star := PackedVector2Array()
+		for i in 8:
+			var ray := axis.rotated(i*PI/4.)
+			star.append(at+ray*radius*(1. if i%2==0 else .26))
+		draw_colored_polygon(star,Color("#fff2ce"))
+	for i in 6:
+		var ray := axis.rotated(-1.55+i*.61 + (.38 if blade else 0.))
+		var grit := (.47+.16*(i%3))*cell*power
+		var tip := at+ray*(2.+grit*expand)+Vector2.DOWN*cell*.13*u*u
+		var root := tip-ray*cell*(.10+.12*(1.-u))*power
+		var wing := ray.orthogonal()*cell*.060*(1.-u*.70)
+		draw_colored_polygon(PackedVector2Array([tip,root+wing,root-ray*2.,root-wing]),
+			Color("#b65c47",fade))
+		draw_line(root,tip,Color("#ffdc92",fade),1.5)
+	# Keep the value above the silhouette and let it rise as the particles fade.
+	var lift := at+Vector2(cell*.35*signf(axis.x),-cell*(.63+.38*expand))
+	_contact_label(str(int(item.damage)),lift,cell*.52,Color("#fff0bd",fade))
+
+
+func _contact_label(label: String, anchor: Vector2, height: float, tint: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var fs := clampi(roundi(height),8,18)
+	var width := font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
+	var pos := (anchor-Vector2(width*.5,0)).round()
+	var bounds := Rect2(pos-Vector2(2,fs),Vector2(width+4,fs+4))
+	if not map_view.encloses(bounds) or hud_cover.intersects(bounds):
+		return
+	draw_string_outline(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,3,Color("#39312c",tint.a))
+	draw_string(font,pos,label,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,tint)
 
 
 func _draw_realm_flare(foot: Vector2, u: float, breakthrough: bool, turn: int) -> void:

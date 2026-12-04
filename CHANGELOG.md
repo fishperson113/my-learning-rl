@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Điểm chạm của kiếm và chưởng
+
+- Đòn trúng phát lóe tại ô va chạm, bắn mảnh sáng theo hướng đòn và hiện số sát thương thực. Đòn hụt tách hai nét khí rồi tan. Khi replay ghi nhận mục tiêu đã rời ô đúng lượt đó, hiện thêm chữ HỤT.
+- [Xem cùng trận seed 3417 ở zoom chơi](docs/art/trung-va-hut.mp4).
+
 ## Xuất chưởng nhanh
 
 - Giữ khuôn mặt, tóc và áo gốc qua toàn bộ động tác. Tu sĩ phát lực ở khung thứ tư trong tám khung. Khí tụ thành hai vòng cung, lóe ở lòng bàn tay, rồi tách thành đầu đạn và vệt khí.
