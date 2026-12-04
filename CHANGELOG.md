@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Trailer Thiên Đạo
+
+- [Sneak peek · 59 giây](docs/art/thien-dao-sneak-peek.mp4). 14 cảnh từ 7 seed, có nhạc nền riêng. Từ đàn thú ăn lá và xác mồi thành thức ăn, qua dân chở vật liệu dựng làng, đến Thiên Đạo chuyển lương, dời người, giáng sét và san khí trong lúc độ kiếp.
+
 ## Theo dấu làng thiếu lương
 
 - [Video đối chứng làng thiếu lương](docs/art/lang-thieu-luong-seed-3703.mp4) đặt ba replay của seed 3703 cạnh nhau, theo nhóm ba người trong 100 lượt sau khi ruộng cạn.
