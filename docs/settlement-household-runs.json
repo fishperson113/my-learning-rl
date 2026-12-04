@@ -1,0 +1,1550 @@
+{
+  "baseline_original": [
+    {
+      "seed": 3401,
+      "ticks": 500,
+      "first_village": 50,
+      "first_sect": 246,
+      "births": 6,
+      "starved": 15,
+      "mortals": 4,
+      "series": [
+        10,
+        6,
+        3,
+        3,
+        4
+      ]
+    },
+    {
+      "seed": 3402,
+      "ticks": 500,
+      "first_village": 63,
+      "first_sect": 192,
+      "births": 2,
+      "starved": 19,
+      "mortals": 0,
+      "series": [
+        9,
+        2,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3403,
+      "ticks": 500,
+      "first_village": 34,
+      "first_sect": null,
+      "births": 2,
+      "starved": 18,
+      "mortals": 0,
+      "series": [
+        4,
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3404,
+      "ticks": 500,
+      "first_village": 33,
+      "first_sect": 295,
+      "births": 2,
+      "starved": 12,
+      "mortals": 0,
+      "series": [
+        9,
+        5,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3405,
+      "ticks": 500,
+      "first_village": 40,
+      "first_sect": 180,
+      "births": 3,
+      "starved": 12,
+      "mortals": 0,
+      "series": [
+        9,
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3406,
+      "ticks": 500,
+      "first_village": 44,
+      "first_sect": 234,
+      "births": 1,
+      "starved": 16,
+      "mortals": 0,
+      "series": [
+        7,
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3407,
+      "ticks": 500,
+      "first_village": 45,
+      "first_sect": 279,
+      "births": 9,
+      "starved": 17,
+      "mortals": 4,
+      "series": [
+        6,
+        7,
+        3,
+        5,
+        4
+      ]
+    },
+    {
+      "seed": 3408,
+      "ticks": 500,
+      "first_village": 58,
+      "first_sect": null,
+      "births": 2,
+      "starved": 17,
+      "mortals": 0,
+      "series": [
+        10,
+        4,
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "baseline_fresh": [
+    {
+      "seed": 3511,
+      "ticks": 500,
+      "first_village": 63,
+      "first_sect": null,
+      "births": 4,
+      "starved": 18,
+      "mortals": 0,
+      "series": [
+        9,
+        7,
+        2,
+        2,
+        0
+      ]
+    },
+    {
+      "seed": 3512,
+      "ticks": 500,
+      "first_village": 49,
+      "first_sect": 348,
+      "births": 5,
+      "starved": 17,
+      "mortals": 0,
+      "series": [
+        6,
+        5,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3513,
+      "ticks": 500,
+      "first_village": 40,
+      "first_sect": null,
+      "births": 2,
+      "starved": 11,
+      "mortals": 0,
+      "series": [
+        14,
+        10,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3514,
+      "ticks": 500,
+      "first_village": 63,
+      "first_sect": 176,
+      "births": 4,
+      "starved": 10,
+      "mortals": 0,
+      "series": [
+        7,
+        7,
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "seed": 3515,
+      "ticks": 500,
+      "first_village": 83,
+      "first_sect": null,
+      "births": 4,
+      "starved": 17,
+      "mortals": 0,
+      "series": [
+        12,
+        9,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3516,
+      "ticks": 500,
+      "first_village": 41,
+      "first_sect": 348,
+      "births": 5,
+      "starved": 15,
+      "mortals": 0,
+      "series": [
+        9,
+        6,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3517,
+      "ticks": 500,
+      "first_village": 62,
+      "first_sect": 246,
+      "births": 5,
+      "starved": 10,
+      "mortals": 0,
+      "series": [
+        12,
+        12,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "seed": 3518,
+      "ticks": 500,
+      "first_village": 40,
+      "first_sect": 280,
+      "births": 7,
+      "starved": 14,
+      "mortals": 1,
+      "series": [
+        10,
+        9,
+        3,
+        2,
+        1
+      ]
+    }
+  ],
+  "baseline_endurance": [
+    {
+      "seed": 3551,
+      "ticks": 1000,
+      "first_village": 69,
+      "first_sect": null,
+      "births": 5,
+      "starved": 17,
+      "mortals": 0,
+      "series": [
+        10,
+        6,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 0
+    },
+    {
+      "seed": 3552,
+      "ticks": 1000,
+      "first_village": 37,
+      "first_sect": 440,
+      "births": 2,
+      "starved": 16,
+      "mortals": 0,
+      "series": [
+        8,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 0
+    }
+  ],
+  "personal_food": [
+    {
+      "seed": 3401,
+      "ticks": 500,
+      "first_village": 43,
+      "first_sect": null,
+      "births": 16,
+      "starved": 23,
+      "mortals": 8,
+      "series": [
+        7,
+        4,
+        2,
+        5,
+        8
+      ]
+    },
+    {
+      "seed": 3403,
+      "ticks": 500,
+      "first_village": 37,
+      "first_sect": 190,
+      "births": 22,
+      "starved": 26,
+      "mortals": 7,
+      "series": [
+        8,
+        8,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "seed": 3407,
+      "ticks": 500,
+      "first_village": 52,
+      "first_sect": 397,
+      "births": 10,
+      "starved": 27,
+      "mortals": 0,
+      "series": [
+        12,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3408,
+      "ticks": 500,
+      "first_village": 60,
+      "first_sect": 211,
+      "births": 9,
+      "starved": 24,
+      "mortals": 0,
+      "series": [
+        12,
+        3,
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "personal_food_and_committed_founder": [
+    {
+      "seed": 3401,
+      "ticks": 500,
+      "first_village": 43,
+      "first_sect": null,
+      "births": 16,
+      "starved": 23,
+      "mortals": 8,
+      "series": [
+        7,
+        4,
+        2,
+        5,
+        8
+      ]
+    },
+    {
+      "seed": 3403,
+      "ticks": 500,
+      "first_village": 37,
+      "first_sect": 190,
+      "births": 22,
+      "starved": 26,
+      "mortals": 7,
+      "series": [
+        8,
+        8,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "seed": 3407,
+      "ticks": 500,
+      "first_village": 52,
+      "first_sect": 349,
+      "births": 10,
+      "starved": 27,
+      "mortals": 0,
+      "series": [
+        12,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "seed": 3408,
+      "ticks": 500,
+      "first_village": 60,
+      "first_sect": 211,
+      "births": 9,
+      "starved": 24,
+      "mortals": 0,
+      "series": [
+        12,
+        3,
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "distributed_farms_original": [
+    {
+      "seed": 3401,
+      "ticks": 500,
+      "first_village": 49,
+      "first_sect": 240,
+      "births": 25,
+      "starved": 10,
+      "mortals": 11,
+      "series": [
+        16,
+        15,
+        8,
+        10,
+        11
+      ],
+      "working_villages": 2,
+      "working_sects": 1
+    },
+    {
+      "seed": 3402,
+      "ticks": 500,
+      "first_village": 59,
+      "first_sect": 166,
+      "births": 35,
+      "starved": 10,
+      "mortals": 5,
+      "series": [
+        22,
+        23,
+        15,
+        16,
+        5
+      ],
+      "working_villages": 2,
+      "working_sects": 2
+    },
+    {
+      "seed": 3403,
+      "ticks": 500,
+      "first_village": 52,
+      "first_sect": 184,
+      "births": 60,
+      "starved": 2,
+      "mortals": 16,
+      "series": [
+        25,
+        32,
+        24,
+        22,
+        16
+      ],
+      "working_villages": 2,
+      "working_sects": 2
+    },
+    {
+      "seed": 3404,
+      "ticks": 500,
+      "first_village": 32,
+      "first_sect": 164,
+      "births": 61,
+      "starved": 5,
+      "mortals": 18,
+      "series": [
+        24,
+        32,
+        28,
+        25,
+        18
+      ],
+      "working_villages": 0,
+      "working_sects": 2
+    },
+    {
+      "seed": 3405,
+      "ticks": 500,
+      "first_village": 72,
+      "first_sect": 204,
+      "births": 33,
+      "starved": 3,
+      "mortals": 10,
+      "series": [
+        19,
+        20,
+        8,
+        11,
+        10
+      ],
+      "working_villages": 0,
+      "working_sects": 3
+    },
+    {
+      "seed": 3406,
+      "ticks": 500,
+      "first_village": 58,
+      "first_sect": 231,
+      "births": 31,
+      "starved": 7,
+      "mortals": 9,
+      "series": [
+        22,
+        22,
+        18,
+        13,
+        9
+      ],
+      "working_villages": 1,
+      "working_sects": 2
+    },
+    {
+      "seed": 3407,
+      "ticks": 500,
+      "first_village": 58,
+      "first_sect": null,
+      "births": 46,
+      "starved": 4,
+      "mortals": 10,
+      "series": [
+        22,
+        28,
+        21,
+        14,
+        10
+      ],
+      "working_villages": 3,
+      "working_sects": 0
+    },
+    {
+      "seed": 3408,
+      "ticks": 500,
+      "first_village": 67,
+      "first_sect": 198,
+      "births": 51,
+      "starved": 7,
+      "mortals": 16,
+      "series": [
+        25,
+        31,
+        22,
+        17,
+        16
+      ],
+      "working_villages": 3,
+      "working_sects": 0
+    }
+  ],
+  "distributed_farms_fresh": [
+    {
+      "seed": 3511,
+      "ticks": 500,
+      "first_village": 69,
+      "first_sect": 274,
+      "births": 44,
+      "starved": 7,
+      "mortals": 17,
+      "series": [
+        28,
+        27,
+        17,
+        19,
+        17
+      ],
+      "working_villages": 4,
+      "working_sects": 2
+    },
+    {
+      "seed": 3512,
+      "ticks": 500,
+      "first_village": 42,
+      "first_sect": 208,
+      "births": 13,
+      "starved": 14,
+      "mortals": 0,
+      "series": [
+        23,
+        15,
+        5,
+        3,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 1
+    },
+    {
+      "seed": 3513,
+      "ticks": 500,
+      "first_village": 40,
+      "first_sect": 278,
+      "births": 56,
+      "starved": 7,
+      "mortals": 16,
+      "series": [
+        26,
+        32,
+        24,
+        21,
+        16
+      ],
+      "working_villages": 2,
+      "working_sects": 2
+    },
+    {
+      "seed": 3514,
+      "ticks": 500,
+      "first_village": 61,
+      "first_sect": 243,
+      "births": 24,
+      "starved": 8,
+      "mortals": 2,
+      "series": [
+        22,
+        13,
+        11,
+        5,
+        2
+      ],
+      "working_villages": 1,
+      "working_sects": 2
+    },
+    {
+      "seed": 3515,
+      "ticks": 500,
+      "first_village": 86,
+      "first_sect": 182,
+      "births": 35,
+      "starved": 7,
+      "mortals": 8,
+      "series": [
+        27,
+        24,
+        11,
+        12,
+        8
+      ],
+      "working_villages": 1,
+      "working_sects": 2
+    },
+    {
+      "seed": 3516,
+      "ticks": 500,
+      "first_village": 36,
+      "first_sect": 159,
+      "births": 39,
+      "starved": 2,
+      "mortals": 12,
+      "series": [
+        26,
+        20,
+        16,
+        14,
+        12
+      ],
+      "working_villages": 2,
+      "working_sects": 2
+    },
+    {
+      "seed": 3517,
+      "ticks": 500,
+      "first_village": 42,
+      "first_sect": 327,
+      "births": 29,
+      "starved": 5,
+      "mortals": 8,
+      "series": [
+        23,
+        22,
+        14,
+        10,
+        8
+      ],
+      "working_villages": 1,
+      "working_sects": 1
+    },
+    {
+      "seed": 3518,
+      "ticks": 500,
+      "first_village": 32,
+      "first_sect": 206,
+      "births": 18,
+      "starved": 7,
+      "mortals": 4,
+      "series": [
+        23,
+        15,
+        7,
+        7,
+        4
+      ],
+      "working_villages": 1,
+      "working_sects": 3
+    }
+  ],
+  "distributed_farms_endurance": [
+    {
+      "seed": 3551,
+      "ticks": 1000,
+      "first_village": 38,
+      "first_sect": 348,
+      "births": 26,
+      "starved": 9,
+      "mortals": 0,
+      "series": [
+        26,
+        28,
+        8,
+        6,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 1
+    },
+    {
+      "seed": 3552,
+      "ticks": 1000,
+      "first_village": 35,
+      "first_sect": 309,
+      "births": 47,
+      "starved": 7,
+      "mortals": 0,
+      "series": [
+        28,
+        21,
+        17,
+        10,
+        8,
+        10,
+        8,
+        5,
+        2,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 1
+    }
+  ],
+  "meeting_fresh": [
+    {
+      "seed": 3511,
+      "ticks": 500,
+      "first_village": 69,
+      "first_sect": 274,
+      "births": 50,
+      "starved": 5,
+      "mortals": 19,
+      "series": [
+        28,
+        27,
+        21,
+        25,
+        19
+      ],
+      "working_villages": 1,
+      "working_sects": 2
+    },
+    {
+      "seed": 3512,
+      "ticks": 500,
+      "first_village": 42,
+      "first_sect": 208,
+      "births": 13,
+      "starved": 14,
+      "mortals": 0,
+      "series": [
+        23,
+        15,
+        5,
+        3,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 1
+    },
+    {
+      "seed": 3513,
+      "ticks": 500,
+      "first_village": 40,
+      "first_sect": 278,
+      "births": 57,
+      "starved": 8,
+      "mortals": 17,
+      "series": [
+        26,
+        32,
+        26,
+        19,
+        17
+      ],
+      "working_villages": 2,
+      "working_sects": 1
+    },
+    {
+      "seed": 3514,
+      "ticks": 500,
+      "first_village": 61,
+      "first_sect": 243,
+      "births": 24,
+      "starved": 8,
+      "mortals": 2,
+      "series": [
+        22,
+        13,
+        11,
+        5,
+        2
+      ],
+      "working_villages": 1,
+      "working_sects": 2
+    },
+    {
+      "seed": 3515,
+      "ticks": 500,
+      "first_village": 86,
+      "first_sect": 182,
+      "births": 19,
+      "starved": 4,
+      "mortals": 1,
+      "series": [
+        27,
+        24,
+        6,
+        3,
+        1
+      ],
+      "working_villages": 1,
+      "working_sects": 3
+    },
+    {
+      "seed": 3516,
+      "ticks": 500,
+      "first_village": 36,
+      "first_sect": 159,
+      "births": 45,
+      "starved": 2,
+      "mortals": 19,
+      "series": [
+        26,
+        20,
+        17,
+        16,
+        19
+      ],
+      "working_villages": 2,
+      "working_sects": 2
+    },
+    {
+      "seed": 3517,
+      "ticks": 500,
+      "first_village": 42,
+      "first_sect": 294,
+      "births": 38,
+      "starved": 7,
+      "mortals": 15,
+      "series": [
+        23,
+        22,
+        14,
+        13,
+        15
+      ],
+      "working_villages": 0,
+      "working_sects": 2
+    },
+    {
+      "seed": 3518,
+      "ticks": 500,
+      "first_village": 32,
+      "first_sect": 206,
+      "births": 18,
+      "starved": 7,
+      "mortals": 4,
+      "series": [
+        23,
+        15,
+        7,
+        7,
+        4
+      ],
+      "working_villages": 1,
+      "working_sects": 3
+    }
+  ],
+  "meeting_endurance": [
+    {
+      "seed": 3551,
+      "ticks": 1000,
+      "first_village": 38,
+      "first_sect": 374,
+      "births": 52,
+      "starved": 5,
+      "mortals": 5,
+      "series": [
+        26,
+        27,
+        16,
+        10,
+        6,
+        9,
+        7,
+        4,
+        4,
+        5
+      ],
+      "working_villages": 0,
+      "working_sects": 0
+    },
+    {
+      "seed": 3552,
+      "ticks": 1000,
+      "first_village": 35,
+      "first_sect": 309,
+      "births": 40,
+      "starved": 9,
+      "mortals": 0,
+      "series": [
+        28,
+        21,
+        17,
+        13,
+        8,
+        6,
+        5,
+        1,
+        1,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 2
+    },
+    {
+      "seed": 3561,
+      "ticks": 1000,
+      "first_village": 45,
+      "first_sect": 286,
+      "births": 63,
+      "starved": 11,
+      "mortals": 0,
+      "series": [
+        26,
+        28,
+        17,
+        22,
+        19,
+        15,
+        7,
+        4,
+        1,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 1
+    },
+    {
+      "seed": 3562,
+      "ticks": 1000,
+      "first_village": 32,
+      "first_sect": 322,
+      "births": 55,
+      "starved": 9,
+      "mortals": 1,
+      "series": [
+        25,
+        27,
+        14,
+        17,
+        12,
+        10,
+        7,
+        9,
+        2,
+        1
+      ],
+      "working_villages": 1,
+      "working_sects": 0
+    }
+  ],
+  "awakening_endurance": [
+    {
+      "seed": 3551,
+      "ticks": 1000,
+      "first_village": 56,
+      "first_sect": 278,
+      "births": 92,
+      "starved": 34,
+      "mortals": 11,
+      "series": [
+        28,
+        25,
+        17,
+        29,
+        29,
+        29,
+        23,
+        17,
+        13,
+        11
+      ],
+      "working_villages": 1,
+      "working_sects": 1
+    },
+    {
+      "seed": 3552,
+      "ticks": 1000,
+      "first_village": 27,
+      "first_sect": 387,
+      "births": 44,
+      "starved": 8,
+      "mortals": 1,
+      "series": [
+        25,
+        33,
+        20,
+        15,
+        12,
+        8,
+        6,
+        2,
+        2,
+        1
+      ],
+      "working_villages": 0,
+      "working_sects": 1
+    },
+    {
+      "seed": 3561,
+      "ticks": 1000,
+      "first_village": 44,
+      "first_sect": 402,
+      "births": 147,
+      "starved": 45,
+      "mortals": 35,
+      "series": [
+        28,
+        28,
+        12,
+        16,
+        17,
+        20,
+        30,
+        43,
+        53,
+        35
+      ],
+      "working_villages": 1,
+      "working_sects": 2
+    },
+    {
+      "seed": 3562,
+      "ticks": 1000,
+      "first_village": 59,
+      "first_sect": 199,
+      "births": 67,
+      "starved": 17,
+      "mortals": 15,
+      "series": [
+        28,
+        34,
+        14,
+        12,
+        12,
+        18,
+        15,
+        9,
+        12,
+        15
+      ],
+      "working_villages": 1,
+      "working_sects": 0
+    }
+  ],
+  "awakening_paired_500": [
+    {
+      "seed": 3401,
+      "ticks": 500,
+      "first_village": 66,
+      "first_sect": 187,
+      "births": 39,
+      "starved": 7,
+      "mortals": 10,
+      "series": [
+        30,
+        37,
+        28,
+        22,
+        10
+      ],
+      "working_villages": 2,
+      "working_sects": 1
+    },
+    {
+      "seed": 3402,
+      "ticks": 500,
+      "first_village": 62,
+      "first_sect": 323,
+      "births": 50,
+      "starved": 10,
+      "mortals": 16,
+      "series": [
+        28,
+        34,
+        28,
+        22,
+        16
+      ],
+      "working_villages": 4,
+      "working_sects": 1
+    },
+    {
+      "seed": 3403,
+      "ticks": 500,
+      "first_village": 101,
+      "first_sect": 282,
+      "births": 68,
+      "starved": 15,
+      "mortals": 35,
+      "series": [
+        25,
+        34,
+        26,
+        33,
+        35
+      ],
+      "working_villages": 2,
+      "working_sects": 1
+    },
+    {
+      "seed": 3404,
+      "ticks": 500,
+      "first_village": 58,
+      "first_sect": 231,
+      "births": 35,
+      "starved": 7,
+      "mortals": 23,
+      "series": [
+        16,
+        18,
+        13,
+        17,
+        23
+      ],
+      "working_villages": 2,
+      "working_sects": 1
+    },
+    {
+      "seed": 3405,
+      "ticks": 500,
+      "first_village": 55,
+      "first_sect": 331,
+      "births": 62,
+      "starved": 8,
+      "mortals": 26,
+      "series": [
+        32,
+        30,
+        24,
+        27,
+        26
+      ],
+      "working_villages": 1,
+      "working_sects": 1
+    },
+    {
+      "seed": 3406,
+      "ticks": 500,
+      "first_village": 70,
+      "first_sect": 363,
+      "births": 42,
+      "starved": 7,
+      "mortals": 17,
+      "series": [
+        26,
+        34,
+        23,
+        25,
+        17
+      ],
+      "working_villages": 2,
+      "working_sects": 2
+    },
+    {
+      "seed": 3407,
+      "ticks": 500,
+      "first_village": 61,
+      "first_sect": 259,
+      "births": 59,
+      "starved": 3,
+      "mortals": 37,
+      "series": [
+        27,
+        27,
+        25,
+        30,
+        37
+      ],
+      "working_villages": 0,
+      "working_sects": 1
+    },
+    {
+      "seed": 3408,
+      "ticks": 500,
+      "first_village": 55,
+      "first_sect": 200,
+      "births": 50,
+      "starved": 10,
+      "mortals": 14,
+      "series": [
+        31,
+        37,
+        28,
+        28,
+        14
+      ],
+      "working_villages": 2,
+      "working_sects": 3
+    },
+    {
+      "seed": 3511,
+      "ticks": 500,
+      "first_village": 105,
+      "first_sect": 376,
+      "births": 70,
+      "starved": 12,
+      "mortals": 37,
+      "series": [
+        32,
+        36,
+        30,
+        38,
+        37
+      ],
+      "working_villages": 3,
+      "working_sects": 1
+    },
+    {
+      "seed": 3512,
+      "ticks": 500,
+      "first_village": 81,
+      "first_sect": 338,
+      "births": 41,
+      "starved": 5,
+      "mortals": 20,
+      "series": [
+        27,
+        28,
+        17,
+        19,
+        20
+      ],
+      "working_villages": 1,
+      "working_sects": 1
+    },
+    {
+      "seed": 3513,
+      "ticks": 500,
+      "first_village": 66,
+      "first_sect": 301,
+      "births": 24,
+      "starved": 11,
+      "mortals": 9,
+      "series": [
+        24,
+        23,
+        14,
+        11,
+        9
+      ],
+      "working_villages": 2,
+      "working_sects": 0
+    },
+    {
+      "seed": 3514,
+      "ticks": 500,
+      "first_village": 62,
+      "first_sect": 217,
+      "births": 84,
+      "starved": 4,
+      "mortals": 43,
+      "series": [
+        32,
+        40,
+        30,
+        35,
+        43
+      ],
+      "working_villages": 2,
+      "working_sects": 3
+    },
+    {
+      "seed": 3515,
+      "ticks": 500,
+      "first_village": 94,
+      "first_sect": 195,
+      "births": 43,
+      "starved": 7,
+      "mortals": 16,
+      "series": [
+        30,
+        38,
+        18,
+        19,
+        16
+      ],
+      "working_villages": 1,
+      "working_sects": 1
+    },
+    {
+      "seed": 3516,
+      "ticks": 500,
+      "first_village": 56,
+      "first_sect": 265,
+      "births": 78,
+      "starved": 5,
+      "mortals": 46,
+      "series": [
+        32,
+        36,
+        29,
+        33,
+        46
+      ],
+      "working_villages": 3,
+      "working_sects": 1
+    },
+    {
+      "seed": 3517,
+      "ticks": 500,
+      "first_village": 49,
+      "first_sect": null,
+      "births": 38,
+      "starved": 5,
+      "mortals": 11,
+      "series": [
+        26,
+        33,
+        23,
+        19,
+        11
+      ],
+      "working_villages": 2,
+      "working_sects": 0
+    },
+    {
+      "seed": 3518,
+      "ticks": 500,
+      "first_village": 36,
+      "first_sect": 297,
+      "births": 87,
+      "starved": 13,
+      "mortals": 49,
+      "series": [
+        30,
+        37,
+        32,
+        32,
+        49
+      ],
+      "working_villages": 3,
+      "working_sects": 1
+    }
+  ],
+  "baseline_long_middle": [
+    {
+      "seed": 3561,
+      "ticks": 1000,
+      "first_village": 22,
+      "first_sect": 559,
+      "births": 10,
+      "starved": 14,
+      "mortals": 0,
+      "series": [
+        10,
+        12,
+        5,
+        4,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 0
+    },
+    {
+      "seed": 3562,
+      "ticks": 1000,
+      "first_village": 35,
+      "first_sect": null,
+      "births": 9,
+      "starved": 17,
+      "mortals": 0,
+      "series": [
+        10,
+        9,
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 0
+    }
+  ],
+  "baseline_long_fresh": [
+    {
+      "seed": 3601,
+      "ticks": 1000,
+      "first_village": 57,
+      "first_sect": 220,
+      "births": 0,
+      "starved": 16,
+      "mortals": 0,
+      "series": [
+        8,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 0
+    },
+    {
+      "seed": 3602,
+      "ticks": 1000,
+      "first_village": 79,
+      "first_sect": 299,
+      "births": 2,
+      "starved": 12,
+      "mortals": 0,
+      "series": [
+        9,
+        7,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "working_villages": 0,
+      "working_sects": 0
+    }
+  ],
+  "awakening_long_fresh": [
+    {
+      "seed": 3601,
+      "ticks": 1000,
+      "first_village": 51,
+      "first_sect": 262,
+      "births": 229,
+      "starved": 68,
+      "mortals": 38,
+      "series": [
+        31,
+        36,
+        35,
+        48,
+        49,
+        59,
+        65,
+        55,
+        42,
+        38
+      ],
+      "working_villages": 6,
+      "working_sects": 2
+    },
+    {
+      "seed": 3602,
+      "ticks": 1000,
+      "first_village": 48,
+      "first_sect": 213,
+      "births": 123,
+      "starved": 26,
+      "mortals": 35,
+      "series": [
+        31,
+        29,
+        14,
+        14,
+        20,
+        28,
+        31,
+        29,
+        30,
+        35
+      ],
+      "working_villages": 2,
+      "working_sects": 1
+    }
+  ]
+}

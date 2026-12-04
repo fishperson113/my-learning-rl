@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Sinh kế nhiều thế hệ · core 2.8.2
+
+- Hộ phàm nhân có thể gặp nhau, góp đủ khẩu phần từ hai người và làm đất trống quanh ruộng bằng dưỡng chất thật. Người đang nuôi con hoãn thức tỉnh. Công trường tông môn giữ người đi chở hàng khi họ rời vùng sáng lập.
+- A/B cùng 16 seed ở lượt 500: số thế giới còn dân tăng từ 3 lên 16; số thế giới dựng xong tông môn từ 11 lên 15. Cùng 6 seed ở lượt 1.000: từ 0 lên 6 thế giới còn dân, 5 thế giới còn làng hoạt động. Giá công trình giữ nguyên. [Số liệu từng seed và các phương án đã thử](docs/settlement-household-trials.md).
+- Bổ sung đề xuất hộ pháp tiêu hao khí thật, hình dáng công trường theo lượng hàng và sinh hoạt theo phe vào tư liệu thiết kế và Art Bible. [Tham khảo game tu tiên pixel](docs/pixel-cultivation-references.md).
+
 ## Truy vết tông môn và sinh kế · core 2.8.1
 
 - Tu sĩ thăm dò núi, nhớ nguồn gỗ đã thấy và tìm đường chở về kho. Phàm nhân ưu tiên bữa ăn khi sắp đói, nhận khẩu phần đi đường và có thể ăn ngay sản lượng vừa thu. Hai người trưởng thành khác ID mới có thể lập gia đình bằng lương dự trữ ở làng hoặc trại.

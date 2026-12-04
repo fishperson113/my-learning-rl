@@ -193,7 +193,7 @@ class GridCore:
     @property
     def version(self):
         if self._cultivators and self._cultivators.resources:
-            return "2.8.1"
+            return "2.8.2"
         if self.rules.relocation_enabled:
             return "2.7.0"
         if self.rules.heaven_lockout_loss:

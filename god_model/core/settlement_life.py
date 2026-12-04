@@ -141,6 +141,11 @@ class SettlementLife:
             return
         if any(pos in paths and self.owners.get(site) == side for pos,(site,_) in world.sects.items()):
             return
+        if world.resources:
+            workplace = world.resources.workplace.get(key)
+            project = world.resources.sites.get(workplace)
+            if project and project.kind == "sect" and not project.built and project.owner == side:
+                return
         if world.resources and not any(terrain[cell] in (2, 3) for cell in paths):
             # A qualified founder without a known ridge can survey beyond the village.
             # Hold a heading across several moves, using only the local path search.

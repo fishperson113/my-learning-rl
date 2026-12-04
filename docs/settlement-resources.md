@@ -59,3 +59,5 @@ Core lưu chủ đất, mục đích và footprint. Ranh làng có thể chứa 
 5. Chỉ bật mặc định khi sổ tài nguyên và khí khớp, cây mọc trên nền bị chặn bằng 0, vùng đủ nguồn tự hoàn thành cả làng lẫn tông môn và replay chỉ rõ vì sao vùng thiếu nguồn đình trệ. Chạy lại baseline Thiên Đạo trước khi đổi dữ liệu train.
 
 Đợt truy vết 2.8.1 giữ giá hiện tại. Trại làng đang xây có thể cấp lương nuôi con nếu đủ dự trữ và có hai người trưởng thành. Xem [lượt xây đầu, đường giao hàng và số dân từng seed](settlement-failure-trace.md).
+
+Core 2.8.2 thêm đất canh tác quanh ruộng, gia đình tự góp lương, trì hoãn thức tỉnh trong thời gian chăm con và cam kết giao hàng cho công trường đang xây. [Kết quả thử từng luật và kiểm tra 1.000 lượt](settlement-household-trials.md).

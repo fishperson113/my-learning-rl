@@ -319,7 +319,7 @@ def test_two_available_parents_meet_at_a_provisioned_village(built):
     for adult in g.people.values():
         adult.wait = 15
     for adult in (p, mate):
-        adult.age, adult.wait, adult.satiety = 22, 0, 9
+        adult.age, adult.wait, adult.satiety = 22, 0, 5
     p.y, p.x = site.field
     mate.y, mate.x = home
     g._utility_mortal_turn(
@@ -330,3 +330,58 @@ def test_two_available_parents_meet_at_a_provisioned_village(built):
         world.qi, world.terrain, world._trees, key, p, None, None, world.utility
     )
     assert event["type"] == "birth" and p.wait and mate.wait
+
+
+def test_field_household_pays_from_two_adult_food_reserves():
+    world = stocked_world()
+    group = world._cultivators
+    (key, first), (_, second) = list(group.people.items())[:2]
+    for person in group.people.values():
+        person.wait = 10
+    for person in (first, second):
+        person.y, person.x = 0, 0
+        person.age, person.wait, person.satiety = 20, 0, 15
+    second.x = 1
+    assert group._birth_partner(key, first) is not None
+    before = first.satiety + second.satiety
+    (event,) = group._birth(key, first, second)
+    child = group.people[event["id"]]
+    assert child.satiety == before - first.satiety - second.satiety
+    assert min(first.satiety, second.satiety) >= 4 * group.config.metabolism
+    assert group._birth_partner(key, first) is None
+
+
+def test_household_plots_only_use_clear_fertile_ground_near_the_field():
+    w = stocked_world()
+    w.step()
+    resources = w._cultivators.resources
+    site = next(s for s in resources.sites.values() if s.kind == "village")
+    y, x = site.field
+    neighbor = next(
+        (r, c)
+        for r in range(w.terrain.shape[0])
+        for c in range(w.terrain.shape[1])
+        if (r, c) != site.field and resources.can_tend((r, c), site)
+    )
+    assert abs(neighbor[0] - y) + abs(neighbor[1] - x) <= 3
+    resources.blocked[neighbor] = True
+    assert not resources.can_tend(neighbor, site)
+    resources.blocked[neighbor] = False
+    w._trees.soil[neighbor] = 0
+    assert not resources.can_tend(neighbor, site)
+    assert not resources.can_tend((0, 14), site)
+
+
+def test_caregiver_can_awaken_after_finishing_childcare():
+    from dataclasses import replace
+
+    w = stocked_world()
+    g = w._cultivators
+    g.config = replace(g.config, awaken_per_million=1_000_000)
+    key, p = next((k, p) for k, p in g.people.items() if p.realm is None)
+    p.age, p.wait, p.satiety = 30, 10, 20
+    w.step()
+    assert key in g.people and p.realm is None
+    p.wait, p.satiety = 0, 20
+    w.step()
+    assert p.realm == Realm.QI_REFINING

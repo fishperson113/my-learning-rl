@@ -469,6 +469,16 @@ class Cultivators:
             return next((other for other_key,other in self.people.items() if other_key != key and other.realm is None
                          and abs(other.y-pos[0])+abs(other.x-pos[1]) <= 2 and other.age >= 12
                          and other.wait == 0 and other.satiety >= 4), None)
+        if self.resources and self.config.mortal_food_only:
+            # A field household can provision a child from both adults' own meals.
+            share = (self.config.mortal_birth_energy + 1) // 2
+            reserve = share + 4 * self.config.metabolism
+            if person.age >= 12 and not person.wait and person.satiety >= reserve:
+                return next((mate for mate_id, mate in self.people.items()
+                             if mate_id != key and mate.realm is None and mate.age >= 12
+                             and not mate.wait and mate.satiety >= reserve
+                             and abs(mate.y - pos[0]) + abs(mate.x - pos[1]) <= 1), None)
+            return None
         if pos in self.villages and self._can_provision_birth(person, threshold) and person.wait == 0:
             return next((other for other_id, other in self.people.items() if other_id != key
                          and other.realm is None and (other.y, other.x) == pos
@@ -507,9 +517,9 @@ class Cultivators:
         if communal:
             food_qi = self.resources.withdraw_food_qi(pos, newborn_food)
             self.village_food[pos] -= newborn_food
-        for parent in (person, partner):
+        for parent_index, parent in enumerate((person, partner)):
             if food_only and not communal:
-                parent.satiety -= newborn_food // 2
+                parent.satiety -= (newborn_food + (parent_index if self.resources else 0)) // 2
             elif not food_only:
                 parent.energy -= birth_energy // 2
             parent.wait = self.config.mortal_cooldown
@@ -626,9 +636,20 @@ class Cultivators:
             priority = 2.05 if self.resources else 1.45
             choices.append(Choice("birth", priority - 1.7 * risks[pos]))
         elif self.resources and person.age >= 12 and not person.wait and person.satiety >= 4:
-            neighbors = [(other.y, other.x) for other_key, other in self.people.items()
-                         if other_key != key and other.realm is None and other.age >= 12
-                         and not other.wait and other.satiety >= 4 and (other.y,other.x) in paths]
+            neighbors = []
+            personal_reserve = (config.mortal_birth_energy + 1) // 2 + 4 * config.metabolism
+            for mate_id, mate in self.people.items():
+                spot = mate.y, mate.x
+                if (mate_id == key or mate.realm is not None or mate.age < 12 or mate.wait
+                        or mate.satiety < 4 or spot not in paths):
+                    continue
+                neighbors.append(spot)
+                # One adult makes the trip so the pair does not swap places each turn.
+                distance, step = paths[spot]
+                if (config.mortal_food_only and mate_id < key and 1 < distance <= 4
+                        and mate.satiety >= personal_reserve
+                        and person.satiety - distance >= personal_reserve):
+                    choices.append(Choice("meet_family", 1.82 - .06 * distance - 1.7 * risks[step], step))
             if neighbors:
                 for home in self.village_food:
                     if home not in paths or not self._family_ration(home):
@@ -715,10 +736,13 @@ class Cultivators:
                 choices.append(order[0])
         elif self.civ and not self.resources:
             choices.extend(self.civ.work_choices(self, person, key, paths, trees, risks))
-        if self.resources and person.satiety <= 2 * config.metabolism:
+        if self.resources and person.satiety <= 4 * config.metabolism:
             # Compare time to the first bite when a worker is already missing meals.
             # A long haul must not outrank eating food within reach.
-            fields = {s.field for s in self.resources.sites.values() if s.kind == "village"}
+            fields = [
+                site for home, site in self.resources.sites.items()
+                if site.kind == "village" and abs(home[0] - pos[0]) + abs(home[1] - pos[1]) <= 10
+            ]
             for spot, (distance, step) in paths.items():
                 if distance > travel_budget:
                     continue
@@ -729,7 +753,7 @@ class Cultivators:
                     meal = "forage_tree"
                 elif self.remains and self.remains.meat[spot]:
                     meal = "scavenge"
-                elif spot in fields and field_food(spot,terrain,qi,trees.soil,1):
+                elif any(self.resources.can_tend(spot, site) for site in fields) and field_food(spot,terrain,qi,trees.soil,1):
                     meal = "eat_field"
                 else:
                     continue
@@ -1213,7 +1237,11 @@ class Cultivators:
                 seed_qi = 0
                 if self.config.mortal_food_only and not self.config.cultivator_mana_only:
                     seed_qi = max(0, 2 * self.config.metabolism - person.energy)
-                if (self.config.awaken_per_million and int(qi[local]) >= seed_qi
+                # Households finish caring for a newborn before beginning cultivation.
+                ready = not self.resources or (
+                    person.age >= 12 and person.satiety >= 4 * self.config.metabolism and not person.wait
+                )
+                if (ready and self.config.awaken_per_million and int(qi[local]) >= seed_qi
                         and rng.integers(1_000_000) < self.config.awaken_per_million):
                     qi[local] -= seed_qi
                     person.energy += seed_qi

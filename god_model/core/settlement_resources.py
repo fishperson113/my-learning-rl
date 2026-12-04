@@ -119,6 +119,12 @@ class SettlementResources:
                     or (p.realm is not None and faction(k) == site.owner)
                 )
             )
+            # An assigned worker carrying material is still servicing this site.
+            if not nearby and site.kind == "sect":
+                nearby = any(
+                    dest == pos and worker in w.people
+                    for worker, (_, _, _, dest) in self.cargo.items()
+                )
             if nearby:
                 site.last_seen = self.time
             damaged = site.id in w.civ.repair_at
@@ -184,8 +190,29 @@ class SettlementResources:
                         s.kind != "sect" or abs(y - q[0]) + abs(x - q[1]) > 5
                         for q, s in self.sites.items()
                     ):
+                        known = self.workplace.get(leader)
+                        if known in self.sites:
+                            project = self.sites[known]
+                            if (
+                                project.kind == "sect"
+                                and not project.built
+                                and project.owner == faction(leader)
+                            ):
+                                continue
                         self.claim(pos, "sect", terrain, faction(leader), events)
         return events
+
+    def can_tend(self, pos, site):
+        if pos == site.field:
+            return True
+        return (
+            site.kind == "village"
+            and self.terrain[pos] == 0
+            and not self.blocked[pos]
+            and not self.trees.ids[pos]
+            and abs(pos[0] - site.field[0]) + abs(pos[1] - site.field[1]) <= 3
+            and self.trees.soil[pos] > 0
+        )
 
     def order(self, key, p, paths, risks):
         if key in self.world.yao:
@@ -336,7 +363,7 @@ class SettlementResources:
                     piles.get("food")
                     or self.trees.food[q]
                     or (
-                        q == site.field
+                        self.can_tend(q, site)
                         and field_food(q, self.terrain, None, self.trees.soil, 1)
                     )
                     or (self.world.remains and self.world.remains.meat[q])
