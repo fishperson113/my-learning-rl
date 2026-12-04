@@ -46,7 +46,7 @@ func clear() -> void:
 	queue_redraw()
 
 
-func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float) -> void:
+func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, tick_duration: float = .5) -> void:
 	leaf_bites.clear()
 	gathers.clear()
 	gather_start = tick_time
@@ -152,7 +152,8 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float) ->
 				active.back()["counter"] = true
 	for address: Vector3i in work_cues:
 		var work: Dictionary = work_cues[address]
-		_spawn("civicVfx", work.cue, Vector2(address.x, address.y), tick_time)
+		var contact := .55 if work.cue in ["fell_timber", "quarry_stone", "eat_field"] else 0.
+		_spawn("civicVfx", work.cue, Vector2(address.x, address.y), tick_time + contact * tick_duration)
 		active.back()["work_scale"] = clampf(.82 + .09 * sqrt(float(work.amount)), .92, 1.25)
 	var action: Dictionary = snapshot.action
 	var region: Variant = action.get("region")

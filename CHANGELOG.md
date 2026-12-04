@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Phàm nhân làm việc
+
+- Ba ngoại hình phàm nhân có động tác vung rìu/cuốc/búa, cúi gom, nhấc, giữ, vác, hạ từng loại hàng và ăn. Vụn đá và dăm gỗ bật sau nhịp hạ dụng cụ. Replay ghi thêm bữa ăn thật tại kho và khi hái thức ăn; cảnh cũ vẫn đọc được.
+- [So động tác ở zoom chơi, seed 3401](docs/art/villager-work-ab.mp4). So 64 lượt với replay cũ cho cùng thực thể và cùng chuỗi sự kiện cũ.
+
 ## Khoảng đứng ngoài trời
 
 - Nhân vật và thú cùng ô có điểm đặt chân riêng, dịch dần giữa hai lượt. Dân vào nhà vẫn ẩn. Hàng đang mang, dấu phe và vòng cảnh giới dùng chung độ lệch với thân nhân vật. So cùng seed 3401 trong 205 lượt: 8.078/20.623 lượt quan sát cá thể ngoài ô làng/tông môn có ít nhất một cá thể khác cùng ô. [So hình đàn bảy con](docs/art/outdoor-crowd-ab.png).

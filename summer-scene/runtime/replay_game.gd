@@ -280,7 +280,7 @@ func _show_tick(index: int, play_events: bool) -> void:
 	if play_events:
 		if index == 0:
 			effects.clear()
-		effects.enter_tick(snapshot, previous, index / clock.ticks_per_second)
+		effects.enter_tick(snapshot, previous, index / clock.ticks_per_second, 1. / clock.ticks_per_second)
 	else:
 		effects.clear()
 

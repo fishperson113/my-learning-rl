@@ -264,6 +264,11 @@ def build(output, art):
             tiles.extend([None] * (-len(tiles) % 4))
             pose = beasts.crop((i*SIZE, 0, (i+1)*SIZE, SIZE))
             pack(name+"_west", pose.transpose(Image.Transpose.FLIP_LEFT_RIGHT), 1, [0], 0)
+    if __package__:
+        from .paint_villager_work import pack_villagers
+    else:
+        from paint_villager_work import pack_villagers
+    pack_villagers(output, art, pack)
     atlas = Image.new("RGBA", (COLUMNS * SIZE, ((len(tiles) + COLUMNS - 1) // COLUMNS) * SIZE))
     for index, tile in enumerate(tiles):
         if tile:

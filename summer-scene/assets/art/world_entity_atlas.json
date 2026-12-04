@@ -2593,5 +2593,545 @@
     3172,
     1,
     0
+  ],
+  "mortal_farmer_01_chop_east": [
+    3173,
+    8,
+    12
+  ],
+  "mortal_farmer_01_chop_west": [
+    3181,
+    8,
+    12
+  ],
+  "mortal_farmer_01_mine_east": [
+    3189,
+    8,
+    12
+  ],
+  "mortal_farmer_01_mine_west": [
+    3200,
+    8,
+    12
+  ],
+  "mortal_farmer_01_hammer_east": [
+    3208,
+    8,
+    12
+  ],
+  "mortal_farmer_01_hammer_west": [
+    3216,
+    8,
+    12
+  ],
+  "mortal_farmer_01_gather_east": [
+    3224,
+    8,
+    12
+  ],
+  "mortal_farmer_01_gather_west": [
+    3232,
+    8,
+    12
+  ],
+  "mortal_farmer_01_field_meal_east": [
+    3240,
+    8,
+    12
+  ],
+  "mortal_farmer_01_field_meal_west": [
+    3248,
+    8,
+    12
+  ],
+  "mortal_farmer_01_meal_east": [
+    3256,
+    8,
+    12
+  ],
+  "mortal_farmer_01_meal_west": [
+    3264,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_wood_east": [
+    3272,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_wood_west": [
+    3280,
+    8,
+    12
+  ],
+  "mortal_farmer_01_hold_wood_east": [
+    3288,
+    1,
+    0
+  ],
+  "mortal_farmer_01_hold_wood_west": [
+    3289,
+    1,
+    0
+  ],
+  "mortal_farmer_01_carry_stone_east": [
+    3296,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_stone_west": [
+    3304,
+    8,
+    12
+  ],
+  "mortal_farmer_01_hold_stone_east": [
+    3312,
+    1,
+    0
+  ],
+  "mortal_farmer_01_hold_stone_west": [
+    3313,
+    1,
+    0
+  ],
+  "mortal_farmer_01_carry_food_east": [
+    3314,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_food_west": [
+    3328,
+    8,
+    12
+  ],
+  "mortal_farmer_01_hold_food_east": [
+    3336,
+    1,
+    0
+  ],
+  "mortal_farmer_01_hold_food_west": [
+    3337,
+    1,
+    0
+  ],
+  "mortal_farmer_01_unload_wood_east": [
+    3338,
+    8,
+    12
+  ],
+  "mortal_farmer_01_unload_wood_west": [
+    3346,
+    8,
+    12
+  ],
+  "mortal_farmer_01_unload_stone_east": [
+    3360,
+    8,
+    12
+  ],
+  "mortal_farmer_01_unload_stone_west": [
+    3368,
+    8,
+    12
+  ],
+  "mortal_farmer_01_unload_food_east": [
+    3376,
+    8,
+    12
+  ],
+  "mortal_farmer_01_unload_food_west": [
+    3384,
+    8,
+    12
+  ],
+  "mortal_farmer_01_lift_wood_east": [
+    3392,
+    8,
+    12
+  ],
+  "mortal_farmer_01_lift_wood_west": [
+    3400,
+    8,
+    12
+  ],
+  "mortal_farmer_01_lift_stone_east": [
+    3408,
+    8,
+    12
+  ],
+  "mortal_farmer_01_lift_stone_west": [
+    3416,
+    8,
+    12
+  ],
+  "mortal_farmer_01_lift_food_east": [
+    3424,
+    8,
+    12
+  ],
+  "mortal_farmer_01_lift_food_west": [
+    3432,
+    8,
+    12
+  ],
+  "mortal_straw_hat_chop_east": [
+    3440,
+    8,
+    12
+  ],
+  "mortal_straw_hat_chop_west": [
+    3448,
+    8,
+    12
+  ],
+  "mortal_straw_hat_mine_east": [
+    3456,
+    8,
+    12
+  ],
+  "mortal_straw_hat_mine_west": [
+    3464,
+    8,
+    12
+  ],
+  "mortal_straw_hat_hammer_east": [
+    3472,
+    8,
+    12
+  ],
+  "mortal_straw_hat_hammer_west": [
+    3480,
+    8,
+    12
+  ],
+  "mortal_straw_hat_gather_east": [
+    3488,
+    8,
+    12
+  ],
+  "mortal_straw_hat_gather_west": [
+    3496,
+    8,
+    12
+  ],
+  "mortal_straw_hat_field_meal_east": [
+    3504,
+    8,
+    12
+  ],
+  "mortal_straw_hat_field_meal_west": [
+    3512,
+    8,
+    12
+  ],
+  "mortal_straw_hat_meal_east": [
+    3520,
+    8,
+    12
+  ],
+  "mortal_straw_hat_meal_west": [
+    3528,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_wood_east": [
+    3536,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_wood_west": [
+    3544,
+    8,
+    12
+  ],
+  "mortal_straw_hat_hold_wood_east": [
+    3552,
+    1,
+    0
+  ],
+  "mortal_straw_hat_hold_wood_west": [
+    3553,
+    1,
+    0
+  ],
+  "mortal_straw_hat_carry_stone_east": [
+    3554,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_stone_west": [
+    3562,
+    8,
+    12
+  ],
+  "mortal_straw_hat_hold_stone_east": [
+    3570,
+    1,
+    0
+  ],
+  "mortal_straw_hat_hold_stone_west": [
+    3571,
+    1,
+    0
+  ],
+  "mortal_straw_hat_carry_food_east": [
+    3572,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_food_west": [
+    3584,
+    8,
+    12
+  ],
+  "mortal_straw_hat_hold_food_east": [
+    3592,
+    1,
+    0
+  ],
+  "mortal_straw_hat_hold_food_west": [
+    3593,
+    1,
+    0
+  ],
+  "mortal_straw_hat_unload_wood_east": [
+    3594,
+    8,
+    12
+  ],
+  "mortal_straw_hat_unload_wood_west": [
+    3602,
+    8,
+    12
+  ],
+  "mortal_straw_hat_unload_stone_east": [
+    3616,
+    8,
+    12
+  ],
+  "mortal_straw_hat_unload_stone_west": [
+    3624,
+    8,
+    12
+  ],
+  "mortal_straw_hat_unload_food_east": [
+    3632,
+    8,
+    12
+  ],
+  "mortal_straw_hat_unload_food_west": [
+    3640,
+    8,
+    12
+  ],
+  "mortal_straw_hat_lift_wood_east": [
+    3648,
+    8,
+    12
+  ],
+  "mortal_straw_hat_lift_wood_west": [
+    3656,
+    8,
+    12
+  ],
+  "mortal_straw_hat_lift_stone_east": [
+    3664,
+    8,
+    12
+  ],
+  "mortal_straw_hat_lift_stone_west": [
+    3672,
+    8,
+    12
+  ],
+  "mortal_straw_hat_lift_food_east": [
+    3680,
+    8,
+    12
+  ],
+  "mortal_straw_hat_lift_food_west": [
+    3688,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_chop_east": [
+    3696,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_chop_west": [
+    3704,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_mine_east": [
+    3712,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_mine_west": [
+    3720,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_hammer_east": [
+    3728,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_hammer_west": [
+    3736,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_gather_east": [
+    3744,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_gather_west": [
+    3752,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_field_meal_east": [
+    3760,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_field_meal_west": [
+    3768,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_meal_east": [
+    3776,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_meal_west": [
+    3784,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_wood_east": [
+    3792,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_wood_west": [
+    3800,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_hold_wood_east": [
+    3808,
+    1,
+    0
+  ],
+  "mortal_indigo_kerchief_hold_wood_west": [
+    3809,
+    1,
+    0
+  ],
+  "mortal_indigo_kerchief_carry_stone_east": [
+    3810,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_stone_west": [
+    3818,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_hold_stone_east": [
+    3826,
+    1,
+    0
+  ],
+  "mortal_indigo_kerchief_hold_stone_west": [
+    3827,
+    1,
+    0
+  ],
+  "mortal_indigo_kerchief_carry_food_east": [
+    3828,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_food_west": [
+    3840,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_hold_food_east": [
+    3848,
+    1,
+    0
+  ],
+  "mortal_indigo_kerchief_hold_food_west": [
+    3849,
+    1,
+    0
+  ],
+  "mortal_indigo_kerchief_unload_wood_east": [
+    3850,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_unload_wood_west": [
+    3858,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_unload_stone_east": [
+    3872,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_unload_stone_west": [
+    3880,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_unload_food_east": [
+    3888,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_unload_food_west": [
+    3896,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_lift_wood_east": [
+    3904,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_lift_wood_west": [
+    3912,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_lift_stone_east": [
+    3920,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_lift_stone_west": [
+    3928,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_lift_food_east": [
+    3936,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_lift_food_west": [
+    3944,
+    8,
+    12
   ]
 }

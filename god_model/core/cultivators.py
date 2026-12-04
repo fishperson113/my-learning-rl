@@ -798,6 +798,8 @@ class Cultivators:
             self.village_food[pos] -= amount
             person.satiety = min(self._mortal_satiety_limit, person.satiety + amount)
             person.state = "work"
+            if amount:
+                return [dict(type="granary_meal", id=key, x=person.x, y=person.y, amount=amount)]
         elif choice.action == "forage_tree":
             if harvest_food:
                 amount, event = trees.harvest(pos, forage), None

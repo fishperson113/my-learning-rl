@@ -703,7 +703,7 @@ func _draw_loads(bounds: Rect2) -> void:
 			selection = e
 	for carrier in carrier_records:
 		var e: Dictionary = carrier[0]
-		if e.has("cargo_item"):
+		if e.has("cargo_item") and e.kind != "mortal":
 			var index: int = ["wood","stone","food"].find(e.cargo_item)
 			if index >= 0:
 				var prior: Vector2 = carrier[1]

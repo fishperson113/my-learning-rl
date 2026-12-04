@@ -111,7 +111,29 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				was_practicing[int(entity.id)] = true
 	var strikes := {}
 	var wounds := {}
+	var jobs := {}
 	for event in snapshot.get("events", []):
+		var worker := int(event.get("builder_id", event.get("id", -1)))
+		if int(event.get("amount", 0)) > 0:
+			match event.type:
+				"resource_harvest":
+					if event.has("tree_id"):
+						jobs[worker] = "chop"
+					elif event.get("from_mine", false):
+						jobs[worker] = "mine"
+					elif event.get("item") == "food":
+						jobs[worker] = "gather"
+					else:
+						jobs[worker] = "lift_" + str(event.get("item"))
+				"warehouse_transfer": jobs[worker] = "lift_" + str(event.item)
+				"resource_delivery": jobs[worker] = "unload_" + str(event.item)
+				"eat_field": jobs[worker] = "field_meal"
+				"harvest_food": jobs[worker] = "gather"
+				"granary_meal": jobs[worker] = "meal"
+				"forage_meal": jobs[worker] = "field_meal"
+				"deposit_food": jobs[worker] = "unload_food"
+		if event.has("builder_id") and event.type in ["village_found","sect_found","village_rebuild","sect_rebuild"]:
+			jobs[worker] = "hammer"
 		if event.type == "attack" and event.has("attacker_id"):
 			strikes[int(event.attacker_id)] = true
 			if int(event.get("damage", 0)) > 0 and event.has("target_id"):
@@ -235,6 +257,15 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 					if sequences.has(key+"_"+flight+"_"+direction):
 						clip = flight
 						once = stage != "glide"
+			if kind == "mortal":
+				var job: String = jobs.get(id, "")
+				if job.is_empty() and entity.has("cargo_item"):
+					job = ("hold_" if delta == Vector2.ZERO else "carry_") + str(entity.cargo_item)
+				var facing := "west" if direction == "west" else "east"
+				if not job.is_empty() and sequences.has(key + "_" + job + "_" + facing):
+					clip = job
+					direction = facing
+					once = not job.begins_with("carry_")
 			key += "_" + direction if clip == "idle" and state == "idle" and delta == Vector2.ZERO else "_" + clip + "_" + direction
 		if entity.get("tribe") == "yao":
 			key = "yao_lynx" if id%2 else "yao_stag"
