@@ -51,6 +51,10 @@ class TreeRules:
 
 
 class Trees:
+    WILT = 6
+    WITHER = 14
+    DROUGHT_DEATH = 24
+
     blueprints = None
     blocked = None
     capacities = None
@@ -75,6 +79,7 @@ class Trees:
             self.subsoil = self.soil * 16
             self.wood = np.zeros_like(qi)
             self.missed_upkeep = np.zeros_like(qi)
+            self.drought = np.zeros_like(qi)
             self.last_close_browse = np.full_like(qi, -9)
             self.rest_until = np.zeros_like(qi)
             self.soil_turn = 0
@@ -107,6 +112,7 @@ class Trees:
         self.wait[mask] = 0
         if self.soil is not None:
             self.missed_upkeep[mask] = 0
+            self.drought[mask] = 0
         if self.food is not None:
             self.food[mask] = 0
 
@@ -138,7 +144,7 @@ class Trees:
         if self.soil is not None:
             if self.food is not None:
                 leaves = np.minimum(self.soil, np.minimum(uptake, self.rules.food_capacity - self.food))
-                leaves[self.rest_until > self.soil_turn] = 0
+                leaves[(self.rest_until > self.soil_turn) | (self.drought >= self.WILT)] = 0
                 self.food += leaves
                 self.soil -= leaves
             return
@@ -195,6 +201,7 @@ class Trees:
         self.energy[y, x] = self.birth_energy
         if self.soil is not None:
             self.missed_upkeep[y, x] = 0
+            self.drought[y, x] = 0
             self.last_close_browse[y, x] = -9
             self.rest_until[y, x] = 0
         if self.food is not None:
@@ -224,6 +231,11 @@ class Trees:
         live = self.ids != 0
         if self.soil is not None:
             self._cycle_soil(terrain)
+            # Sample before roots release their own metabolic qi back into the tile.
+            dry = live & (qi == 0)
+            self.drought[dry] += 1
+            moist = live & ~dry
+            self.drought[moist] = np.maximum(0, self.drought[moist] - 2)
         self.age[live] += 1
         self.wait[self.wait > 0] -= 1
         metabolism = np.minimum(self.energy, rules.metabolism)
@@ -238,10 +250,11 @@ class Trees:
             self.missed_upkeep[due & ~fed] += 1
             self.missed_upkeep[fed] = 0
             self.soil[fed] -= 1
-            dying = dying | (live & (self.missed_upkeep >= 4))
+            dying = dying | (live & ((self.missed_upkeep >= 4) | (self.drought >= self.DROUGHT_DEATH)))
         events = [
             {"type": "death", "id": int(self.ids[y, x]),
-             "cause": ("starvation" if starved[y, x] else "poor_soil"
+             "cause": ("qi_drought" if self.soil is not None and self.drought[y, x] >= self.DROUGHT_DEATH
+                       else "starvation" if starved[y, x] else "poor_soil"
                        if self.soil is not None and self.missed_upkeep[y, x] >= 4 else "old_age")}
             for y, x in self._ordered_cells(dying)
         ]
@@ -252,7 +265,7 @@ class Trees:
             if self.blueprints is not None:
                 ready &= self.energy > birth_energy
             if self.soil is not None:
-                ready &= self.age >= 40
+                ready &= (self.age >= 40) & (self.drought < self.WILT)
                 ready &= self.rest_until <= self.soil_turn
                 if self.food is not None:
                     ready &= self.food >= 3
@@ -317,4 +330,6 @@ class Trees:
             if self.soil is not None and self.rest_until[y, x] > self.soil_turn:
                 records[-1]["state"] = "browsed"
                 records[-1]["browse_recovery_ticks"] = int(self.rest_until[y, x] - self.soil_turn)
+            if self.soil is not None and self.drought[y, x] >= self.WILT:
+                records[-1]["state"] = "withered" if self.drought[y, x] >= self.WITHER else "wilting"
         return records

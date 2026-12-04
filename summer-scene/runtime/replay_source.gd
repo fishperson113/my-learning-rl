@@ -134,6 +134,7 @@ func append_tick(tick: Variant) -> bool:
 			stone_deposits[stone_cell] = int(event.remaining)
 		if event.type == "entity_moved":
 			lifted[int(event.entity_id)] = true
+	var steps := {}
 	var previous: Dictionary = frames.back().actors if not frames.is_empty() else {}
 	for entity in tick.get("entities", []):
 		if entity.kind not in ["mortal", "cultivator", "herbivore", "predator"]:
@@ -144,14 +145,17 @@ func append_tick(tick: Variant) -> bool:
 		var cell := Vector2i(entity.x, entity.y)
 		var last: Vector3i = previous.get(id, Vector3i(cell.x, cell.y, 0))
 		var facing := last.z
-		if entity.kind == "cultivator" and not lifted.has(id) and absi(cell.x-last.x)+absi(cell.y-last.y) == 1:
+		var step := cell - Vector2i(last.x,last.y)
+		if step != Vector2i.ZERO and maxi(absi(step.x),absi(step.y)) == 1 and not lifted.has(id):
+			steps[id] = step
+		if entity.kind == "cultivator" and steps.has(id):
 			flying[id] = true
 		if cell.x != last.x:
 			facing = 2 if cell.x > last.x else 1
 		elif cell.y != last.y:
 			facing = 0 if cell.y > last.y else 3
 		actors[id] = Vector3i(cell.x, cell.y, facing)
-	frames.append({"terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "tick": number, "terrain": terrain, "layers": layers,
+	frames.append({"terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
 		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"village_story": tick.get("village_story", []), "events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
 		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power,

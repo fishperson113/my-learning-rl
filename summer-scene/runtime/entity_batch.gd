@@ -69,6 +69,14 @@ static func crowd_offsets(frame: Dictionary) -> Dictionary:
 			var theta := angle + TAU * i / perimeter
 			var foot := Vector2(.49*cos(theta), .43*sin(theta)) if i < perimeter else Vector2.ZERO
 			offsets[members[i]] = foot.snapped(Vector2.ONE/16.)
+	# Draw walkers half a step behind their cell. Two consecutive perpendicular
+	# steps now meet along a diagonal, with the same foot position on both frames.
+	for cell: Vector2i in groups:
+		for id in groups[cell]:
+			var step: Vector2i = frame.get("steps", {}).get(id, Vector2i.ZERO)
+			if step != Vector2i.ZERO:
+				var foot: Vector2 = offsets.get(id, Vector2.ZERO)
+				offsets[id] = (foot - Vector2(step) * .5).clamp(-Vector2.ONE*.5,Vector2.ONE*.5)
 	return offsets
 
 
@@ -181,11 +189,19 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var at := Vector2(entity.x, entity.y)
 		var start: Vector2 = previous.get(id, at)
 		var delta := at - start
-		if absf(delta.x) + absf(delta.y) > 1.:
+		if maxf(absf(delta.x), absf(delta.y)) > 1.:
 			start = at
 			delta = Vector2.ZERO
 		var from_door := false
 		var to_door := false
+		var step: Vector2i = snapshot.get("steps", {}).get(id, Vector2i.ZERO)
+		var old_step: Vector2i = previous_frame.get("steps", {}).get(id, Vector2i.ZERO)
+		var heading := step
+		if step != Vector2i.ZERO and old_step != Vector2i.ZERO and step.x * old_step.x + step.y * old_step.y == 0 and step.length_squared() == 1 and old_step.length_squared() == 1:
+			heading += old_step
+		var diagonal := ""
+		if heading.x != 0 and heading.y != 0:
+			diagonal = ("north" if heading.y < 0 else "south") + ("west" if heading.x < 0 else "east")
 		var size_on_grid: float = sizes[kind]
 		var offset := Vector2(.5,.62)
 		var shift := Vector2.ZERO
@@ -201,8 +217,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				if key == "tree_blossom" and id % 4 != 0:
 					key = variants[1]
 				var leaf_state: String = entity.get("state", "")
-				if leaf_state == "dormant" or (leaf_state == "browsed" and entity.get("food", 1) == 0):
+				if leaf_state in ["withered","dormant"] or (leaf_state == "browsed" and entity.get("food", 1) == 0):
 					key += "_dormant"
+				elif leaf_state == "wilting":
+					key += "_wilting"
 				elif leaf_state == "browsed" or (snapshot.get("layers", {}).has("forage") and entity.get("food", 5) < 5):
 					key += "_browsed"
 				offset += Vector2(sin(id * 1.7), cos(id * 2.1)) * .17
@@ -266,12 +284,16 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 					clip = job
 					direction = facing
 					once = not job.begins_with("carry_")
+			if not diagonal.is_empty() and sequences.has(key + "_" + clip + "_" + diagonal):
+				direction = diagonal
 			key += "_" + direction if clip == "idle" and state == "idle" and delta == Vector2.ZERO else "_" + clip + "_" + direction
 		if entity.get("tribe") == "yao":
 			key = "yao_lynx" if id%2 else "yao_stag"
 			if entity.get("state") in ["cultivate","stabilize","ward"]:
 				key += "_seated"
-			if actors[id].z == 1:
+			if not diagonal.is_empty() and sequences.has(key+"_"+diagonal):
+				key += "_"+diagonal
+			elif actors[id].z == 1:
 				key += "_west"
 			from_door = false
 			to_door = false

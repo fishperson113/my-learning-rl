@@ -1,8 +1,15 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Cùng một khu rừng trước và sau san khí
+
+- [Phim giới thiệu mới](docs/art/thien-dao-linh-mach-nhan-gian.mp4) dài 101 giây, dùng chữ và nhạc nền. Camera theo đúng 30 ô từ lúc sáu tu sĩ tụ linh đến hai lần san khí và giai đoạn rút tay. Cùng seed 16, ở lượt 56 nhánh chờ mất cả 8 cây. Nhánh san khí còn 5 cây xanh lại. Đến lượt 80, 3 cây bắt đầu héo trở lại.
+- Cây trên đất dinh dưỡng tích hạn khi rễ hết khí. Tán úa và trơ cành trước khi cây chết. Khí đến kịp giúp giảm hạn dần. Cây chết để lại gỗ trong các thế giới bật hệ xác.
+- [Bộ bước chéo 45°](docs/art/buoc-cheo-45.gif) cho phàm nhân, tu sĩ, thú và yêu tu. Summer dùng clip ba phần tư khi di chuyển chéo hoặc rẽ qua hai ô vuông góc.
+- Tái lập đối chứng bằng lệnh `python -m scripts.film_grove_recovery runs/grove-check --seed 16`.
+
 ## Linh mạch nhân gian
 
-- [Phim giới thiệu thế giới](docs/art/thien-dao-linh-mach-nhan-gian.mp4), có lời kể tiếng Việt và phụ đề. Ba hồi theo đời sống tự vận hành, kiếp nạn và sự can thiệp của Thiên Đạo. Kịch bản biên giới seed 88 đặt các phe cạnh kho tông môn trước khi chạy. Các trận đánh và lượng khí bị đoạt do mô phỏng quyết định. Cảnh cạn khí và cảnh hồi khí lấy từ các lượt chạy riêng.
+- Bản dựng đầu dùng lời kể tiếng Việt và phụ đề, sau đó được thay bằng bản chữ và nhạc ở trên. Ba hồi theo đời sống tự vận hành, kiếp nạn và sự can thiệp của Thiên Đạo. Kịch bản biên giới seed 88 đặt các phe cạnh kho tông môn trước khi chạy. Các trận đánh và lượng khí bị đoạt do mô phỏng quyết định. Cảnh cạn khí và cảnh hồi khí lấy từ các lượt chạy riêng.
 
 ## Hồi khí ở thung lũng 42
 

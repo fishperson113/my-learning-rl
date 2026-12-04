@@ -3133,5 +3133,850 @@
     3944,
     8,
     12
+  ],
+  "mortal_farmer_01_flee_northwest": [
+    3952,
+    8,
+    12
+  ],
+  "mortal_farmer_01_flee_northeast": [
+    3960,
+    8,
+    12
+  ],
+  "mortal_farmer_01_flee_southwest": [
+    3968,
+    8,
+    12
+  ],
+  "mortal_farmer_01_flee_southeast": [
+    3976,
+    8,
+    12
+  ],
+  "cultivator_robe_01_flee_northwest": [
+    3984,
+    8,
+    12
+  ],
+  "cultivator_robe_01_flee_northeast": [
+    3992,
+    8,
+    12
+  ],
+  "cultivator_robe_01_flee_southwest": [
+    4000,
+    8,
+    12
+  ],
+  "cultivator_robe_01_flee_southeast": [
+    4008,
+    8,
+    12
+  ],
+  "herbivore_deer_01_flee_northwest": [
+    4016,
+    8,
+    12
+  ],
+  "herbivore_deer_01_flee_northeast": [
+    4024,
+    8,
+    12
+  ],
+  "herbivore_deer_01_flee_southwest": [
+    4032,
+    8,
+    12
+  ],
+  "herbivore_deer_01_flee_southeast": [
+    4040,
+    8,
+    12
+  ],
+  "predator_wolf_01_flee_northwest": [
+    4048,
+    8,
+    12
+  ],
+  "predator_wolf_01_flee_northeast": [
+    4056,
+    8,
+    12
+  ],
+  "predator_wolf_01_flee_southwest": [
+    4064,
+    8,
+    12
+  ],
+  "predator_wolf_01_flee_southeast": [
+    4072,
+    8,
+    12
+  ],
+  "mortal_straw_hat_flee_northwest": [
+    4080,
+    8,
+    12
+  ],
+  "mortal_straw_hat_flee_northeast": [
+    4088,
+    8,
+    12
+  ],
+  "mortal_straw_hat_flee_southwest": [
+    4096,
+    8,
+    12
+  ],
+  "mortal_straw_hat_flee_southeast": [
+    4104,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_flee_northwest": [
+    4112,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_flee_northeast": [
+    4120,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_flee_southwest": [
+    4128,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_flee_southeast": [
+    4136,
+    8,
+    12
+  ],
+  "cultivator_sage_flee_northwest": [
+    4144,
+    8,
+    12
+  ],
+  "cultivator_sage_flee_northeast": [
+    4152,
+    8,
+    12
+  ],
+  "cultivator_sage_flee_southwest": [
+    4160,
+    8,
+    12
+  ],
+  "cultivator_sage_flee_southeast": [
+    4168,
+    8,
+    12
+  ],
+  "cultivator_plum_flee_northwest": [
+    4176,
+    8,
+    12
+  ],
+  "cultivator_plum_flee_northeast": [
+    4184,
+    8,
+    12
+  ],
+  "cultivator_plum_flee_southwest": [
+    4192,
+    8,
+    12
+  ],
+  "cultivator_plum_flee_southeast": [
+    4200,
+    8,
+    12
+  ],
+  "herbivore_dapple_flee_northwest": [
+    4208,
+    8,
+    12
+  ],
+  "herbivore_dapple_flee_northeast": [
+    4216,
+    8,
+    12
+  ],
+  "herbivore_dapple_flee_southwest": [
+    4224,
+    8,
+    12
+  ],
+  "herbivore_dapple_flee_southeast": [
+    4232,
+    8,
+    12
+  ],
+  "herbivore_russet_flee_northwest": [
+    4240,
+    8,
+    12
+  ],
+  "herbivore_russet_flee_northeast": [
+    4248,
+    8,
+    12
+  ],
+  "herbivore_russet_flee_southwest": [
+    4256,
+    8,
+    12
+  ],
+  "herbivore_russet_flee_southeast": [
+    4264,
+    8,
+    12
+  ],
+  "predator_silver_flee_northwest": [
+    4272,
+    8,
+    12
+  ],
+  "predator_silver_flee_northeast": [
+    4280,
+    8,
+    12
+  ],
+  "predator_silver_flee_southwest": [
+    4288,
+    8,
+    12
+  ],
+  "predator_silver_flee_southeast": [
+    4296,
+    8,
+    12
+  ],
+  "predator_umber_flee_northwest": [
+    4304,
+    8,
+    12
+  ],
+  "predator_umber_flee_northeast": [
+    4312,
+    8,
+    12
+  ],
+  "predator_umber_flee_southwest": [
+    4320,
+    8,
+    12
+  ],
+  "predator_umber_flee_southeast": [
+    4328,
+    8,
+    12
+  ],
+  "mortal_farmer_01_walk_northwest": [
+    4336,
+    8,
+    10
+  ],
+  "mortal_farmer_01_walk_northeast": [
+    4344,
+    8,
+    10
+  ],
+  "mortal_farmer_01_walk_southwest": [
+    4352,
+    8,
+    10
+  ],
+  "mortal_farmer_01_walk_southeast": [
+    4360,
+    8,
+    10
+  ],
+  "cultivator_robe_01_walk_northwest": [
+    4368,
+    8,
+    10
+  ],
+  "cultivator_robe_01_walk_northeast": [
+    4376,
+    8,
+    10
+  ],
+  "cultivator_robe_01_walk_southwest": [
+    4384,
+    8,
+    10
+  ],
+  "cultivator_robe_01_walk_southeast": [
+    4392,
+    8,
+    10
+  ],
+  "herbivore_deer_01_walk_northwest": [
+    4400,
+    4,
+    10
+  ],
+  "herbivore_deer_01_walk_northeast": [
+    4408,
+    4,
+    10
+  ],
+  "herbivore_deer_01_walk_southwest": [
+    4416,
+    4,
+    10
+  ],
+  "herbivore_deer_01_walk_southeast": [
+    4424,
+    4,
+    10
+  ],
+  "predator_wolf_01_walk_northwest": [
+    4432,
+    4,
+    10
+  ],
+  "predator_wolf_01_walk_northeast": [
+    4440,
+    4,
+    10
+  ],
+  "predator_wolf_01_walk_southwest": [
+    4448,
+    4,
+    10
+  ],
+  "predator_wolf_01_walk_southeast": [
+    4456,
+    4,
+    10
+  ],
+  "mortal_straw_hat_walk_northwest": [
+    4464,
+    8,
+    10
+  ],
+  "mortal_straw_hat_walk_northeast": [
+    4472,
+    8,
+    10
+  ],
+  "mortal_straw_hat_walk_southwest": [
+    4480,
+    8,
+    10
+  ],
+  "mortal_straw_hat_walk_southeast": [
+    4488,
+    8,
+    10
+  ],
+  "mortal_indigo_kerchief_walk_northwest": [
+    4496,
+    8,
+    10
+  ],
+  "mortal_indigo_kerchief_walk_northeast": [
+    4504,
+    8,
+    10
+  ],
+  "mortal_indigo_kerchief_walk_southwest": [
+    4512,
+    8,
+    10
+  ],
+  "mortal_indigo_kerchief_walk_southeast": [
+    4520,
+    8,
+    10
+  ],
+  "cultivator_sage_walk_northwest": [
+    4528,
+    8,
+    10
+  ],
+  "cultivator_sage_walk_northeast": [
+    4536,
+    8,
+    10
+  ],
+  "cultivator_sage_walk_southwest": [
+    4544,
+    8,
+    10
+  ],
+  "cultivator_sage_walk_southeast": [
+    4552,
+    8,
+    10
+  ],
+  "cultivator_plum_walk_northwest": [
+    4560,
+    8,
+    10
+  ],
+  "cultivator_plum_walk_northeast": [
+    4568,
+    8,
+    10
+  ],
+  "cultivator_plum_walk_southwest": [
+    4576,
+    8,
+    10
+  ],
+  "cultivator_plum_walk_southeast": [
+    4584,
+    8,
+    10
+  ],
+  "herbivore_dapple_walk_northwest": [
+    4592,
+    4,
+    10
+  ],
+  "herbivore_dapple_walk_northeast": [
+    4600,
+    4,
+    10
+  ],
+  "herbivore_dapple_walk_southwest": [
+    4608,
+    4,
+    10
+  ],
+  "herbivore_dapple_walk_southeast": [
+    4616,
+    4,
+    10
+  ],
+  "herbivore_russet_walk_northwest": [
+    4624,
+    4,
+    10
+  ],
+  "herbivore_russet_walk_northeast": [
+    4632,
+    4,
+    10
+  ],
+  "herbivore_russet_walk_southwest": [
+    4640,
+    4,
+    10
+  ],
+  "herbivore_russet_walk_southeast": [
+    4648,
+    4,
+    10
+  ],
+  "predator_silver_walk_northwest": [
+    4656,
+    4,
+    10
+  ],
+  "predator_silver_walk_northeast": [
+    4664,
+    4,
+    10
+  ],
+  "predator_silver_walk_southwest": [
+    4672,
+    4,
+    10
+  ],
+  "predator_silver_walk_southeast": [
+    4680,
+    4,
+    10
+  ],
+  "predator_umber_walk_northwest": [
+    4688,
+    4,
+    10
+  ],
+  "predator_umber_walk_northeast": [
+    4696,
+    4,
+    10
+  ],
+  "predator_umber_walk_southwest": [
+    4704,
+    4,
+    10
+  ],
+  "predator_umber_walk_southeast": [
+    4712,
+    4,
+    10
+  ],
+  "cultivator_robe_01_float_glide_northwest": [
+    4720,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_glide_northeast": [
+    4728,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_glide_southwest": [
+    4736,
+    8,
+    8
+  ],
+  "cultivator_robe_01_float_glide_southeast": [
+    4744,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_glide_northwest": [
+    4752,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_glide_northeast": [
+    4760,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_glide_southwest": [
+    4768,
+    8,
+    8
+  ],
+  "cultivator_robe_01_sword_glide_southeast": [
+    4776,
+    8,
+    8
+  ],
+  "cultivator_sage_float_glide_northwest": [
+    4784,
+    8,
+    8
+  ],
+  "cultivator_sage_float_glide_northeast": [
+    4792,
+    8,
+    8
+  ],
+  "cultivator_sage_float_glide_southwest": [
+    4800,
+    8,
+    8
+  ],
+  "cultivator_sage_float_glide_southeast": [
+    4808,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_glide_northwest": [
+    4816,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_glide_northeast": [
+    4824,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_glide_southwest": [
+    4832,
+    8,
+    8
+  ],
+  "cultivator_sage_sword_glide_southeast": [
+    4840,
+    8,
+    8
+  ],
+  "cultivator_plum_float_glide_northwest": [
+    4848,
+    8,
+    8
+  ],
+  "cultivator_plum_float_glide_northeast": [
+    4856,
+    8,
+    8
+  ],
+  "cultivator_plum_float_glide_southwest": [
+    4864,
+    8,
+    8
+  ],
+  "cultivator_plum_float_glide_southeast": [
+    4872,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_glide_northwest": [
+    4880,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_glide_northeast": [
+    4888,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_glide_southwest": [
+    4896,
+    8,
+    8
+  ],
+  "cultivator_plum_sword_glide_southeast": [
+    4904,
+    8,
+    8
+  ],
+  "yao_stag_northwest": [
+    4912,
+    4,
+    6
+  ],
+  "yao_stag_northeast": [
+    4920,
+    4,
+    6
+  ],
+  "yao_stag_southwest": [
+    4928,
+    4,
+    6
+  ],
+  "yao_stag_southeast": [
+    4936,
+    4,
+    6
+  ],
+  "yao_lynx_northwest": [
+    4944,
+    4,
+    6
+  ],
+  "yao_lynx_northeast": [
+    4952,
+    4,
+    6
+  ],
+  "yao_lynx_southwest": [
+    4960,
+    4,
+    6
+  ],
+  "yao_lynx_southeast": [
+    4968,
+    4,
+    6
+  ],
+  "mortal_farmer_01_carry_wood_northwest": [
+    4976,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_wood_northeast": [
+    4984,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_wood_southwest": [
+    4992,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_wood_southeast": [
+    5000,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_stone_northwest": [
+    5008,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_stone_northeast": [
+    5016,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_stone_southwest": [
+    5024,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_stone_southeast": [
+    5032,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_food_northwest": [
+    5040,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_food_northeast": [
+    5048,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_food_southwest": [
+    5056,
+    8,
+    12
+  ],
+  "mortal_farmer_01_carry_food_southeast": [
+    5064,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_wood_northwest": [
+    5072,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_wood_northeast": [
+    5080,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_wood_southwest": [
+    5088,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_wood_southeast": [
+    5096,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_stone_northwest": [
+    5104,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_stone_northeast": [
+    5112,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_stone_southwest": [
+    5120,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_stone_southeast": [
+    5128,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_food_northwest": [
+    5136,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_food_northeast": [
+    5144,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_food_southwest": [
+    5152,
+    8,
+    12
+  ],
+  "mortal_straw_hat_carry_food_southeast": [
+    5160,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_wood_northwest": [
+    5168,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_wood_northeast": [
+    5176,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_wood_southwest": [
+    5184,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_wood_southeast": [
+    5192,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_stone_northwest": [
+    5200,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_stone_northeast": [
+    5208,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_stone_southwest": [
+    5216,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_stone_southeast": [
+    5224,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_food_northwest": [
+    5232,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_food_northeast": [
+    5240,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_food_southwest": [
+    5248,
+    8,
+    12
+  ],
+  "mortal_indigo_kerchief_carry_food_southeast": [
+    5256,
+    8,
+    12
+  ],
+  "tree_clump_wilting": [
+    5264,
+    1,
+    0
+  ],
+  "tree_broad_wilting": [
+    5272,
+    1,
+    0
+  ],
+  "tree_umbrella_wilting": [
+    5280,
+    1,
+    0
+  ],
+  "tree_bamboo_wilting": [
+    5288,
+    1,
+    0
+  ],
+  "tree_blossom_wilting": [
+    5296,
+    1,
+    0
   ]
 }

@@ -269,10 +269,56 @@ def build(output, art):
     else:
         from paint_villager_work import pack_villagers
     pack_villagers(output, art, pack)
-    atlas = Image.new("RGBA", (COLUMNS * SIZE, ((len(tiles) + COLUMNS - 1) // COLUMNS) * SIZE))
+    # Three-quarter projections retain each variant's palette, foot pivot and cycle.
+    # Quadrupeds and cargo turn their side profiles into depth. Walkers also use
+    # the front/back views, so a turn away exposes the back of the head.
+    for key, (first, count, fps) in list(clips.items()):
+        yao = key in ("yao_stag", "yao_lynx")
+        if not yao and not (key.endswith("_east") and any(
+                tag in key for tag in ("_walk_", "_flee_", "_carry_", "_glide_"))):
+            continue
+        stem = key if yao else key[:-5]
+        for dy, vertical in ((-1,"north"), (1,"south")):
+            for dx, horizontal in ((-1,"west"), (1,"east")):
+                side = key + ("_west" if dx < 0 else "") if yao else stem+"_"+horizontal
+                front = stem+"_"+vertical
+                human = key.startswith(("mortal_", "cultivator_")) and front in clips
+                start, n, speed = clips[front if human else side]
+                length = 4 if yao else n
+                tiles.extend([None] * (-len(tiles) % 8))
+                if len(tiles) % COLUMNS + length > COLUMNS:
+                    tiles.extend([None] * (-len(tiles) % COLUMNS))
+                clips[stem+"_"+vertical+horizontal] = [len(tiles), length, 6 if yao else speed]
+                for frame in range(length):
+                    pose = tiles[start + frame % n]
+                    sway = round(sin(2*pi*frame/length)*1.5)
+                    if human:
+                        matrix = (1.12, dx*.14, 32*(1-1.12)-dx*.14*51, 0, 1, 0)
+                    else:
+                        tilt = dx*dy*.28
+                        matrix = (1.20, 0, 32*(1-1.20), -tilt, 1, tilt*32 + (sway if yao else 0))
+                    tiles.append(pose.transform(pose.size, Image.Transform.AFFINE, matrix,
+                                                resample=Image.Resampling.NEAREST))
+    for tree_name in art["propVariants"]["tree"]:
+        original = Image.open(output / (tree_name + ".png")).convert("RGBA")
+        wilt = browsed_tree(tree_name, original, False)
+        # Only recolour leaf pixels retained from the crown; the bark keeps its identity.
+        for row in range(SIZE):
+            for column in range(SIZE):
+                color = wilt.getpixel((column, row))
+                if color[3] and color == original.getpixel((column, row)):
+                    r, g, b, alpha = color
+                    light = (r + 2*g + b) // 4
+                    wilt.putpixel((column, row), (min(255, light+38), light, light//2, alpha))
+        tiles.extend([None] * (-len(tiles) % 8))
+        pack(tree_name+"_wilting", wilt, 1, [0], 0)
+    # A clip never crosses a logical 32-tile row. Pair rows to keep both texture
+    # dimensions below the 8192 limit as the directional library grows.
+    output_columns = 2 * COLUMNS
+    atlas = Image.new("RGBA", (output_columns * SIZE, ((len(tiles) + output_columns - 1) // output_columns) * SIZE))
     for index, tile in enumerate(tiles):
         if tile:
-            atlas.paste(tile, (SIZE * (index % COLUMNS), SIZE * (index // COLUMNS)))
+            atlas.paste(tile, (SIZE * (index % output_columns), SIZE * (index // output_columns)))
     # Summer watches this directory. Finish encoding before publishing the PNG.
     temporary_atlas = output / ".world_entity_atlas.tmp"
     atlas.save(temporary_atlas, format="PNG")
