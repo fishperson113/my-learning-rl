@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Khoảng đứng ngoài trời
+
+- Nhân vật và thú cùng ô có điểm đặt chân riêng, dịch dần giữa hai lượt. Dân vào nhà vẫn ẩn. Hàng đang mang, dấu phe và vòng cảnh giới dùng chung độ lệch với thân nhân vật. So cùng seed 3401 trong 205 lượt: 8.078/20.623 lượt quan sát cá thể ngoài ô làng/tông môn có ít nhất một cá thể khác cùng ô. [So hình đàn bảy con](docs/art/outdoor-crowd-ab.png).
+
 ## VFX sinh hoạt và chuyển cảnh giới
 
 - Thêm dăm gỗ, vụn đá, lá thu tại ruộng, ba động tác hạ hàng và bụi chân công trình. Cỡ hiệu ứng theo lượng hàng thật; gộp chuyến cùng ô, cùng vật liệu trong một lượt. Khi thức tỉnh hoặc đột phá, hai nét khí xoáy lên từ chân nhân vật.

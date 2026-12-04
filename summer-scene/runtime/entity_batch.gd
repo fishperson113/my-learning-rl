@@ -18,6 +18,7 @@ func configure(atlas: Texture2D, sequences: Dictionary) -> void:
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_2D
 	multimesh.use_custom_data = true
+	multimesh.use_colors = true
 	multimesh.mesh = QuadMesh.new()
 	palette = ShaderMaterial.new()
 	palette.shader = preload("res://assets/shaders/entity_batch.gdshader")
@@ -34,6 +35,41 @@ static func bake(snapshot: Dictionary, previous: Dictionary, grid: Vector2i,
 	else:
 		ground = preload("res://runtime/ground_data.gd").bake(snapshot.terrain, grid)
 	return {"graphics":prepare(snapshot,previous,files,sizes,art,sequences), "ground_art":ground}
+
+
+# Foot positions are visual only. Use the same assignment for seeking and live ticks.
+static func crowd_offsets(frame: Dictionary) -> Dictionary:
+	var groups := {}
+	var doors := {}
+	var flyers: Dictionary = frame.get("flying", {})
+	for e in frame.get("entities", []):
+		if e.kind in ["sect", "village"] and e.get("state") != "construction":
+			doors[Vector2i(e.x,e.y)] = true
+	for e in frame.get("entities", []):
+		if e.kind not in ["herbivore","predator","mortal","cultivator"]:
+			continue
+		var cell := Vector2i(e.x,e.y)
+		var id := int(e.id)
+		if doors.has(cell) and e.kind in ["mortal","cultivator"] and e.get("tribe") != "yao" and not flyers.has(id):
+			continue
+		if not groups.has(cell):
+			groups[cell] = []
+		groups[cell].append(id)
+	var offsets := {}
+	for cell: Vector2i in groups:
+		var members: Array = groups[cell]
+		if members.size() < 2:
+			continue
+		members.sort()
+		var n := members.size()
+		var angle := float(posmod(cell.x * 7 + cell.y * 11, 5) - 2) * .14
+		for i in n:
+			# Fill the perimeter first; an extra central place keeps a larger herd legible.
+			var perimeter := n if n < 5 else n - 1
+			var theta := angle + TAU * i / perimeter
+			var foot := Vector2(.49*cos(theta), .43*sin(theta)) if i < perimeter else Vector2.ZERO
+			offsets[members[i]] = foot.snapped(Vector2.ONE/16.)
+	return offsets
 
 
 # Data-only routine: live states can be prepared on the decoder thread.
@@ -60,6 +96,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			ground_actors.append(entity)
 		if entity.kind in ["sect","village"] and entity.get("state") != "construction":
 			doors[Vector2i(entity.x,entity.y)] = true
+	var offsets := crowd_offsets(snapshot)
+	var old_offsets: Dictionary = previous_frame.graphics.crowd_offsets if previous_frame.has("graphics") and previous_frame.graphics.has("crowd_offsets") else crowd_offsets(previous_frame)
 	var previous: Dictionary = {}
 	var practicing := {}
 	var was_practicing := {}
@@ -88,7 +126,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	# Keep capacity in slabs so normal birth/death does not recreate a GPU buffer each update.
 	var remains: Array = snapshot.get("remains", [])
 	var capacity := ceili((ordered.size() + remains.size() + 2 * int(population.get("tree", 0)))/256.) * 256
-	buffer.resize(12 * capacity)
+	buffer.resize(16 * capacity)
 	var slots := {}
 	var count := 0
 	# Ground-level material is drawn first, underneath the animals feeding on it.
@@ -99,16 +137,16 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			clip += "_food"
 		if not sequences.has(clip):
 			continue
-		var base := count * 12
+		var base := count * 16
 		var id := int(item.id)
 		buffer[base] = 1.
 		buffer[base+3] = float(item.x) + .5 + (id % 3 - 1) * .12
 		buffer[base+5] = 1.
 		buffer[base+7] = float(item.y) + .65 + (int(id / 3.) % 3 - 1) * .08
-		buffer[base+8] = sequences[clip][0]
-		buffer[base+9] = 1. # One still frame
-		buffer[base+10] = 4. # Zero movement, visible outdoors
-		buffer[base+11] = float(sizes[source]) / 8.
+		buffer[base+12] = sequences[clip][0]
+		buffer[base+13] = 1. # One still frame
+		buffer[base+14] = 4. # Zero movement, visible outdoors
+		buffer[base+15] = float(sizes[source]) / 8.
 		count += 1
 	# Preserve foot-Y ordering within each pass while sharing one atlas and draw call.
 	scenery.append_array(ground_actors)
@@ -128,6 +166,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var to_door := false
 		var size_on_grid: float = sizes[kind]
 		var offset := Vector2(.5,.62)
+		var shift := Vector2.ZERO
 		var key: String = files[kind]
 		var crown_count := 0
 		var animation_phase := id % 97
@@ -159,7 +198,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				to_door = doors.has(Vector2i(at))
 				if from_door or to_door:
 					indoor.append([Vector2i(start),Vector2i(at),from_door,to_door])
-			offset += Vector2(id % 3 - 1, int(id / 3.) % 3 - 1) * Vector2(.16,.10)
+			var end_offset: Vector2 = offsets.get(id, Vector2.ZERO)
+			var prior_offset: Vector2 = old_offsets.get(id, Vector2.ZERO) if previous.has(id) and previous[id] == start else end_offset
+			offset += prior_offset
+			shift = end_offset - prior_offset
 			var looks: Array = art.get("actorVariants",{}).get(kind,[])
 			if not looks.is_empty():
 				key = looks[hash(id) % looks.size()]
@@ -209,25 +251,25 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		if kind == "cultivator":
 			var rank: int = ["qi_refining","foundation","golden_core"].find(entity.get("realm",""))
 			if rank >= 0:
-				signs.append([start+offset,delta,rank,entity.get("stabilization_left",0),
+				signs.append([start+offset,delta+shift,rank,entity.get("stabilization_left",0),
 					entity.get("stabilization_total",0),entity.get("storm_gathering",false),from_door,to_door,
 					entity.get("cloud_qi",0),entity.get("cloud_total",0),entity.get("energy",0),id])
 		var faction: String = entity.get("faction","")
 		if faction in ["righteous", "demonic"] and kind in ["sect","cultivator"]:
-			flags.append([start+offset,delta, size_on_grid, int(faction=="demonic"), from_door,to_door,kind=="sect"])
+			flags.append([start+offset,delta+shift, size_on_grid, int(faction=="demonic"), from_door,to_door,kind=="sect"])
 		var clip_data: Array = sequences[key]
 		# Side crowns share the root's leaf state and precede the trunk in the same batch.
 		for crown in crown_count:
 			var flank := 1. if (id % 2 == crown) else -1.
-			var slot := count * 12
+			var slot := count * 16
 			buffer[slot] = 1.
 			buffer[slot+3] = at.x + offset.x + flank * (.71 if crown == 0 else .55)
 			buffer[slot+5] = 1.
 			buffer[slot+7] = at.y + offset.y - (.22 if crown == 0 else .36)
-			buffer[slot+8] = clip_data[0]
-			buffer[slot+9] = int(clip_data[2])*32 + int(clip_data[1])
-			buffer[slot+10] = 4.
-			buffer[slot+11] = animation_phase + size_on_grid*(.63 if crown == 0 else .47)/8.
+			buffer[slot+12] = clip_data[0]
+			buffer[slot+13] = int(clip_data[2])*32 + int(clip_data[1])
+			buffer[slot+14] = 4.
+			buffer[slot+15] = animation_phase + size_on_grid*(.63 if crown == 0 else .47)/8.
 			count += 1
 		if actors.has(id):
 			slots[id] = [count,int(clip_data[0])]
@@ -236,18 +278,23 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			visibility += 8
 		elif kind == "herbivore" and wounds.has(id):
 			visibility += 16
-		var base := count * 12
+		var base := count * 16
 		buffer[base] = 1.
 		buffer[base+3] = start.x + offset.x
 		buffer[base+5] = 1.
 		buffer[base+7] = start.y + offset.y
-		buffer[base+8] = clip_data[0]
-		buffer[base+9] = (31 if once else int(clip_data[2])) * 32 + int(clip_data[1])
-		buffer[base+10] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
-		buffer[base+11] = animation_phase + size_on_grid/8.
+		buffer[base+12] = clip_data[0]
+		buffer[base+13] = (31 if once else int(clip_data[2])) * 32 + int(clip_data[1])
+		# RGB is an independent per-instance channel. Keep travel out of the pose bits.
+		if shift != Vector2.ZERO:
+			buffer[base+8] = .5 + shift.x * .5
+			buffer[base+9] = .5 + shift.y * .5
+			buffer[base+11] = 1.
+		buffer[base+14] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
+		buffer[base+15] = animation_phase + size_on_grid/8.
 		count += 1
-	return {"slots":slots,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,"domains":holds,
-		"population":population,"positions":positions,"entrances":doors,"practicing":practicing}
+	return {"slots":slots,"prior_positions":previous,"prior_offsets":old_offsets,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,"domains":holds,
+		"population":population,"positions":positions,"entrances":doors,"practicing":practicing,"crowd_offsets":offsets}
 
 
 func install(data: Dictionary) -> void:
@@ -258,7 +305,7 @@ func install(data: Dictionary) -> void:
 	realm_signs = data.get("realm_signs",[])
 	domains = data.get("domains",[])
 	var buffer: PackedFloat32Array = data.buffer
-	var capacity := floori(buffer.size()/12.)
+	var capacity := floori(buffer.size()/16.)
 	if multimesh.instance_count != capacity:
 		multimesh.visible_instance_count = -1
 		multimesh.instance_count = capacity

@@ -190,8 +190,11 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 			if e.has("field"):
 				store_records.append(e)
 			elif e.has("cargo_item"):
-				var prev: Vector2 = previous.get("graphics",{}).get("positions",{}).get(int(e.id),Vector2(e.x,e.y))
-				carrier_records.append([e,prev])
+				var raw := Vector2(e.x,e.y)
+				var prev: Vector2 = data.prior_positions.get(int(e.id),raw)
+				var dest: Vector2 = raw + data.crowd_offsets.get(int(e.id),Vector2.ZERO)
+				prev = dest if prev.distance_to(raw) > 1. or not data.prior_positions.has(int(e.id)) else prev + data.prior_offsets.get(int(e.id),Vector2.ZERO)
+				carrier_records.append([e,prev,dest])
 	var layer := _layer_key(snapshot)
 	var layer_changed := mode != "world" and not is_same(current_frame.get("layers",{}).get(layer),
 		snapshot.layers.get(layer))
@@ -704,7 +707,7 @@ func _draw_loads(bounds: Rect2) -> void:
 			var index: int = ["wood","stone","food"].find(e.cargo_item)
 			if index >= 0:
 				var prior: Vector2 = carrier[1]
-				var at := cell_position(prior.lerp(Vector2(e.x,e.y),playback_phase))
+				var at := cell_position(prior.lerp(carrier[2],playback_phase))
 				_goods(self,index,at+Vector2(.2,-.25)*cell_size,cell_size*.52,bounds)
 	if show_plots and not filming and not selection.is_empty():
 		for carrier in carrier_records:

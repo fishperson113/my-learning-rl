@@ -12,6 +12,7 @@ varying float damaged;
 void vertex() {
     float meta = round(INSTANCE_CUSTOM.z);
     vec2 travel = vec2(mod(meta, 3.), mod(floor(meta/3.),3.)) - 1.;
+    if (COLOR.a > .5) travel += round((COLOR.rg * 2. - 1.) * 16.) / 16.;
     float doors = floor(meta/9.);
     float pose = floor(doors/8.);
     damaged = mod(floor(doors/4.), 2.);
