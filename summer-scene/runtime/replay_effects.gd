@@ -58,6 +58,10 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 	var previous_positions: Dictionary = previous.get("graphics", {}).get("positions", {})
 	# Several workers can unload the same commodity onto the same tile in a tick.
 	var work_cues := {}
+	var releases := {}
+	for prior in previous.get("events",[]):
+		if prior.type == "qi_volley":
+			releases[int(prior.id)] = Vector2(prior.x,prior.y)
 	for event in snapshot.events:
 		var key: String = event.type
 		if key == "qi_volley" and event.get("ballistic",false):
@@ -65,6 +69,8 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 		if key in ["qi_volley","bullet_travel","blade_windup","blade_impact","volley_impact","battle_alarm"]:
 			var origin := Vector2(event.x, event.y)
 			var dest := Vector2(event.get("aim_x",event.x), event.get("aim_y",event.y))
+			if key == "bullet_travel" and releases.get(int(event.id)) == origin:
+				origin += origin.direction_to(dest)*.30
 			if key == "battle_alarm":
 				origin = Vector2(event.from_x,event.from_y)
 			active.append({"duel":key,"point":origin,"destination":dest,"start":tick_time + (.72*tick_duration if key in ["volley_impact","blade_impact"] else 0.),
@@ -280,9 +286,13 @@ func _draw_skirmish(item: Dictionary) -> void:
 		draw_circle(tip,2.,Color("#fff1cb"))
 	elif item.duel == "blade_windup":
 		var dir := a.direction_to(b)
-		var hand := a+rise+dir*size_on_map*.13
-		var swing := dir.rotated(lerpf(-.95,.85,smoothstep(.28,.82,u)))
-		draw_line(hand,hand+swing*size_on_map*.44,Color("#fff1c8"),2.)
+		if u > .63 and u < .95:
+			var points := PackedVector2Array()
+			var sweep := smoothstep(.63,.95,u)
+			for i in 6:
+				var tangent := dir.rotated(-.95 + sweep*1.55 - i*.115)
+				points.append(a + rise + tangent*size_on_map*.50)
+			draw_polyline(points,Color("#fee7ad",sin(PI*sweep)*.82),2.)
 	elif item.duel == "qi_volley":
 		var c := Color("#e089ce") if item.dark else Color("#89ded2")
 		var tip := a.lerp(b,smoothstep(.12,.93,u)) + rise

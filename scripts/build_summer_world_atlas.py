@@ -270,9 +270,9 @@ def build(output, art):
         from paint_villager_work import pack_villagers
     pack_villagers(output, art, pack)
     if __package__:
-        from .paint_quarter_walk import PALETTES, quarter_pose
+        from .paint_quarter_walk import PALETTES, combat_pose, quarter_pose
     else:
-        from paint_quarter_walk import PALETTES, quarter_pose
+        from paint_quarter_walk import PALETTES, combat_pose, quarter_pose
     # People use painted three-quarter poses. Animals turn their side profiles into depth.
     for key, (first, count, fps) in list(clips.items()):
         yao = key in ("yao_stag", "yao_lynx")
@@ -316,6 +316,14 @@ def build(output, art):
                     wilt.putpixel((column, row), (min(255, light+38), light, light//2, alpha))
         tiles.extend([None] * (-len(tiles) % 8))
         pack(tree_name+"_wilting", wilt, 1, [0], 0)
+    for name in art["actorVariants"]["cultivator"]:
+        for action in ("palm_cast", "sword_cut"):
+            for direction in ("north","south","east","west","northeast","northwest","southeast","southwest"):
+                tiles.extend([None] * (-len(tiles) % 8))
+                clips[f"{name}_{action}_{direction}"] = [len(tiles),8,8]
+                clips[f"{name}_{action}_ready_{direction}"] = [len(tiles),1,0]
+                tiles.extend(Image.alpha_composite(shadow, combat_pose(name, direction, frame, action == "sword_cut"))
+                             for frame in range(8))
     # A clip never crosses a logical 32-tile row. Pair rows to keep both texture
     # dimensions below the 8192 limit as the directional library grows.
     output_columns = 2 * COLUMNS

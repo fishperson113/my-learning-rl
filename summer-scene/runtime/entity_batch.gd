@@ -119,9 +119,22 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				was_practicing[int(entity.id)] = true
 	var strikes := {}
 	var wounds := {}
+	var combat_actions := {}
+	var ready_poses := {}
+	var footwork := {}
 	var jobs := {}
 	for event in snapshot.get("events", []):
 		var worker := int(event.get("builder_id", event.get("id", -1)))
+		if event.type == "formation_step":
+			footwork[worker] = true
+		if event.type in ["blade_windup","qi_volley"]:
+			var dx := int(event.aim_x) - int(event.x)
+			var dy := int(event.aim_y) - int(event.y)
+			var v := ("north" if dy < 0 else "south") if absi(dy)*2 >= maxi(1,absi(dx)) else ""
+			var h := ("west" if dx < 0 else "east") if absi(dx)*2 >= maxi(1,absi(dy)) else ""
+			combat_actions[worker] = ["sword_cut" if event.type == "blade_windup" else "palm_cast",v+h if v+h != "" else "south"]
+		if event.type in ["blade_impact","volley_impact"] and event.get("hit", false):
+			wounds[int(event.get("victim_id",event.target_id))] = true
 		if int(event.get("amount", 0)) > 0:
 			match event.type:
 				"resource_harvest":
@@ -286,6 +299,19 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 					once = not job.begins_with("carry_")
 			if not diagonal.is_empty() and sequences.has(key + "_" + clip + "_" + diagonal):
 				direction = diagonal
+			if combat_actions.has(id):
+				var action: Array = combat_actions[id]
+				if sequences.has(key + "_" + action[0] + "_" + action[1]):
+					ready_poses[id] = action
+					clip = action[0]
+					direction = action[1]
+					once = true
+			elif state == "guard" and previous_frame.get("graphics",{}).get("ready_poses",{}).has(id):
+				var held: Array = previous_frame.graphics.ready_poses[id]
+				ready_poses[id] = held
+				clip = held[0] + "_ready"
+				direction = held[1]
+				once = false
 			key += "_" + direction if clip == "idle" and state == "idle" and delta == Vector2.ZERO else "_" + clip + "_" + direction
 		if entity.get("tribe") == "yao":
 			key = "yao_lynx" if id%2 else "yao_stag"
@@ -329,8 +355,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var visibility := int(from_door) + 2 * int(to_door) + 4 * int(entity.get("state") == "damaged")
 		if kind == "predator" and strikes.has(id):
 			visibility += 8
-		elif kind == "herbivore" and wounds.has(id):
+		elif kind in ["herbivore","cultivator"] and wounds.has(id):
 			visibility += 16
+		elif footwork.has(id):
+			visibility += 24
 		var base := count * 16
 		buffer[base] = 1.
 		buffer[base+3] = start.x + offset.x
@@ -346,7 +374,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		buffer[base+14] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
 		buffer[base+15] = animation_phase + size_on_grid/8.
 		count += 1
-	return {"slots":slots,"prior_positions":previous,"prior_offsets":old_offsets,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,"domains":holds,
+	return {"ready_poses":ready_poses,"slots":slots,"prior_positions":previous,"prior_offsets":old_offsets,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,"domains":holds,
 		"population":population,"positions":positions,"entrances":doors,"practicing":practicing,"crowd_offsets":offsets}
 
 

@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Kiếm quyết và chưởng pháp
+
+- Tu sĩ hình người có hai động tác riêng theo tám hướng. Khi phóng khí, nhân vật thu tay rồi đẩy chưởng. Khi đánh gần, tu sĩ ghìm chân sau, rút kiếm và chuyển trọng tâm sang chân trước. Replay chọn hướng từ ô đã ngắm và giữ thế thủ giữa hai lần xuất chiêu.
+- [Cả trận ở zoom chơi](docs/art/kiem-quyet-chuong-phap.mp4) và [đối chiếu trước/sau](docs/art/kiem-quyet-doi-chieu.mp4) dùng cùng dữ liệu seed 3417.
+
 ## Giao tranh tán khai
 
 - [Trận thử ở zoom chơi](docs/art/giao-tranh-tan-khai.mp4), seed 3417. Hai bên mở trận cách tám ô, đồng đội cách ba ô. Tu sĩ đánh xa giữ khoảng trống còn người dùng kiếm áp sát trước khi vung. Cả hai kiểu ra đòn đều có thể hụt.

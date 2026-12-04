@@ -75,28 +75,29 @@ def quarter_pose(name, north, west, frame, count, action):
         line([(27, 37), (33, 38), (37, 36)], shade, 2)
         if priest:
             line([(33, 38), (32, 44), (34, 47)], trim)
-    swing = -stride
-    poly(
-        [
-            (26, 29),
-            (30, 30),
-            (31 + swing, 36),
-            (29 + swing, 39),
-            (24 + swing, 37),
-            (24, 33),
-        ],
-        coat,
-    )
-    poly(
-        [
-            (25 + swing, 37),
-            (29 + swing, 38),
-            (29 + swing, 41),
-            (26 + swing, 41),
-            (24 + swing, 39),
-        ],
-        skin,
-    )
+    if action != "combat":
+        swing = -stride
+        poly(
+            [
+                (26, 29),
+                (30, 30),
+                (31 + swing, 36),
+                (29 + swing, 39),
+                (24 + swing, 37),
+                (24, 33),
+            ],
+            coat,
+        )
+        poly(
+            [
+                (25 + swing, 37),
+                (29 + swing, 38),
+                (29 + swing, 41),
+                (26 + swing, 41),
+                (24 + swing, 39),
+            ],
+            skin,
+        )
     # Front view presents one eye, nose and crossed lapel. Rear view presents
     # the crown, ear and nape, with the far cheek hidden by the hairline.
     poly(
@@ -216,3 +217,55 @@ def quarter_pose(name, north, west, frame, count, action):
     if west:
         im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return im
+
+def combat_pose(name, direction, frame, blade):
+    """A planted rear boot, leading knee and two independently posed sleeves."""
+    west = "west" in direction
+    north = "north" in direction
+    coat, shade, trim, _, _ = PALETTES[name]
+    body = quarter_pose(name, north, False, 0, 8, "combat")
+    # Shift the head and shoulders over the planted foot, then brake the lunge.
+    lean = (0, -2, -4, -4, -2, 4, 7, 3)[frame]
+    sink = (0, 1, 3, 4, 3, 2, 1, 0)[frame]
+    pose = Image.new("RGBA", (64, 64))
+    for y in range(55):
+        weight = max(0., min(1., (52-y)/27))
+        pose.paste(body.crop((0,y,64,y+1)), (round(lean*weight),y+round(sink*weight)))
+    d = ImageDraw.Draw(pose)
+    ink, skin = "#332d36", "#edbd9b"
+    side = 0.42 if direction in ("north","south") else 1.
+    depth = -1 if north else 1 if "south" in direction else 0
+    def sleeve(shoulder, elbow, hand, color):
+        d.line((shoulder,elbow,hand),fill=ink,width=8)
+        d.line((shoulder,elbow,hand),fill=color,width=6)
+        x,y=hand
+        d.rectangle((x-2,y-2,x+2,y+2),fill=skin,outline=trim)
+    x,y=32+lean,31+sink
+    reach = (-1,-4,-8,-9,-5,8,15,8)[frame]
+    # Leading leg reaches forward on release; the rear leg carries the wind-up.
+    toe=35+max(0,lean)
+    d.line(((33,43),(toe-2,47),(toe+1,52)), fill=shade,width=5)
+    d.line(((toe,52),(toe+5,52)), fill=ink,width=3)
+    sleeve((x-4,y),(x-9,y+4),(x-5-reach//3,y+5),shade)
+    if blade:
+        reach = min(reach, 5)
+    hand=(x+round(reach*side)+3,y-3+round(depth*abs(reach)*.48))
+    elbow=(x+round(reach*side*.48)-2,y+4)
+    sleeve((x+1,y),elbow,hand,coat)
+    hx,hy=hand
+    if blade:
+        angle=(-.95,-1.6,-2.18,-2.32,-1.85,-.65,.05,.42)[frame]+depth*.48
+        vx,vy=cos(angle),sin(angle)
+        def point(along,across):
+            return round(hx+vx*along-vy*across),round(hy+vy*along+vx*across)
+        d.polygon([point(1,-2),point(13,-2),point(19,0),point(12,2),point(1,2)],fill="#9dbfc5",outline=ink)
+        d.line((point(2,-1),point(16,0)),fill="#f4edc9")
+        d.line((point(1,-3),point(1,3)),fill="#bb9266",width=2)
+    else:
+        # An ember stays in the palm through the casting gesture.
+        radius=(0,1,2,3,4,4,3,1)[frame]
+        if radius:
+            hx+=2
+            d.ellipse((hx-radius,hy-radius,hx+radius,hy+radius),fill=trim,outline="#f3f0bf")
+            d.point((hx,hy),fill="white")
+    return pose.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if west else pose

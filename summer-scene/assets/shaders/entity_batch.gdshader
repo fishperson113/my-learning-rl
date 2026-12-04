@@ -37,7 +37,7 @@ void vertex() {
     }
     VERTEX.x /= 1. + squash;
     VERTEX.y = .32 + (VERTEX.y - .32) * (1. + squash);
-    VERTEX = (VERTEX + vec2(0.,-.3125)) * side + travel * phase;
+    VERTEX = (VERTEX + vec2(0.,-.3125)) * side + travel * (pose == 3. ? smoothstep(.06,.86,phase) : phase);
     screen_position = (MODEL_MATRIX * vec4(VERTEX,0.,1.)).xy;
 }
 void fragment() {
