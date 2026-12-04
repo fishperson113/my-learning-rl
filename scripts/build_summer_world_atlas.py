@@ -322,8 +322,17 @@ def build(output, art):
                 tiles.extend([None] * (-len(tiles) % 8))
                 clips[f"{name}_{action}_{direction}"] = [len(tiles),8,8]
                 clips[f"{name}_{action}_ready_{direction}"] = [len(tiles),1,0]
-                tiles.extend(Image.alpha_composite(shadow, combat_pose(name, direction, frame, action == "sword_cut"))
-                             for frame in range(8))
+                character = art["characters"][name]
+                facing = direction if direction in ("north","south") else ("west" if "west" in direction else "east")
+                source_frames = character["clips"]["attack"]["directions"][facing]
+                with Image.open(output / character["file"]) as sheet:
+                    for phase, index in enumerate((0, 1, 2, 4, 5, 3, 1, 0)):
+                        cell = source_frames[min(index, len(source_frames)-1)]
+                        x = cell % character["columns"] * SIZE
+                        y = cell // character["columns"] * SIZE
+                        body = sheet.crop((x,y,x+SIZE,y+SIZE)).convert("RGBA")
+                        pose = combat_pose(body, name, direction, phase, action == "sword_cut")
+                        tiles.append(Image.alpha_composite(shadow, pose))
     # A clip never crosses a logical 32-tile row. Pair rows to keep both texture
     # dimensions below the 8192 limit as the directional library grows.
     output_columns = 2 * COLUMNS

@@ -218,54 +218,81 @@ def quarter_pose(name, north, west, frame, count, action):
         im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return im
 
-def combat_pose(name, direction, frame, blade):
-    """A planted rear boot, leading knee and two independently posed sleeves."""
-    west = "west" in direction
-    north = "north" in direction
-    coat, shade, trim, _, _ = PALETTES[name]
-    body = quarter_pose(name, north, False, 0, 8, "combat")
-    # Shift the head and shoulders over the planted foot, then brake the lunge.
-    lean = (0, -2, -4, -4, -2, 4, 7, 3)[frame]
-    sink = (0, 1, 3, 4, 3, 2, 1, 0)[frame]
-    pose = Image.new("RGBA", (64, 64))
-    for y in range(55):
-        weight = max(0., min(1., (52-y)/27))
-        pose.paste(body.crop((0,y,64,y+1)), (round(lean*weight),y+round(sink*weight)))
-    d = ImageDraw.Draw(pose)
-    ink, skin = "#332d36", "#edbd9b"
-    side = 0.42 if direction in ("north","south") else 1.
-    depth = -1 if north else 1 if "south" in direction else 0
-    def sleeve(shoulder, elbow, hand, color):
-        d.line((shoulder,elbow,hand),fill=ink,width=8)
-        d.line((shoulder,elbow,hand),fill=color,width=6)
-        x,y=hand
-        d.rectangle((x-2,y-2,x+2,y+2),fill=skin,outline=trim)
-    x,y=32+lean,31+sink
-    reach = (-1,-4,-8,-9,-5,8,15,8)[frame]
-    # Leading leg reaches forward on release; the rear leg carries the wind-up.
-    toe=35+max(0,lean)
-    d.line(((33,43),(toe-2,47),(toe+1,52)), fill=shade,width=5)
-    d.line(((toe,52),(toe+5,52)), fill=ink,width=3)
-    sleeve((x-4,y),(x-9,y+4),(x-5-reach//3,y+5),shade)
+
+def combat_pose(body, name, direction, frame, blade):
+    """Shift the native attack silhouette around its soles; keep the original costume."""
+    dx = int("east" in direction) - int("west" in direction)
+    dy = int("south" in direction) - int("north" in direction)
+    lean = (
+        (0, -3, -6, 9, 8, 5, 2, 0)[frame]
+        if blade
+        else (0, -2, -4, 7, 5, 2, 1, 0)[frame]
+    )
+    sink = (0, 3, 6, 5, 3, 2, 1, 0)[frame] if blade else (0, 1, 3, 0, 0, 1, 0, 0)[frame]
+    pose = Image.new("RGBA", body.size)
+    # Inverse sampling fills every destination row, including stretched rows.
+    for y in range(64):
+        weight = max(0.0, min(1.0, (54 - y) / 30))
+        sy = max(0, min(63, y - round((sink + dy * lean * 0.45) * weight)))
+        pose.paste(body.crop((0, sy, 64, sy + 1)), (round(dx * lean * weight), y))
     if blade:
-        reach = min(reach, 5)
-    hand=(x+round(reach*side)+3,y-3+round(depth*abs(reach)*.48))
-    elbow=(x+round(reach*side*.48)-2,y+4)
-    sleeve((x+1,y),elbow,hand,coat)
-    hx,hy=hand
-    if blade:
-        angle=(-.95,-1.6,-2.18,-2.32,-1.85,-.65,.05,.42)[frame]+depth*.48
-        vx,vy=cos(angle),sin(angle)
-        def point(along,across):
-            return round(hx+vx*along-vy*across),round(hy+vy*along+vx*across)
-        d.polygon([point(1,-2),point(13,-2),point(19,0),point(12,2),point(1,2)],fill="#9dbfc5",outline=ink)
-        d.line((point(2,-1),point(16,0)),fill="#f4edc9")
-        d.line((point(1,-3),point(1,3)),fill="#bb9266",width=2)
-    else:
-        # An ember stays in the palm through the casting gesture.
-        radius=(0,1,2,3,4,4,3,1)[frame]
-        if radius:
-            hx+=2
-            d.ellipse((hx-radius,hy-radius,hx+radius,hy+radius),fill=trim,outline="#f3f0bf")
-            d.point((hx,hy),fill="white")
-    return pose.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if west else pose
+        coat, shade, trim, _, _ = PALETTES[name]
+        ink = "#343038"
+        draw = ImageDraw.Draw(pose)
+        side = dx or 1
+        spread = (0, 2, 4, 9, 8, 5, 2, 0)[frame]
+        # Two distinct silhouettes: gather over the back heel, then unfold the front knee.
+        if spread:
+            rear = (32 - side * (5 + spread), 53)
+            knee = (32 + side * (3 + spread), 45 + sink // 2)
+            front = (knee[0] + side * 4, 53 + dy * 2)
+            hip = (32 + dx * lean // 2, 43 + sink // 2)
+            for points in ((hip, (32 - side * 5, 48), rear), (hip, knee, front)):
+                draw.line(points, fill=ink, width=6)
+                draw.line(points, fill=shade, width=4)
+            draw.line((front, (front[0] + side * 3, front[1])), fill=ink, width=3)
+            draw.polygon(
+                [
+                    hip,
+                    (hip[0] - side * 8, hip[1] - 6),
+                    (hip[0] - side * (9 + spread), hip[1] - spread // 2),
+                    (hip[0] - side * 6, hip[1] + 2),
+                ],
+                fill=coat,
+                outline=shade,
+            )
+        reach = (5, 0, -6, 10, 11, 6, 3, 5)[frame]
+        lift = (0, -5, -10, -2, 4, 5, 2, 0)[frame]
+        hx, hy = 32 + side * (reach + lean), 33 + lift + dy * abs(reach) * 0.56
+        shoulder = (32 + dx * lean, 31 + sink // 2 + dy * 2)
+        elbow = ((shoulder[0] + hx) / 2 - side * 2, (shoulder[1] + hy) / 2 + 3)
+        draw.line((shoulder, elbow, (hx, hy)), fill=ink, width=7)
+        draw.line((shoulder, elbow, (hx, hy)), fill=coat, width=5)
+        angle = (-1.12, -1.83, -2.50, -0.58, 0.25, 0.72, -0.30, -1.12)[
+            frame
+        ] + dy * 0.80
+        vx, vy = cos(angle) * side, sin(angle)
+
+        def point(along, across):
+            return round(hx + vx * along - vy * across), round(
+                hy + vy * along + vx * across
+            )
+
+        length = min(
+            24, (62 - hx) / vx if vx > 0.1 else (1 - hx) / vx if vx < -0.1 else 24
+        )
+        draw.polygon(
+            [
+                point(1, -2),
+                point(length * 0.67, -2),
+                point(length, 0),
+                point(length * 0.70, 2),
+                point(1, 2),
+            ],
+            fill="#aac3cd",
+            outline=ink,
+        )
+        draw.line((point(2, -1), point(length - 1, 0)), fill="#fff4cc")
+        draw.line((point(0, -3), point(0, 3)), fill=trim, width=2)
+        draw.ellipse((hx - 2, hy - 2, hx + 1, hy + 1), fill="#e1b089")
+    return pose

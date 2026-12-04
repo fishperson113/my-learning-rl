@@ -1,5 +1,12 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Xuất chưởng nhanh
+
+- Giữ khuôn mặt, tóc và áo gốc qua toàn bộ động tác. Tu sĩ phát lực ở khung thứ tư trong tám khung. Khí tụ thành hai vòng cung, lóe ở lòng bàn tay, rồi tách thành đầu đạn và vệt khí.
+- Kiếm tu mở chân, kéo kiếm ra sau vai rồi lao theo đường chém. Vệt kiếm vẽ thành cung thuôn và bụi bật ra ở gót chân.
+- Kiếm khí đi tối đa bốn ô mỗi lượt. So với hai ô trước đây, đạn qua quãng trống nhanh hơn và vẫn kiểm tra va chạm từng ô.
+- [Trận mới ở zoom chơi](docs/art/xuat-chuong.mp4) và [cận cảnh so tốc độ](docs/art/xuat-chuong-ab.mp4). Seed 3417, 19 lượt đầu trong tám giây ở bản mới.
+
 ## Kiếm quyết và chưởng pháp
 
 - Tu sĩ hình người có hai động tác riêng theo tám hướng. Khi phóng khí, nhân vật thu tay rồi đẩy chưởng. Khi đánh gần, tu sĩ ghìm chân sau, rút kiếm và chuyển trọng tâm sang chân trước. Replay chọn hướng từ ô đã ngắm và giữ thế thủ giữa hai lần xuất chiêu.

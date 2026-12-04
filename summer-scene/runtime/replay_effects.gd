@@ -65,15 +65,15 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 	for event in snapshot.events:
 		var key: String = event.type
 		if key == "qi_volley" and event.get("ballistic",false):
-			continue
-		if key in ["qi_volley","bullet_travel","blade_windup","blade_impact","volley_impact","battle_alarm"]:
+			key = "palm_release"
+		if key in ["palm_release","qi_volley","bullet_travel","blade_windup","blade_impact","volley_impact","battle_alarm"]:
 			var origin := Vector2(event.x, event.y)
 			var dest := Vector2(event.get("aim_x",event.x), event.get("aim_y",event.y))
 			if key == "bullet_travel" and releases.get(int(event.id)) == origin:
-				origin += origin.direction_to(dest)*.30
+				origin += origin.direction_to(dest)*.78
 			if key == "battle_alarm":
 				origin = Vector2(event.from_x,event.from_y)
-			active.append({"duel":key,"point":origin,"destination":dest,"start":tick_time + (.72*tick_duration if key in ["volley_impact","blade_impact"] else 0.),
+			active.append({"duel":key,"point":origin,"destination":dest,"start":tick_time + (.96*tick_duration if key == "volley_impact" else .02*tick_duration if key == "blade_impact" else 0.),
 				"amount":event.get("amount",0),"hit":event.get("hit",false),
 				"dark":event.get("faction","") == "demonic","frames":[0],
 				"fps":1./((1.72 if key=="qi_volley" else 1.)*tick_duration)})
@@ -268,7 +268,7 @@ func _draw_skirmish(item: Dictionary) -> void:
 	var u := clampf((time - float(item.start)) * float(item.fps),0.,1.)
 	var a: Vector2 = to_pixel.call(item.point)
 	var b: Vector2 = to_pixel.call(item.destination)
-	var rise := Vector2.UP * size_on_map * .23
+	var rise := Vector2.UP * size_on_map * (.23 if item.duel == "battle_alarm" else .40)
 	var point := a.lerp(b, u) + rise
 	if not map_view.grow(-5.).has_point(point) or hud_cover.has_point(point):
 		return
@@ -278,21 +278,79 @@ func _draw_skirmish(item: Dictionary) -> void:
 		draw_line(point-Vector2(0,h), point, Color("#403229"),5.)
 		draw_line(point-Vector2(0,h), point, Color("#ffe59c"),2.5)
 		draw_circle(point+Vector2(0,4),2.,Color("#ffe59c"))
-	elif item.duel == "bullet_travel":
-		var c := Color("#e089ce") if item.dark else Color("#89ded2")
-		var tip := a.lerp(b,u) + rise
-		var tail := tip - a.direction_to(b) * minf(size_on_map*.22, a.distance_to(b)*u)
-		draw_line(tail,tip,c,3.)
-		draw_circle(tip,2.,Color("#fff1cb"))
+	elif item.duel in ["palm_release", "bullet_travel"]:
+		var dir := a.direction_to(b)
+		if dir == Vector2.ZERO:
+			return
+		var normal := dir.orthogonal()
+		var cell := size_on_map / 1.55
+		var core := Color("#fff3ca")
+		var ink := Color("#512951") if item.dark else Color("#185362")
+		var color := Color("#f091bc") if item.dark else Color("#7af0cf")
+		var tip := a.lerp(b,u)+rise
+		var length := cell*.85
+		if item.duel == "palm_release":
+			var palm := a + rise + dir*cell*.39
+			if u < .38:
+				var charge := u/.38
+				for side in [-1.,1.]:
+					var arc := PackedVector2Array()
+					for i in 7:
+						var t := float(i)/6.
+						var angle := (t*.9+charge*.6)*PI + (PI if side < 0 else 0.)
+						var radial := dir*cos(angle) + normal*sin(angle)*.65
+						arc.append((palm+radial*cell*(.08+.29*(1.-charge))*(1.-.31*t)).round())
+					draw_polyline(arc,color,1.5)
+				draw_circle(palm,1.+3.*charge,core)
+				return
+			var release := (u-.38)/.62
+			tip = palm.lerp(a+rise+dir*cell*.78,release)
+			length = cell*(.15+.50*release)
+			if release < .48:
+				var flash := 1.-release/.48
+				var span := cell*.34*flash
+				draw_colored_polygon(PackedVector2Array([palm-dir*4.,palm+normal*span,
+					palm+dir*6.,palm-normal*span]),core)
+		# Brush-shaped head, tapered wake and two strands curling off its edges.
+		var back := tip-dir*length
+		draw_colored_polygon(PackedVector2Array([tip+dir*3.,tip-dir*5.+normal*3.8,
+			back+normal*1.2,back-dir*3.,tip-dir*8.-normal*3.]),ink)
+		draw_colored_polygon(PackedVector2Array([tip+dir*2.,tip-dir*5.+normal*2.8,
+			back,tip-dir*6.-normal*2.]),color)
+		draw_line(tip-dir*length*.55,tip,core,2.)
+		for side in [-1.,1.]:
+			var strand := PackedVector2Array()
+			for i in 7:
+				var t := float(i)/6.
+				strand.append((tip-dir*length*(.22+t*.94)+normal*side*(2.+4.*sin(t*PI))*(1.-t*.52)).round())
+			draw_polyline(strand,Color(color,.72),1.)
 	elif item.duel == "blade_windup":
 		var dir := a.direction_to(b)
-		if u > .63 and u < .95:
-			var points := PackedVector2Array()
-			var sweep := smoothstep(.63,.95,u)
-			for i in 6:
-				var tangent := dir.rotated(-.95 + sweep*1.55 - i*.115)
-				points.append(a + rise + tangent*size_on_map*.50)
-			draw_polyline(points,Color("#fee7ad",sin(PI*sweep)*.82),2.)
+		if u > .27 and u < .81 and dir != Vector2.ZERO:
+			var t := (u-.27)/.54
+			var sweep := 1.-pow(1.-t,2.)
+			var cell := size_on_map/1.55
+			var pivot := a+rise+dir*cell*.17
+			var outer := PackedVector2Array()
+			var inner := PackedVector2Array()
+			var flip := -1. if dir.x < 0. else 1.
+			var span := sin(PI*t)*1.95
+			for i in 12:
+				var f := float(i)/11.
+				var ray := dir.rotated(flip*(-1.72+sweep*2.86-f*span))
+				var radius := cell*(.74+.22*sin(PI*f))
+				outer.append(pivot+ray*radius)
+				inner.append(pivot+ray*(radius-cell*.18*sin(PI*f)))
+			inner.reverse()
+			var ribbon := outer.duplicate()
+			ribbon.append_array(inner)
+			draw_colored_polygon(ribbon,Color("#e0a77b",.88))
+			draw_polyline(outer,Color("#fff2c6",1.-t*.44),2.)
+			if t < .65:
+				var heel := a-dir*cell*.28
+				for i in 3:
+					var fleck := heel-dir*(2.+t*cell*(.34+.1*i))+dir.orthogonal()*(i-1)*3.
+					draw_line(fleck,fleck-dir*3.,Color("#c8ae83",.72-t),1.5)
 	elif item.duel == "qi_volley":
 		var c := Color("#e089ce") if item.dark else Color("#89ded2")
 		var tip := a.lerp(b,smoothstep(.12,.93,u)) + rise

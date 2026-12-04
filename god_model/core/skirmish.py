@@ -4,6 +4,9 @@ from .cultivation import Realm
 from .settlement_life import faction
 
 
+BOLT_SPEED = 4
+
+
 def distance(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
@@ -103,7 +106,7 @@ class Skirmish:
             cell
             for shot in incoming
             if faction(shot["caster"]) != faction(key)
-            for cell in shot["path"][:2]
+            for cell in shot["path"][:BOLT_SPEED]
         }
         can_react = (actor.age + key) % 3 != 0
         dodge = origin in danger and can_react
@@ -185,7 +188,7 @@ class Skirmish:
             caster = (
                 world.people[shot["caster"]] if shot["caster"] in world.people else None
             )
-            for _ in range(min(2, len(shot["path"]))):
+            for _ in range(min(BOLT_SPEED, len(shot["path"]))):
                 y, x = shot["path"].pop(0)
                 if terrain[y, x] == 2:
                     break

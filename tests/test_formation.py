@@ -22,7 +22,7 @@ def test_ranged_and_melee_fighters_share_a_field(tmp_path):
                         abs(event["aim_x"] - event["x"]),
                         abs(event["aim_y"] - event["y"]),
                     )
-                    <= 2
+                    <= 4
                 )
             elif event["type"] == "blade_windup":
                 assert (
@@ -64,7 +64,7 @@ def test_bolt_can_be_intercepted_before_aimed_cell():
         y=0, x=6, realm=1, combat=SimpleNamespace(hp=9, alive=True)
     )
     blocker = SimpleNamespace(
-        y=0, x=3, realm=1, combat=SimpleNamespace(hp=9, alive=True)
+        y=0, x=5, realm=1, combat=SimpleNamespace(hp=9, alive=True)
     )
     world = SimpleNamespace(people={3: target, 5: blocker})
     terrain = np.zeros((1, 7), dtype=int)
@@ -85,5 +85,5 @@ def test_bolt_can_be_intercepted_before_aimed_cell():
     assert [e["type"] for e in first] == ["bullet_travel"]
     assert qi.sum() == 0 and len(flight) == 1
     second = sim.land(world, terrain, qi, flight, [])
-    assert second[-1]["victim_id"] == 5 and second[-1]["x"] == 3
-    assert target.combat.hp == 9 and blocker.combat.hp == 5 and qi[0, 3] == 3
+    assert second[-1]["victim_id"] == 5 and second[-1]["x"] == 5
+    assert target.combat.hp == 9 and blocker.combat.hp == 5 and qi[0, 5] == 3
