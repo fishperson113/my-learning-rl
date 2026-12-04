@@ -8,6 +8,8 @@ const ASSET_ROOT = "res://assets/art/"
 
 const HEAVEN_WINDUP := 0.84
 
+var pose_clips: Dictionary
+var entity_sheet: Texture2D
 var aura_sheet: Texture2D
 var weather_sheet: Texture2D
 var assets: Dictionary
@@ -24,9 +26,11 @@ var hud_cover := Rect2()
 var size_on_map := 32.0
 
 
-func configure(data: Dictionary) -> void:
+func configure(data: Dictionary, clips: Dictionary = {}) -> void:
+	pose_clips = clips
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	assets = data
+	entity_sheet = load(ASSET_ROOT + "world_entity_atlas.png")
 	var aura_path := ASSET_ROOT+"realm_aura.png"
 	aura_sheet = load(aura_path) if ResourceLoader.exists(aura_path) else ImageTexture.create_from_image(Image.load_from_file(aura_path))
 	var path_weather := ASSET_ROOT+"trial_weather.png"
@@ -56,6 +60,16 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 	var work_cues := {}
 	for event in snapshot.events:
 		var key: String = event.type
+		if key in ["qi_volley","volley_impact","battle_alarm"]:
+			var origin := Vector2(event.x, event.y)
+			var dest := Vector2(event.get("aim_x",event.x), event.get("aim_y",event.y))
+			if key == "battle_alarm":
+				origin = Vector2(event.from_x,event.from_y)
+			active.append({"duel":key,"point":origin,"destination":dest,"start":tick_time + (.72*tick_duration if key=="volley_impact" else 0.),
+				"amount":event.get("amount",0),"hit":event.get("hit",false),
+				"dark":event.get("faction","") == "demonic","frames":[0],
+				"fps":1./((1.72 if key=="qi_volley" else 1.)*tick_duration)})
+			continue
 		var cue := ""
 		match key:
 			"resource_harvest":
@@ -145,6 +159,18 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 					if int(actor.id) == id:
 						rank = 2 if actor.get("realm") == "golden_core" else 1
 						break
+				var slot: Array = previous.get("graphics",{}).get("slots",{}).get(id,[])
+				if not slot.is_empty():
+					strike["last_pose"] = int(slot[1])
+				elif not pose_clips.is_empty():
+					var variants: Array = assets.actorVariants.cultivator
+					var pose_key := str(variants[hash(id) % variants.size()]) + "_idle_south"
+					for entity in previous.entities:
+						if int(entity.id) == id and entity.get("tribe","") == "yao":
+							pose_key = "yao_lynx" if id%2 else "yao_stag"
+							break
+					if pose_clips.has(pose_key):
+						strike["last_pose"] = int(pose_clips[pose_key][0])
 				strike.merge({"wave":1,"blocked":false,"caster":id,"charge":int(event.get("charge",40)),
 					"cloud_qi":int(event.get("charge",40)),"cloud_variant":(id+rank)%4,
 					"windup":HEAVEN_WINDUP})
@@ -186,6 +212,9 @@ func _draw() -> void:
 		_draw_gathering()
 		_draw_leaf_bites()
 	for item in active:
+		if item.has("duel"):
+			_draw_skirmish(item)
+			continue
 		if item.has("wave"):
 			_draw_trial_bolt(item,to_pixel.call(item.point))
 			continue
@@ -225,6 +254,35 @@ func _draw() -> void:
 			draw_texture_rect_region(textures[item.bank], clipped, region)
 
 
+func _draw_skirmish(item: Dictionary) -> void:
+	if time < float(item.start):
+		return
+	var u := clampf((time - float(item.start)) * float(item.fps),0.,1.)
+	var a: Vector2 = to_pixel.call(item.point)
+	var b: Vector2 = to_pixel.call(item.destination)
+	var rise := Vector2.UP * size_on_map * .23
+	var point := a.lerp(b, u) + rise
+	if not map_view.grow(-5.).has_point(point) or hud_cover.has_point(point):
+		return
+	if item.duel == "battle_alarm":
+		point += Vector2.UP * size_on_map * .54
+		var h := clampf(size_on_map*.18,6.,14.)
+		draw_line(point-Vector2(0,h), point, Color("#403229"),5.)
+		draw_line(point-Vector2(0,h), point, Color("#ffe59c"),2.5)
+		draw_circle(point+Vector2(0,4),2.,Color("#ffe59c"))
+	elif item.duel == "qi_volley":
+		var c := Color("#e089ce") if item.dark else Color("#89ded2")
+		var tip := a.lerp(b,smoothstep(.12,.93,u)) + rise
+		var tail := a.lerp(b,smoothstep(.12,.93,maxf(0.,u-.22))) + rise
+		draw_line(tail,tip,c,4.)
+		draw_line(tail.lerp(tip,.42),tip,Color("#fff1c8"),2.)
+		draw_circle(tip,2.4,c)
+	elif item.hit:
+		for j in 5:
+			var ray := Vector2.RIGHT.rotated(TAU*j/5.)
+			draw_line(point + ray*(1.+u*4.),point + ray*(2.+u*9.),Color("#ffe5a6",1.-u),2.)
+
+
 func _draw_realm_flare(foot: Vector2, u: float, breakthrough: bool, turn: int) -> void:
 	var span := size_on_map * (.76 if breakthrough else .54)
 	var bounds := Rect2(foot - Vector2(.76, 1.16) * span, Vector2(1.52, 1.32) * span)
@@ -256,6 +314,16 @@ func _draw_trial_bolt(item: Dictionary, point: Vector2) -> void:
 	var age := time-float(item.start)-float(id%3)*.035
 	var windup := float(item.get("windup",0.))
 	var cell := size_on_map/1.55
+	# The core resolves the kill immediately. Keep its last pose visible until
+	# the filmed lightning makes contact, then reveal the remains underneath.
+	if item.has("last_pose") and age < windup+.055:
+		var tile := int(item.last_pose)
+		var cols := entity_sheet.get_width()/64
+		var pose := Rect2((tile%cols)*64,(tile/cols)*64,64,64)
+		var side := cell*1.90
+		var body := Rect2(point-Vector2(.5,.8125)*side,Vector2.ONE*side)
+		if map_view.encloses(body) and not hud_cover.intersects(body):
+			draw_texture_rect_region(entity_sheet,body,pose)
 	var strength := clampf(sqrt(float(item.charge))*.14,.25,1.5)
 	var variant := (id*3+wave*(1 if id%2 else 5))%6
 	if item.has("cloud_variant"):

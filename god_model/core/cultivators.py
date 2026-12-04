@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from collections import Counter, defaultdict
 from functools import lru_cache
 
+from .skirmish import Skirmish
 from .combat import CombatStats, attack_damage, in_melee_range, record_qi_strike, resolve_combat
 from .blueprints import resilient_stats
 from .cultivation import CultivationRules, Realm
@@ -220,6 +221,7 @@ class Cultivators:
         self.granary_claims = {}
         self.sects = {}
         self.yao = set()
+        self.skirmish = Skirmish()
         self.domains = {}
         self.civ = SettlementLife() if config.civilization_enabled else None
         height, width = qi.shape
@@ -1215,6 +1217,8 @@ class Cultivators:
                 events.extend(self._death(qi, key, cause, person.energy))
         if self.config.mortal_ecology:
             events.extend(self._settlements(qi, terrain, collect=False, trees=trees))
+        incoming = self.skirmish.shots
+        fired = []
         acted = set()
         for key, person in list(self.people.items()):
             if key in acted or key == struck or key not in self.people:
@@ -1234,6 +1238,19 @@ class Cultivators:
                         events.extend(self._resolve_breakthrough_trial(qi, key, person))
                 acted.add(key)
                 continue
+            if utility is not None and self.civ:
+                if person.realm is None:
+                    alarm = self.skirmish.flee(terrain, key, person)
+                    if alarm:
+                        events.append(alarm)
+                        acted.add(key)
+                        continue
+                else:
+                    volley = self.skirmish.turn(self, terrain, key, person, incoming, fired)
+                    if volley is not None:
+                        events.extend(volley)
+                        acted.add(key)
+                        continue
             if person.realm is None:
                 local = (person.y, person.x)
                 seed_qi = 0
@@ -1292,6 +1309,8 @@ class Cultivators:
                 events.extend(self._gather_for_person(qi, person, key, limit))
                 person.state = "cultivate"
             acted.add(key)
+        events.extend(self.skirmish.land(self, qi, incoming))
+        self.skirmish.shots = fired
         if self.config.mortal_ecology:
             events.extend(self._settlements(qi, terrain, collect=True))
         if self.config.cultivator_mana_only or self.config.mortal_food_only:

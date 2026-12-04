@@ -269,9 +269,11 @@ def build(output, art):
     else:
         from paint_villager_work import pack_villagers
     pack_villagers(output, art, pack)
-    # Three-quarter projections retain each variant's palette, foot pivot and cycle.
-    # Quadrupeds and cargo turn their side profiles into depth. Walkers also use
-    # the front/back views, so a turn away exposes the back of the head.
+    if __package__:
+        from .paint_quarter_walk import PALETTES, quarter_pose
+    else:
+        from paint_quarter_walk import PALETTES, quarter_pose
+    # People use painted three-quarter poses. Animals turn their side profiles into depth.
     for key, (first, count, fps) in list(clips.items()):
         yao = key in ("yao_stag", "yao_lynx")
         if not yao and not (key.endswith("_east") and any(
@@ -289,14 +291,16 @@ def build(output, art):
                 if len(tiles) % COLUMNS + length > COLUMNS:
                     tiles.extend([None] * (-len(tiles) % COLUMNS))
                 clips[stem+"_"+vertical+horizontal] = [len(tiles), length, 6 if yao else speed]
+                character = next((name for name in PALETTES if stem.startswith(name+"_")), None)
                 for frame in range(length):
+                    if character:
+                        face = quarter_pose(character, dy < 0, dx < 0, frame, length, stem[len(character)+1:])
+                        tiles.append(Image.alpha_composite(shadow, face))
+                        continue
                     pose = tiles[start + frame % n]
                     sway = round(sin(2*pi*frame/length)*1.5)
-                    if human:
-                        matrix = (1.12, dx*.14, 32*(1-1.12)-dx*.14*51, 0, 1, 0)
-                    else:
-                        tilt = dx*dy*.28
-                        matrix = (1.20, 0, 32*(1-1.20), -tilt, 1, tilt*32 + (sway if yao else 0))
+                    tilt = dx*dy*.28
+                    matrix = (1.20, 0, 32*(1-1.20), -tilt, 1, tilt*32 + (sway if yao else 0))
                     tiles.append(pose.transform(pose.size, Image.Transform.AFFINE, matrix,
                                                 resample=Image.Resampling.NEAREST))
     for tree_name in art["propVariants"]["tree"]:

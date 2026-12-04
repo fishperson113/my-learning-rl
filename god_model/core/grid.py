@@ -221,6 +221,7 @@ class GridCore:
         people_energy = (
             self._cultivators.people.total_energy
             + (self._cultivators.resources.energy if self._cultivators.resources else 0)
+            + sum(shot["mana"] for shot in self._cultivators.skirmish.shots)
             + sum(cloud["remaining"] for cloud in self._cultivators.active_trials.values())
             + sum(energy for _, energy in self._cultivators.sects.values())
             if self._cultivators is not None else 0
@@ -750,6 +751,14 @@ class GridCore:
                     predators = () if self._predators is None else self._predators.population.values()
                     threats = tuple((animal.y, animal.x) for animal in predators)
                     acted = ()
+                if self._cultivators and self._cultivators.skirmish.shots:
+                    fleeing = set(acted)
+                    for key, animal in group.population.items():
+                        alarm = self._cultivators.skirmish.flee(self.terrain, key, animal)
+                        if alarm:
+                            fleeing.add(key)
+                            events.append(alarm)
+                    acted = fleeing
                 events.extend(group.tick(self.qi, self.terrain, food, self.event_rng, threats,
                                          prepared=prepared, acted=acted, utility=self.utility))
         for cell, stock in field_before_ecology.items():
