@@ -153,7 +153,7 @@ func append_tick(tick: Variant) -> bool:
 		actors[id] = Vector3i(cell.x, cell.y, facing)
 	frames.append({"terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "tick": number, "terrain": terrain, "layers": layers,
 		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
-		"events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
+		"village_story": tick.get("village_story", []), "events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
 		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power,
 		"total_energy": tick.get("total_energy", null)})
 	next_tick += 1

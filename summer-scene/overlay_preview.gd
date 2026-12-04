@@ -713,6 +713,16 @@ func _draw_loads(bounds: Rect2) -> void:
 		for carrier in carrier_records:
 			if carrier[0].get("destination",[]) == [selection.x,selection.y]:
 				shipments += 1
+		var detail := ""
+		if selection.has("missing") and not selection.missing.is_empty():
+			for material in ["wood", "stone"]:
+				if selection.missing.has(material):
+					detail = "Thiếu %d %s · đang chở %d" % [int(selection.missing[material]), "gỗ" if material == "wood" else "đá", int(selection.get("incoming",{}).get(material,0))]
+					break
+		elif selection.has("harvest_available"):
+			detail = "Có thể thu %d/bận · đang chở %d lương" % [int(selection.harvest_available),int(selection.get("incoming",{}).get("food",0))]
+		if not detail.is_empty():
+			_caption(detail,Vector2(24,91),14,true)
 		_caption("Kho · Gỗ %d   Đá %d   Lương %d   ·   %d chuyến tới" % [selection.wood,selection.stone,selection.food,shipments], Vector2(24,73),14,true)
 
 
@@ -1077,6 +1087,26 @@ func direct_frame(frame: Dictionary, previous: Dictionary, lead := 0) -> void:
 			winner = event.type
 			focus_cell = point
 			shot_title = subject[1]
+	if lead == 0:
+		for note in frame.get("village_story", []):
+			var returning: bool = note.stage == "return"
+			var priority := 8 if returning else 6
+			if priority <= best or (int(frame.tick) < next_cut and shot_score >= priority):
+				continue
+			var label := ""
+			if returning:
+				label = "kho %d → %d · dân giao %d" % [int(note.before),int(note.food),int(note.delivered)] if note.present else "làng đã bỏ"
+			else:
+				match str(note.reason):
+					"supply": label = "Thiên Đạo chuyển lương"
+					"departure": label = "người %d rời vùng" % int(note.actor)
+					"arrival": label = "đón người %d" % int(note.actor)
+					"soil": label = "kho thấp · ruộng cạn"
+					"shipment": label = "%d lương đang trên đường" % int(note.incoming)
+			best = priority
+			winner = "village_story"
+			focus_cell = Vector2(note.x,note.y)
+			shot_title = "Làng %d · %s" % [int(note.site),label]
 	if best > 0:
 		last_subject[winner] = int(frame.tick)
 		shot_score = best

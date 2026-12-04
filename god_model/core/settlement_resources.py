@@ -561,6 +561,40 @@ class SettlementResources:
             self.cargo[key] = (action, amount, energy, home)
         return [dict(event, type="resource_harvest", item=action, amount=amount)]
 
+    def available_harvest(self, site):
+        """Largest single soil harvest on a legal plot around this village."""
+        fy, fx = site.field
+        best = 0
+        for y in range(max(0, fy - 3), min(self.terrain.shape[0], fy + 4)):
+            for x in range(max(0, fx - 3), min(self.terrain.shape[1], fx + 4)):
+                if self.can_tend((y, x), site):
+                    best = max(
+                        best,
+                        field_food((y, x), self.terrain, None, self.trees.soil, 12),
+                    )
+                    if best == 12:
+                        return best
+        return best
+
+    def describe_stores(self, records):
+        shipments = defaultdict(Counter)
+        for item, amount, _, home in self.cargo.values():
+            shipments[home][item] += amount
+        for record in records:
+            if record["kind"] not in COST:
+                continue
+            home = record["y"], record["x"]
+            site = self.sites[home]
+            record["incoming"] = dict(shipments.get(home, {}))
+            if site.kind == "village":
+                record["harvest_available"] = self.available_harvest(site)
+            if not site.built:
+                record["missing"] = {
+                    item: cost - site.stock[item]
+                    for item, cost in zip(("wood", "stone"), COST[site.kind])
+                    if site.stock[item] < cost
+                }
+
     def project_records(self):
         for (y, x), s in self.sites.items():
             if not s.built:

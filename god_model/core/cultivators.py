@@ -1373,4 +1373,5 @@ class Cultivators:
                     rec.update(wood=site.stock["wood"],stone=site.stock["stone"],food=self.village_food[pos],
                                field=[site.field[1],site.field[0]],decoration=site.decoration)
             records.extend(self.resources.project_records())
+            self.resources.describe_stores(records)
         return records

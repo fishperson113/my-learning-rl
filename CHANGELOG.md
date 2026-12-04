@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Theo dấu làng thiếu lương
+
+- Lớp Đất và kho hiển thị hàng đang vận chuyển, phần vật liệu còn thiếu và lượng lương khả dụng trên ruộng. Camera có thể trở lại cùng làng sau 12 và 32 lượt để so kho và lượng dân thực giao.
+- Thêm thử nghiệm ghép cặp cùng trạng thái, cùng dân và cùng nguồn ngẫu nhiên cho ba lựa chọn chờ, tiếp tế và dời một người.
+
 ## Phàm nhân làm việc
 
 - Ba ngoại hình phàm nhân có động tác vung rìu/cuốc/búa, cúi gom, nhấc, giữ, vác, hạ từng loại hàng và ăn. Vụn đá và dăm gỗ bật sau nhịp hạ dụng cụ. Replay ghi thêm bữa ăn thật tại kho và khi hái thức ăn; cảnh cũ vẫn đọc được.

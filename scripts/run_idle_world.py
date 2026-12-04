@@ -58,6 +58,17 @@ def main():
     core._cultivators.trace_gathering = bool(args.port or args.replay_out)
     core._herbivores.trace_browsing = bool(args.port or args.replay_out)
     ticks = frames()
+    if args.settlement_resources and (args.replay_out or args.port):
+        from god_model.env.village_chronicle import VillageChronicle
+
+        chronicle = VillageChronicle()
+        def narrated(stream):
+            for frame in stream:
+                notes = chronicle.observe(frame)
+                if notes:
+                    frame["village_story"] = notes
+                yield frame
+        ticks = narrated(ticks)
     if args.replay_out:
         with args.replay_out.open("xb") as output:
             output.write(core.json_line(dict(core.header(), landscape=soils)))
