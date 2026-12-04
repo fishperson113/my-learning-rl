@@ -2,6 +2,8 @@
 
 ## Theo dấu làng thiếu lương
 
+- [Video đối chứng làng thiếu lương](docs/art/lang-thieu-luong-seed-3703.mp4) đặt ba replay của seed 3703 cạnh nhau, theo nhóm ba người trong 100 lượt sau khi ruộng cạn.
+
 - Lớp Đất và kho hiển thị hàng đang vận chuyển, phần vật liệu còn thiếu và lượng lương khả dụng trên ruộng. Camera có thể trở lại cùng làng sau 12 và 32 lượt để so kho và lượng dân thực giao.
 - Thêm thử nghiệm ghép cặp cùng trạng thái, cùng dân và cùng nguồn ngẫu nhiên cho ba lựa chọn chờ, tiếp tế và dời một người.
 - [Bản thử Làng thiếu lương](docs/village-choice-lab.html) cho chọn giữ người hoặc giữ làng rồi dự đoán trước khi xem kết quả. [80 nhánh trên 12 seed](docs/village-choice-trials.md) gồm 8 seed theo 100 lượt và 4 seed kiểm tra tới 220 lượt. Trên đất cạn ở nhóm kiểm tra, dời một người tránh được chết đói cho người đó ở cả bốn seed. Dời thêm có điều kiện giúp vùng đến có nhiều dân hơn ở hai seed, bằng ở hai seed.
