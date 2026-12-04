@@ -60,12 +60,14 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 	var work_cues := {}
 	for event in snapshot.events:
 		var key: String = event.type
-		if key in ["qi_volley","volley_impact","battle_alarm"]:
+		if key == "qi_volley" and event.get("ballistic",false):
+			continue
+		if key in ["qi_volley","bullet_travel","blade_windup","blade_impact","volley_impact","battle_alarm"]:
 			var origin := Vector2(event.x, event.y)
 			var dest := Vector2(event.get("aim_x",event.x), event.get("aim_y",event.y))
 			if key == "battle_alarm":
 				origin = Vector2(event.from_x,event.from_y)
-			active.append({"duel":key,"point":origin,"destination":dest,"start":tick_time + (.72*tick_duration if key=="volley_impact" else 0.),
+			active.append({"duel":key,"point":origin,"destination":dest,"start":tick_time + (.72*tick_duration if key in ["volley_impact","blade_impact"] else 0.),
 				"amount":event.get("amount",0),"hit":event.get("hit",false),
 				"dark":event.get("faction","") == "demonic","frames":[0],
 				"fps":1./((1.72 if key=="qi_volley" else 1.)*tick_duration)})
@@ -270,6 +272,17 @@ func _draw_skirmish(item: Dictionary) -> void:
 		draw_line(point-Vector2(0,h), point, Color("#403229"),5.)
 		draw_line(point-Vector2(0,h), point, Color("#ffe59c"),2.5)
 		draw_circle(point+Vector2(0,4),2.,Color("#ffe59c"))
+	elif item.duel == "bullet_travel":
+		var c := Color("#e089ce") if item.dark else Color("#89ded2")
+		var tip := a.lerp(b,u) + rise
+		var tail := tip - a.direction_to(b) * minf(size_on_map*.22, a.distance_to(b)*u)
+		draw_line(tail,tip,c,3.)
+		draw_circle(tip,2.,Color("#fff1cb"))
+	elif item.duel == "blade_windup":
+		var dir := a.direction_to(b)
+		var hand := a+rise+dir*size_on_map*.13
+		var swing := dir.rotated(lerpf(-.95,.85,smoothstep(.28,.82,u)))
+		draw_line(hand,hand+swing*size_on_map*.44,Color("#fff1c8"),2.)
 	elif item.duel == "qi_volley":
 		var c := Color("#e089ce") if item.dark else Color("#89ded2")
 		var tip := a.lerp(b,smoothstep(.12,.93,u)) + rise

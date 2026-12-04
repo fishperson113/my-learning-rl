@@ -20,6 +20,18 @@ def visible(terrain, a, b):
     )
 
 
+def flight_path(a, b):
+    """Cells crossed by a straight shot, in travel order, excluding its origin."""
+    length = max(abs(a[0] - b[0]), abs(a[1] - b[1]))
+    return [
+        (
+            round(a[0] + (b[0] - a[0]) * i / length),
+            round(a[1] + (b[1] - a[1]) * i / length),
+        )
+        for i in range(1, length + 1)
+    ]
+
+
 def steps(terrain, origin):
     y, x = origin
     return [
@@ -74,7 +86,7 @@ class Skirmish:
             if (
                 other_id == key
                 or other.realm is None
-                or distance(pos, origin) > 6
+                or distance(pos, origin) > 10
                 or not visible(terrain, origin, pos)
             ):
                 continue
@@ -82,107 +94,150 @@ class Skirmish:
                 allies.append(pos)
             elif other.realm >= Realm.FOUNDATION:
                 enemies.append((distance(origin, pos), other_id, pos))
-        if not enemies or len(allies) + len(enemies) < 2:
+        if not enemies:
             return None
-        _, target, aim = min(enemies)
-        danger = {s["aim"] for s in incoming}
-        crowded = min((distance(origin, a) for a in allies), default=8) < 2
-        # Alternating volleys leave a beat for footwork. Tight quarters and low
-        # reserves still allow the existing melee / cultivation choices.
-        fire_now = (
-            actor.age + key
-        ) % 3 == 0 and actor.energy >= world.config.mana_cost + 2
-        dodge = origin in danger and (actor.age + key) % 4 != 0
-        if not fire_now or dodge or crowded:
-            occupied = set(allies) | {p for _, _, p in enemies}
-            choices = [p for p in steps(terrain, origin) if p not in occupied]
+        gap, target, aim = min(enemies)
+        # Both factions have blade and ranged fighters. An exhausted archer can close.
+        blade = key // 2 % 3 == 0 or actor.energy < world.config.mana_cost + 2
+        danger = {
+            cell
+            for shot in incoming
+            if faction(shot["caster"]) != faction(key)
+            for cell in shot["path"][:2]
+        }
+        can_react = (actor.age + key) % 3 != 0
+        dodge = origin in danger and can_react
+        occupied = set(allies) | {p for _, _, p in enemies}
+        choices = [
+            p for p in steps(terrain, origin) if p not in occupied and terrain[p] != 2
+        ]
+        preferred = 1 if blade else 7
 
-            def score(p):
-                # Prefer a free firing angle around the opponent, a few cells away.
-                gaps = [distance(p, a) for a in allies]
-                aligned = sum(
-                    (p[0] - aim[0]) * (a[1] - aim[1])
-                    == (p[1] - aim[1]) * (a[0] - aim[0])
-                    for a in allies
-                )
-                return (
-                    p not in danger,
-                    visible(terrain, p, aim),
-                    min(min(gaps, default=4), 3) - abs(distance(p, aim) - 4) - aligned,
-                )
-
-            dest = max([origin, *choices], key=score)
-            if dest != origin:
-                actor.y, actor.x = dest
-                actor.state = "move"
-                return [
-                    dict(
-                        type="formation_step",
-                        id=key,
-                        x=dest[1],
-                        y=dest[0],
-                        from_x=origin[1],
-                        from_y=origin[0],
-                        dodge=dodge,
-                    )
-                ]
-        if fire_now and distance(origin, aim) <= 6:
-            mana = max(1, world.config.mana_cost)
-            actor.energy -= mana
-            fired.append(
-                dict(
-                    source=origin,
-                    aim=aim,
-                    caster=key,
-                    target=target,
-                    mana=mana,
-                    damage=mana + int(actor.realm) + 1,
-                )
+        def score(pos):
+            clearance = min((distance(pos, a) for a in allies), default=5)
+            return (
+                not can_react or pos not in danger,
+                visible(terrain, pos, aim),
+                -2 * abs(distance(pos, aim) - preferred) + min(clearance, 5),
+                min(clearance, 5),
             )
-            actor.state = "fight"
+
+        dest = max([origin, *choices], key=score)
+        ready = (actor.age + key) % (2 if blade else 3) == 0
+        crowded = any(distance(origin, a) < 4 for a in allies)
+        in_range = gap <= (1 if blade else 9)
+        if dest != origin and (
+            dodge or not in_range or not ready or (crowded and not blade)
+        ):
+            actor.y, actor.x = dest
+            actor.state = "move"
             return [
                 dict(
-                    type="qi_volley",
+                    type="formation_step",
                     id=key,
-                    target_id=target,
-                    x=origin[1],
-                    y=origin[0],
-                    aim_x=aim[1],
-                    aim_y=aim[0],
-                    amount=mana,
-                    faction=faction(key),
+                    x=dest[1],
+                    y=dest[0],
+                    from_x=origin[1],
+                    from_y=origin[0],
+                    dodge=dodge,
                 )
             ]
-        if actor.energy < world.config.mana_cost + 2 or distance(origin, aim) < 2:
-            return None
-        actor.state = "guard"
-        return []
+        if not ready or not in_range:
+            actor.state = "guard"
+            return []
+        mana = 0 if blade else max(1, world.config.mana_cost)
+        actor.energy -= mana
+        path = flight_path(origin, aim) or [aim]
+        fired.append(
+            dict(
+                source=origin,
+                aim=aim,
+                caster=key,
+                target=target,
+                path=path,
+                blade=blade,
+                mana=mana,
+                damage=(3 if blade else mana) + int(actor.realm) + 1,
+            )
+        )
+        actor.state = "fight"
+        return [
+            dict(
+                type="blade_windup" if blade else "qi_volley",
+                id=key,
+                target_id=target,
+                x=origin[1],
+                y=origin[0],
+                aim_x=aim[1],
+                aim_y=aim[0],
+                amount=mana,
+                faction=faction(key),
+                ballistic=True,
+            )
+        ]
 
-    def land(self, world, qi, incoming):
+    def land(self, world, terrain, qi, incoming, flying):
         events = []
         for shot in incoming:
-            y, x = shot["aim"]
-            qi[y, x] += shot["mana"]
-            victim = (
-                world.people[shot["target"]] if shot["target"] in world.people else None
+            previous = shot["source"]
+            victim_id = None
+            blade = shot["blade"]
+            caster = (
+                world.people[shot["caster"]] if shot["caster"] in world.people else None
             )
-            hit = victim is not None and (victim.y, victim.x) == (y, x)
-            damage = min(victim.combat.hp, shot["damage"]) if hit else 0
+            for _ in range(min(2, len(shot["path"]))):
+                y, x = shot["path"].pop(0)
+                if terrain[y, x] == 2:
+                    break
+                if blade and (
+                    caster is None or distance((caster.y, caster.x), (y, x)) > 1
+                ):
+                    break
+                victim_id = next(
+                    (
+                        k
+                        for k, a in world.people.items()
+                        if faction(k) != faction(shot["caster"])
+                        and a.realm is not None
+                        and (a.y, a.x) == (y, x)
+                    ),
+                    None,
+                )
+                if victim_id is not None:
+                    break
+            if not blade:
+                events.append(
+                    dict(
+                        type="bullet_travel",
+                        id=shot["caster"],
+                        x=previous[1],
+                        y=previous[0],
+                        aim_x=x,
+                        aim_y=y,
+                        faction=faction(shot["caster"]),
+                    )
+                )
+            if shot["path"] and victim_id is None and terrain[y, x] != 2:
+                shot["source"] = (y, x)
+                flying.append(shot)
+                continue
+            qi[y, x] += shot["mana"]
+            victim = world.people[victim_id] if victim_id is not None else None
+            damage = min(victim.combat.hp, shot["damage"]) if victim else 0
             events.append(
                 dict(
-                    type="volley_impact",
+                    type="blade_impact" if blade else "volley_impact",
                     id=shot["caster"],
                     target_id=shot["target"],
+                    victim_id=victim_id,
                     x=x,
                     y=y,
-                    hit=hit,
+                    hit=victim is not None,
                     damage=damage,
                 )
             )
-            if hit:
+            if victim:
                 victim.combat.hp -= damage
                 if not victim.combat.alive:
-                    events.extend(
-                        world._death(qi, shot["target"], "combat", victim.energy)
-                    )
+                    events.extend(world._death(qi, victim_id, "combat", victim.energy))
         return events

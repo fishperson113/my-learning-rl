@@ -50,8 +50,8 @@ def record(path, seed=3417):
     for side, ids in groups.items():
         for row, key in enumerate(ids):
             actor = g.people[key]
-            actor.x = cx + (-2 if side == "righteous" else 2)
-            actor.y = cy + row - 1
+            actor.x = cx + (-4 if side == "righteous" else 4)
+            actor.y = cy + (row - 1) * 3
     budget = w.total_energy
     with path.open("wb") as stream:
         stream.write(w.json_line(dict(w.header(), landscape=landscape)))

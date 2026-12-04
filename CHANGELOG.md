@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Giao tranh tán khai
+
+- [Trận thử ở zoom chơi](docs/art/giao-tranh-tan-khai.mp4), seed 3417. Hai bên mở trận cách tám ô, đồng đội cách ba ô. Tu sĩ đánh xa giữ khoảng trống còn người dùng kiếm áp sát trước khi vung. Cả hai kiểu ra đòn đều có thể hụt.
+- Kiếm khí bay thẳng tối đa hai ô mỗi lượt, chạm tu sĩ địch đầu tiên trên đường hoặc trả khí vào đất khi hết tầm. Trong 33 lượt có 2 phát trúng, 29 phát hụt, 5 nhát kiếm trúng và 10 nhát hụt.
+
 ## Bộ pháp và thiên lôi
 
 - [Đoạn thử 34 giây ở zoom chơi thường](docs/art/bo-phap-va-thien-loi.mp4). Sáu ngoại hình người và tu sĩ có pose ba phần tư riêng, có mặt nghiêng, gáy, nút đai và tay chân gần/xa. [Xem vòng bước bốn hướng](docs/art/buoc-cheo-45.gif).

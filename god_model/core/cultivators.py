@@ -1309,7 +1309,7 @@ class Cultivators:
                 events.extend(self._gather_for_person(qi, person, key, limit))
                 person.state = "cultivate"
             acted.add(key)
-        events.extend(self.skirmish.land(self, qi, incoming))
+        events.extend(self.skirmish.land(self, terrain, qi, incoming, fired))
         self.skirmish.shots = fired
         if self.config.mortal_ecology:
             events.extend(self._settlements(qi, terrain, collect=True))

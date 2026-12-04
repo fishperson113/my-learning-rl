@@ -3,7 +3,7 @@ import json
 from scripts.film_formation import record
 
 
-def test_volleys_cost_qi_and_resolve_against_the_aimed_cell(tmp_path):
+def test_ranged_and_melee_fighters_share_a_field(tmp_path):
     path = tmp_path / "battle.jsonl"
     record(path)
     with path.open() as stream:
@@ -12,17 +12,27 @@ def test_volleys_cost_qi_and_resolve_against_the_aimed_cell(tmp_path):
     tracking = []
     outcomes = set()
     witnesses = set()
-    for prior, frame in zip(frames, frames[1:]):
-        shots = [e for e in prior["events"] if e["type"] == "qi_volley"]
-        impacts = [e for e in frame["events"] if e["type"] == "volley_impact"]
-        assert [(e["id"], e["target_id"], e["aim_x"], e["aim_y"]) for e in shots] == [
-            (e["id"], e["target_id"], e["x"], e["y"]) for e in impacts
-        ]
-        assert all(e["amount"] > 0 for e in shots)
+    for frame in frames:
+        for event in frame["events"]:
+            if event["type"] == "qi_volley":
+                assert event["amount"] > 0
+            elif event["type"] == "bullet_travel":
+                assert (
+                    max(
+                        abs(event["aim_x"] - event["x"]),
+                        abs(event["aim_y"] - event["y"]),
+                    )
+                    <= 2
+                )
+            elif event["type"] == "blade_windup":
+                assert (
+                    abs(event["aim_x"] - event["x"]) + abs(event["aim_y"] - event["y"])
+                    <= 1
+                )
         actors = {a["id"]: a for a in frame["entities"]}
         for event in frame["events"]:
-            if event["type"] == "volley_impact":
-                outcomes.add(event["hit"])
+            if event["type"] in {"volley_impact", "blade_impact"}:
+                outcomes.add((event["type"], event["hit"]))
                 assert (event["damage"] > 0) == event["hit"]
             if event["type"] == "battle_alarm" and event["id"] in actors:
                 witnesses.add(actors[event["id"]]["kind"])
@@ -33,9 +43,47 @@ def test_volleys_cost_qi_and_resolve_against_the_aimed_cell(tmp_path):
                 )
             if event["type"] == "formation_step":
                 tracking.append(event)
-    assert outcomes == {True, False}
+    assert outcomes == {
+        (kind, hit)
+        for kind in ("blade_impact", "volley_impact")
+        for hit in (True, False)
+    }
     assert witnesses >= {"mortal", "herbivore"}
     assert any(s["dodge"] for s in tracking)
     assert len({(s["x"], s["y"]) for s in tracking}) >= 4
     assert len({f["total_energy"] for f in frames}) == 1
     assert any(e.get("cause") == "tribulation" for e in frames[20]["events"])
+
+
+def test_bolt_can_be_intercepted_before_aimed_cell():
+    from types import SimpleNamespace
+    import numpy as np
+    from god_model.core.skirmish import Skirmish, flight_path
+
+    target = SimpleNamespace(
+        y=0, x=6, realm=1, combat=SimpleNamespace(hp=9, alive=True)
+    )
+    blocker = SimpleNamespace(
+        y=0, x=3, realm=1, combat=SimpleNamespace(hp=9, alive=True)
+    )
+    world = SimpleNamespace(people={3: target, 5: blocker})
+    terrain = np.zeros((1, 7), dtype=int)
+    qi = np.zeros_like(terrain)
+    shot = dict(
+        caster=2,
+        target=3,
+        source=(0, 0),
+        aim=(0, 6),
+        blade=False,
+        mana=3,
+        damage=4,
+        path=flight_path((0, 0), (0, 6)),
+    )
+    flight = []
+    sim = Skirmish()
+    first = sim.land(world, terrain, qi, [shot], flight)
+    assert [e["type"] for e in first] == ["bullet_travel"]
+    assert qi.sum() == 0 and len(flight) == 1
+    second = sim.land(world, terrain, qi, flight, [])
+    assert second[-1]["victim_id"] == 5 and second[-1]["x"] == 3
+    assert target.combat.hp == 9 and blocker.combat.hp == 5 and qi[0, 3] == 3
