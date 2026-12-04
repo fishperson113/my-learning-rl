@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Tu sĩ chịu đòn và lách người
+
+- Tu sĩ trúng đòn giật vai theo hướng lực và hồi thế trên chân trụ. Vài giọt máu bật ra khi thực mất HP. Khi né, tu sĩ hạ trọng tâm và nghiêng theo bước thoát. Có thể bật lại số sát thương và chữ HỤT trong bảng thống kê.
+- [Cùng trận seed 3417, ở zoom chơi và tắt chữ kết quả](docs/art/ne-va-trung-don.mp4).
+
 ## Điểm chạm của kiếm và chưởng
 
 - Đòn trúng phát lóe tại ô va chạm, bắn mảnh sáng theo hướng đòn và hiện số sát thương thực. Đòn hụt tách hai nét khí rồi tan. Khi replay ghi nhận mục tiêu đã rời ô đúng lượt đó, hiện thêm chữ HỤT.

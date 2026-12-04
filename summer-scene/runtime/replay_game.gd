@@ -157,6 +157,7 @@ func _process(delta: float) -> void:
 	effects.map_view = board.view_rect
 	effects.size_on_map = board.cell_size * 1.55
 	effects.hud_cover = board.hud_cover()
+	effects.show_contact_labels = board.debug_open
 	effects.show_gathering = board.show_entities
 	effects.present(seconds)
 	for cast in prior_casts.duplicate():

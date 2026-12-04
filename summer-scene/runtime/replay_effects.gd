@@ -18,6 +18,7 @@ var active: Array[Dictionary] = []
 var gathers: Array = []
 var leaf_bites: Array = []
 var gather_start := 0.0
+var show_contact_labels := false
 var show_gathering := true
 var time := 0.0
 var to_pixel: Callable
@@ -95,7 +96,7 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 				if hit and key == "blade_impact":
 					var victim: int = int(event.get("victim_id",event.target_id))
 					if previous_positions.get(victim,origin) != origin:
-						arrival = .85
+						arrival = 1.
 				active.append({"duel":key,"point":origin,"destination":origin,"axis":axis,
 					"start":tick_time+arrival*tick_duration,"hit":hit,"damage":damage,
 					"evaded":evaded,"frames":[0],"fps":1./(tick_duration*(1.12 if hit else .80))})
@@ -413,7 +414,7 @@ func _draw_contact(item: Dictionary, at: Vector2, u: float) -> void:
 					+normal*side*cell*(.04+bend+.12*expand*t)).round())
 			draw_polyline(wisp,Color("#455859",fade*.82),2.5)
 			draw_polyline(wisp,Color("#c9e0d8",fade*.94),1.)
-		if item.evaded:
+		if show_contact_labels and item.evaded:
 			var away := drift+axis*cell*.20+Vector2(0,-cell*(.30+.15*expand))
 			_contact_label("HỤT",away,cell*.34,Color("#d3e4de",fade*.86))
 		return
@@ -427,8 +428,8 @@ func _draw_contact(item: Dictionary, at: Vector2, u: float) -> void:
 			var ray := axis.rotated(i*PI/4.)
 			star.append(at+ray*radius*(1. if i%2==0 else .26))
 		draw_colored_polygon(star,Color("#fff2ce"))
-	for i in 6:
-		var ray := axis.rotated(-1.55+i*.61 + (.38 if blade else 0.))
+	for i in 3:
+		var ray := axis.rotated(-1.45+i*1.32 + (.38 if blade else 0.))
 		var grit := (.47+.16*(i%3))*cell*power
 		var tip := at+ray*(2.+grit*expand)+Vector2.DOWN*cell*.13*u*u
 		var root := tip-ray*cell*(.10+.12*(1.-u))*power
@@ -436,6 +437,21 @@ func _draw_contact(item: Dictionary, at: Vector2, u: float) -> void:
 		draw_colored_polygon(PackedVector2Array([tip,root+wing,root-ray*2.,root-wing]),
 			Color("#b65c47",fade))
 		draw_line(root,tip,Color("#ffdc92",fade),1.5)
+	# Four short arcs leave the damaged side of the body, then drop and fade.
+	for i in 4:
+		var t := clampf((u-i*.021)/.87,0.,1.)
+		if t <= 0. or t >= 1.:
+			continue
+		var ray := axis.rotated(-.62+.37*i)
+		var off := ray*cell*power*(.29+.10*i)*(1.-pow(1.-t,2.))
+		var pos := (at+off+Vector2.DOWN*cell*(.52*t*t-.17*t)).round()
+		var width := maxf(2.,roundf(cell*.10))
+		var trail := ray*width*(1.-t)*1.6
+		var alpha := 1.-smoothstep(.60,1.,t)
+		draw_line(pos-trail,pos,Color("#662737",alpha),width+1.)
+		draw_rect(Rect2(pos,Vector2.ONE*width),Color("#c15154",alpha))
+	if not show_contact_labels:
+		return
 	# Keep the value above the silhouette and let it rise as the particles fade.
 	var lift := at+Vector2(cell*.35*signf(axis.x),-cell*(.63+.38*expand))
 	_contact_label(str(int(item.damage)),lift,cell*.52,Color("#fff0bd",fade))

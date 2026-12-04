@@ -35,6 +35,17 @@ void vertex() {
     } else if (pose == 2.) {
         squash = -.10 * (smoothstep(.52, .66, phase) - smoothstep(.68, 1., phase));
     }
+    if (pose == 4. || pose == 5.) {
+        vec2 axis = vec2(cos(round(COLOR.b*8.)*.78539816), sin(round(COLOR.b*8.)*.78539816));
+        float evading = float(pose == 5.);
+        float crest = mix(.18,.38,evading);
+        float kick = smoothstep(0.,crest,phase) * (1.-smoothstep(crest,.92,phase));
+        float rebound = (smoothstep(.52,.70,phase)-smoothstep(.70,1.,phase)) * (1.-evading);
+        float weight = .32 - VERTEX.y;
+        VERTEX += axis * weight * (.42*kick-.10*rebound);
+        VERTEX.x += axis.x*.055*kick;
+        VERTEX.y += weight * mix(.10,.22,evading)*kick;
+    }
     VERTEX.x /= 1. + squash;
     VERTEX.y = .32 + (VERTEX.y - .32) * (1. + squash);
     VERTEX = (VERTEX + vec2(0.,-.3125)) * side + travel * (pose == 3. ? smoothstep(.06,.86,phase) : phase);

@@ -117,6 +117,43 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			previous[int(entity.id)] = Vector2(entity.x,entity.y)
 			if entity.kind == "cultivator" and entity.get("state") in ["cultivate","stabilize","ward"]:
 				was_practicing[int(entity.id)] = true
+	# Projectiles touch at the end of their travel tick. Carry the flinch into
+	# the following interpolation interval, including after a random-access seek.
+	var flinches := {}
+	var slips := {}
+	var incoming_blades := {}
+	for frame in [previous_frame,snapshot]:
+		var current: bool = is_same(frame,snapshot)
+		var bolts := {}
+		var next_blades := {}
+		for event in frame.get("events",[]):
+			var caster := int(event.get("id",-1))
+			match event.type:
+				"blade_windup":
+					next_blades[caster] = Vector2(event.x,event.y)
+				"bullet_travel":
+					bolts[caster] = Vector2(event.x,event.y)
+				"volley_impact","blade_impact":
+					var contact := Vector2(event.x,event.y)
+					var sources := bolts if event.type == "volley_impact" else incoming_blades
+					var source: Vector2 = sources.get(caster,previous.get(caster,contact))
+					var axis := source.direction_to(contact)
+					if axis == Vector2.ZERO:
+						axis = Vector2.RIGHT if caster%2 else Vector2.LEFT
+					if event.get("hit",false) and int(event.get("damage",0)) > 0:
+						var victim := int(event.get("victim_id",event.target_id))
+						var moved: bool = frame.get("steps",{}).has(victim)
+						var deferred: bool = event.type == "volley_impact" or moved
+						if current != deferred:
+							flinches[victim] = axis
+					elif current:
+						var target := int(event.target_id)
+						if previous.get(target) == contact and positions.has(target) and positions[target] != contact:
+							var movement: Vector2 = positions[target]-contact
+							var flank := axis.orthogonal()
+							var dot := flank.dot(movement)
+							slips[target] = flank if dot > 0. or (dot == 0. and target%2) else -flank
+		incoming_blades = next_blades
 	var strikes := {}
 	var wounds := {}
 	var combat_actions := {}
@@ -127,14 +164,16 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var worker := int(event.get("builder_id", event.get("id", -1)))
 		if event.type == "formation_step":
 			footwork[worker] = true
+			if event.get("dodge",false) and not slips.has(worker):
+				var escape := Vector2(event.x-event.from_x,event.y-event.from_y)
+				if escape != Vector2.ZERO:
+					slips[worker] = escape.normalized()
 		if event.type in ["blade_windup","qi_volley"]:
 			var dx := int(event.aim_x) - int(event.x)
 			var dy := int(event.aim_y) - int(event.y)
 			var v := ("north" if dy < 0 else "south") if absi(dy)*2 >= maxi(1,absi(dx)) else ""
 			var h := ("west" if dx < 0 else "east") if absi(dx)*2 >= maxi(1,absi(dy)) else ""
 			combat_actions[worker] = ["sword_cut" if event.type == "blade_windup" else "palm_cast",v+h if v+h != "" else "south"]
-		if event.type in ["blade_impact","volley_impact"] and event.get("hit", false):
-			wounds[int(event.get("victim_id",event.target_id))] = true
 		if int(event.get("amount", 0)) > 0:
 			match event.type:
 				"resource_harvest":
@@ -353,7 +392,14 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		if actors.has(id):
 			slots[id] = [count,int(clip_data[0])]
 		var visibility := int(from_door) + 2 * int(to_door) + 4 * int(entity.get("state") == "damaged")
-		if kind == "predator" and strikes.has(id):
+		var reaction_axis := Vector2.ZERO
+		if kind == "cultivator" and flinches.has(id):
+			visibility += 32
+			reaction_axis = flinches[id]
+		elif kind == "cultivator" and slips.has(id):
+			visibility += 40
+			reaction_axis = slips[id]
+		elif kind == "predator" and strikes.has(id):
 			visibility += 8
 		elif kind in ["herbivore","cultivator"] and wounds.has(id):
 			visibility += 16
@@ -371,6 +417,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			buffer[base+8] = .5 + shift.x * .5
 			buffer[base+9] = .5 + shift.y * .5
 			buffer[base+11] = 1.
+		if reaction_axis != Vector2.ZERO:
+			buffer[base+10] = float(posmod(roundi(reaction_axis.angle()/(PI/4.)),8))/8.
 		buffer[base+14] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
 		buffer[base+15] = animation_phase + size_on_grid/8.
 		count += 1
