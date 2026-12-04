@@ -64,10 +64,15 @@ def generate(output):
                 d.line([(19,y),(32,y-9),(45,y)],fill="#ecd9a0",width=3)
                 d.line([(23,y),(23,y+7),(41,y+7),(41,y)],fill="#8cb294",width=2)
             atlas.paste(cell,(i*64,row*64))
-    atlas.save(output / "civic_vfx.png")
+
     effects = {key:dict(frames=list(range(row*FRAMES,(row+1)*FRAMES)),fps=10,loop=False)
                for row,key in enumerate(keys)}
     effects["sect_rebuild"] = effects["village_rebuild"]
+    if __package__:
+        from .paint_settlement_vfx import paint_work
+    else:
+        from paint_settlement_vfx import paint_work
+    paint_work(atlas, effects).save(output / "civic_vfx.png")
     return dict(file="civic_vfx.png",frameSize=[64,64],pivot=[32,52],columns=FRAMES,
                 factionMarks="faction_marks.png",effects=effects)
 

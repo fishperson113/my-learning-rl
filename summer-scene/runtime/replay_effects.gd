@@ -52,8 +52,34 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float) ->
 	gather_start = tick_time
 	var positions: Dictionary = snapshot.get("graphics", {}).get("positions", {})
 	var previous_positions: Dictionary = previous.get("graphics", {}).get("positions", {})
+	# Several workers can unload the same commodity onto the same tile in a tick.
+	var work_cues := {}
 	for event in snapshot.events:
 		var key: String = event.type
+		var cue := ""
+		match key:
+			"resource_harvest":
+				if event.has("tree_id"):
+					cue = "fell_timber"
+				elif event.get("from_mine", false):
+					cue = "quarry_stone"
+			"resource_delivery":
+				if event.get("item") in ["wood", "stone", "food"]:
+					cue = "deliver_" + str(event.item)
+			"eat_field":
+				cue = "eat_field"
+			"village_found", "sect_found":
+				if event.has("builder_id"):
+					cue = "finish_foundation"
+		if not cue.is_empty() and event.has("x") and event.has("y"):
+			var amount := int(event.get("amount", event.get("wood", 0) + event.get("stone", 0)))
+			if amount > 0:
+				var address := Vector3i(event.x, event.y, int(assets.civicVfx.effects[cue].frames[0]))
+				if not work_cues.has(address):
+					work_cues[address] = {"cue": cue, "amount": 0}
+				work_cues[address].amount += amount
+			if cue != "finish_foundation":
+				continue
 		if key == "breakthrough_trial" and event.has("waves_faced"):
 			continue # The final bolt already has its own strike visual.
 		if key == "attack":
@@ -96,6 +122,9 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float) ->
 			if key == "demonic_drain" and event.has("source_x") and event.has("source_y"):
 				destination = Vector2(event.source_x, event.source_y)
 			_spawn(bank, effect, point, tick_time, destination)
+			if key in ["awaken", "breakthrough"]:
+				active.back()["realm_flare"] = key
+				active.back()["turn"] = 1 if int(event.get("id", 0)) % 2 == 0 else -1
 			if key == "trial_bolt":
 				active.back()["wave"] = int(event.wave)
 				active.back()["blocked"] = bool(event.blocked)
@@ -121,6 +150,10 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float) ->
 					"windup":HEAVEN_WINDUP})
 			elif key == "trial_counter":
 				active.back()["counter"] = true
+	for address: Vector3i in work_cues:
+		var work: Dictionary = work_cues[address]
+		_spawn("civicVfx", work.cue, Vector2(address.x, address.y), tick_time)
+		active.back()["work_scale"] = clampf(.82 + .09 * sqrt(float(work.amount)), .92, 1.25)
 	var action: Dictionary = snapshot.action
 	var region: Variant = action.get("region")
 	if action.get("type") in REGION_POWERS and region is Array and region.size() == 4:
@@ -171,6 +204,8 @@ func _draw() -> void:
 		var progress := clampf((time - float(item.start)) * float(item.fps) / maxf(1, item.frames.size() - 1), 0, 1)
 		var origin: Vector2 = item.point
 		var point: Vector2 = to_pixel.call(origin.lerp(item.destination, progress))
+		if item.has("realm_flare") and show_gathering:
+			_draw_realm_flare(point, progress, item.realm_flare == "breakthrough", item.turn)
 		if item.has("counter"):
 			var u := clampf((time-float(item.start))/.32,0.,1.)
 			var tip := point-Vector2(0,lerpf(.28,1.62,u))*size_on_map
@@ -178,12 +213,40 @@ func _draw() -> void:
 				draw_line(tip,tip+Vector2(0,size_on_map*.23),Color(.5,.94,.88),2.)
 				draw_circle(tip,2.5,Color("#fff2b4"))
 			continue
-		var box := Rect2((point - Vector2(0.5, 0.8125) * size_on_map).round(), Vector2.ONE * size_on_map)
+		if item.has("work_scale") and not show_gathering:
+			continue
+		var extent := size_on_map * float(item.get("work_scale", 1.0))
+		var box := Rect2((point - Vector2(0.5, 0.8125) * extent).round(), Vector2.ONE * extent)
 		var clipped := box.intersection(map_view)
 		if clipped.has_area() and not clipped.intersects(hud_cover):
-			var ratio := 64.0 / size_on_map
+			var ratio := 64.0 / extent
 			region = Rect2(region.position + (clipped.position - box.position) * ratio, clipped.size * ratio)
 			draw_texture_rect_region(textures[item.bank], clipped, region)
+
+
+func _draw_realm_flare(foot: Vector2, u: float, breakthrough: bool, turn: int) -> void:
+	var span := size_on_map * (.76 if breakthrough else .54)
+	var bounds := Rect2(foot - Vector2(.76, 1.16) * span, Vector2(1.52, 1.32) * span)
+	if not map_view.encloses(bounds) or hud_cover.intersects(bounds):
+		return
+	var rise := 1. - pow(1. - u, 2.)
+	var brightness := sin(PI * u)
+	var edge := Color("#ead197") if breakthrough else Color("#7ccbb7")
+	edge.a = brightness
+	# Two broken brushstrokes spiral up from the feet, leaving the face clear.
+	for side in [-1, 1]:
+		var points := PackedVector2Array()
+		for j in 9:
+			var along := j / 8.
+			var phase := u * 3.8 + along * 1.65 + (PI if side < 0 else 0.)
+			var radius := span * (.21 + .32 * sin(PI * u)) * (1. - .32 * along)
+			var tip := Vector2(cos(phase) * radius * turn,
+				sin(phase) * radius * .23 - span * rise * (.18 + .70 * along))
+			points.append((foot + tip).round())
+		draw_polyline(points, edge, maxf(1., span * .055))
+		var glint := Color("#fff0ba")
+		glint.a = brightness
+		draw_rect(Rect2(points[-1], Vector2.ONE * maxf(1., roundf(span * .085))), glint)
 
 
 func _draw_trial_bolt(item: Dictionary, point: Vector2) -> void:

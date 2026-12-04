@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## VFX sinh hoạt và chuyển cảnh giới
+
+- Thêm dăm gỗ, vụn đá, lá thu tại ruộng, ba động tác hạ hàng và bụi chân công trình. Cỡ hiệu ứng theo lượng hàng thật; gộp chuyến cùng ô, cùng vật liệu trong một lượt. Khi thức tỉnh hoặc đột phá, hai nét khí xoáy lên từ chân nhân vật.
+- [Clip A/B Summer cùng replay seed 3401](docs/art/settlement-vfx-ab.mp4), 9 cảnh, 13,5 giây. Các cảnh lao động dùng preset có tài nguyên.
+
 ## Sinh kế nhiều thế hệ · core 2.8.2
 
 - Hộ phàm nhân có thể gặp nhau, góp đủ khẩu phần từ hai người và làm đất trống quanh ruộng bằng dưỡng chất thật. Người đang nuôi con hoãn thức tỉnh. Công trường tông môn giữ người đi chở hàng khi họ rời vùng sáng lập.
