@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Hồi khí ở thung lũng 42
+
+- [Cạn khí và hồi phục](docs/art/can-khi-va-hoi-phuc.mp4). Replay theo cùng vùng 5 × 5 ô từ 198 khí xuống 0 rồi về 59. Tới lượt 199 vùng còn một cây, so với ba cây lúc đầu.
+
 ## Trailer Thiên Đạo
 
 - [Sneak peek · 59 giây](docs/art/thien-dao-sneak-peek.mp4). 14 cảnh từ 7 seed, có nhạc nền riêng. Từ đàn thú ăn lá và xác mồi thành thức ăn, qua dân chở vật liệu dựng làng, đến Thiên Đạo chuyển lương, dời người, giáng sét và san khí trong lúc độ kiếp.
