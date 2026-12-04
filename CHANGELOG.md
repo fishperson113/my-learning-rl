@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Bộ pháp và thiên lôi
+
+- [Đoạn thử 34 giây ở zoom chơi thường](docs/art/bo-phap-va-thien-loi.mp4). Sáu ngoại hình người và tu sĩ có pose ba phần tư riêng, có mặt nghiêng, gáy, nút đai và tay chân gần/xa. [Xem vòng bước bốn hướng](docs/art/buoc-cheo-45.gif).
+- Trận nhóm từ Trúc Cơ có chọn chỗ đứng, giãn cánh, bắn kiếm khí vào ô đã ngắm và né đòn. Phàm nhân và động vật thấy giao tranh ở gần sẽ cảnh giới rồi tìm ô an toàn hơn. Mỗi viên kiếm khí giữ phần năng lượng đã phát cho tới khi chạm đất, kể cả khi bắn hụt.
+- [Linh mạch nhân gian](docs/art/thien-dao-linh-mach-nhan-gian.mp4) bổ sung trận giao đấu và đoạn dẫn tiếng Việt khi Thiên Đạo chủ động giáng kiếp. Seed 3417 cho 7 lần trúng, 29 lần hụt trong 36 đạn đã tới đích. Lượt 20 quyền thiên kiếp lấy 40 linh khí và kết liễu mục tiêu. Tái lập bằng `python -m scripts.film_formation runs/formation-check.jsonl`.
+
 ## Cùng một khu rừng trước và sau san khí
 
 - [Phim giới thiệu mới](docs/art/thien-dao-linh-mach-nhan-gian.mp4) dài 101 giây, dùng chữ và nhạc nền. Camera theo đúng 30 ô từ lúc sáu tu sĩ tụ linh đến hai lần san khí và giai đoạn rút tay. Cùng seed 16, ở lượt 56 nhánh chờ mất cả 8 cây. Nhánh san khí còn 5 cây xanh lại. Đến lượt 80, 3 cây bắt đầu héo trở lại.
