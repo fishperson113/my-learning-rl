@@ -7,7 +7,7 @@ class VillageChronicle:
         self.last_opened = -30
 
     def observe(self, frame):
-        tick = frame["tick"]
+        tick = frame["t"]
         villages = {
             e["id"]: e
             for e in frame["entities"]

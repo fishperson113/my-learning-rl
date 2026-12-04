@@ -27,6 +27,7 @@ var view_rect := VIEW
 var filming := false
 var directing := false
 var focus_cell := Vector2.INF
+var film_note: Label
 var shot_title := ""
 var next_cut := -1
 var shot_scale := 36.0
@@ -115,6 +116,15 @@ func _ready() -> void:
 		fit_cell = maxf(1.0, fit_cell)
 		_layout_map()
 	body_font = _font(kit.ui.fonts.regular)
+	if managed:
+		film_note = Label.new()
+		film_note.position = Vector2(24, 485)
+		film_note.z_index = 110
+		film_note.add_theme_font_override("font", body_font)
+		film_note.add_theme_font_size_override("font_size", 18)
+		film_note.add_theme_constant_override("outline_size", 6)
+		film_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(film_note)
 	heading_font = _font(kit.ui.fonts.semibold)
 	icon_atlas = _texture("ui/" + kit.ui.iconAtlas)
 	art = _data("art/manifest.json")
@@ -1020,6 +1030,8 @@ func _font(relative: String) -> Font:
 func set_filming(enabled: bool) -> void:
 	filming = enabled
 	hud.visible = not filming
+	if film_note:
+		film_note.visible = enabled
 	view_rect = Rect2(0, 0, 960, 540) if filming else VIEW
 
 	_layout_map()
@@ -1101,13 +1113,15 @@ func direct_frame(frame: Dictionary, previous: Dictionary, lead := 0) -> void:
 					"supply": label = "Thiên Đạo chuyển lương"
 					"departure": label = "người %d rời vùng" % int(note.actor)
 					"arrival": label = "đón người %d" % int(note.actor)
-					"soil": label = "kho thấp · ruộng cạn"
+					"soil": label = "kho thấp · ruộng chưa thu được"
 					"shipment": label = "%d lương đang trên đường" % int(note.incoming)
 			best = priority
 			winner = "village_story"
 			focus_cell = Vector2(note.x,note.y)
 			shot_title = "Làng %d · %s" % [int(note.site),label]
 	if best > 0:
+		if film_note:
+			film_note.text = shot_title if filming and winner == "village_story" else ""
 		last_subject[winner] = int(frame.tick)
 		shot_score = best
 		shot_scale = 48.0 if winner in ["attack","death","awaken","breakthrough","trial_bolt","breakthrough_trial"] else 36.0
@@ -1131,6 +1145,8 @@ func frame_parallel_casts(a: Vector2, b: Vector2, tick: int) -> void:
 	var span := (a-b).abs() + Vector2(8,8)
 	focus_cell = (a+b)*0.5
 	shot_scale = minf(34., minf(view_rect.size.x/span.x, view_rect.size.y/span.y))
+	if film_note:
+		film_note.text = ""
 	shot_title = "Thiên Đạo ở hai miền"
 	shot_score = 5
 	next_cut = tick + 8
