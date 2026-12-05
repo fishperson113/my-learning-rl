@@ -11,16 +11,15 @@ def distance(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
-def visible(terrain, a, b):
-    length = max(abs(a[0] - b[0]), abs(a[1] - b[1]))
-    return all(
-        terrain[
-            round(a[0] + (b[0] - a[0]) * i / length),
-            round(a[1] + (b[1] - a[1]) * i / length),
-        ]
-        != 2
-        for i in range(1, length)
-    )
+def visible(terrain, a, b, relief=None):
+    previous = a
+    for cell in flight_path(a, b):
+        if cell != b and terrain[cell] == 2:
+            return False
+        if relief and relief.raycast(previous, cell, cliffs_only=True) is not None:
+            return False
+        previous = cell
+    return True
 
 
 def flight_path(a, b):
@@ -61,7 +60,7 @@ class Skirmish:
             point
             for shot in self.shots
             for point in (shot["source"], shot["aim"])
-            if distance(origin, point) <= 4 and visible(terrain, origin, point)
+            if distance(origin, point) <= 4 and visible(terrain, origin, point, self.relief)
         ]
         if not threats:
             return None
@@ -129,7 +128,7 @@ class Skirmish:
                 other_id == key
                 or other.realm is None
                 or distance(pos, origin) > 10
-                or not visible(terrain, origin, pos)
+                or not visible(terrain, origin, pos, self.relief)
             ):
                 continue
             if faction(other_id) == faction(key):
@@ -190,7 +189,7 @@ class Skirmish:
             clearance = min((distance(pos, a) for a in allies), default=5)
             return (
                 not can_react or pos not in danger,
-                visible(terrain, pos, aim),
+                visible(terrain, pos, aim, self.relief),
                 -2
                 * (
                     distance(pos, flank)
@@ -270,10 +269,18 @@ class Skirmish:
             caster = (
                 world.people[shot["caster"]] if shot["caster"] in world.people else None
             )
+            last_cell = previous
+            blocked = False
             for _ in range(min(BOLT_SPEED, len(shot["path"]))):
                 y, x = shot["path"].pop(0)
-                if terrain[y, x] == 2:
+                if self.relief and self.relief.raycast(last_cell, (y, x), cliffs_only=True) is not None:
+                    y, x = last_cell
+                    blocked = True
                     break
+                if terrain[y, x] == 2:
+                    blocked = True
+                    break
+                last_cell = (y, x)
                 if blade and (
                     caster is None or distance((caster.y, caster.x), (y, x)) > 1
                 ):
@@ -302,7 +309,7 @@ class Skirmish:
                         faction=faction(shot["caster"]),
                     )
                 )
-            if shot["path"] and victim_id is None and terrain[y, x] != 2:
+            if shot["path"] and victim_id is None and not blocked:
                 shot["source"] = (y, x)
                 flying.append(shot)
                 continue
@@ -318,6 +325,7 @@ class Skirmish:
                     x=x,
                     y=y,
                     hit=victim is not None,
+                    **({"blocked_by": "terrain"} if blocked else {}),
                     damage=damage,
                 )
             )

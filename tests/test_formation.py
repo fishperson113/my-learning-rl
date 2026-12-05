@@ -118,3 +118,29 @@ def test_bolt_can_be_intercepted_before_aimed_cell():
     second = sim.land(world, terrain, qi, flight, [])
     assert second[-1]["victim_id"] == 5 and second[-1]["x"] == 5
     assert target.combat.hp == 9 and blocker.combat.hp == 5 and qi[0, 5] == 3
+
+
+def test_cliff_screens_alarm_and_stops_a_bolt_on_the_approach_side():
+    from types import SimpleNamespace
+    import numpy as np
+    from god_model.core.relief import Relief
+    from god_model.core.skirmish import Skirmish, flight_path, visible
+
+    terrain = np.zeros((1, 8), dtype=int)
+    qi = np.zeros_like(terrain)
+    sim = Skirmish()
+    sim.relief = Relief(np.array([[0, 0, 0, 0, 0, 2, 2, 2]]))
+    assert not visible(terrain, (0, 4), (0, 6), sim.relief)
+    target = SimpleNamespace(y=0, x=6, realm=1, combat=SimpleNamespace(hp=9, alive=True))
+    world = SimpleNamespace(people={3: target})
+    shot = dict(caster=2, target=3, source=(0, 0), aim=(0, 6), blade=False,
+                mana=3, damage=4, path=flight_path((0, 0), (0, 6)))
+    flying = []
+    sim.land(world, terrain, qi, [shot], flying)
+    assert len(flying) == 1 and qi.sum() == 0
+    sim.shots = [dict(source=(0, 3), aim=(0, 4))]
+    assert sim.flee(terrain, 3, target) is None
+    following = []
+    impact = sim.land(world, terrain, qi, flying, following)[-1]
+    assert not following and not impact["hit"] and impact["blocked_by"] == "terrain"
+    assert impact["x"] == 4 and qi[0, 4] == qi.sum() == 3 and target.combat.hp == 9

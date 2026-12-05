@@ -322,7 +322,9 @@ class Herbivores:
         return self._feed(qi, key, animal, food, food.energy)
 
     def _flee_choices(self, paths, threats, boldness):
-        nearby = [cell for cell, (distance, _) in paths.items() if distance <= 2 and cell in threats]
+        origin = next(iter(paths))  # Breadth-first navigation starts at the animal.
+        nearby = [cell for cell, (distance, _) in paths.items() if distance <= 2 and cell in threats
+                  and (not self.relief or self.relief.raycast(origin, cell, cliffs_only=True) is None)]
         if not nearby:
             return
         distance = min(paths[cell][0] for cell in nearby)

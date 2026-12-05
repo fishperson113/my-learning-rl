@@ -68,3 +68,17 @@ def test_predator_investigates_takeoff_cell_while_hidden_prey_moves():
     assert not any(c.action == "hunt" for c in first)
     hunter.age += 3
     assert not any(c.action == "investigate_sound" for c in choices())
+
+
+def test_grazer_flees_a_visible_threat_but_not_one_around_a_cliff():
+    terrain = np.zeros((4, 4), dtype=int)
+    heights = terrain.copy()
+    heights[1:3, 2] = 2
+    heights[2, 1] = 1
+    world = GridCore(terrain, np.full_like(terrain, 80), seed=2, elevation=heights,
+                     trees=TreeRules((), 1, 20), herbivores=HerbivoreRules(((1, 1, 12),)))
+    herd = world._herbivores
+    paths = nearby_paths(terrain, (1, 1), 3, world.relief)
+    assert paths[(2, 2)][0] == 2  # Reachable via the ramp, hidden around the corner.
+    assert not list(herd._flee_choices(paths, {(2, 2)}, 0.5))
+    assert list(herd._flee_choices(paths, {(2, 1)}, 0.5))
