@@ -2,6 +2,8 @@
 
 ## Vân nước Voronoi · 05/12/2026
 
+- Hai mạng Voronoi tuần hoàn 128 × 128 trượt lệch nhau theo khúc sông. Nơi giao nhau có hai mức phản sáng; gợn chậm sát bờ vẫn theo đồng hồ replay. [A/B một lớp và hai lớp, cùng khúc sông](docs/art/river-overlap-ab.mp4) · [Tham khảo của Stalwart Fox](https://www.youtube.com/shorts/lF_oc6Tq0iU).
+
 - Dòng sáng đi men theo đường giữa hai bờ của sông thung lũng. Giữa dòng trôi nhanh hơn, mép nước xuất hiện gợn ngắn và chậm hơn. Đồng hồ replay điều khiển cả hai lớp. [So chuyển động trước và sau](docs/art/river-current-ab.mp4) · [Tham khảo kỹ thuật định hướng dòng của Catlike Coding](https://catlikecoding.com/unity/tutorials/flow/directional-flow/).
 
 - Mặt sông có những đường phản sáng ngắt quãng, trôi theo dòng và biến dạng theo đồng hồ replay. Dải nước nông có nét sáng rõ hơn; lá sen và bờ giữ nguyên điểm neo. [A/B cùng khúc sông, seed 3406](docs/art/river-voronoi-ab.mp4).

@@ -3,6 +3,7 @@ render_mode unshaded;
 
 // Dual tiles are centred on simulation vertices, with TL/TR/BL/BR encoded in RGBA.
 uniform sampler2D habitats : filter_nearest, repeat_disable;
+uniform sampler2D water_webs : filter_linear, repeat_enable;
 uniform sampler2D river_channels : filter_linear, repeat_disable;
 uniform sampler2D meadow : source_color, filter_nearest, repeat_enable;
 uniform sampler2D micro_relief : filter_nearest, repeat_enable;
@@ -34,25 +35,13 @@ float noise(vec2 p) {
     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
                mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
-// F2-F1 falls to zero where neighbouring Voronoi cells meet.
+// Only overlapping edges catch light. Both masks travel downstream in channel space.
 float water_crest(vec2 flow, float seconds) {
-    vec2 uv = flow / vec2(18., 12.);
-    uv.x += .19*sin(uv.y*1.1 + seconds*.32);
-    vec2 base = floor(uv), local = fract(uv);
-    float first = 8., second = 8.;
-    for (int y=-1; y<=1; y++) {
-        for (int x=-1; x<=1; x++) {
-            vec2 offset = vec2(float(x),float(y));
-            vec2 phase = vec2(hash(base+offset),hash(base+offset+29.))*6.2832;
-            vec2 site = .5 + .29*sin(phase + seconds*vec2(.47,.32));
-            vec2 delta = offset + site - local;
-            float dist = dot(delta,delta);
-            second = min(second,max(first,dist));
-            first = min(first,dist);
-        }
-    }
-    float edge = 1.-smoothstep(.035,.15,sqrt(second)-sqrt(first));
-    return edge * smoothstep(.32,.70,noise(uv*.87+11.));
+    vec2 primary = flow * vec2(.84,1.08);
+    vec2 secondary = flow * vec2(1.12,.86) + seconds * vec2(-1.6,1.8);
+    float overlap = min(texture(water_webs,(primary+.5)/128.).r,
+                        texture(water_webs,(secondary+.5)/128.).g);
+    return .44*step(.17,overlap) + .56*step(.64,overlap);
 }
 
 float edge_coverage(vec4 corners, float threshold, vec2 local) {
