@@ -117,6 +117,9 @@ class HeavenEnv(gym.Env):
         ) if group is not None for entity in group.entities()]
         self.populations = self._population()
         self.recent_harm = deque(maxlen=3)
+        self.field_draws = deque(maxlen=3 * self.interval)
+        if self.resource_budget and self.core._cultivators:
+            self.core._cultivators.trace_gathering = True
         self.recent_counts = deque([self.populations], maxlen=5)
         self.decisions = self.empty_steps = 0
         self._done = False
@@ -313,6 +316,8 @@ class HeavenEnv(gym.Env):
                 "total_energy": self.core.total_energy, "population": dict(self.populations),
                 "action_mask": self.action_masks()}
         people = self.core._cultivators
+        if self.field_draws:
+            info["field_pressure"] = self._field_pressure()
         if self.observe_civic_harm and people.config.breakthrough_trials:
             warnings = []
             for key, incidents in sum(self.recent_harm, Counter()).items():
@@ -323,6 +328,32 @@ class HeavenEnv(gym.Env):
                                      reach=people.config.gather_range, next_realm=int(person.realm)))
             info["impending_trials"] = warnings
         return info
+
+    def _field_pressure(self):
+        """Attribute pressure to measured withdrawals, in simulation coordinates."""
+        recent = list(self.field_draws)[-self.interval:]
+        totals, turns = Counter(), Counter()
+        drained = set()
+        exhausted_by = set()
+        active = set()
+        for window in self.field_draws:
+            for key, cells in window:
+                for cell, _, empty in cells:
+                    if empty:
+                        drained.add(cell)
+                        exhausted_by.add((key, cell))
+        damaging = set()
+        for window in recent:
+            for key, cells in window:
+                turns[key] += 1
+                for cell, amount, _ in cells:
+                    active.add(cell)
+                    totals[key] += amount
+                    if (key, cell) in exhausted_by and self.core._trees.ids[cell] and self.core._trees.drought[cell] >= self.core._trees.WILT:
+                        damaging.add(key)
+        still_drawing = {key for window in recent[-2:] for key, _ in window}
+        offenders = sorted(key for key in damaging & still_drawing if turns[key] >= 3 and totals[key] >= 12)
+        return dict(active=sorted(active), depleted=sorted(drained), offenders=offenders)
 
     def step(self, action, *, on_tick=None, companion=None):
         if self._done:
@@ -347,7 +378,8 @@ class HeavenEnv(gym.Env):
         unwitnessed_strike = False
         if self.observe_civic_harm and chosen["type"] == "tribulation":
             target, _ = self.core._cultivators.tribulation_target(chosen["region"])
-            unwitnessed_strike = not any(window[target] for window in self.recent_harm)
+            unwitnessed_strike = (not any(window[target] for window in self.recent_harm)
+                                  and target not in self._field_pressure()["offenders"])
         cost = self._cost(chosen)
         previous = self.populations
         flows = 0
@@ -368,6 +400,14 @@ class HeavenEnv(gym.Env):
                     applied_count += 1
             else:
                 record = self.core.step(chosen if tick == 0 else None)
+            if self.resource_budget and self.core._cultivators:
+                withdrawals = []
+                for event in record["events"]:
+                    if event["type"] == "qi_gather":
+                        emptied = {tuple(cell) for cell in event["emptied"]}
+                        cells = [((y,x), amount, (x,y) in emptied) for x,y,amount in event["sources"]]
+                        withdrawals.append((event["id"], cells))
+                self.field_draws.append(withdrawals)
             if on_tick is not None:
                 on_tick(record)
             if tick == 0 and chosen["type"] in ("smooth_qi", "support_village"):
@@ -389,6 +429,8 @@ class HeavenEnv(gym.Env):
                 for event in record["events"]:
                     if event["type"] in ("village_burn", "demonic_drain"):
                         harm[event["attacker_id"]] += 1
+                    if event["type"] == "cargo_dropped" and event["item"] == "food" and "threat_id" in event:
+                        harm[event["threat_id"]] += 1
             if tick == 0 and chosen["type"] == "move_entity":
                 intervention_effect = {key: record["events"][0][key] for key in ("entity_id","kind","origin","target")}
             if tick == 0 and chosen["type"] == "tribulation":

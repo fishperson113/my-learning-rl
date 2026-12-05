@@ -59,15 +59,15 @@ class Skirmish:
         if not self.shots and not thunder:
             return None
         origin = actor.y, actor.x
-        threats = [
-            point
+        volleys = [
+            (point, shot.get("caster"))
             for shot in self.shots
             for point in (shot["source"], shot["aim"])
             if distance(origin, point) <= 4 and visible(terrain, origin, point, self.relief)
         ]
         flashes = [point for point, radius in thunder if distance(origin, point) <= radius
                    and visible(terrain, origin, point, self.relief)]
-        threats.extend(flashes)
+        threats = [point for point, _ in volleys] + flashes
         if not threats:
             return None
 
@@ -75,10 +75,12 @@ class Skirmish:
             return min(distance(pos, point) for point in threats)
 
         dest = max([origin, *steps(terrain, origin, self.relief)], key=clearance)
+        shot_id = min(volleys, key=lambda cue: distance(origin,cue[0]))[1] if volleys and not flashes else None
         actor.y, actor.x = dest
         actor.state = "flee"
         return dict(
             type="battle_alarm",
+            **({"threat_id": shot_id} if shot_id is not None else {}),
             **({"cause": "thunder", "sound_x": flashes[0][1], "sound_y": flashes[0][0]} if flashes else {}),
             id=key,
             x=actor.x,

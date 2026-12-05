@@ -4,6 +4,8 @@ render_mode unshaded;
 // Dual tiles are centred on simulation vertices, with TL/TR/BL/BR encoded in RGBA.
 uniform sampler2D habitats : filter_nearest, repeat_disable;
 uniform sampler2D meadow : source_color, filter_nearest, repeat_enable;
+uniform sampler2D micro_relief : filter_nearest, repeat_enable;
+uniform float texture_depth : hint_range(0.,1.) = 1.;
 uniform sampler2D ground_flora : source_color, filter_nearest, repeat_disable;
 uniform sampler2D shore_lotus : source_color, filter_nearest, repeat_disable;
 uniform sampler2D landscape : filter_nearest, repeat_disable;
@@ -200,6 +202,7 @@ void fragment() {
             color = mix(color,mix(dry,ash,ash_edge),dry_edge);
         }
     }
+    vec2 slope_normal = vec2(0.);
     if (has_relief && water < .46) {
         vec2 tile = floor(cell);
         vec2 uv = (tile+.5)/map_size;
@@ -210,6 +213,7 @@ void fragment() {
         float north = round(texture(relief,uv-vec2(0.,unit.y)).r*255.);
         float east = round(texture(relief,uv+vec2(unit.x,0.)).r*255.);
         float west = round(texture(relief,uv-vec2(unit.x,0.)).r*255.);
+        slope_normal = .42*vec2(west-east,north-south);
         color *= 1.+.045*h;
         // One level is a walkable incline; two levels expose a stratified rock face.
         float south_face = h-south>1. ? (f.y-.48)*1.92 : -1.;
@@ -233,6 +237,13 @@ void fragment() {
         }
         if (north-h>1.) color *= mix(.76,1.,smoothstep(0.,.26,f.y));
     }
+    // Atlas normals are in map coordinates. Quantise diffuse light on solid ground only.
+    vec3 normal = texture(micro_relief,(p+.5)/256.).rgb*2.-1.;
+    normal.xy += slope_normal;
+    float diffuse = dot(normalize(normal),normalize(vec3(-.52,-.66,.69)));
+    float band = floor(clamp(diffuse,0.,1.)*5.)*.20;
+    float amplitude = mix(.22,.34,clamp(rock,0.,1.))*(1.-smoothstep(.30,.50,water));
+    color *= 1.+texture_depth*amplitude*(band-.58);
     // Cloud shadows travel through world space with the replay clock.
     float cloud = smoothstep(.43, .72, noise(cell * .073 + vec2(world_seconds * .035, 0.)));
     color *= mix(vec3(1.025,1.015,1.), vec3(.90,.94,.97), cloud);

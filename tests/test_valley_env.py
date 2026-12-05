@@ -75,7 +75,7 @@ def test_training_curriculum_and_reference_steward_use_public_inputs():
         assert info["population"].get("predator", 0) == 0
     finally:
         env.close()
-def test_preventive_steward_redistributes_qi_to_a_finite_deficient_stand():
+def test_steward_restores_a_drained_stand_only_after_extraction_stops():
     from god_model.env.steward import Steward
 
     env = HeavenEnv({"generator": "idle-valley-v1"}, max_steps=2)
@@ -96,6 +96,13 @@ def test_preventive_steward_redistributes_qi_to_a_finite_deficient_stand():
         smoothing = np.array([a["type"] in ("none", "smooth_qi") for a in env.actions])
         info["action_mask"] &= smoothing
         steward = Steward()
+        assert steward.decide(env, env._observation(), info)[0] == 0
+        donors = [(int(y+r), int(x+c)) for r,c in np.argwhere(planted)]
+        env.field_draws.append([(99, [(cell, 2, True) for cell in donors])])
+        info["field_pressure"] = env._field_pressure()
+        assert steward.decide(env, env._observation(), info)[0] == 0
+        env.field_draws.extend([] for _ in range(env.interval))
+        info["field_pressure"] = env._field_pressure()
         action, reason = steward.decide(env, env._observation(), info)
         assert reason == "redistribute_qi_to_depleted_stand"
         _, _, _, _, after = env.step(action)

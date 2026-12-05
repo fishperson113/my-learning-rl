@@ -65,6 +65,23 @@ def test_dropping_lightning_on_a_peaceful_target_carries_a_cost():
     assert info["weighted_reward"]["unwitnessed_strike"] == -1.5
 
 
+def test_steward_targets_the_active_drainer_only_when_the_region_would_hit_them():
+    env, key = exposed_village(31)
+    env.entities = env.core._cultivators.entities()
+    env._mask_cache = None
+    trees = env.core._trees
+    cell = (2, 1)
+    trees.drought[cell] = trees.WILT
+    env.field_draws.extend([[(key, [(cell, 5, True)])] for _ in range(3)])
+    obs, info = env._observation(), env._info()
+    order, reason = Steward().decide(env, obs, info)
+    assert reason == "stop_active_field_exhaustion"
+    assert env.core._cultivators.tribulation_target(env.actions[order]["region"])[0] == key
+    info["field_pressure"]["offenders"] = [key + 1000]
+    other, _ = Steward().decide(env, obs, info)
+    assert env.actions[other]["type"] != "tribulation"
+
+
 import pytest
 
 

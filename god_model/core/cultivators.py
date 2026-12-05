@@ -199,6 +199,7 @@ class Cultivators:
                 self.sample_field(cell, amount, "body", key, person, int(qi[cell])+amount)
         if self.trace_gathering and sources:
             return [{"type": "qi_gather", "id": key, "x": person.x, "y": person.y,
+                     "emptied": [[x,y] for y,x in sources if qi[y,x] == 0],
                      "sources": [[x, y, amount] for (y, x), amount in sources.items()]}]
         return []
 
@@ -1252,7 +1253,10 @@ class Cultivators:
                             alarm["from_x"], alarm["from_y"]
                         ) != (alarm["x"], alarm["y"]):
                             origin = alarm["from_y"], alarm["from_x"]
-                            events.append(self.resources.drop_load(key, origin))
+                            drop = self.resources.drop_load(key, origin)
+                            if "threat_id" in alarm:
+                                drop["threat_id"] = alarm["threat_id"]
+                            events.append(drop)
                         acted.add(key)
                         continue
                 else:

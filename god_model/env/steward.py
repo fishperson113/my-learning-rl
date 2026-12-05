@@ -60,7 +60,7 @@ def _strengthen_trial(env, qi, mask, warnings):
     return selected
 
 
-def choose(env, obs, pop, mask, decision, last, uses, impending_trials=(), *, food_distress=False):
+def choose(env, obs, pop, mask, decision, last, uses, impending_trials=(), *, food_distress=False, field_pressure=None):
     def layer(name):
         return obs[env.layers.index(name)]
 
@@ -68,6 +68,24 @@ def choose(env, obs, pop, mask, decision, last, uses, impending_trials=(), *, fo
         density = layer(name)
         return density / np.maximum(1 - density, 1e-6)
 
+    pressure = field_pressure or {}
+    offenders = set(pressure.get("offenders", ()))
+    if offenders and decision - last.get("tribulation", -3) >= 3:
+        for index in np.flatnonzero(mask):
+            option = env.actions[index]
+            if option["type"] == "tribulation":
+                target = env.core._cultivators.tribulation_target(option["region"])
+                if target and target[0] in offenders:
+                    return int(index), "stop_active_field_exhaustion"
+    if pressure.get("active"):
+        mask = mask.copy()
+        active = set(pressure["active"])
+        for index in np.flatnonzero(mask):
+            option = env.actions[index]
+            if option["type"] == "smooth_qi":
+                x, y, w, h = option["region"]
+                if any(y <= r < y+h and x <= c < x+w for r,c in active):
+                    mask[index] = False
     if impending_trials and decision - last.get("smooth_qi", -5) >= 5:
         qi = np.rint(layer("qi") * env.energy_scale)
         action = _strengthen_trial(env, qi, mask, impending_trials)
@@ -137,6 +155,11 @@ def choose(env, obs, pop, mask, decision, last, uses, impending_trials=(), *, fo
         recovering = layer("browse_recovery") > 0
         growing = ((layer("tree") > 0) & (forage < .6)
                    & (layer("soil_nutrients") > 0) & ~recovering)
+        if field_pressure is not None:
+            depleted = np.zeros_like(growing)
+            for cell in pressure.get("depleted", ()):
+                depleted[tuple(cell)] = True
+            growing &= depleted & (qi == 0)
         best, selected = 0, 0
         for i in np.flatnonzero(mask):
             a = env.actions[i]
@@ -215,7 +238,7 @@ class Steward:
                     mask[i] = False
         action, reason = choose(env, obs, info["population"], mask,
                                 env.decisions, self.last, self.uses, info.get("impending_trials", ()),
-                                food_distress=self.food_distress)
+                                food_distress=self.food_distress, field_pressure=info.get("field_pressure", {}))
         selected = env.actions[action]
         key = selected["type"] if selected["type"] == "move_entity" else selected.get("kind", selected["type"])
         if selected["type"] == "modify_blueprint":

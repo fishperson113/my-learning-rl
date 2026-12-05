@@ -18,6 +18,8 @@ func capture() -> void:
 			quit(1)
 			return
 		var board = game.board
+		if shot.has("texture_depth"):
+			board.ground_material.set_shader_parameter("texture_depth", float(shot.texture_depth))
 		board.set_filming(true)
 		board.set_directing(false)
 		var center := Vector2(shot.x + .5, shot.y + .5)

@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Vân địa hình và một đường vận lương tự nhiên · 05/12/2026
+
+- Áp dụng cách chiếu sáng bề mặt trong [How I made my pixel world look 3D](https://www.youtube.com/watch?v=ocnVGLwuaIQ). Normal map liền mép lấy vân từ atlas đồng cỏ, kết hợp hướng dốc địa hình và năm mức sáng. [Cùng khung hình trước và sau](docs/art/meadow-relief-ab.jpg).
+- Phu ghi nhận nguồn đạn đã khiến mình bỏ lương. Thiên Đạo theo dõi lượt hút, lượng khí và ô thực sự bị hút cạn. Khi còn hút mạnh gây héo cây, giáng kiếp cần đánh đúng thủ phạm. San khí phục hồi cần một vùng đã ngừng hút, còn cây thiếu khí, có dưỡng chất và có khí để chuyển. Sét chạm đất để lại ngọn lửa ngắn tại điểm đánh.
+- Sàng 71 seed tự nhiên đến 300 lượt, chạy hai nhánh của seed 3406 đến lượt 410. Lượt 199 phu bỏ 12 lương, lượt 208 yêu tu mất lãnh địa, lượt 218 dân thu 12 lương mới. Về sau một ma tu khác đốt cùng làng ở lượt 380 và 387. Nhánh can thiệp giáng kiếp ở lượt 390. Nhánh đứng ngoài vẫn thấy thủ phạm tại vùng này ở lượt 409. Cả hai nhánh ghi nhận hai lần đốt làng. Vùng quay không có tông môn. [Replay 23,5 giây](docs/art/supply-corridor.mp4) · [Dữ liệu, danh sách seed và đối chứng](docs/art/supply-corridor-replay.zip).
+
 ## Đường vận chuyển, giao tranh và hậu quả thiên kiếp · 05/12/2026
 
 - Phu vận phải chạy khỏi vị trí vì giao tranh sẽ bỏ kiện tại ô vừa rời. Kiện giữ loại, số lượng và khí kèm theo. Người khác có thể thu hồi và giao kho theo luật vận chuyển sẵn có. Người phu còn nhớ nơi làm việc. Camera và replay nhận ra lúc bỏ hàng, thu hồi vật tư và lúc sói đáp tiếng hú.

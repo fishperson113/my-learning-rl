@@ -373,6 +373,7 @@ func _build_ground() -> void:
 	ground_material.set_shader_parameter("ground_flora", _texture("art/ground_flora.png"))
 	ground_material.set_shader_parameter("shore_lotus", _texture("art/shore_lotus.png"))
 	ground_material.set_shader_parameter("meadow", _texture("art/meadow_ground.png"))
+	ground_material.set_shader_parameter("micro_relief", _texture("art/meadow_normal.png"))
 	ground_material.set_shader_parameter("dual_edges", _texture("art/ground_dual_edges.png"))
 	ground_material.set_shader_parameter("depleted", _texture("art/depleted_ground.png"))
 	ground_material.set_shader_parameter("map_size", Vector2(grid))

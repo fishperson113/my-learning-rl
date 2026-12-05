@@ -263,6 +263,8 @@ func present(seconds: float) -> void:
 		var lifetime := float(item.frames.size()) / float(item.fps)
 		if item.has("wave"):
 			lifetime = float(item.get("windup",0.))+.48+float(int(item.caster)%3)*.035
+			if not item.blocked:
+				lifetime += 1.8
 		if time - float(item.start) >= lifetime:
 			active.remove_at(i)
 	queue_redraw()
@@ -597,6 +599,17 @@ func _draw_trial_bolt(item: Dictionary, point: Vector2) -> void:
 		preload("res://runtime/trial_cloud.gd").paint(self,weather_sheet,point,map_view,cell,id,
 			int(item.cloud_variant),time,breadth,growth,smoothstep(.07,.47,age-windup),hud_cover)
 	age -= windup
+	if not item.blocked and age > .24:
+		var ember := clampf((age-.24)/2.04,0.,1.)
+		var base := point + Vector2.DOWN*cell*.05
+		if map_view.encloses(Rect2(base-Vector2.ONE*cell,Vector2.ONE*cell*2.)) and not hud_cover.has_point(base):
+			var fade := (1.-smoothstep(.48,1.,ember))*smoothstep(0.,.08,ember)
+			for j in 5:
+				var foot := base + Vector2(cos(float(j)*2.4)*.20,sin(float(j)*2.4)*.07)*cell
+				var height := cell*(.16+.14*absf(sin(floor(age*14.)*.71+j*1.8)))*fade
+				var tip := foot + Vector2(sin(age*7.+j)*cell*.055,-height)
+				draw_line(foot.round(),tip.round(),Color(.97,.32,.08,fade),maxf(2.,cell*.072))
+				draw_line(foot.round(),foot.lerp(tip,.52).round(),Color(1.,.82,.31,fade),maxf(1.,cell*.038))
 	if age < 0. or age >= .48:
 		return
 	var span := Vector2(cell*(1.2+strength),cell*2.52)
