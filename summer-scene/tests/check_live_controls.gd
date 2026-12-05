@@ -30,7 +30,23 @@ func check() -> void:
 		quit(1)
 		return
 	var tools = game.player_tools
-	click_button(tools.mode_buttons[1])
+	var manual_button: Button = tools.mode_buttons[1]
+	var touch := InputEventScreenTouch.new()
+	touch.index = 0
+	touch.position = manual_button.get_global_transform_with_canvas() * (manual_button.size*.5)
+	touch.pressed = true
+	root.push_input(touch,true)
+	await create_timer(.65).timeout
+	if not game.board.touch_tip.visible or tools.manual:
+		push_error("Holding a HUD icon should explain it without activating it")
+		quit(1)
+		return
+	touch.pressed = false
+	root.push_input(touch,true)
+	if tools.manual or game.board.touch_tip.visible:
+		quit(1)
+		return
+	click_at(touch.position,true)
 	if not tools.manual or tools.hotbar.size()!=8:
 		push_error("manual hotbar unavailable")
 		quit(1)

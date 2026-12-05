@@ -3,7 +3,7 @@ extends Node2D
 const ROOT = "res://assets/"
 const MAP_ORIGIN = Vector2(13, 40)
 const CELL = 15
-const VIEW := Rect2(18, 62, 924, 419)
+const VIEW := Rect2(0, 0, 960, 484)
 const SPRITE_SCALE = {"mortal": 1.80, "cultivator": 1.90, "herbivore": 1.78, "predator": 1.85,
 	"tree": 3.30, "village": 4.40, "sect": 5.30}
 const POPULATION = {"mortal": "Người phàm", "cultivator": "Tu sĩ", "herbivore": "Thú ăn cỏ",
@@ -368,6 +368,9 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if managed and not filming and _touch_help(event):
+		get_viewport().set_input_as_handled()
+		return
 	if managed and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_H:
 			set_filming(not filming)
@@ -549,6 +552,17 @@ func _build_controls() -> void:
 		hud_ink = Node2D.new()
 		hud.add_child(hud_ink)
 		hud_ink.draw.connect(_draw_replay_hud)
+		hold_timer = Timer.new()
+		hold_timer.one_shot = true
+		hold_timer.wait_time = .5
+		add_child(hold_timer)
+		hold_timer.timeout.connect(_show_touch_help)
+		touch_tip = Label.new()
+		touch_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		touch_tip.z_index = 40
+		touch_tip.add_theme_stylebox_override("normal",_style("normal"))
+		hud.add_child(touch_tip)
+		touch_tip.hide()
 		_build_replay_hud()
 		return
 	var emblem := TextureRect.new()
@@ -597,22 +611,28 @@ func _build_controls() -> void:
 
 
 func _build_replay_hud() -> void:
-	director_button = _button("Đạo diễn", "", Rect2(499, 12, 129, 39), func(): set_directing(not directing))
+	director_button = _hud_button("camera","Đạo diễn · máy quay tự tìm sự kiện (C)",Rect2(794,8,46,46),func(): set_directing(not directing))
 	director_button.toggle_mode = true
-	director_button.tooltip_text = "C · Máy quay tự tìm sự kiện. H · Khung quay sạch. [ / ] · Sự kiện trước / sau."
-	layers_button = _button("Lớp bản đồ", "overlay", Rect2(637, 12, 152, 39), _toggle_layers)
+	layers_button = _hud_button("overlay","Lớp bản đồ · chọn dữ liệu hiển thị",Rect2(847,8,46,46),_toggle_layers)
 	layers_button.toggle_mode = true
-	stats_button = _button("Thống kê", "population", Rect2(798, 12, 144, 39), _toggle_debug)
+	stats_button = _hud_button("stats","Thống kê · xem tình trạng hệ sinh thái",Rect2(900,8,46,46),_toggle_debug)
 	stats_button.toggle_mode = true
 	var previous := _button("‹", "", Rect2(18, 494, 34, 32), _step.bind(-1))
+	previous.add_to_group("hud_symbol")
 	previous.tooltip_text = "Lùi một bước"
 	play_button = _button("", "play", Rect2(57, 494, 38, 32), func(): playback_requested.emit())
+	play_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	play_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	play_button.add_to_group("hud_symbol")
 	play_button.tooltip_text = "Phát hoặc tạm dừng · Space"
 	var next := _button("›", "", Rect2(100, 494, 34, 32), _step.bind(1))
+	next.add_to_group("hud_symbol")
 	next.tooltip_text = "Tiến một bước"
 	var slower := _button("−", "", Rect2(795, 494, 34, 32), func(): speed_requested.emit(-1))
+	slower.add_to_group("hud_symbol")
 	slower.tooltip_text = "Giảm tốc · ↓"
 	var faster := _button("+", "", Rect2(908, 494, 34, 32), func(): speed_requested.emit(1))
+	faster.add_to_group("hud_symbol")
 	faster.tooltip_text = "Tăng tốc · ↑"
 	speed_label = Label.new()
 	speed_label.text = "1×"
@@ -968,16 +988,12 @@ func _draw_replay_hud() -> void:
 	var layer := _layer_key(frame)
 	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
 	var available := not (frame.layers.get(layer, []) as Array).is_empty()
-	hud_ink.draw_rect(Rect2(18,18,4,27),Color("#b9c88c"))
-	_caption("Thiên Đạo", Vector2(32, 42), 29, true)
-	if world_seed < 0:
-		_caption("%d × %d ô" % [grid.x, grid.y], Vector2(207, 39), 18)
 	if directing and not shot_title.is_empty():
 		var w := body_font.get_string_size(shot_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		hud_ink.draw_rect(Rect2(26, 86, w + 20, 26), Color("#16201edf"))
 		_caption(shot_title, Vector2(36, 104), 14)
 	var power: Dictionary = frame.get("last_power", {})
-	if not power.is_empty() and frame.tick - power.at < 12:
+	if debug_open and not power.is_empty() and frame.tick - power.at < 12:
 		var message: String = POWER_LABELS.get(power.type, power.type)
 		if power.effect.has("food_added"):
 			message += " · +%d lương" % int(power.effect.food_added)
@@ -1059,6 +1075,72 @@ func _caption(text: String, pos: Vector2, size: int, title := false) -> void:
 	canvas.draw_string(heading_font if title else body_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size,
 		Color(kit.ui.colors.text))
 
+
+const EXTRA_SYMBOLS := ["auto","camera","stats","water","grass","mountain","vein","standard","manual","tree","herbivore","predator","mortal","cultivator"]
+var touch_button: Button
+var touch_index := -1
+var touch_held := false
+var touch_origin := Vector2.ZERO
+var touch_tip: Label
+var hold_timer: Timer
+
+func _hud_button(symbol: String, description: String, rect: Rect2, action: Callable) -> Button:
+	var button := _button("", "", rect, action)
+	var glyph := AtlasTexture.new()
+	glyph.atlas = _texture("ui/hud_symbols.png")
+	var index := int(kit.ui.icons.get(symbol,28 + EXTRA_SYMBOLS.find(symbol)))
+	glyph.region = Rect2(index*24,0,24,24)
+	button.icon = glyph
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width",32)
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	button.tooltip_text = description
+	button.accessibility_name = description
+	button.add_to_group("hud_symbol")
+	return button
+
+func _touch_help(event: InputEvent) -> bool:
+	if event is InputEventScreenDrag and event.index == touch_index:
+		if event.position.distance_to(touch_origin)>10:
+			hold_timer.stop()
+			touch_button = null
+			touch_tip.hide()
+		return true
+	if not event is InputEventScreenTouch:
+		return false
+	if event.pressed and touch_index == -1:
+		for button in get_tree().get_nodes_in_group("hud_symbol"):
+			if button.is_visible_in_tree() and button.get_rect().has_point(button.get_parent().make_input_local(event).position):
+				touch_index = event.index
+				touch_origin = event.position
+				touch_button = button
+				touch_held = false
+				hold_timer.start()
+				return true
+	elif not event.pressed and event.index == touch_index:
+		hold_timer.stop()
+		var button := touch_button
+		touch_button = null
+		touch_index = -1
+		touch_tip.hide()
+		if is_instance_valid(button) and button.is_visible_in_tree() and not event.canceled and not touch_held:
+			if button.toggle_mode:
+				button.set_pressed_no_signal(not button.button_pressed)
+			button.pressed.emit()
+		return true
+	return false
+
+func _show_touch_help() -> void:
+	if not is_instance_valid(touch_button) or not touch_button.is_visible_in_tree():
+		return
+	touch_held = true
+	touch_tip.text = touch_button.tooltip_text
+	touch_tip.reset_size()
+	var anchor := hud.get_global_transform().affine_inverse()*touch_button.global_position
+	touch_tip.position = Vector2(clampf(anchor.x-touch_tip.size.x/2+23,6,954-touch_tip.size.x),anchor.y+54 if anchor.y<100 else anchor.y-touch_tip.size.y-7)
+	touch_tip.show()
 
 func _button(label: String, icon: String, box: Rect2, pressed: Callable) -> Button:
 	var button := Button.new()

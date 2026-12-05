@@ -11,6 +11,7 @@ var menu: GridContainer
 var mode_buttons: Array[Button] = []
 var hotbar := {}
 var manual := false
+var hint_timer: Timer
 var hint: Label
 var tool := ""
 var option := ""
@@ -28,43 +29,37 @@ func _ready() -> void:
 	board = get_parent()
 	for enabled in [true,false]:
 		var slot := mode_buttons.size()
-		var b: Button = board._button("Tự động" if enabled else "Thủ công","",Rect2(229+slot*129,8,124,47),_request_mode.bind(enabled))
+		var b: Button = board._hud_button("auto" if enabled else "manual","Tự động · Thiên Đạo tự vận hành" if enabled else "Thủ công · bạn chọn quyền năng",Rect2(14+slot*53,8,46,46),_request_mode.bind(enabled))
 		b.toggle_mode = true
 		mode_buttons.append(b)
-	var labels := ["Địa hình","San khí","Giáng kiếp","Nhấc","Chuyển lương","Tạo loài","Đặc tính","Dẫn đường"]
 	for key in TOOLS:
 		var i := hotbar.size()
-		var b: Button = board._button(labels[i],"",Rect2(10+i*118,406,114,69),_pick_tool.bind(key))
-		var casts: Dictionary = board.art.powers.casts
-		var glyph := AtlasTexture.new()
-		glyph.atlas = board._texture("art/" + str(casts.pinchFile if key=="move_entity" else casts.file))
-		glyph.region = Rect2(3*64,int(casts.rows.get(key,0))*64,64,64)
-		b.icon = glyph
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_constant_override("icon_max_width",34)
-		b.add_theme_constant_override("h_separation",0)
-		b.tooltip_text = TOOLS[key]
+		var b: Button = board._hud_button("manual" if key=="move_entity" else key,TOOLS[key]+" · "+HINTS[key],Rect2(271+i*53,430,46,46),_pick_tool.bind(key))
 		b.toggle_mode = true
-		b.add_theme_font_size_override("font_size",16)
 		hotbar[key] = b
 	menu = GridContainer.new()
-	menu.columns = 2
-	menu.position = Vector2(16,220)
+	menu.columns = 5
+	menu.position = Vector2(271,377)
 	board.hud.add_child(menu)
 	menu.hide()
 	hint = Label.new()
-	hint.position = Vector2(18,370)
+	hint.position = Vector2(16,320)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.add_theme_stylebox_override("normal",board._style("normal"))
 	board.hud.add_child(hint)
 	hint.hide()
+	hint_timer = Timer.new()
+	hint_timer.one_shot = true
+	add_child(hint_timer)
+	hint_timer.timeout.connect(hint.hide)
 	set_auto(board.steward_active)
 	get_window().focus_exited.connect(_cancel_drag)
 
 func _message(text: String) -> void:
 	hint.text = text
 	hint.visible = not text.is_empty()
+	if hint.visible:
+		hint_timer.start(2.5)
 
 func _cancel_drag() -> void:
 	pointer = -2
@@ -84,8 +79,6 @@ func set_auto(enabled: bool) -> void:
 	mode_buttons[1].set_pressed_no_signal(manual)
 	for button in hotbar.values():
 		button.visible = manual
-	if manual:
-		_message("Chọn quyền năng rồi chạm hoặc kéo trên bản đồ")
 
 func _reset() -> void:
 	menu.hide()
@@ -101,11 +94,11 @@ func _choices(items: Dictionary, callback: Callable) -> void:
 		menu.remove_child(child)
 		child.queue_free()
 	for id in items:
-		var button := Button.new()
-		button.text = items[id]
-		button.custom_minimum_size = Vector2(178,60)
-		button.pressed.connect(callback.bind(id))
-		menu.add_child(button)
+		var symbol = "ward" if id=="resilient" else id
+		var button: Button = board._hud_button(symbol,items[id],Rect2(0,0,46,46),callback.bind(id))
+		button.custom_minimum_size = Vector2(46,46)
+		button.reparent(menu,false)
+	menu.position.x = clampf(hotbar[tool].position.x + 23 - (items.size()*50-4)*.5,8,952-items.size()*50)
 	menu.show()
 
 func _pick_tool(key: String) -> void:
@@ -142,13 +135,13 @@ func _pick_preset(key: String) -> void:
 func _arm() -> void:
 	menu.hide()
 	board.set_directing(false)
-	_message(str(TERRAINS.get(option,SPECIES.get(option,TOOLS[tool])))+" · "+HINTS[tool])
+	_message("")
 
 func _cell(pos: Vector2) -> Vector2i:
 	return Vector2i(((pos-board.map_origin)/board.cell_size).floor())
 
 func _inside(pos: Vector2) -> bool:
-	return pos.y < 406 and board.view_rect.has_point(pos) and not board.hud_cover().has_point(pos) and Rect2i(Vector2i.ZERO,board.grid).has_point(_cell(pos))
+	return not Rect2(271,430,417,46).has_point(pos) and board.view_rect.has_point(pos) and not board.hud_cover().has_point(pos) and Rect2i(Vector2i.ZERO,board.grid).has_point(_cell(pos))
 
 func _track(cell: Vector2i) -> void:
 	pointer_cell = cell
@@ -231,7 +224,7 @@ func feedback(result: Dictionary) -> void:
 		return
 	waiting = false
 	if result.get("ok",false):
-		_message("Đã thi triển · "+str(HINTS.get(tool,"")))
+		_message("Đã thi triển")
 	else:
 		var why := str(result.get("reason",""))
 		var reason := "Mục tiêu hoặc vùng chọn đã thay đổi."

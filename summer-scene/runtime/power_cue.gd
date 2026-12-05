@@ -208,17 +208,6 @@ func _paint() -> void:
 			var pulse := sin(PI*clampf((t-.38)/.65,0.,1.))
 			if pulse > .01:
 				paint.draw_arc(fingertip,3.+12.*pulse,0,TAU,24,Color(bright,pulse),2)
-	if board.filming or (board.world_seed >= 0 and not board.steward_active):
-		return
-	var title: String = board.POWER_LABELS[key]
-	var w := maxf(245, board.body_font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+35)
-	var box := Rect2(22,size.y-102,w,80)
-	paint.draw_rect(box,Color("#12251ff2"))
-	paint.draw_rect(Rect2(box.position,Vector2(4,80)),ink)
-	var origin := box.position + Vector2(16,17)
-	paint.draw_string(board.heading_font,origin,"THIÊN ĐẠO",HORIZONTAL_ALIGNMENT_LEFT,-1,12,bright)
-	paint.draw_string(board.heading_font,origin+Vector2(0,25),title,HORIZONTAL_ALIGNMENT_LEFT,-1,23,Color("#fff7de"))
-	paint.draw_string(board.body_font,origin+Vector2(0,49),detail,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#e4ecdc"))
 
 
 # Each patch is represented by a real changed cell near its qi-weighted centre.

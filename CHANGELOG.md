@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## HUD biểu tượng · 05/12/2026
+
+- Thu gọn thanh quyền năng và các nút điều khiển. Biểu tượng căn giữa trong ô vuông, nhóm địa hình hiện ngay trên quyền đang chọn. Bản đồ mở rộng tới mép trên màn hình.
+- Rê chuột hoặc nhấn giữ để đọc công dụng. Chạm ngắn thực thi, nhấn giữ rồi thả chỉ đóng tooltip. Số tốc độ phát và dữ liệu trong bảng thống kê vẫn đọc được.
+- [Ảnh ở zoom chơi](docs/art/heaven-manual-hotbar.png).
+
 ## Thiên Đạo trong scene chơi · 05/12/2026
 
 - Chuyển Tự động / Thủ công trong cùng thế giới. Thiên Đạo tự động dùng baseline luật tay. Ở chế độ thủ công, dân và hệ sinh thái vẫn hoạt động trong lúc người chơi chọn một trong tám quyền từ thanh dưới bản đồ. Lệnh mới có hiệu lực từ kỳ quyết định tiếp theo.
