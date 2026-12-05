@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Vân nước Voronoi · 05/12/2026
+
+- Mặt sông có những đường phản sáng ngắt quãng, trôi theo dòng và biến dạng theo đồng hồ replay. Dải nước nông có nét sáng rõ hơn; lá sen và bờ giữ nguyên điểm neo. [A/B cùng khúc sông, seed 3406](docs/art/river-voronoi-ab.mp4).
+
 ## Vân địa hình và một đường vận lương tự nhiên · 05/12/2026
 
 - Áp dụng cách chiếu sáng bề mặt trong [How I made my pixel world look 3D](https://www.youtube.com/watch?v=ocnVGLwuaIQ). Normal map liền mép lấy vân từ atlas đồng cỏ, kết hợp hướng dốc địa hình và năm mức sáng. [Cùng khung hình trước và sau](docs/art/meadow-relief-ab.jpg).

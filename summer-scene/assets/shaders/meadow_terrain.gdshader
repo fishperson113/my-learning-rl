@@ -33,6 +33,27 @@ float noise(vec2 p) {
     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
                mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
+// F2-F1 falls to zero where neighbouring Voronoi cells meet.
+float water_crest(vec2 flow, float seconds) {
+    vec2 uv = flow / vec2(18., 12.);
+    uv.x += .19*sin(uv.y*1.1 + seconds*.32);
+    vec2 base = floor(uv), local = fract(uv);
+    float first = 8., second = 8.;
+    for (int y=-1; y<=1; y++) {
+        for (int x=-1; x<=1; x++) {
+            vec2 offset = vec2(float(x),float(y));
+            vec2 phase = vec2(hash(base+offset),hash(base+offset+29.))*6.2832;
+            vec2 site = .5 + .29*sin(phase + seconds*vec2(.47,.32));
+            vec2 delta = offset + site - local;
+            float dist = dot(delta,delta);
+            second = min(second,max(first,dist));
+            first = min(first,dist);
+        }
+    }
+    float edge = 1.-smoothstep(.035,.15,sqrt(second)-sqrt(first));
+    return edge * smoothstep(.32,.70,noise(uv*.87+11.));
+}
+
 float edge_coverage(vec4 corners, float threshold, vec2 local) {
     float id = dot(step(vec4(threshold),corners), vec4(1.,2.,4.,8.));
     if (id == 0.) { return 0.; }
@@ -153,7 +174,10 @@ void fragment() {
             float ripples = noise(flow * vec2(.10,.61));
             color = vec3(.23,.46,.42);
             if (drift > .54) color += vec3(.025,.032,.023);
-            if (ripples > .78) color += vec3(.13,.14,.095);
+            if (ripples > .78) color += vec3(.07,.08,.06);
+            float shallow = 1.-dot(water_corners,weights4);
+            float crest = water_crest(flow,world_seconds);
+            color += vec3(.21,.24,.18)*crest*(.76+.54*shallow);
         }
     }
     // Bank plants and stones share an anchor so clusters follow the shore at every zoom.
