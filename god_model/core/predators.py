@@ -1,6 +1,6 @@
 """Predators use the animal lifecycle and the shared combat resolver."""
 
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass
 
 import numpy as np
@@ -44,6 +44,13 @@ class Predators(Herbivores):
     @property
     def breeding_food(self):
         return self.rules.bite + self.rules.metabolism
+
+    def _meal(self, key, animal, amount):
+        super()._meal(key, animal, amount)
+        if amount and self.rules.food_limited:
+            if not hasattr(self, "feeding_sites"):
+                self.feeding_sites = {}
+            self.feeding_sites[key] = animal.y, animal.x
 
     def _pursue(self, qi, terrain, animal, prey, first):
         # A short burst closes on a fleeing grazer; stop once it is within reach.
@@ -111,6 +118,10 @@ class Predators(Herbivores):
     def _utility_food(self, food):
         herbivores, people = food
         self.heard = {key: cue for key, cue in getattr(self, "heard", {}).items() if key in self.population}
+        self.search_trails = {key: trail for key, trail in getattr(self, "search_trails", {}).items()
+                              if key in self.population}
+        self.feeding_sites = {key: cell for key, cell in getattr(self, "feeding_sites", {}).items()
+                              if key in self.population}
         by_position = defaultdict(list)
         for key, prey in herbivores.population.items():
             by_position[prey.y, prey.x].append(key)
@@ -120,18 +131,34 @@ class Predators(Herbivores):
                     by_position[person.y, person.x].append(key)
         return by_position, herbivores, people
 
+    def _search_ground(self, key, pos, paths):
+        """Try reachable ground the hungry hunter has not recently searched."""
+        trail = self.search_trails.setdefault(key, deque(maxlen=24))
+        if not trail or trail[-1] != pos:
+            trail.append(pos)
+        neighbors = [cell for cell, (distance, _) in paths.items() if distance == 1]
+        if not neighbors:
+            return
+        # Split identical paths between pack members, preserving a heading on ties.
+        offset = key % len(neighbors)
+        neighbors = neighbors[offset:] + neighbors[:offset]
+        last_visit = {cell: i for i, cell in enumerate(trail)}
+        previous = trail[-2] if len(trail) >= 2 else pos
+        ahead = 2 * pos[0] - previous[0], 2 * pos[1] - previous[1]
+        step = min(neighbors, key=lambda cell: (last_visit.get(cell, -1), cell != ahead))
+        yield Choice("search_ground", 0.14, step=step)
+
     def _utility_food_choices(self, paths, animal, food_view, hunger, traits, key=None):
         by_position, herbivores, people = food_view
-        if self.rules.food_limited and self.rules.initial:
-            # Return to known hunting grounds after following prey out of range.
-            home_x, home_y, _ = min(self.rules.initial,
-                                    key=lambda p: abs(p[0] - animal.x) + abs(p[1] - animal.y))
-            pos = animal.y, animal.x
+        pos = animal.y, animal.x
+        if self.rules.food_limited and key is not None and animal.satiety <= self.rules.bite // 3:
+            yield from self._search_ground(key, pos, paths)
+        elif self.rules.food_limited and key in self.feeding_sites:
+            home_y, home_x = self.feeding_sites[key]
             if abs(home_y - pos[0]) + abs(home_x - pos[1]) > 2:
                 closest = min(paths, key=lambda p: abs(p[0] - home_y) + abs(p[1] - home_x))
                 if closest != pos:
                     yield Choice("return_home", 0.19, step=paths[closest][1])
-        pos = animal.y, animal.x
         if key is not None and (self.relief or self.rules.goap_enabled):
             # A footfall records the take-off cell, not the prey's destination.
             sounds = (q for q in getattr(herbivores, "footfalls", ()) if q in paths

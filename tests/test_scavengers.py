@@ -9,6 +9,43 @@ from god_model.core.trees import Trees, TreeRules
 from god_model.core.utility import UtilityAI
 
 
+def test_hungry_wolf_searches_beyond_empty_home_and_stops_to_eat():
+    terrain = np.zeros((1, 19), dtype=int)
+    qi = np.full_like(terrain, 20)
+    ids = iter(range(1, 10)).__next__
+    deer = Herbivores(qi, terrain, HerbivoreRules(()), ids)
+    wolves = Predators(qi, terrain, PredatorRules(((0, 0, 10),), food_limited=True), ids)
+    remains = wolves.remains = Remains(qi.shape)
+    remains.deposit("herbivore", 0, 16, 0, 9)
+    utility = UtilityAI(21)
+    wolf = next(wolves.population.values())
+    for _ in range(18):
+        wolves.tick(qi, terrain, (deer, None), None, utility=utility)
+        if wolf.state == "scavenge":
+            break
+    assert wolf.x == 16 and wolf.satiety > 0
+    assert remains.available("meat", 0, 16) < 9
+    assert qi.sum() + wolf.energy + remains.total_energy == 19 * 20
+
+
+def test_fed_wolf_returns_toward_its_last_meal_instead_of_founder_position():
+    terrain = np.zeros((1, 11), dtype=int)
+    qi = np.full_like(terrain, 20)
+    ids = iter(range(1, 10)).__next__
+    deer = Herbivores(qi, terrain, HerbivoreRules(()), ids)
+    wolves = Predators(qi, terrain, PredatorRules(((0, 0, 10),), food_limited=True), ids)
+    wolf = next(wolves.population.values())
+    wolf.x = 10
+    remains = wolves.remains = Remains(qi.shape)
+    remains.deposit("herbivore", 0, 10, 0, 3)
+    utility = UtilityAI(3)
+    wolves.tick(qi, terrain, (deer, None), None, utility=utility)
+    assert wolf.state == "scavenge"
+    wolf.x = 6
+    wolves.tick(qi, terrain, (deer, None), None, utility=utility)
+    assert wolf.x == 7
+
+
 def test_deer_walks_to_fallen_forage_and_leaves_the_wood():
     terrain = np.zeros((1, 2), dtype=int)
     qi = np.array([[12, 0]])
