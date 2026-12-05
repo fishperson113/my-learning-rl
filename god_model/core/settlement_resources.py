@@ -439,7 +439,21 @@ class SettlementResources:
             )
             if target != pos:
                 choices.append(order("scout", target, 1.42 if expedition else 1.0))
-        return max(choices, key=lambda pair: pair[0].score, default=None)
+        best = max(choices, key=lambda pair: pair[0].score, default=None)
+        if not best or best[1][0] not in ("wood", "stone"):
+            return best
+        # First choose the needed commodity. Among its known sources compare
+        # complete journeys, including the loaded leg to the depot.
+        sources = [pair for pair in choices if pair[1][0] == best[1][0]]
+        if len(sources) == 1:
+            return best
+        radius = paths[home][0] + max(paths[target][0] for _, (_, target, _) in sources)
+        routes = nearby_paths(self.terrain, home, radius, self.relief)
+        target = best[1][1]
+        direct = abs(target[0] - home[0]) + abs(target[1] - home[1])
+        if routes[target][0] == direct:
+            return best
+        return max(sources, key=lambda pair: pair[0].score - .045 * routes[pair[1][1]][0])
 
     @staticmethod
     def spare(donor, recipient, item):

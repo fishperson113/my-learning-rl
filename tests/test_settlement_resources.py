@@ -385,3 +385,42 @@ def test_caregiver_can_awaken_after_finishing_childcare():
     p.wait, p.satiety = 0, 20
     w.step()
     assert p.realm == Realm.QI_REFINING
+
+def test_worker_compares_loaded_leg_and_keeps_stone_during_detour():
+    from collections import Counter
+    from god_model.core.settlement_resources import Site
+    from god_model.core.utility import nearby_paths
+
+    world = stocked_world()
+    group = world._cultivators
+    r = group.resources
+    home = (4, 4)
+    r.sites = {home: Site(900, "village", (4, 3), "", 0, stock=Counter(wood=6))}
+    group.village_food[home] = 100
+    key, p = next((key,p) for key,p in group.people.items() if p.realm is None)
+    p.y, p.x = 1, 5
+    p.satiety = 25
+    world.terrain[2:7,5] = 1
+    near, efficient = (2, 6), (3, 4)
+    r.stone.fill(0)
+    r.stone[near] = r.stone[efficient] = 3
+
+    def decide():
+        paths = nearby_paths(world.terrain, (p.y,p.x))
+        return r.order(key, p, paths, {})
+
+    _, job = decide()
+    assert job == ("stone", efficient, home)
+    p.y, p.x = efficient
+    r.perform(key, p, job, world.qi)
+    for cell in ((3,4),(4,3),(5,4),(4,5)):
+        world.terrain[cell] = 1
+    p.y, p.x = 3, 3
+    assert decide() is None
+    assert r.cargo[key][:2] == ("stone", 3)
+    world.terrain[4,3] = 0
+    choice, job = decide()
+    assert choice.step == (4,3) and job == ("deliver", home, home)
+    p.y, p.x = home
+    r.perform(key,p,job,world.qi)
+    assert key not in r.cargo and r.sites[home].stock["stone"] == r.extracted["stone"] == 3
