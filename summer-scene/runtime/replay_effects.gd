@@ -95,7 +95,7 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 				var damage := int(event.get("damage",0))
 				var hit := bool(event.get("hit",false)) and damage > 0
 				var target_id := int(event.target_id)
-				var evaded: bool = (not hit and previous_positions.get(target_id) == origin
+				var evaded: bool = (not hit and not event.has("blocked_by") and previous_positions.get(target_id) == origin
 					and positions.has(target_id) and positions[target_id] != origin)
 				var arrival := 1. if key == "volley_impact" else .02
 				if hit and key == "blade_impact":
@@ -146,6 +146,15 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 				var rank := ["qi_refining","foundation","golden_core"].find(strike.realm)
 				active.append({"aura_row":3+rank if rank >= 0 else 6,"start":tick_time,
 					"point":Vector2(strike.x,strike.y),"amount":strike.amount,"fps":18,"frames":range(8)})
+			if event.has("counter_damage"):
+				var source := Vector2(event.attacker_x,event.attacker_y)
+				var target := Vector2(event.target_x,event.target_y)
+				var axis := source.direction_to(target)
+				if axis == Vector2.ZERO:
+					axis = Vector2.RIGHT if int(event.attacker_id)%2 else Vector2.LEFT
+				_contact_loss(target,axis,int(event.damage),tick_time,tick_duration)
+				_contact_loss(source,-axis,int(event.counter_damage),tick_time,tick_duration)
+				continue
 		if key == "leaf_bite":
 			leaf_bites.append(event)
 			continue
@@ -409,8 +418,14 @@ func _draw_skirmish(item: Dictionary) -> void:
 		draw_line(tail,tip,c,4.)
 		draw_line(tail.lerp(tip,.42),tip,Color("#fff1c8"),2.)
 		draw_circle(tip,2.4,c)
-	elif item.duel in ["volley_impact","blade_impact"]:
+	elif item.duel in ["volley_impact","blade_impact","contact"]:
 		_draw_contact(item, point, u)
+
+
+func _contact_loss(point: Vector2, axis: Vector2, loss: int, start: float, duration: float) -> void:
+	if loss > 0:
+		active.append({"duel":"contact","point":point,"destination":point,"axis":axis,
+			"start":start,"hit":true,"damage":loss,"frames":[0],"fps":1./duration})
 
 
 func _draw_contact(item: Dictionary, at: Vector2, u: float) -> void:

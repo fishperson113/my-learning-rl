@@ -5,8 +5,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 
 from .skirmish import Skirmish
-from .combat import CombatStats, attack_damage, in_melee_range, record_qi_strike, resolve_combat
-from .blueprints import resilient_stats
+from .combat import CombatStats, contact_event, preview_strike, in_melee_range, record_qi_strike, resolve_combat
 from .cultivation import CultivationRules, Realm
 from .herbivores import next_food_step
 from .entity_table import EntityTable
@@ -281,10 +280,9 @@ class Cultivators:
         return "plains_hold" if tile == 0 else None
 
     def _mortal(self, x, y, energy):
-        hp, attack, defense = 10, 2, 1
-        if self.blueprints is not None and self.blueprints.resilient("mortal"):
-            hp, attack, defense = resilient_stats("mortal", hp, attack, defense)
-        return Person(x, y, energy, combat=CombatStats(hp, hp, attack, defense),
+        stats = CombatStats.from_profile("mortal", 10, 2, 1,
+                                         resilient=self.blueprints is not None and self.blueprints.resilient("mortal"))
+        return Person(x, y, energy, combat=stats,
                       satiety=min(energy, self._mortal_satiety_limit),
                       resilient_cultivator=(self.blueprints is not None and self.blueprints.resilient("cultivator")))
 
@@ -306,12 +304,11 @@ class Cultivators:
 
     def _promote(self, person, realm):
         config = self.config
-        maximum, attack, defense = config.max_hp[realm], config.attack[realm], config.defense[realm]
-        if person.resilient_cultivator:
-            maximum, attack, defense = resilient_stats("cultivator", maximum, attack, defense)
-        hp = maximum if person.realm is None else person.combat.hp + maximum - person.combat.max_hp
+        missing_hp = 0 if person.realm is None else person.combat.max_hp - person.combat.hp
+        person.combat = CombatStats.from_profile("cultivator", config.max_hp[realm], config.attack[realm],
+                                                 config.defense[realm], resilient=person.resilient_cultivator,
+                                                 missing_hp=missing_hp)
         person.realm = realm
-        person.combat = CombatStats(hp, maximum, attack, defense)
 
     def _burst(self, qi, person, amount):
         radius = self.config.burst_radius
@@ -568,8 +565,8 @@ class Cultivators:
 
     @staticmethod
     def _damage(attacker, defender, config):
-        bonus = config.mana_bonus if attacker.energy >= config.mana_cost else 0
-        return attack_damage(attacker.combat.attack, defender.combat.defense, bonus)
+        return preview_strike(attacker.combat, defender.combat, attacker.energy,
+                              config.mana_cost, config.mana_bonus).power
 
     def _risks(self, person, positions, predators, rivals=()):
         threats = [(enemy, self.config) for _, enemy in rivals]
@@ -594,25 +591,26 @@ class Cultivators:
     def _combat_choices(self, person, enemy_id, enemy, action, drive, boldness, danger, *, hunt_for_food=False):
         config = self.config
         food_only = config.mortal_food_only and person.realm is None
-        incoming = self._damage(enemy, person, config)
+        counter = preview_strike(enemy.combat, person.combat, enemy.energy, config.mana_cost, config.mana_bonus)
+        incoming = counter.power
         hp = person.combat.hp
         if incoming >= hp:
             return []
         choices = []
-        for spend in (0, config.mana_cost):
-            if spend and (not config.mana_bonus or person.energy < spend):
+        for boost in (False, True):
+            strike = preview_strike(person.combat, enemy.combat, person.energy,
+                                    config.mana_cost, config.mana_bonus, boost=boost)
+            outgoing, spend = strike.hp_loss(enemy.combat.hp), strike.spent
+            if boost and not spend:
                 continue
-            outgoing = attack_damage(person.combat.attack, enemy.combat.defense, config.mana_bonus if spend else 0)
             kill = outgoing >= enemy.combat.hp
-            enemy_spend = config.mana_cost if (enemy.combat.attack and config.mana_bonus and
-                                                enemy.energy >= config.mana_cost) else 0
-            loot = (enemy.energy - enemy_spend) * config.absorption_percent // 100 if kill else 0
+            loot = (enemy.energy - counter.spent) * config.absorption_percent // 100 if kill else 0
             if not food_only and person.energy - spend + loot <= config.metabolism:
                 continue
             gain = min(1.0, loot / (2 * config.metabolism + spend))
             if hunt_for_food:
                 gain = min(1.0, enemy.combat.max_hp / (2 * config.mortal_forage)) if kill else 0.0
-            harm = min(1.0, outgoing / enemy.combat.hp)
+            harm = outgoing / enemy.combat.hp
             score = (0.1 + (0.48 + 0.26 * drive) * harm + (0.48 + drive / 3) * kill
                      + 0.4 * gain - (1.0 + 0.5 * (1 - boldness)) * incoming / hp
                      - (0.5 * spend / person.energy if spend else 0.0) - 0.8 * danger * (not kill))
@@ -1104,7 +1102,8 @@ class Cultivators:
             mana_cost=config.mana_cost, mana_bonus=config.mana_bonus,
             absorption_percent=config.absorption_percent, first_boost=first_boost,
         )
-        events = [{"type": "attack", "attacker_id": key, "target_id": other_key}]
+        events = [contact_event(key, person, other_key, other, outcome.damage.damage_to_second,
+                                outcome.damage.damage_to_first)]
         for actor_id, actor, enemy_id, enemy, spent, after, release in (
             (key, person, other_key, other, outcome.first_spent, outcome.first_qi, outcome.first_release),
             (other_key, other, key, person, outcome.second_spent, outcome.second_qi, outcome.second_release),
@@ -1129,8 +1128,11 @@ class Cultivators:
             mana_cost=config.mana_cost, mana_bonus=config.mana_bonus,
             absorption_percent=config.absorption_percent, first_boost=person_boost, second_boost=animal_boost,
         )
-        attacker, target = (animal_id, key) if attacking_animal else (key, animal_id)
-        events = [{"type": "attack", "attacker_id": attacker, "target_id": target}]
+        to_person, to_animal = outcome.damage
+        if attacking_animal:
+            events = [contact_event(animal_id, animal, key, person, to_person, to_animal)]
+        else:
+            events = [contact_event(key, person, animal_id, animal, to_animal, to_person)]
         record_qi_strike(events[0], key, person, outcome.first_spent)
         record_qi_strike(events[0], animal_id, animal, outcome.second_spent)
         person.state = "work" if person.realm is None else "fight"

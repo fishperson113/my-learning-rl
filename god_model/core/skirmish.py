@@ -1,5 +1,6 @@
 """Local ranged skirmishes between established cultivators in a faction conflict."""
 
+from .combat import Strike
 from .cultivation import Realm
 from .settlement_life import faction
 
@@ -139,7 +140,8 @@ class Skirmish:
             return None
         gap, target, aim = min(enemies)
         # Both factions have blade and ranged fighters. An exhausted archer can close.
-        blade = key // 2 % 3 == 0 or actor.energy < world.config.mana_cost + 2
+        bolt = Strike(world.config.mana_cost + int(actor.realm) + 1, world.config.mana_cost)
+        blade = key // 2 % 3 == 0 or actor.energy < bolt.spent + 2
         danger = {
             cell
             for shot in incoming
@@ -228,8 +230,8 @@ class Skirmish:
         if not ready or not in_range:
             actor.state = "guard"
             return []
-        mana = 0 if blade else max(1, world.config.mana_cost)
-        actor.energy -= mana
+        strike = Strike(4 + int(actor.realm), 0) if blade else bolt
+        actor.energy -= strike.spent
         path = flight_path(origin, aim) or [aim]
         fired.append(
             dict(
@@ -239,8 +241,8 @@ class Skirmish:
                 target=target,
                 path=path,
                 blade=blade,
-                mana=mana,
-                damage=(3 if blade else mana) + int(actor.realm) + 1,
+                mana=strike.spent,
+                damage=strike.power,
             )
         )
         actor.state = "fight"
@@ -253,7 +255,7 @@ class Skirmish:
                 y=origin[0],
                 aim_x=aim[1],
                 aim_y=aim[0],
-                amount=mana,
+                amount=strike.spent,
                 faction=faction(key),
                 ballistic=True,
             )
@@ -315,7 +317,7 @@ class Skirmish:
                 continue
             qi[y, x] += shot["mana"]
             victim = world.people[victim_id] if victim_id is not None else None
-            damage = min(victim.combat.hp, shot["damage"]) if victim else 0
+            damage = Strike(shot["damage"], shot["mana"]).hp_loss(victim.combat.hp) if victim else 0
             events.append(
                 dict(
                     type="blade_impact" if blade else "volley_impact",

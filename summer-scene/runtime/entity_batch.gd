@@ -146,7 +146,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 						var deferred: bool = event.type == "volley_impact" or moved
 						if current != deferred:
 							flinches[victim] = axis
-					elif current:
+					elif current and not event.has("blocked_by"):
 						var target := int(event.target_id)
 						if previous.get(target) == contact and positions.has(target) and positions[target] != contact:
 							var movement: Vector2 = positions[target]-contact
@@ -200,14 +200,18 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		if event.type == "attack" and event.has("attacker_id"):
 			var hunter := int(event.attacker_id)
 			var prey := int(event.get("target_id",-1))
-			if not previous.has(hunter) or not previous.has(prey):
-				continue
-			var axis: Vector2 = previous[hunter].direction_to(previous[prey])
-			if axis == Vector2.ZERO and positions.has(prey):
-				axis = previous[hunter].direction_to(positions[prey])
+			var axis := Vector2.ZERO
+			if event.has("attacker_x"):
+				axis = Vector2(event.attacker_x,event.attacker_y).direction_to(Vector2(event.target_x,event.target_y))
+			elif previous.has(hunter) and previous.has(prey):
+				axis = previous[hunter].direction_to(previous[prey])
+				if axis == Vector2.ZERO and positions.has(prey):
+					axis = previous[hunter].direction_to(positions[prey])
 			strikes[hunter] = axis
-			if int(event.get("damage", 0)) > 0 and event.has("target_id"):
-				wounds[int(event.target_id)] = axis
+			if int(event.get("damage", 0)) > 0:
+				wounds[prey] = axis
+			if int(event.get("counter_damage", 0)) > 0:
+				wounds[hunter] = -axis
 	var actors: Dictionary = snapshot.actors
 	var houses: Array = []
 	var indoor: Array = []
@@ -430,7 +434,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		elif kind == "predator" and strikes.has(id):
 			visibility += 8
 			reaction_axis = strikes[id]
-		elif kind in ["herbivore","cultivator"] and wounds.has(id):
+		elif wounds.has(id):
 			visibility += 16
 			reaction_axis = wounds[id]
 		elif kind in ["herbivore","predator"] and step != Vector2i.ZERO and old_step != Vector2i.ZERO and step != old_step:

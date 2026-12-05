@@ -1,4 +1,26 @@
-from god_model.core.combat import CombatStats, exchange, resolve_combat, split_loot
+from god_model.core.combat import CombatStats, exchange, preview_strike, resolve_combat, split_loot
+
+
+def test_preview_matches_paid_strike_and_retaliation_without_mutating_stats():
+    for qi, boost, expected_cost in [(3, True, 0), (4, False, 0), (4, True, 4)]:
+        a = CombatStats(8, 10, 4, 1)
+        b = CombatStats(3, 9, 2, 2)
+        strike = preview_strike(a, b, qi, 4, 3, boost=boost)
+        counter = preview_strike(b, a, 4, 4, 3)
+        assert (a.hp, b.hp) == (8, 3)
+        outcome = resolve_combat(a, b, first_qi=qi, second_qi=4, mana_cost=4,
+                                 mana_bonus=3, absorption_percent=50, first_boost=boost)
+        assert strike.spent == outcome.first_spent == expected_cost
+        assert counter.spent == outcome.second_spent
+        assert outcome.damage == (min(8, counter.power), min(3, strike.power))
+
+
+def test_profile_keeps_wounds_and_each_individual_has_its_own_health():
+    first = CombatStats.from_profile("cultivator", 25, 8, 2, resilient=True, missing_hp=7)
+    second = CombatStats.from_profile("cultivator", 25, 8, 2, resilient=True)
+    first.hp -= 2
+    assert (first.max_hp, first.hp, first.attack, first.defense) == (30, 21, 9, 3)
+    assert second.hp == 30
 
 
 def test_exchange_damages_both_and_can_kill_both():

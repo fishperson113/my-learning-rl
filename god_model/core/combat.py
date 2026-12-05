@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import NamedTuple
 
+from .blueprints import resilient_stats
+
 
 def in_melee_range(first, second, distance):
     return abs(first.x - second.x) + abs(first.y - second.y) <= distance
@@ -21,6 +23,13 @@ class CombatStats:
         if not (0 <= self.hp <= self.max_hp < 2**63 and self.max_hp > 0
                 and 0 <= self.attack < 2**63 and 0 <= self.defense < 2**63):
             raise ValueError("Invalid combat stats")
+
+    @classmethod
+    def from_profile(cls, kind, max_hp, attack, defense, *, resilient=False, missing_hp=0):
+        """Build individual stats from a species or realm profile without stacking previous bonuses."""
+        if resilient:
+            max_hp, attack, defense = resilient_stats(kind, max_hp, attack, defense)
+        return cls(max_hp - missing_hp, max_hp, attack, defense)
 
     @property
     def alive(self):
@@ -48,14 +57,33 @@ def attack_damage(attack, defense, bonus=0):
     return max(1, attack + bonus - defense) if attack else 0
 
 
+class Strike(NamedTuple):
+    power: int  # Damage before clamping to remaining HP.
+    spent: int
+
+    def hp_loss(self, remaining_hp):
+        return min(remaining_hp, self.power)
+
+
+def preview_strike(attacker, defender, qi, mana_cost, mana_bonus, *, boost=True):
+    """Price a single contact from current stats without mutating either actor."""
+    spent = mana_cost if boost and attacker.attack and mana_bonus and qi >= mana_cost else 0
+    return Strike(attack_damage(attacker.attack, defender.defense, mana_bonus if spent else 0), spent)
+
+
 def exchange(first, second, *, first_bonus=0, second_bonus=0):
     """Apply simultaneous damage. An attack stat of zero represents a passive target."""
-    if first is second or not (first.alive and second.alive):
-        raise ValueError("Combat requires two distinct living participants")
     if any(type(value) is not int or value < 0 for value in (first_bonus, second_bonus)):
         raise ValueError("Attack bonuses must be nonnegative integers")
-    to_first = min(first.hp, attack_damage(second.attack, first.defense, second_bonus))
-    to_second = min(second.hp, attack_damage(first.attack, second.defense, first_bonus))
+    return _apply_exchange(first, second, Strike(attack_damage(first.attack, second.defense, first_bonus), 0),
+                           Strike(attack_damage(second.attack, first.defense, second_bonus), 0))
+
+
+def _apply_exchange(first, second, outgoing, incoming):
+    if first is second or not (first.alive and second.alive):
+        raise ValueError("Combat requires two distinct living participants")
+    to_first = incoming.hp_loss(first.hp)
+    to_second = outgoing.hp_loss(second.hp)
     first.hp -= to_first
     second.hp -= to_second
     return ExchangeResult(to_first, to_second)
@@ -82,10 +110,10 @@ def resolve_combat(first, second, *, first_qi, second_qi, mana_cost, mana_bonus,
     if absorption_percent > 100 or (mana_bonus and not mana_cost):
         raise ValueError("Invalid absorption rate or mana cost")
 
-    first_spent = mana_cost if first_boost and first.attack and mana_bonus and first_qi >= mana_cost else 0
-    second_spent = mana_cost if second_boost and second.attack and mana_bonus and second_qi >= mana_cost else 0
-    damage = exchange(first, second, first_bonus=mana_bonus if first_spent else 0,
-                      second_bonus=mana_bonus if second_spent else 0)
+    outgoing = preview_strike(first, second, first_qi, mana_cost, mana_bonus, boost=first_boost)
+    incoming = preview_strike(second, first, second_qi, mana_cost, mana_bonus, boost=second_boost)
+    first_spent, second_spent = outgoing.spent, incoming.spent
+    damage = _apply_exchange(first, second, outgoing, incoming)
     first_qi -= first_spent
     second_qi -= second_spent
     first_release, second_release = first_spent, second_spent
@@ -112,3 +140,10 @@ def record_qi_strike(event, actor_id, actor, spent):
         realm = getattr(actor, "realm", None)
         event.setdefault("qi_strikes", []).append(dict(id=actor_id, x=actor.x, y=actor.y,
             realm=realm.name.lower() if realm is not None else "", amount=spent))
+
+
+def contact_event(attacker_id, attacker, target_id, target, damage, counter_damage):
+    """Freeze contact coordinates and both applied HP losses before cleanup."""
+    return dict(type="attack", attacker_id=attacker_id, target_id=target_id,
+                attacker_x=attacker.x, attacker_y=attacker.y, target_x=target.x, target_y=target.y,
+                damage=damage, counter_damage=counter_damage)

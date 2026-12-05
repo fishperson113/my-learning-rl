@@ -7,6 +7,9 @@ def test_predator_can_strike_adjacent_prey_before_it_flees():
                     predators=PredatorRules(((1, 0, 30),)))
     record = core.step()
     assert [e["type"] for e in record["events"]] == ["attack", "kill", "death"]
+    contact = record["events"][0]
+    assert (contact["attacker_x"], contact["target_x"], contact["damage"]) == (1, 0, 4)
+    assert contact["counter_damage"] == record["entities"][0]["max_hp"] - record["entities"][0]["hp"]
     assert record["entities"][0]["kind"] == "predator"
     assert record["entities"][0]["x"] == 1
     assert record["entities"][0]["hp"] < record["entities"][0]["max_hp"]
@@ -39,6 +42,9 @@ def test_mortal_can_hunt_adjacent_herbivore():
                     cultivators=CultivatorConfig(initial_mortals=((1, 0, 15),), mortal_ecology=True))
     record = core.step()
     assert any(e["type"] == "kill" for e in record["events"])
+    contact = next(e for e in record["events"] if e["type"] == "attack")
+    assert contact["attacker_id"] == record["entities"][0]["id"]
+    assert (contact["attacker_x"], contact["target_x"], contact["damage"]) == (1, 0, 4)
     assert [entity["kind"] for entity in record["entities"]] == ["mortal"]
     assert core.total_energy == 160
 

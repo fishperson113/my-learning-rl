@@ -84,3 +84,11 @@ Khi hươu chạy trốn, ô vừa rời phát tiếng cho lượt đó. Thú s�
 ## Vật che khuất trong giao tranh
 
 Hươu kiểm tra tầm nhìn trước khi bỏ chạy do thấy thú săn. Trong giao tranh tông môn, vách che mục tiêu và che tầm nhìn của nhân chứng. Khi đạn đã phóng, core kiểm tra từng đoạn đường bay tại thời điểm đạn đi qua. Nếu đạn đụng mặt vách, khí đã chi rơi ở ô cuối đạn đến được. Sự kiện `volley_impact` hoặc `blade_impact` ghi `hit=false`, `damage=0` và trường tùy chọn `blocked_by="terrain"`. Trên đồng trống, đạn vẫn có thể trúng một đối thủ khác đi vào đường bay.
+
+## Chỉ số cá thể và kết quả va chạm
+
+Core tạo máu tối đa, công và thủ từ cấu hình loài hoặc cảnh giới, rồi áp đặc tính thế hệ của cá thể. Mỗi cá thể giữ máu riêng. Khi thức tỉnh, tu sĩ nhận đầy máu theo cảnh giới đầu. Những lần thăng cảnh giới tiếp theo giữ số HP đang thiếu trước khi thăng.
+
+`preview_strike` cho Utility AI đọc sức đòn và lượng khí cần chi ở trạng thái hiện tại. Hàm không đổi máu, linh khí hay RNG. Combat dùng cùng phép tính cho cả hai chiều trước khi áp sát thương đồng thời. Kiếm chiêu và đạn khí giữ sức đòn theo cảnh giới tại lúc phát chiêu. Tại va chạm, lượng máu mất ở mỗi bên giới hạn bởi HP còn lại của người thực sự trúng.
+
+Sự kiện `attack` mới ghi `damage` cho mục tiêu và `counter_damage` cho người khởi đòn, cùng tọa độ của hai bên khi tiếp xúc (`attacker_x/y`, `target_x/y`). Khí thực trả ghi trong `qi_strikes`. Replay có thể dựng cả hai phản ứng kể cả khi mục tiêu chết trước khi chốt khung. Với bản ghi cũ, trình xem dùng các trường sẵn có.

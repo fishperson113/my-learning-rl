@@ -7,7 +7,7 @@ import numpy as np
 
 from .animal_tactics import HUNT
 from .goap import plan
-from .combat import attack_damage, in_melee_range, record_qi_strike, resolve_combat
+from .combat import contact_event, preview_strike, in_melee_range, record_qi_strike, resolve_combat
 from .herbivores import HerbivoreRules, Herbivores
 from .utility import Choice, nearby_paths
 
@@ -222,8 +222,7 @@ class Predators(Herbivores):
                 if distance <= 2:
                     # On their own turn, people attack with their own mana rules.
                     config = people.config
-                    bonus = config.mana_bonus if prey.energy >= config.mana_cost else 0
-                    damage = attack_damage(prey.combat.attack, own.defense, bonus)
+                    damage = preview_strike(prey.combat, own, prey.energy, config.mana_cost, config.mana_bonus).power
                     if damage >= own.hp * (0.40 + 0.25 * traits.boldness):
                         threats.add((prey.y, prey.x))
                 if self.rules.food_limited and distance > 1:
@@ -243,16 +242,18 @@ class Predators(Herbivores):
         if distance and available_qi <= 0 and not rules.food_limited:
             return
         own, enemy = animal.combat, prey.combat
-        basic = attack_damage(own.attack, enemy.defense)
-        boosted = attack_damage(own.attack, enemy.defense, rules.mana_bonus)
-        retaliation = attack_damage(enemy.attack, own.defense)
-        boosted_retaliation = attack_damage(enemy.attack, own.defense, rules.mana_bonus)
-        enemy_boosts = prey.energy // rules.mana_cost if retaliation and rules.mana_bonus else 0
+        basic = preview_strike(own, enemy, available_qi, rules.mana_cost, rules.mana_bonus, boost=False).power
+        burst = preview_strike(own, enemy, available_qi, rules.mana_cost, rules.mana_bonus)
+        boosted = burst.power
+        retaliation = preview_strike(enemy, own, prey.energy, rules.mana_cost, rules.mana_bonus, boost=False).power
+        counter = preview_strike(enemy, own, prey.energy, rules.mana_cost, rules.mana_bonus)
+        boosted_retaliation = counter.power
+        enemy_boosts = prey.energy // counter.spent if counter.spent else 0
 
         for use_mana in (False, True):
             paid = 0
             if use_mana:
-                if boosted == basic or available_qi < rules.mana_cost:
+                if boosted == basic or not burst.spent:
                     continue
                 # A burst can reduce the number of exchanges. Future bursts require upkeep too.
                 affordable = (available_qi + upkeep) // (rules.mana_cost + upkeep)
@@ -321,7 +322,6 @@ class Predators(Herbivores):
 
     def _fight_herbivore(self, qi, key, animal, herbivores, target_id, prey, *, boost=True):
         rules = self.rules
-        hp_before = prey.combat.hp
         result = resolve_combat(
             animal.combat, prey.combat, first_qi=animal.energy, second_qi=prey.energy,
             mana_cost=rules.mana_cost, mana_bonus=rules.mana_bonus,
@@ -333,8 +333,8 @@ class Predators(Herbivores):
         qi[prey.y, prey.x] += result.second_spent
         animal.energy += result.first_release - result.first_spent
         prey.energy += result.second_release - result.second_spent
-        events = [{"type": "attack", "attacker_id": key, "target_id": target_id,
-                   "damage": hp_before - prey.combat.hp}]
+        events = [contact_event(key, animal, target_id, prey, result.damage.damage_to_second,
+                                result.damage.damage_to_first)]
         record_qi_strike(events[0], key, animal, result.first_spent)
         record_qi_strike(events[0], target_id, prey, result.second_spent)
         if not prey.combat.alive:

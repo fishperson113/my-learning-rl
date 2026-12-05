@@ -8,7 +8,6 @@ import random
 import numpy as np
 
 from .animal_tactics import escape_step
-from .blueprints import resilient_stats
 from .combat import CombatStats
 from .entity_table import EntityTable
 from .utility import Choice, nearby_paths
@@ -149,10 +148,9 @@ class Herbivores:
 
     def _new_animal(self, x, y, energy):
         rules = self.rules
-        hp, attack, defense = rules.max_hp, rules.attack, rules.defense
-        if self.blueprints is not None and self.blueprints.resilient(self.kind):
-            hp, attack, defense = resilient_stats(self.kind, hp, attack, defense)
-        return Herbivore(x, y, energy, CombatStats(hp, hp, attack, defense))
+        stats = CombatStats.from_profile(self.kind, rules.max_hp, rules.attack, rules.defense,
+                                         resilient=self.blueprints is not None and self.blueprints.resilient(self.kind))
+        return Herbivore(x, y, energy, stats)
 
     def establish_founders(self, trees):
         for key, animal in self.population.items():
