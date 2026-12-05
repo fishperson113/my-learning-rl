@@ -4,6 +4,7 @@ var size := Vector2i.ZERO
 var frames: Array[Dictionary] = []
 var error := ""
 var terrain: Array = []
+var elevation: Array = []
 var landscape: Array = []
 var layers: Dictionary = {}
 var uses: Dictionary = {}
@@ -67,6 +68,9 @@ func read_header(header: Variant) -> bool:
 	terrain = header.get("terrain", [])
 	if size.x <= 0 or size.y <= 0 or terrain.size() != cells:
 		return _fail("Kích thước bản đồ replay không hợp lệ")
+	elevation = header.get("elevation", [])
+	if not elevation.is_empty() and elevation.size() != cells:
+		return _fail("Lớp cao độ sai kích thước")
 	landscape = header.get("landscape", [])
 	if not landscape.is_empty() and landscape.size() != cells:
 		return _fail("Lớp cảnh quan sai kích thước")
@@ -158,7 +162,7 @@ func append_tick(tick: Variant) -> bool:
 		elif cell.y != last.y:
 			facing = 0 if cell.y > last.y else 3
 		actors[id] = Vector3i(cell.x, cell.y, facing)
-	frames.append({"terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
+	frames.append({"has_relief":not elevation.is_empty(), "terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
 		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"village_story": tick.get("village_story", []), "events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
 		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power,

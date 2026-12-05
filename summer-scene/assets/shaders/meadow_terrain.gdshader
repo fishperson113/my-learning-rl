@@ -13,6 +13,9 @@ uniform sampler2D prior_stress : filter_nearest, repeat_disable;
 uniform float stress_phase = 1.;
 uniform sampler2D dual_edges : filter_nearest, repeat_disable;
 uniform bool has_ground_stress = false;
+uniform sampler2D relief_art : source_color, filter_nearest, repeat_disable;
+uniform sampler2D relief : filter_nearest, repeat_disable;
+uniform bool has_relief = false;
 uniform vec2 map_size;
 uniform float world_seconds;
 uniform vec2 view_origin;
@@ -196,6 +199,39 @@ void fragment() {
             vec3 ash = texture(depleted,tile_uv+vec2(.5,0.)).rgb * mix(.85,1.11,noise(cell*.21));
             color = mix(color,mix(dry,ash,ash_edge),dry_edge);
         }
+    }
+    if (has_relief && water < .46) {
+        vec2 tile = floor(cell);
+        vec2 uv = (tile+.5)/map_size;
+        vec2 unit = 1./map_size;
+        vec2 f = fract((p+.5)/24.);
+        float h = round(texture(relief,uv).r*255.);
+        float south = round(texture(relief,uv+vec2(0.,unit.y)).r*255.);
+        float north = round(texture(relief,uv-vec2(0.,unit.y)).r*255.);
+        float east = round(texture(relief,uv+vec2(unit.x,0.)).r*255.);
+        float west = round(texture(relief,uv-vec2(unit.x,0.)).r*255.);
+        color *= 1.+.045*h;
+        // One level is a walkable incline; two levels expose a stratified rock face.
+        float south_face = h-south>1. ? (f.y-.48)*1.92 : -1.;
+        float north_rim = h-north>1. ? (.08-f.y)*6. : -1.;
+        float east_face = h-east>1. ? (f.x-.85)*4. : -1.;
+        float west_face = h-west>1. ? (.10-f.x)*4. : -1.;
+        float depth = max(max(south_face,north_rim),max(east_face,west_face))+.09*(drift-.5);
+        if (depth > 0.) {
+            float along = max(east_face,west_face)>max(south_face,north_rim) ? f.y : f.x;
+            vec2 pixel = clamp(floor(vec2(along,depth)*32.),vec2(0.),vec2(31.));
+            float variant = floor(hash(tile+14.)*2.);
+            vec3 slab = texture(relief_art,(vec2(variant*32.,0.)+pixel+.5)/vec2(192.,32.)).rgb;
+            color = slab*(east_face>south_face && east_face>west_face ? .86 : 1.);
+        } else if (h==1.) {
+            vec2 uphill = vec2(east-west,south-north);
+            vec2 q = f-.5;
+            vec2 oriented = abs(uphill.x)>abs(uphill.y) ? vec2(q.y,-q.x*sign(uphill.x)) : vec2(q.x,-q.y*(uphill.y<0. ? -1. : 1.));
+            vec2 pixel = clamp(floor((oriented+.5)*32.),vec2(0.),vec2(31.));
+            vec4 slope = texture(relief_art,(vec2((2.+floor(hash(tile)*2.))*32.,0.)+pixel+.5)/vec2(192.,32.));
+            color = mix(color,slope.rgb,slope.a);
+        }
+        if (north-h>1.) color *= mix(.76,1.,smoothstep(0.,.26,f.y));
     }
     // Cloud shadows travel through world space with the replay clock.
     float cloud = smoothstep(.43, .72, noise(cell * .073 + vec2(world_seconds * .035, 0.)));

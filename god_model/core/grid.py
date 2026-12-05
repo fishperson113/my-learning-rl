@@ -13,6 +13,7 @@ from .cultivators import CultivatorConfig, Cultivators
 from .predators import PredatorRules, Predators
 from .blueprints import Blueprints, MAX_INT64, PRESETS
 from .utility import UtilityAI
+from .relief import Relief
 
 CORE_VERSION = "1.0.0"
 MELEE_CORE_VERSION = "1.1.0"
@@ -103,7 +104,7 @@ class GridCore:
     def __init__(self, terrain, qi, *, seed: int, rules: TerrainRules | None = None,
                  trees: TreeRules | None = None, herbivores: HerbivoreRules | None = None,
                  predators: PredatorRules | None = None,
-                 cultivators: CultivatorConfig | None = None):
+                 cultivators: CultivatorConfig | None = None, elevation=None):
         self.rules = rules or TerrainRules()
         if cultivators is not None and cultivators.mortal_food_only and (
             not cultivators.mortal_ecology or not self.rules.utility_ai_enabled
@@ -182,6 +183,21 @@ class GridCore:
         self._streak = np.zeros_like(self.terrain)
         self._candidate = self.terrain.copy()
         self._capacities = np.array(self.rules.capacities, dtype=np.int64)
+        self.relief = None
+        if elevation is not None:
+            heights = _integer_grid(elevation, 2)
+            if heights.shape != self.terrain.shape:
+                raise ValueError("Elevation must match the terrain dimensions")
+            self.relief = Relief(heights)
+            if self._trees is not None:
+                self.relief.refresh_trunks(self._trees.ids)
+            for system in (*self._animals, self._cultivators, self.utility):
+                if system is not None:
+                    system.relief = self.relief
+            if self._cultivators:
+                self._cultivators.skirmish.relief = self.relief
+                if self._cultivators.resources:
+                    self._cultivators.resources.relief = self.relief
         self._flow = np.zeros_like(self.qi)
         self._currents = []
 
@@ -192,6 +208,8 @@ class GridCore:
 
     @property
     def version(self):
+        if self.relief:
+            return "2.9.0"
         if self._cultivators and self._cultivators.resources:
             return "2.8.2"
         if self.rules.relocation_enabled:
@@ -726,6 +744,8 @@ class GridCore:
         if self._trees is not None:
             events.extend(self._trees.flood(self.qi, self.terrain))
             events.extend(self._trees.tick(self.qi, self.terrain, self.event_rng))
+            if self.relief:
+                self.relief.refresh_trunks(self._trees.ids)
             groups = self._animals if self.utility is None else reversed(self._animals)
             prepared = bool((self.rules.melee_range or self.utility is not None) and self._predators is not None)
             acted_predators = ()
@@ -951,6 +971,8 @@ class GridCore:
             header["layer_ranges"]["cultivators"] = [0, max(1, self._initial_energy)]
             if self._trees is not None:
                 header["layer_ranges"]["ecology"] = [0, max(1, self._initial_energy)]
+        if self.relief:
+            header["elevation"] = self.relief.heights.ravel().tolist()
         return header
 
     @staticmethod

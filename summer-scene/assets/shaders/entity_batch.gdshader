@@ -6,6 +6,9 @@ uniform float seconds;
 uniform vec4 clip_box;
 uniform vec2 atlas_tiles;
 varying vec2 screen_position;
+uniform sampler2D relief_art : source_color, filter_nearest, repeat_disable;
+varying vec2 sprite_uv;
+varying float root_tile;
 varying float hidden;
 varying float damaged;
 
@@ -24,6 +27,8 @@ void vertex() {
     float frame = mod(floor(seconds*fps + floor(INSTANCE_CUSTOM.w)),frames);
     if (fps == 31.) frame = min(floor(phase * frames), frames-1.);
     UV.y = 1.0 - UV.y;
+    sprite_uv = UV;
+    root_tile = pose == 8. ? 4. : (pose == 9. ? 5. : -1.);
     UV = (texture_cell + vec2(frame, 0.) + UV) / atlas_tiles;
     float side = fract(INSTANCE_CUSTOM.w) * 8.;
     // Deform around the feet so variants retain their own coat and direction.
@@ -69,5 +74,11 @@ void fragment() {
     if (hidden > .5 || any(lessThan(screen_position,clip_box.xy)) ||
             any(greaterThanEqual(screen_position,clip_box.zw))) discard;
     COLOR = texture(TEXTURE,UV);
+    vec2 root_pixel = floor(sprite_uv*64.)-vec2(16.,31.);
+    if (root_tile>=0. && all(greaterThanEqual(root_pixel,vec2(0.))) && all(lessThan(root_pixel,vec2(32.)))) {
+        vec4 root = texture(relief_art,(vec2(root_tile*32.,0.)+root_pixel+.5)/vec2(192.,32.));
+        float alpha = root.a+COLOR.a*(1.-root.a);
+        COLOR = vec4((root.rgb*root.a+COLOR.rgb*COLOR.a*(1.-root.a))/max(alpha,.001),alpha);
+    }
     COLOR.rgb *= mix(vec3(1.),vec3(.63,.53,.47),damaged);
 }

@@ -35,7 +35,7 @@ def flight_path(a, b):
     ]
 
 
-def steps(terrain, origin):
+def steps(terrain, origin, relief=None):
     y, x = origin
     return [
         (r, c)
@@ -43,10 +43,12 @@ def steps(terrain, origin):
         if 0 <= r < terrain.shape[0]
         and 0 <= c < terrain.shape[1]
         and terrain[r, c] != 1
+        and (not relief or not relief.blocked(origin, (r,c)))
     ]
 
 
 class Skirmish:
+    relief = None
     def __init__(self):
         self.shots = []
         self.setbacks = {}
@@ -67,7 +69,7 @@ class Skirmish:
         def clearance(pos):
             return min(distance(pos, point) for point in threats)
 
-        dest = max([origin, *steps(terrain, origin)], key=clearance)
+        dest = max([origin, *steps(terrain, origin, self.relief)], key=clearance)
         actor.y, actor.x = dest
         actor.state = "flee"
         return dict(
@@ -88,7 +90,7 @@ class Skirmish:
             occupied = {(p.y, p.x) for p in world.people.values()}
             safe = [
                 p
-                for p in steps(terrain, origin)
+                for p in steps(terrain, origin, self.relief)
                 if terrain[p] != 2
                 and p not in occupied
                 and distance(p, source) > distance(origin, source)
@@ -149,14 +151,14 @@ class Skirmish:
         dodge = origin in danger and can_react
         occupied = set(allies) | {p for _, _, p in enemies}
         choices = [
-            p for p in steps(terrain, origin) if p not in occupied and terrain[p] != 2
+            p for p in steps(terrain, origin, self.relief) if p not in occupied and terrain[p] != 2
         ]
         flank = None
         if blade and gap > 1:
             # Approach an open side, with allies already in that lane making it less attractive.
             lateral_axis = int(abs(origin[0] - aim[0]) > abs(origin[1] - aim[1]))
             sides = [
-                p for p in steps(terrain, aim) if p not in occupied and terrain[p] != 2
+                p for p in steps(terrain, aim, self.relief) if p not in occupied and terrain[p] != 2
             ]
 
             def lane(pos):
@@ -177,6 +179,7 @@ class Skirmish:
                     if (
                         (y + dy, x) in choices
                         and (y, x + dx) in choices
+                        and (not self.relief or self.relief.raycast(origin, dest) is None)
                         and dest not in occupied
                         and terrain[dest] not in (1, 2)
                     ):

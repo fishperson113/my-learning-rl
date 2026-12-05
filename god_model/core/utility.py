@@ -28,7 +28,7 @@ class Choice:
     use_mana: bool = True
 
 
-def _walk(terrain, start, max_distance):
+def _walk(terrain, start, max_distance, relief=None):
     height, width = terrain.shape
     visited = {start}
     queue = deque([(start, 0, start)])
@@ -41,16 +41,19 @@ def _walk(terrain, start, max_distance):
         for neighbor in ((y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x)):
             row, col = neighbor
             if 0 <= row < height and 0 <= col < width and neighbor not in visited and terrain[neighbor] != 1:
+                if relief and relief.blocked(cell, neighbor):
+                    continue
                 visited.add(neighbor)
                 queue.append((neighbor, distance + 1, neighbor if distance == 0 else first))
 
 
-def nearby_paths(terrain, start, max_distance=5):
+def nearby_paths(terrain, start, max_distance=5, relief=None):
     """Return distance and first step to each reachable cell in the search radius."""
-    return {cell: (distance, first) for cell, distance, first in _walk(terrain, start, max_distance)}
+    return {cell: (distance, first) for cell, distance, first in _walk(terrain, start, max_distance, relief)}
 
 
 class UtilityAI:
+    relief = None
     guidance_bonus = 0.20
     commitment_bonus = 0.04
 
@@ -87,7 +90,7 @@ class UtilityAI:
         guide = self._guides.get(entity_id)
         guide_step = None
         if guide is not None and pos != guide[0]:
-            guide_step = next((first for cell, _, first in _walk(terrain, pos, None) if cell == guide[0]), None)
+            guide_step = next((first for cell, _, first in _walk(terrain, pos, None, self.relief) if cell == guide[0]), None)
             if guide_step is not None and not any(option.step == guide_step and option.action != "flee"
                                                   for option in options):
                 options.append(Choice("follow_guidance", 0.25, guide_step))
@@ -97,6 +100,8 @@ class UtilityAI:
         candidates = [] if inspect else None
         best, best_score, best_detail = None, float("-inf"), None
         for option in options:
+            if self.relief and option.step is not None and self.relief.raycast(pos, option.step) is not None:
+                continue
             guided = guide_step is not None and option.step == guide_step and option.action != "flee"
             bonus = self.guidance_bonus if guided else 0.0
             commitment = self.commitment_bonus if current_target is not None and option.target_id == current_target else 0.0

@@ -50,8 +50,10 @@ class Predators(Herbivores):
         target = prey.y, prey.x
         if abs(first[0] - target[0]) + abs(first[1] - target[1]) <= self.melee_range:
             return first
-        trail = nearby_paths(terrain, first, self.food_search_radius).get(target)
+        trail = nearby_paths(terrain, first, self.food_search_radius, self.relief).get(target)
         if trail is None:
+            return first
+        if self.relief and self.relief.raycast((animal.y, animal.x), trail[1]) is not None:
             return first
         animal.energy -= 1
         qi[animal.y, animal.x] += 1
@@ -226,7 +228,7 @@ class Predators(Herbivores):
                     continue
                 # The shortest-path tree stores one tie-break for each cell. Check
                 # alternate first steps locally to find an equally short way around.
-                alternate = nearby_paths(terrain, first, max_distance=distance-1)
+                alternate = nearby_paths(terrain, first, max_distance=distance-1, relief=self.relief)
                 for cell in contacts:
                     if cell != target and cell not in slots and cell in alternate:
                         flank = first, cell

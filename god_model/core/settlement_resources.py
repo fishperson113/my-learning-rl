@@ -28,6 +28,7 @@ class Site:
 
 
 class SettlementResources:
+    relief = None
     def __init__(self, world, trees, terrain, seed):
         self.terrain = terrain
         self.world = world
@@ -246,7 +247,7 @@ class SettlementResources:
         # Published jobs are local; the worker can navigate back to a known depot.
         if remembered is not None and remembered not in paths:
             route = nearby_paths(
-                self.terrain, pos, 24 if self.sites[remembered].kind == "sect" else 10
+                self.terrain, pos, 24 if self.sites[remembered].kind == "sect" else 10, self.relief
             ).get(remembered)
             if route:
                 paths = {**paths, remembered: route}
@@ -396,7 +397,7 @@ class SettlementResources:
             if expedition and site.stock["wood"] + outstanding["wood"] < wood:
                 timber = getattr(self, "timber_seen", {}).get(key)
                 if timber is not None and timber not in paths:
-                    route = nearby_paths(self.terrain, pos, 24).get(timber)
+                    route = nearby_paths(self.terrain, pos, 24, self.relief).get(timber)
                     if (
                         route
                         and abs(timber[0] - home[0]) + abs(timber[1] - home[1]) <= 20

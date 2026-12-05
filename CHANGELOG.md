@@ -1,5 +1,13 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Cao nguyên, triền dốc và thân cây
+
+- Thung lũng sinh theo cụm có lớp cao độ riêng trong replay. Ô thấp, triền và mặt cao nguyên mang giá trị 0, 1 và 2. Các loài có thể đi cả hai chiều qua bậc một cấp. Chênh hai cấp tạo vách. Cao độ đứng yên khi linh khí và loại đất thay đổi.
+- Gốc cây chặn một cạnh đông hoặc tây theo ID; những cạnh còn lại cho phép tiếp cận lá và gỗ. Bộ tìm đường xét vách và thân cây. Tia dò chuyển động kiểm tra cả hai cạnh ở góc chéo, kể cả khi thú săn tăng tốc. Quy tắc hiện áp dụng cả cho bước đi của tu sĩ có hoạt ảnh bay.
+- Bộ hình relief_landmarks gồm hai kiểu vách đá phân tầng, hai mặt dốc đất lẫn sỏi và hai gốc cây lộ rễ, dùng cùng vị trí với cơ chế cản.
+- [Phim ở zoom chơi](docs/art/relief-obstacles.mp4) gồm thí nghiệm có đối chứng cùng seed 3401 và một cảnh dân sinh trong seed 3402. Cùng vị trí hươu và cây, hươu cần 7 bước trên đồng, 13 bước khi phải lên dốc.
+- Soát 45 lượt ở mỗi seed 3401–3403, đối chiếu đoạn di chuyển với vách và thân cây, kiểm tra bảo toàn tổng linh khí. Replay cũ tiếp tục dùng địa hình phẳng.
+
 ## Bố cục cảnh quan ở zoom chơi
 
 - Nới tán cây ở rìa rừng, tăng bề ngang và chiều cao của sống núi. Ruộng và móng công trình chiếm diện tích lớn hơn trên màn hình. Vị trí gốc cây, mỏ, kho và sản lượng vẫn do core xác định.

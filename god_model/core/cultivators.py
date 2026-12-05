@@ -186,6 +186,7 @@ class Person:
 
 
 class Cultivators:
+    relief = None
     resources = None  # Older saved worlds predate settlement inventories.
     trace_gathering = False
     sample_field = None
@@ -559,7 +560,7 @@ class Cultivators:
             person.energy += amount
             person.state = "work"
         elif not amount and trees is not None:
-            destination = next_food_step(terrain, trees.energy, pos)
+            destination = next_food_step(terrain, trees.energy, pos, self.relief)
             if destination != pos:
                 person.y, person.x = destination
                 person.state = "move"
@@ -626,7 +627,7 @@ class Cultivators:
     def _utility_mortal_turn(self, qi, terrain, trees, key, person, herbivores, predators, utility):
         config = self.config
         pos = person.y, person.x
-        paths = nearby_paths(terrain, pos)
+        paths = nearby_paths(terrain, pos, relief=self.relief)
         raiders = [(i, p) for i,p in self.people.items() if p.realm is not None and faction(i) == "demonic"
                    and (p.y,p.x) in paths] if self.civ else ()
         risks = self._risks(person, paths, predators, raiders)
@@ -824,7 +825,7 @@ class Cultivators:
         pos = person.y, person.x
         realm = person.realm
         traits = utility.traits(key)
-        paths = nearby_paths(terrain, pos)
+        paths = nearby_paths(terrain, pos, relief=self.relief)
         rivals = [(other_id, other) for other_id, other in self.people.items()
                   if other_id != key and other_id != struck and other_id not in acted
                   and other.realm is not None and in_melee_range(person, other, self.melee_range)
@@ -881,7 +882,7 @@ class Cultivators:
                                       step=paths[home][1]))
         if self.civ and key not in self.yao:
             if realm >= Realm.FOUNDATION and self.config.sects_enabled:
-                civic_paths = nearby_paths(terrain, pos, max_distance=10)
+                civic_paths = nearby_paths(terrain, pos, max_distance=10, relief=self.relief)
             choices.extend(self.civ.objectives(self, key, person, paths, acted, civic_paths))
             if civic_paths is not paths and not (self.resources and any(
                     site.kind == "sect" and site.owner == faction(key) and q in civic_paths

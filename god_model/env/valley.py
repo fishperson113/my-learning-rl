@@ -156,6 +156,19 @@ def make_scenario(seed, *, ecology=True, civilization=True, goap=True, resource_
         config["cultivators"]["civilization_enabled"] = True
         if goap:
             config["cultivators"]["goap_enabled"] = True
+    if clustered:
+        # Flat-topped shelves on dry ground, each with a broad, one-level approach.
+        levels = [[0] * WIDTH for _ in range(HEIGHT)]
+        for i, (cx, cy) in enumerate([*summits[:3], (woods[0][0]+5, woods[0][1]+3), (hamlets[1][0]-6, hamlets[1][1]+3)]):
+            rx, ry = (7, 4) if i < 3 else (4, 3)
+            for y in range(max(0,cy-ry), min(HEIGHT,cy+ry+1)):
+                for x in range(max(0,cx-rx), min(WIDTH,cx+rx+1)):
+                    px, _ = point(x,y)
+                    distance = ((x-cx)/rx)**2 + ((y-cy)/ry)**2
+                    if distance <= 1 and terrain[y][px] != 1:
+                        ramp = (x-cx)*(-1 if i%2 else 1) >= rx-2
+                        levels[y][px] = max(levels[y][px], 1 if ramp else 2)
+        config["elevation"] = levels
     return config, soils
 
 

@@ -287,7 +287,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 					key += "_wilting"
 				elif leaf_state == "browsed" or (snapshot.get("layers", {}).has("forage") and entity.get("food", 5) < 5):
 					key += "_browsed"
-				offset += Vector2(sin(id * 1.7), cos(id * 2.1)) * .17
+				if snapshot.get("has_relief", false):
+					offset.x += .5 if id % 2 else -.5
+				else:
+					offset += Vector2(sin(id * 1.7), cos(id * 2.1)) * .17
 				animation_phase = int((at.x * .13 + at.y * .07) * 8)
 				# One root may have several visible crowns. Clearings keep a smaller silhouette.
 				var grove := sin(at.x*.54 + sin(at.y*.47)) + cos(at.y*.64 - at.x*.22)
@@ -413,7 +416,9 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			slots[id] = [count,int(clip_data[0])]
 		var visibility := int(from_door) + 2 * int(to_door) + 4 * int(entity.get("state") == "damaged")
 		var reaction_axis := Vector2.ZERO
-		if kind == "cultivator" and flinches.has(id):
+		if kind == "tree" and snapshot.get("has_relief",false):
+			visibility += 72 if key.begins_with("tree_bamboo") else 64
+		elif kind == "cultivator" and flinches.has(id):
 			visibility += 32
 			reaction_axis = flinches[id]
 		elif kind == "cultivator" and slips.has(id):

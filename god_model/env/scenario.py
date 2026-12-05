@@ -21,7 +21,7 @@ def build_world(config, *, seed):
         "predators": PredatorRules,
         "cultivators": CultivatorConfig,
     }
-    unknown = config.keys() - constructors.keys() - {"terrain", "qi"}
+    unknown = config.keys() - constructors.keys() - {"terrain", "qi", "elevation"}
     if unknown:
         raise ValueError(f"Unknown world configuration: {sorted(unknown)}")
     layers = {
@@ -29,4 +29,4 @@ def build_world(config, *, seed):
         for name, constructor in constructors.items()
         if config.get(name) is not None
     }
-    return GridCore(config["terrain"], config["qi"], seed=seed, **layers)
+    return GridCore(config["terrain"], config["qi"], seed=seed, elevation=config.get("elevation"), **layers)

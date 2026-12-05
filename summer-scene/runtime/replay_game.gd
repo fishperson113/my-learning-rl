@@ -78,6 +78,7 @@ func _start_board() -> void:
 	board.name = "Map"
 	board.managed = true
 	board.grid = source.size
+	board.elevation = source.elevation
 	board.landscape = source.landscape
 	board.world_seed = world_seed if live else -1
 	board.steward_active = live != null and not OS.get_cmdline_user_args().has("--idle")

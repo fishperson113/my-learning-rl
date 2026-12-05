@@ -14,7 +14,7 @@ from .entity_table import EntityTable
 from .utility import Choice, nearby_paths
 
 
-def next_food_step(terrain, tree_energy, start):
+def next_food_step(terrain, tree_energy, start, relief=None):
     """Return the first step toward the nearest reachable tree, in (row, column)."""
     rows, columns = terrain.shape
     if terrain[start] == 1 or tree_energy[start] > 0 or not tree_energy.any():
@@ -28,6 +28,8 @@ def next_food_step(terrain, tree_energy, start):
             y, x = cell
             if not (0 <= y < rows and 0 <= x < columns) or cell in seen or terrain[cell] == 1:
                 continue
+            if relief and relief.blocked((row, column), cell):
+                continue
             seen.add(cell)
             step = cell if (row, column) == start else first_step
             if tree_energy[cell] > 0:
@@ -36,7 +38,7 @@ def next_food_step(terrain, tree_energy, start):
     return start
 
 
-def _escape_step(terrain, start, threats):
+def _escape_step(terrain, start, threats, relief=None):
     y, x = start
     distances = [abs(y - row) + abs(x - col) for row, col in threats]
     nearest = min(distances, default=2)
@@ -46,6 +48,8 @@ def _escape_step(terrain, start, threats):
     best, best_distance = start, nearest
     for row, col in ((y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x)):
         if 0 <= row < height and 0 <= col < width and terrain[row, col] != 1:
+            if relief and relief.blocked(start, (row, col)):
+                continue
             distance = min(abs(row - r) + abs(col - c) for r, c in threats)
             if distance > best_distance:
                 best, best_distance = (row, col), distance
@@ -116,6 +120,7 @@ class Herbivore:
 
 
 class Herbivores:
+    relief = None
     trace_browsing = False
     remains = None
     scavenged_food = "forage"
@@ -272,8 +277,8 @@ class Herbivores:
             partner_id = next((other_id for other_id, other in self.population.items()
                                if other_id not in acted and self._ready(other)
                                and abs(other.x - animal.x) + abs(other.y - animal.y) == 1), None) if ready else None
-            destination = next_food_step(terrain, food_grid, pos)
-            escape = _escape_step(terrain, pos, threats)
+            destination = next_food_step(terrain, food_grid, pos, self.relief)
+            escape = _escape_step(terrain, pos, threats, self.relief)
             utilities = {
                 "flee": 4 if escape != pos else 0,
                 "eat": int(food_grid[pos] > 0) * (1 if ready else 3),
@@ -361,6 +366,8 @@ class Herbivores:
                 dest = y+dy, x+dx
                 if not (0 <= dest[0] < height and 0 <= dest[1] < width) or terrain[dest] == 1:
                     continue
+                if self.relief and self.relief.blocked((y,x), dest):
+                    continue
                 # Spread out from overloaded cells; otherwise move with or toward the local herd.
                 room = len(occupants)-1-len(by_position.get(dest, ()))
                 steer = (dy*pull_y + dx*pull_x)/nearby + max(-2, min(2, room))
@@ -390,7 +397,7 @@ class Herbivores:
         for key in existing:
             animal = self.population[key]
             pos = animal.y, animal.x
-            paths = nearby_paths(terrain, pos, self.food_search_radius if self.rules.food_limited else 5)
+            paths = nearby_paths(terrain, pos, self.food_search_radius if self.rules.food_limited else 5, self.relief)
             traits = utility.traits(key)
             hunger = max(0.0, 1 - (animal.energy + animal.satiety) / reserve)
             if self.rules.food_limited:

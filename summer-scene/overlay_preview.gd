@@ -43,6 +43,7 @@ var ground_cells: Array = []
 var outcrops := PackedInt32Array()
 var ridges: Array = []
 var ridge_textures: Array[Texture2D] = []
+var elevation: Array = []
 var landscape: Array = []
 var batch: MultiMeshInstance2D
 var terrain_details: Node2D
@@ -154,6 +155,7 @@ func _ready() -> void:
 		terrain_details.draw.connect(_draw_managed_terrain)
 		batch = preload("res://runtime/entity_batch.gd").new()
 		batch.configure(_texture("art/world_entity_atlas.png"), _data("art/world_entity_atlas.json"))
+		batch.palette.set_shader_parameter("relief_art", _texture("art/relief_landmarks.png"))
 		add_child(batch)
 		if FileAccess.file_exists(ROOT+"art/faction_marks.png"):
 			faction_marks = _texture("art/faction_marks.png")
@@ -381,6 +383,11 @@ func _build_ground() -> void:
 		soil[i] = 128 + clampi(int(landscape[i]),-100,100)
 	var dual_soil := preload("res://runtime/ground_data.gd").dual_image(soil,grid)
 	ground_material.set_shader_parameter("landscape", ImageTexture.create_from_image(dual_soil))
+	if not elevation.is_empty():
+		var heights := Image.create_from_data(grid.x,grid.y,false,Image.FORMAT_R8,PackedByteArray(elevation))
+		ground_material.set_shader_parameter("relief_art", _texture("art/relief_landmarks.png"))
+		ground_material.set_shader_parameter("relief", ImageTexture.create_from_image(heights))
+		ground_material.set_shader_parameter("has_relief", true)
 	ground.material = ground_material
 	add_child(ground)
 
