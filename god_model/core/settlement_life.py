@@ -10,7 +10,7 @@ def faction(key):
 def field_food(pos, terrain, qi, soil, limit, *, harvest=False, weather=None):
     """An occupied village shares the nine surrounding plots with tree roots and other farms."""
     if weather:
-        if weather.temperature <= 0 or weather.snowpack >= 5:
+        if weather.temperature <= 0 or weather.soil_temperature <= 2 or weather.snowpack >= 5:
             return 0
         if weather.temperature >= 34 or weather.wet[pos] < 2:
             limit = (limit + 1) // 2

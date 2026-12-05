@@ -202,7 +202,8 @@ def test_food_only_mortal_starves_with_qi_when_no_food_exists():
             initial_mortals=((0, 0, 4),), mortal_ecology=True, mortal_food_only=True,
         ),
     )
-    for _ in range(12):
+    # The final full ration still covers that turn. Starvation starts one tick later.
+    for _ in range(13):
         frame = core.step()
         assert frame["entities"][0]["energy"] == 4
     assert frame["entities"][0]["satiety"] == 0

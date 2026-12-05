@@ -20,7 +20,7 @@ func present(board, fraction: float) -> void:
 		var blend := float(state.get("season_blend",1.))
 		weights[(index+3)%4] = 1.-blend
 		weights[index] = blend
-	var sky := str(state.get("weather",""))
+	var sky := "snow" if state.get("snowfall",false) else str(state.get("weather",""))
 	var pack := float(state.get("snowpack",0))/12. if visible else 0.
 	board.ground_material.set_shader_parameter("seasons",weights)
 	board.ground_material.set_shader_parameter("cover",pack)

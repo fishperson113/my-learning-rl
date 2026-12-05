@@ -1209,9 +1209,7 @@ class Cultivators:
                     provisions += ration
                     events.append(dict(type="eat_cargo", id=key, x=person.x, y=person.y, amount=ration))
                 person.satiety = max(0, provisions - upkeep)
-                missed_meal = provisions < upkeep if self.resources else (
-                    not person.satiety and not (ration and provisions >= upkeep)
-                )
+                missed_meal = provisions < upkeep
                 if missed_meal:
                     person.combat.hp -= 1
                 starved = not person.combat.alive

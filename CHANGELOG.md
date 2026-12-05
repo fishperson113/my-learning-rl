@@ -1,5 +1,13 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Ngủ đông của cây và rà soát hệ sinh thái · 05/12/2026
+
+- Cây lá rộng và tre có biến thể được core ghi vào replay. Cây lá rộng rụng lá dần cuối thu, dùng dáng trơ cành trong đông và ra lá lại vào xuân. Lá rụng đi vào nguồn hữu cơ. Tán trơ hết cung cấp thức ăn và chỗ chắn rét cho hươu.
+- Ngày sáng thay đổi theo mùa, nhiệt đất trễ hơn nhiệt không khí, tuyết làm chậm trao đổi nhiệt. Mưa dưới ngưỡng đóng băng bổ sung tuyết. Xác và mùn phân giải chậm trong đất lạnh. Đất lạnh chặn thu hoạch và nảy mầm. Baseline quan sát tiềm năng ra lá và nhiệt vùng rễ khi chọn đổi trời.
+- Sửa việc dân ở cấu hình không dùng kho vật liệu mất máu ngay cả khi vừa dùng bữa cuối đủ khẩu phần. Các nhóm vẫn tuân theo luật đói và luật linh khí của mình.
+- [Rà soát toàn mô phỏng và số liệu ba seed × 820 lượt](docs/seasonal-interactions-audit.md) · [Replay seed 3404 cùng góc làng](docs/art/winter-canopy-audit-3404.mp4).
+
+
 ## Nhận diện mùa ở zoom chơi và sinh tồn qua đông · 05/12/2026
 
 - Cỏ xuân có hoa thấp, cỏ hạ thành búi lá cao, thu có cụm lá đồng rụng, đông còn cuống khô. Tán phụ dùng cùng mùa với tán chính. Tre giữ nhiều lá hơn cây lá rộng. Các luống ruộng có chồi, lá, bông trĩu hoặc gốc rạ riêng.

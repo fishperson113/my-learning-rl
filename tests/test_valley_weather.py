@@ -100,3 +100,56 @@ def test_night_changes_a_real_choice_and_emergency_still_wins():
     cover = ai.refuge({(0,0):(0,(0,0)),(0,1):(1,(0,1))}, lambda q:q==(0,1), .9)
     assert cover[0].step == (0,1)
     assert ai.choose(1,core.terrain,(0,0),cover+[Choice("flee",1.1)],"herbivore").action == "flee"
+
+
+def test_bare_tree_keeps_wood_and_qi_but_sheds_edible_leaves_to_litter():
+    from god_model.core.remains import Remains
+    core = valley()
+    t = core._trees
+    t.remains = Remains(t.ids.shape)
+    stock = int(t.food.sum())
+    core.weather.season = "winter"
+    core.weather.leaf_fraction = 0
+    core.weather.temperature = 3
+    wood = t.wood.copy()
+    t.grow(core.qi)
+    assert t.food.sum() == 0 and int(t.remains.humus.sum()) == stock
+    assert t.ids[1,1] and t.energy[1,1] and not t.winter_shelter((1,1))
+    np.testing.assert_array_equal(t.wood,wood)
+    t.ids[1,1] = 3
+    assert t.winter_shelter((1,1))
+    assert t.entities()[0]["tree_variant"] == 3
+
+
+def test_cold_front_root_lag_and_slow_decay():
+    from god_model.core.remains import Remains
+    sky = ValleyWeather((1,1), 2)
+    winter = 3 * sky.season_length
+    sky.start("rain",winter,"heaven")
+    sky.advance(winter)
+    assert sky.temperature < 0 < sky.soil_temperature
+    assert sky.snowpack == 1 and not sky.rain.any()
+    assert sky.snapshot(winter)["snowfall"]
+    sky.soil_temperature = -1
+    pile = Remains((1,1))
+    qi = np.array([[0]])
+    pile.deposit("predator",0,0,20,15)
+    for _ in range(20):
+        pile.advance(qi,sky)
+    assert pile.total_energy > 0 and pile.total_energy + qi.item() == 20
+    sky.soil_temperature = 8
+    for _ in range(20):
+        pile.advance(qi,sky)
+    assert not pile.piles and qi.item() == 20 and pile.humus.item() == 15
+
+
+def test_winter_shrinks_feeding_day_and_dormancy_persists_through_midwinter_warmth():
+    sky = ValleyWeather((1,1), 1)
+    summer = sky.season_length + sky.cycle//2
+    winter = 3*sky.season_length + sky.cycle//2
+    assert sum(sky.light(t)>.4 for t in range(winter,winter+96)) < sum(sky.light(t)>.4 for t in range(summer,summer+96))
+    sky.start("heat",winter,"heaven")
+    sky.advance(winter)
+    assert sky.temperature > 0 and sky.leaf_fraction == 0
+    sky.advance(4*sky.season_length+12)
+    assert 0 < sky.leaf_fraction < 1

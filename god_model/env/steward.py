@@ -104,13 +104,13 @@ def choose(env, obs, pop, mask, decision, last, uses, impending_trials=(), *, fo
     deer_trend = float(layer("grazer_trend")[0, 0])
     forage = layer("plant_food")
     if "soil_moisture" in env.layers and decision - last.get("change_weather", -4) >= 4:
-        thirsty = (layer("tree") > 0) & (forage < .5) & (layer("soil_moisture") < .25) & (layer("qi") > 0)
+        thirsty = (layer("leaf_potential") > .35) & (forage < .5) & (layer("soil_moisture") < .25) & (layer("qi") > 0)
         target, reason = None, None
-        if layer("scorched").any() or layer("temperature")[0,0] > .68:
+        if (layer("scorched").any() and layer("temperature")[0,0] > .08) or layer("temperature")[0,0] > .68:
             target, reason = "rain", "cool_valley"
         elif layer("snowpack")[0,0] > .66 and layer("mortal_hungry").any():
             target, reason = "heat", "thaw_food_supply"
-        elif thirsty.sum() >= 3 and not layer("rain").any() and layer("temperature")[0,0] > 0:
+        elif thirsty.sum() >= 3 and not layer("rain").any() and layer("temperature")[0,0] > .08 and layer("root_temperature")[0,0] > .04:
             target, reason = "rain", "rain_for_dry_forage"
         for i in np.flatnonzero(mask) if target else ():
             if env.actions[i]["type"] == "change_weather" and env.actions[i]["target"] == target:

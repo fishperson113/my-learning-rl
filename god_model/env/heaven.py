@@ -93,9 +93,9 @@ class HeavenEnv(gym.Env):
             kinds.append(("support_village", {}))
         kinds.extend(("change_terrain", {"target": target}) for target in ("grass","vein"))
         if core.weather:
-            self.env_version = "2.7.0"
+            self.env_version = "2.8.0"
             self.layers = (*self.layers, "daylight", "soil_moisture", "rain", "scorched", "temperature", "snowpack",
-                           *core.weather.seasons, *("sky_" + k for k in core.weather.kinds))
+                           "leaf_potential", "root_temperature", *core.weather.seasons, *("sky_" + k for k in core.weather.kinds))
         self.actions = [{"type": "none", "region": None}]
         self.actions.extend({"type": kind, "region": list(region), **parameters}
                             for kind, parameters in kinds for region in self.regions)
@@ -175,7 +175,7 @@ class HeavenEnv(gym.Env):
             obs[self.layers.index("carrion_food")] = meat / (1 + meat)
             forage = self.core.remains.forage.astype(np.float64)
             obs[self.layers.index("fallen_forage")] = forage / (1 + forage)
-            obs[self.layers.index("soil_humus")] = self.core.remains.humus / 32
+            obs[self.layers.index("soil_humus")] = np.minimum(self.core.remains.humus,32) / 32
         if self.core._trees is not None and self.core._trees.soil is not None:
             obs[self.layers.index("soil_nutrients")] = self.core._trees.soil / 32
             trees = self.core._trees
@@ -201,6 +201,10 @@ class HeavenEnv(gym.Env):
                                 ("temperature", weather.temperature/50), ("snowpack", weather.snowpack/12)):
                 obs[self.layers.index(name)].fill(value)
             trees = self.core._trees
+            obs[self.layers.index("root_temperature")].fill(weather.soil_temperature/50)
+            if trees is not None:
+                obs[self.layers.index("leaf_potential")] = np.where(trees.ids == 0, 0,
+                        np.where(trees.ids % 5 == 3, 1., weather.leaf_fraction))
             if trees is not None and hasattr(trees, "scorch_until"):
                 obs[self.layers.index("scorched")] = trees.scorch_until > trees.soil_turn
         return obs

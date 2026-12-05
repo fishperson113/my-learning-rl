@@ -162,6 +162,7 @@ class GridCore:
         for group in self._animals:
             group.weather = self.weather
             group.canopy_ids = self._trees.ids
+            group.trees = self._trees
         if self._trees is not None and self._trees.soil is not None:
             for group in self._animals:
                 if group.rules.food_limited:
@@ -230,7 +231,7 @@ class GridCore:
     @property
     def version(self):
         if self.weather:
-            return "2.10.0"
+            return "2.11.0"
         if self.relief:
             return "2.9.0"
         if self._cultivators and self._cultivators.resources:
@@ -815,7 +816,7 @@ class GridCore:
         if self.utility is not None:
             self.utility.begin_tick(self.tick)
         if self.remains is not None:
-            self.remains.advance(self.qi)
+            self.remains.advance(self.qi, self.weather)
         if self._trees is not None:
             events.extend(self._trees.flood(self.qi, self.terrain))
         for group in self._animals:

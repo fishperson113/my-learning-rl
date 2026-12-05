@@ -27,10 +27,14 @@ class ValleyWeather:
         self.start_tick = 0
         self.next_front = int(self.rng.integers(12, 28))
         self.temperature = self.air_temperature()
+        self.soil_temperature = self.temperature
+        self.leaf_fraction = 1.0
 
     @classmethod
     def light(cls, tick):
-        return (1 + math.sin(2 * math.pi * (tick + 4) / cls.cycle)) / 2
+        daylight = (1 + math.sin(math.tau * (tick + 4) / cls.cycle)) / 2
+        year = tick / (4 * cls.season_length)
+        return daylight ** (1 - .38 * math.sin(math.tau * (year - .125)))
 
     def air_temperature(self):
         base = (15, 27, 13, -4)[self.seasons.index(self.season)]
@@ -44,6 +48,10 @@ class ValleyWeather:
     def advance(self, tick):
         index = tick // self.season_length % 4
         self.season = self.seasons[index]
+        progress = (tick % self.season_length) / self.season_length
+        # Drop before winter; reopen buds gradually in spring. First world starts established.
+        self.leaf_fraction = (max(0., min(1., (1-progress)*2)) if index == 2 else
+                              0. if index == 3 else min(1., progress*3) if index == 0 and tick >= 4*self.season_length else 1.)
         if tick >= self.next_front:
             weights = np.array(self.weights[index], dtype=float)
             kind = str(self.rng.choice(self.kinds, p=weights/weights.sum()))
@@ -51,8 +59,10 @@ class ValleyWeather:
             self.next_front += int(self.rng.integers(0, 14))
         self.daylight = self.light(tick)
         self.temperature = self.air_temperature()
-        self.rain.fill(self.kind in ("rain", "storm"))
-        if self.kind == "snow":
+        precipitating = self.kind in ("snow", "rain", "storm")
+        frozen = precipitating and self.temperature <= 0
+        self.rain.fill(precipitating and not frozen)
+        if frozen:
             self.snowpack = min(12, self.snowpack + 1)
         melt = self.temperature > 0 and self.snowpack > 0
         if melt:
@@ -60,7 +70,8 @@ class ValleyWeather:
         period = 1 if self.temperature >= 32 else 3 if self.daylight > .5 or self.kind == "wind" else 7
         if tick % period == 0:
             np.maximum(self.wet - 1, 0, out=self.wet)
-        water = int(melt) + (2 if self.kind == "rain" else 3 if self.kind == "storm" else 0)
+        self.soil_temperature += (self.temperature - self.soil_temperature) / (10 + 2*self.snowpack)
+        water = int(melt) + (2 + int(self.kind == "storm") if self.rain[0,0] else 0)
         if water:
             np.minimum(self.wet + water, 8, out=self.wet)
 
@@ -68,7 +79,8 @@ class ValleyWeather:
         height, width = self.wet.shape
         rain = [dict(region=[0, 0, width, height], start=self.start_tick,
                      end=self.next_front, source=self.source)] if self.rain[0, 0] else []
-        return dict(wetness=round(float(self.wet.mean())/8,3), season_blend=min(1., (tick % self.season_length)/16) if tick >= self.season_length else 1.,
+        return dict(leaf_fraction=round(self.leaf_fraction,3), soil_temperature=round(self.soil_temperature,2),
+                    snowfall=self.kind in ("snow","rain","storm") and self.temperature<=0, wetness=round(float(self.wet.mean())/8,3), season_blend=min(1., (tick % self.season_length)/16) if tick >= self.season_length else 1.,
                     daylight=round(self.daylight, 5), next_light=round(self.light(tick+1), 5),
                     season=self.season, weather=self.kind, temperature=self.temperature,
                     snowpack=self.snowpack, source=self.source, since=self.start_tick, rain=rain)

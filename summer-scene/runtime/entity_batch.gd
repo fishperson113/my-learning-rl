@@ -88,11 +88,15 @@ static func tree_offset(id: int, relief: bool) -> Vector2:
 
 static func _leaf_suffix(tree: Dictionary, frame: Dictionary) -> String:
 	var state: String = tree.get("state","")
+	var leaves := float(tree.get("leaf_fraction",1.))
+	if leaves < .08:
+		return "_dormant"
 	if state in ["withered","dormant","scorched"] or (state == "browsed" and tree.get("food",1) == 0):
 		return "_dormant"
 	if state == "wilting":
 		return "_wilting"
-	if state == "browsed" or (frame.get("layers",{}).has("forage") and tree.get("food",5) < 5):
+	var winter_bamboo: bool = tree.get("tree_variant",-1) == 3 and frame.get("weather",{}).get("season","") == "winter"
+	if winter_bamboo or leaves < .58 or state == "browsed" or (frame.get("layers",{}).has("forage") and tree.get("food",5) < 5):
 		return "_browsed"
 	return ""
 
@@ -323,6 +327,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			key = variants[int(hash(id)) % variants.size()]
 			if kind == "tree":
 				size_on_grid *= .90 + float(hash(id+127)%21)*.01
+				if entity.has("tree_variant"):
+					key = variants[int(entity.tree_variant)]
 				if key == "tree_blossom" and id % 4 != 0:
 					key = variants[1]
 				var variant_index := variants.find(key)

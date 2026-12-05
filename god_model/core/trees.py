@@ -135,6 +135,17 @@ class Trees:
         self._remove(qi, flooded)
         return events
 
+    def winter_shelter(self, cell):
+        tree = int(self.ids[cell])
+        if not tree:
+            return False
+        if not getattr(self, "weather", None):
+            return True
+        if self.soil is not None and (self.drought[cell] >= self.WITHER or
+                (hasattr(self, "scorch_until") and self.scorch_until[cell] > self.soil_turn)):
+            return False
+        return self.weather.leaf_fraction > .35 or tree % 5 == 3
+
     def grow(self, qi):
         capacity = self.rules.capacity if self.capacities is None else self.capacities
         demand = np.minimum(self.rules.uptake, capacity - self.energy)
@@ -149,12 +160,30 @@ class Trees:
                     if self.weather.temperature <= 0 or self.weather.temperature >= 38:
                         limit = 0
                     np.minimum(leaves, limit, out=leaves)
+                    # Bamboo is the evergreen member of the five valley tree variants.
+                    deciduous = (self.ids != 0) & (self.ids % 5 != 3)
+                    cap = round(self.rules.food_capacity*self.weather.leaf_fraction)
+                    fallen = np.where(deciduous, np.maximum(0,self.food-cap), 0)
+                    self.food -= fallen
+                    if self.remains is not None:
+                        self.remains.humus += fallen
+                    else:
+                        self.subsoil += fallen
+                    leaves[deciduous] = np.minimum(leaves[deciduous],np.maximum(0,cap-self.food[deciduous]))
                 leaves[(self.rest_until > self.soil_turn) | (self.drought >= self.WILT)] = 0
                 self.food += leaves
                 self.soil -= leaves
             return
+        leaf_cap = self.rules.food_capacity
         if self.food is not None:
-            self.food += np.minimum(uptake, self.rules.food_capacity - self.food)
+            if getattr(self, "weather", None):
+                leaf_cap = np.where(self.ids % 5 == 3, leaf_cap, round(leaf_cap * self.weather.leaf_fraction))
+                fallen = np.maximum(0, self.food - leaf_cap)
+                self.food -= fallen
+                if self.remains is not None:
+                    self.remains.humus += fallen
+            if not getattr(self, "weather", None) or 0 < self.weather.temperature < 38:
+                self.food += np.minimum(uptake, leaf_cap - self.food)
         if self.remains is not None:
             rooted = (self.ids != 0) & (self.remains.humus > 0)
             extra = rooted & (self.energy < capacity) & (qi > 0)
@@ -162,7 +191,9 @@ class Trees:
             self.energy[extra] += 1
             used = extra
             if self.food is not None:
-                regrow = rooted & (self.food < self.rules.food_capacity)
+                regrow = rooted & (self.food < leaf_cap)
+                if getattr(self,"weather",None) and not 0 < self.weather.temperature < 38:
+                    regrow.fill(False)
                 self.food[regrow] += 1
                 used = extra | regrow
             self.remains.humus[used] -= 1
@@ -172,6 +203,8 @@ class Trees:
         if self.remains is not None:
             # Decomposition moves one organic unit into accessible soil, once.
             rot = dry & (self.remains.humus > 0) & (self.soil < 32)
+            if getattr(self, "weather", None) and self.weather.soil_temperature < 2:
+                rot &= (self.soil_turn + self.weather_phase) % 4 == 0
             self.remains.humus[rot] -= 1
             self.soil[rot] += 1
         exposed = self.weather_phase == self.soil_turn % 4
@@ -301,6 +334,8 @@ class Trees:
                 ready &= self.rest_until <= self.soil_turn
                 if self.food is not None:
                     ready &= self.food >= 3
+            if getattr(self, "weather", None) and (self.weather.soil_temperature < 3 or self.weather.season == "winter"):
+                ready.fill(False)
             height, width = qi.shape
             for y, x in self._ordered_cells(ready):
                 neighbors = ((y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x))
@@ -330,7 +365,7 @@ class Trees:
                         events.append({"type": "birth", "id": tree_id, "kind": "tree",
                                        "parent_id": int(self.ids[y, x])})
                         break
-        if self.soil is None and rules.qi_birth_per_million:
+        if self.soil is None and rules.qi_birth_per_million and not (getattr(self,"weather",None) and (self.weather.season == "winter" or self.weather.soil_temperature < 3)):
             rich = (terrain != 1) & (self.ids == 0) & (qi > rules.qi_birth_threshold)
             if self.blocked is not None:
                 rich &= ~self.blocked
@@ -357,6 +392,10 @@ class Trees:
                 "id": int(self.ids[y, x]), "kind": "tree", "x": int(x), "y": int(y),
                 "energy": energy, "state": "mature" if energy == capacity else "grow",
             })
+            if getattr(self, "weather", None):
+                records[-1]["tree_variant"] = int(self.ids[y,x]) % 5
+                if int(self.ids[y,x]) % 5 != 3:
+                    records[-1]["leaf_fraction"] = round(self.weather.leaf_fraction,3)
             if self.food is not None:
                 records[-1]["food"] = int(self.food[y, x])
             if self.soil is not None and self.rest_until[y, x] > self.soil_turn:

@@ -188,6 +188,7 @@ class Herbivores:
 
     weather = None
     canopy_ids = None
+    trees = None
 
     def _ready(self, animal):
         return (animal.age >= self.rules.adulthood and animal.wait == 0
@@ -243,7 +244,7 @@ class Herbivores:
             ration = 0 if rules.food_limited and animal.age % self.digestion_interval else rules.metabolism
             cold_cost = 0
             if (rules.food_limited and self.kind == "herbivore" and self.weather
-                    and self.weather.temperature < 0 and self.canopy_ids[animal.y, animal.x] == 0):
+                    and self.weather.temperature < 0 and not (self.trees.winter_shelter((animal.y,animal.x)) if self.trees else self.canopy_ids[animal.y,animal.x])):
                 interval = 3 if animal.age < rules.adulthood or self.weather.snowpack >= 6 else 6
                 cold_cost = int((animal.age + key) % interval == 0)
             ration += cold_cost
@@ -471,7 +472,7 @@ class Herbivores:
                     choices.append(Choice("explore", 0.20, step=dest))
 
             if utility.weather and self.kind == "herbivore":
-                choices.extend(utility.refuge(paths, lambda cell: food.ids[cell] != 0, 1-hunger))
+                choices.extend(utility.refuge(paths, food.winter_shelter, 1-hunger))
             choice = utility.choose(key, terrain, pos, choices, self.kind)
             if choice.action == "shelter":
                 animal.state = "shelter"

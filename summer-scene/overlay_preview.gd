@@ -807,7 +807,7 @@ func _draw_managed_terrain() -> void:
 		var weather: Dictionary = current_frame.get("weather",{})
 		if e.kind == "village" and weather.has("season") and e.get("state") != "construction" and mode=="world":
 			var stage := ["spring","summer","autumn","winter"].find(weather.season)
-			if weather.snowpack >= 5 or weather.temperature <= 0.:
+			if weather.snowpack >= 5 or weather.temperature <= 0. or weather.get("soil_temperature",10.) <= 2.:
 				stage = 3
 			elif e.get("harvest_available",1)==0 or weather.temperature>=34.:
 				stage = 4

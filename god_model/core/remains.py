@@ -20,6 +20,7 @@ class Remnant:
     food: int
     forage: int = 0
     age: int = 0
+    decay_age: int = 0
 
 
 class Remains:
@@ -73,14 +74,17 @@ class Remains:
             self.meat[y, x] -= food
         return food, energy
 
-    def advance(self, qi):
+    def advance(self, qi, weather=None):
         for key, p in list(self.piles.items()):
             p.age += 1
+            if weather and weather.soil_temperature < 2 and p.age % 3:
+                continue
+            p.decay_age += 1
             lifetime = 32 if p.kind == "wood" else 20
-            if p.age < 6 or (p.age % 2 and p.age < lifetime):
+            if p.decay_age < 6 or (p.decay_age % 2 and p.decay_age < lifetime):
                 continue
             # Split the remaining material over the remaining decomposition steps.
-            steps = 1 + (lifetime - p.age) // 2
+            steps = 1 + (lifetime - p.decay_age) // 2
             released = (p.energy + steps - 1) // steps
             compost = (p.food + steps - 1) // steps
             greens = min(p.forage, compost)
@@ -91,8 +95,8 @@ class Remains:
             p.food -= compost
             if p.kind == "meat":
                 self.meat[p.y, p.x] -= compost
-            self.humus[p.y, p.x] = min(32, self.humus[p.y, p.x] + compost)
-            if p.age == lifetime:
+            self.humus[p.y, p.x] = self.humus[p.y, p.x] + compost
+            if p.decay_age == lifetime:
                 cell = p.kind, p.y, p.x
                 self.at[cell].remove(p)
                 if not self.at[cell]:
@@ -102,5 +106,5 @@ class Remains:
     def records(self):
         return [dict(id=p.id, source=p.source, kind=p.kind, x=p.x, y=p.y,
                      age=p.age, energy=p.energy, food=p.food, forage=p.forage,
-                     stage="fresh" if p.age < 6 and p.food else "decaying")
+                     stage="fresh" if p.decay_age < 6 and p.food else "decaying")
                 for p in self.piles.values()]
