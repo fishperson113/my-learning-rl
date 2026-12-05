@@ -1,0 +1,2147 @@
+{
+  "baseline": "b354059",
+  "candidate": "1e2db67",
+  "generator": "resource-valley-v1",
+  "tick_limit": 300,
+  "seed_groups": {
+    "development": [
+      3401,
+      3402,
+      3403
+    ],
+    "confirmation": [
+      3404,
+      3405,
+      3406
+    ],
+    "holdout": [
+      3410,
+      3411,
+      3412
+    ]
+  },
+  "metrics": {
+    "grazer_reversals": "Returns to previous cell while state matches prior tick. Divide by grazer_steps for rate.",
+    "loaded_steps": "Moving mortal carrying any cargo at start of step.",
+    "delivery": "Units delivered by all workers, including cultivators.",
+    "powers": "Pairs [tick, actual fee] for smooth_qi."
+  },
+  "idle": {
+    "before": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 64,
+          "hunted": 64,
+          "grazer_steps": 8410,
+          "grazer_reversals": 532,
+          "loaded_steps": 1753,
+          "breakthrough_trial": 1,
+          "starvation": 29,
+          "village_found": 6,
+          "poor_soil": 213,
+          "old_age": 61,
+          "formation_step": 30,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "wood": 63,
+          "stone": 42,
+          "food": 1442
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 53.93,
+        "final": {
+          "tree": 759,
+          "cultivator": 4,
+          "village": 6,
+          "mortal": 23,
+          "predator": 14,
+          "herbivore": 84,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 74,
+          "hunted": 71,
+          "grazer_steps": 6747,
+          "grazer_reversals": 412,
+          "loaded_steps": 1779,
+          "starvation": 9,
+          "combat": 3,
+          "poor_soil": 199,
+          "village_found": 4,
+          "breakthrough_trial": 2,
+          "old_age": 62
+        },
+        "delivery": {
+          "stone": 25,
+          "food": 1853,
+          "wood": 41
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 50.88,
+        "final": {
+          "tree": 767,
+          "cultivator": 3,
+          "village": 6,
+          "mortal": 27,
+          "predator": 19,
+          "herbivore": 72
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 49,
+          "hunted": 47,
+          "grazer_steps": 6430,
+          "grazer_reversals": 384,
+          "loaded_steps": 2023,
+          "starvation": 17,
+          "breakthrough_trial": 3,
+          "village_found": 3,
+          "poor_soil": 153,
+          "combat": 2,
+          "sect_found": 2,
+          "old_age": 49,
+          "formation_step": 43,
+          "mana_depletion": 3
+        },
+        "delivery": {
+          "stone": 48,
+          "food": 1402,
+          "wood": 70
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 47.52,
+        "final": {
+          "tree": 809,
+          "cultivator": 5,
+          "village": 5,
+          "mortal": 26,
+          "sect": 3,
+          "predator": 7,
+          "herbivore": 79
+        }
+      },
+      {
+        "seed": 3404,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 51,
+          "hunted": 49,
+          "grazer_steps": 8694,
+          "grazer_reversals": 527,
+          "loaded_steps": 1236,
+          "starvation": 29,
+          "breakthrough_trial": 4,
+          "combat": 3,
+          "village_found": 5,
+          "formation_step": 34,
+          "mana_depletion": 3,
+          "poor_soil": 169,
+          "old_age": 62
+        },
+        "delivery": {
+          "stone": 36,
+          "wood": 52,
+          "food": 1889
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 51.73,
+        "final": {
+          "tree": 753,
+          "cultivator": 4,
+          "village": 3,
+          "predator": 11,
+          "mortal": 13,
+          "herbivore": 85,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3405,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 62,
+          "hunted": 61,
+          "grazer_steps": 12322,
+          "loaded_steps": 1485,
+          "grazer_reversals": 687,
+          "village_found": 6,
+          "poor_soil": 298,
+          "starvation": 23,
+          "old_age": 83,
+          "combat": 1,
+          "breakthrough_trial": 2,
+          "formation_step": 48,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "food": 1649,
+          "stone": 46,
+          "wood": 77
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 61.81,
+        "final": {
+          "tree": 729,
+          "cultivator": 7,
+          "village": 6,
+          "mortal": 17,
+          "predator": 17,
+          "herbivore": 128,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3406,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 59,
+          "hunted": 58,
+          "grazer_steps": 9569,
+          "grazer_reversals": 499,
+          "loaded_steps": 862,
+          "starvation": 21,
+          "village_found": 4,
+          "poor_soil": 224,
+          "mana_depletion": 1,
+          "old_age": 69,
+          "combat": 1,
+          "sect_found": 2,
+          "formation_step": 2
+        },
+        "delivery": {
+          "stone": 39,
+          "wood": 66,
+          "food": 1990
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 56.88,
+        "final": {
+          "tree": 751,
+          "cultivator": 7,
+          "village": 5,
+          "mortal": 17,
+          "predator": 12,
+          "herbivore": 90,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3410,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 79,
+          "hunted": 75,
+          "grazer_steps": 12382,
+          "grazer_reversals": 700,
+          "loaded_steps": 1907,
+          "breakthrough_trial": 2,
+          "village_found": 6,
+          "starvation": 33,
+          "poor_soil": 278,
+          "demonic_drain": 1,
+          "old_age": 81,
+          "combat": 4,
+          "sect_found": 1
+        },
+        "delivery": {
+          "stone": 59,
+          "wood": 76,
+          "food": 1483
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 75.27,
+        "final": {
+          "tree": 734,
+          "cultivator": 7,
+          "village": 6,
+          "mortal": 13,
+          "predator": 15,
+          "herbivore": 110,
+          "sect": 3
+        }
+      },
+      {
+        "seed": 3411,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 60,
+          "hunted": 60,
+          "grazer_steps": 7596,
+          "grazer_reversals": 420,
+          "loaded_steps": 1880,
+          "starvation": 24,
+          "breakthrough_trial": 2,
+          "village_found": 4,
+          "poor_soil": 213,
+          "old_age": 66
+        },
+        "delivery": {
+          "stone": 31,
+          "food": 1951,
+          "wood": 55
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 72.83,
+        "final": {
+          "tree": 785,
+          "cultivator": 7,
+          "village": 7,
+          "mortal": 29,
+          "predator": 13,
+          "herbivore": 66,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3412,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 56,
+          "hunted": 55,
+          "grazer_steps": 8155,
+          "grazer_reversals": 480,
+          "loaded_steps": 823,
+          "breakthrough_trial": 2,
+          "village_found": 3,
+          "starvation": 16,
+          "poor_soil": 210,
+          "old_age": 67,
+          "combat": 1,
+          "sect_found": 2
+        },
+        "delivery": {
+          "stone": 55,
+          "wood": 47,
+          "food": 1495
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 58.78,
+        "final": {
+          "tree": 744,
+          "cultivator": 6,
+          "village": 4,
+          "mortal": 20,
+          "predator": 9,
+          "sect": 3,
+          "herbivore": 92
+        }
+      }
+    ],
+    "after": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 53,
+          "hunted": 53,
+          "grazer_steps": 9639,
+          "grazer_reversals": 545,
+          "loaded_steps": 1801,
+          "investigate_sound": 671,
+          "starvation": 28,
+          "breakthrough_trial": 2,
+          "village_found": 5,
+          "poor_soil": 206,
+          "old_age": 79,
+          "sect_found": 2
+        },
+        "delivery": {
+          "wood": 68,
+          "stone": 39,
+          "food": 2047
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 60.46,
+        "final": {
+          "tree": 765,
+          "cultivator": 5,
+          "village": 4,
+          "mortal": 21,
+          "predator": 12,
+          "herbivore": 97,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 60,
+          "hunted": 58,
+          "grazer_steps": 8401,
+          "grazer_reversals": 418,
+          "loaded_steps": 1930,
+          "investigate_sound": 660,
+          "starvation": 20,
+          "village_found": 5,
+          "poor_soil": 195,
+          "combat": 2,
+          "old_age": 65,
+          "demonic_drain": 1,
+          "breakthrough_trial": 1
+        },
+        "delivery": {
+          "stone": 43,
+          "food": 1652,
+          "wood": 67
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 53.01,
+        "final": {
+          "tree": 768,
+          "cultivator": 7,
+          "village": 7,
+          "mortal": 19,
+          "predator": 12,
+          "herbivore": 92,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 48,
+          "hunted": 46,
+          "grazer_steps": 7341,
+          "grazer_reversals": 380,
+          "loaded_steps": 1772,
+          "investigate_sound": 355,
+          "starvation": 20,
+          "breakthrough_trial": 3,
+          "village_found": 4,
+          "combat": 2,
+          "poor_soil": 193,
+          "demonic_drain": 1,
+          "old_age": 58,
+          "formation_step": 4,
+          "sect_found": 2
+        },
+        "delivery": {
+          "stone": 40,
+          "food": 1706,
+          "wood": 78
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 48.28,
+        "final": {
+          "tree": 792,
+          "cultivator": 6,
+          "village": 5,
+          "mortal": 24,
+          "sect": 2,
+          "predator": 7,
+          "herbivore": 87
+        }
+      },
+      {
+        "seed": 3404,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 56,
+          "hunted": 53,
+          "grazer_steps": 7270,
+          "grazer_reversals": 433,
+          "loaded_steps": 1208,
+          "investigate_sound": 605,
+          "starvation": 22,
+          "breakthrough_trial": 4,
+          "combat": 3,
+          "village_found": 5,
+          "poor_soil": 176,
+          "old_age": 57,
+          "sect_found": 1
+        },
+        "delivery": {
+          "stone": 45,
+          "wood": 60,
+          "food": 2111
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 72.16,
+        "final": {
+          "tree": 745,
+          "cultivator": 6,
+          "village": 4,
+          "mortal": 25,
+          "predator": 10,
+          "herbivore": 72,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3405,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 79,
+          "hunted": 74,
+          "grazer_steps": 9354,
+          "loaded_steps": 1709,
+          "grazer_reversals": 537,
+          "investigate_sound": 684,
+          "starvation": 25,
+          "village_found": 5,
+          "poor_soil": 262,
+          "combat": 5,
+          "old_age": 61,
+          "breakthrough_trial": 4,
+          "demonic_drain": 1,
+          "formation_step": 2
+        },
+        "delivery": {
+          "food": 1327,
+          "stone": 63,
+          "wood": 52
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 81.31,
+        "final": {
+          "tree": 752,
+          "cultivator": 7,
+          "village": 6,
+          "mortal": 15,
+          "predator": 18,
+          "herbivore": 82,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3406,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 55,
+          "hunted": 48,
+          "grazer_steps": 6215,
+          "loaded_steps": 1192,
+          "investigate_sound": 415,
+          "grazer_reversals": 357,
+          "starvation": 18,
+          "village_found": 4,
+          "combat": 8,
+          "poor_soil": 175,
+          "demonic_drain": 2,
+          "mana_depletion": 3,
+          "formation_step": 69,
+          "breakthrough_trial": 1,
+          "old_age": 47
+        },
+        "delivery": {
+          "stone": 51,
+          "wood": 40,
+          "food": 1205
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 61.22,
+        "final": {
+          "tree": 759,
+          "cultivator": 6,
+          "village": 3,
+          "mortal": 13,
+          "predator": 6,
+          "herbivore": 70,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3410,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 64,
+          "hunted": 57,
+          "grazer_steps": 9618,
+          "grazer_reversals": 478,
+          "loaded_steps": 2123,
+          "investigate_sound": 601,
+          "breakthrough_trial": 1,
+          "starvation": 34,
+          "village_found": 5,
+          "poor_soil": 222,
+          "combat": 7,
+          "old_age": 68,
+          "sect_found": 2,
+          "formation_step": 24,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "stone": 64,
+          "wood": 78,
+          "food": 1837
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 66.57,
+        "final": {
+          "tree": 741,
+          "cultivator": 7,
+          "village": 7,
+          "mortal": 22,
+          "predator": 10,
+          "herbivore": 85,
+          "sect": 3
+        }
+      },
+      {
+        "seed": 3411,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 68,
+          "hunted": 67,
+          "grazer_steps": 8481,
+          "grazer_reversals": 449,
+          "loaded_steps": 1830,
+          "investigate_sound": 578,
+          "breakthrough_trial": 2,
+          "starvation": 32,
+          "village_found": 5,
+          "poor_soil": 228,
+          "old_age": 69,
+          "combat": 1,
+          "demonic_drain": 1
+        },
+        "delivery": {
+          "stone": 33,
+          "food": 1189,
+          "wood": 57
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 62.06,
+        "final": {
+          "tree": 759,
+          "cultivator": 5,
+          "village": 6,
+          "mortal": 19,
+          "predator": 13,
+          "herbivore": 58,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3412,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 48,
+          "hunted": 47,
+          "grazer_steps": 8117,
+          "grazer_reversals": 435,
+          "loaded_steps": 1016,
+          "investigate_sound": 642,
+          "starvation": 28,
+          "breakthrough_trial": 4,
+          "village_found": 4,
+          "poor_soil": 207,
+          "old_age": 66,
+          "combat": 1
+        },
+        "delivery": {
+          "stone": 18,
+          "wood": 40,
+          "food": 1910
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 50.56,
+        "final": {
+          "tree": 749,
+          "cultivator": 2,
+          "village": 6,
+          "mortal": 21,
+          "predator": 8,
+          "herbivore": 77
+        }
+      }
+    ]
+  },
+  "smooth_qi": {
+    "before": [
+      {
+        "seed": 3410,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 77,
+          "hunted": 73,
+          "grazer_steps": 11958,
+          "grazer_reversals": 703,
+          "loaded_steps": 2020,
+          "breakthrough_trial": 2,
+          "village_found": 5,
+          "starvation": 33,
+          "poor_soil": 279,
+          "demonic_drain": 1,
+          "old_age": 83,
+          "combat": 4,
+          "sect_found": 1
+        },
+        "delivery": {
+          "stone": 50,
+          "wood": 74,
+          "food": 1526
+        },
+        "formation": {},
+        "powers": [
+          [
+            30,
+            1399
+          ],
+          [
+            90,
+            1298
+          ],
+          [
+            150,
+            1239
+          ]
+        ],
+        "seconds": 74.87,
+        "final": {
+          "tree": 733,
+          "cultivator": 6,
+          "village": 6,
+          "mortal": 17,
+          "predator": 16,
+          "herbivore": 101,
+          "sect": 3
+        }
+      },
+      {
+        "seed": 3411,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 60,
+          "hunted": 60,
+          "grazer_steps": 7596,
+          "grazer_reversals": 420,
+          "loaded_steps": 1880,
+          "starvation": 24,
+          "breakthrough_trial": 2,
+          "village_found": 4,
+          "poor_soil": 213,
+          "old_age": 66
+        },
+        "delivery": {
+          "stone": 31,
+          "food": 1951,
+          "wood": 55
+        },
+        "formation": {},
+        "powers": [
+          [
+            30,
+            790
+          ],
+          [
+            90,
+            733
+          ],
+          [
+            150,
+            693
+          ]
+        ],
+        "seconds": 70.96,
+        "final": {
+          "tree": 785,
+          "cultivator": 7,
+          "village": 7,
+          "mortal": 29,
+          "predator": 13,
+          "herbivore": 66,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3412,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 56,
+          "hunted": 55,
+          "grazer_steps": 8155,
+          "grazer_reversals": 480,
+          "loaded_steps": 823,
+          "breakthrough_trial": 2,
+          "village_found": 3,
+          "starvation": 16,
+          "poor_soil": 210,
+          "old_age": 67,
+          "combat": 1,
+          "sect_found": 2
+        },
+        "delivery": {
+          "stone": 55,
+          "wood": 47,
+          "food": 1495
+        },
+        "formation": {},
+        "powers": [
+          [
+            30,
+            793
+          ],
+          [
+            90,
+            735
+          ],
+          [
+            150,
+            694
+          ]
+        ],
+        "seconds": 61.01,
+        "final": {
+          "tree": 744,
+          "cultivator": 6,
+          "village": 4,
+          "mortal": 20,
+          "predator": 9,
+          "sect": 3,
+          "herbivore": 92
+        }
+      }
+    ],
+    "after": [
+      {
+        "seed": 3410,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 64,
+          "hunted": 57,
+          "grazer_steps": 9618,
+          "grazer_reversals": 478,
+          "loaded_steps": 2123,
+          "investigate_sound": 601,
+          "breakthrough_trial": 1,
+          "starvation": 34,
+          "village_found": 5,
+          "poor_soil": 222,
+          "combat": 7,
+          "old_age": 68,
+          "sect_found": 2,
+          "formation_step": 24,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "stone": 64,
+          "wood": 78,
+          "food": 1837
+        },
+        "formation": {},
+        "powers": [
+          [
+            30,
+            1399
+          ],
+          [
+            90,
+            1298
+          ],
+          [
+            150,
+            1241
+          ]
+        ],
+        "seconds": 68.92,
+        "final": {
+          "tree": 741,
+          "cultivator": 7,
+          "village": 7,
+          "mortal": 22,
+          "predator": 10,
+          "herbivore": 85,
+          "sect": 3
+        }
+      },
+      {
+        "seed": 3411,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 68,
+          "hunted": 67,
+          "grazer_steps": 8481,
+          "grazer_reversals": 449,
+          "loaded_steps": 1830,
+          "investigate_sound": 578,
+          "breakthrough_trial": 2,
+          "starvation": 32,
+          "village_found": 5,
+          "poor_soil": 228,
+          "old_age": 69,
+          "combat": 1,
+          "demonic_drain": 1
+        },
+        "delivery": {
+          "stone": 33,
+          "food": 1189,
+          "wood": 57
+        },
+        "formation": {},
+        "powers": [
+          [
+            30,
+            790
+          ],
+          [
+            90,
+            733
+          ],
+          [
+            150,
+            693
+          ]
+        ],
+        "seconds": 68.44,
+        "final": {
+          "tree": 759,
+          "cultivator": 5,
+          "village": 6,
+          "mortal": 19,
+          "predator": 13,
+          "herbivore": 58,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3412,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 48,
+          "hunted": 47,
+          "grazer_steps": 8117,
+          "grazer_reversals": 435,
+          "loaded_steps": 1016,
+          "investigate_sound": 642,
+          "starvation": 28,
+          "breakthrough_trial": 4,
+          "village_found": 4,
+          "poor_soil": 207,
+          "old_age": 66,
+          "combat": 1
+        },
+        "delivery": {
+          "stone": 18,
+          "wood": 40,
+          "food": 1910
+        },
+        "formation": {},
+        "powers": [
+          [
+            30,
+            793
+          ],
+          [
+            90,
+            735
+          ],
+          [
+            150,
+            694
+          ]
+        ],
+        "seconds": 56.02,
+        "final": {
+          "tree": 749,
+          "cultivator": 2,
+          "village": 6,
+          "mortal": 21,
+          "predator": 8,
+          "herbivore": 77
+        }
+      }
+    ]
+  },
+  "formation": [
+    {
+      "seed": 3417,
+      "moves": 88,
+      "simultaneous_swaps": 0,
+      "ally_pairs_swapping_within_3": 0,
+      "ally_pairs_swapping_back_within_3": 0
+    },
+    {
+      "seed": 3418,
+      "moves": 67,
+      "simultaneous_swaps": 0,
+      "ally_pairs_swapping_within_3": 0,
+      "ally_pairs_swapping_back_within_3": 0
+    },
+    {
+      "seed": 3419,
+      "moves": 91,
+      "simultaneous_swaps": 0,
+      "ally_pairs_swapping_within_3": 0,
+      "ally_pairs_swapping_back_within_3": 0
+    }
+  ],
+  "iterations": {
+    "herd": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 64,
+          "hunted": 64,
+          "grazer_steps": 8410,
+          "grazer_reversals": 532,
+          "loaded_steps": 1753,
+          "breakthrough_trial": 1,
+          "starvation": 29,
+          "village_found": 6,
+          "poor_soil": 213,
+          "old_age": 61,
+          "formation_step": 30,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "wood": 63,
+          "stone": 42,
+          "food": 1442
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 53.53,
+        "final": {
+          "tree": 759,
+          "cultivator": 4,
+          "village": 6,
+          "mortal": 23,
+          "predator": 14,
+          "herbivore": 84,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 75,
+          "hunted": 71,
+          "grazer_steps": 7552,
+          "grazer_reversals": 437,
+          "loaded_steps": 2206,
+          "starvation": 14,
+          "village_found": 4,
+          "poor_soil": 199,
+          "mana_depletion": 1,
+          "old_age": 59,
+          "combat": 4
+        },
+        "delivery": {
+          "stone": 31,
+          "food": 914,
+          "wood": 38
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 50.6,
+        "final": {
+          "tree": 758,
+          "cultivator": 4,
+          "village": 6,
+          "mortal": 10,
+          "predator": 16,
+          "herbivore": 86,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 40,
+          "hunted": 38,
+          "grazer_steps": 6162,
+          "grazer_reversals": 350,
+          "loaded_steps": 1561,
+          "starvation": 31,
+          "breakthrough_trial": 2,
+          "village_found": 4,
+          "poor_soil": 165,
+          "combat": 2,
+          "old_age": 54,
+          "demonic_drain": 1,
+          "sect_found": 2
+        },
+        "delivery": {
+          "stone": 60,
+          "food": 1911,
+          "wood": 72
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 48.25,
+        "final": {
+          "tree": 793,
+          "cultivator": 8,
+          "village": 5,
+          "mortal": 28,
+          "sect": 3,
+          "predator": 8,
+          "herbivore": 56
+        }
+      }
+    ],
+    "herd2": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 64,
+          "hunted": 64,
+          "grazer_steps": 8410,
+          "grazer_reversals": 532,
+          "loaded_steps": 1753,
+          "breakthrough_trial": 1,
+          "starvation": 29,
+          "village_found": 6,
+          "poor_soil": 213,
+          "old_age": 61,
+          "formation_step": 30,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "wood": 63,
+          "stone": 42,
+          "food": 1442
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 47.82,
+        "final": {
+          "tree": 759,
+          "cultivator": 4,
+          "village": 6,
+          "mortal": 23,
+          "predator": 14,
+          "herbivore": 84,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 74,
+          "hunted": 71,
+          "grazer_steps": 6747,
+          "grazer_reversals": 412,
+          "loaded_steps": 1779,
+          "starvation": 9,
+          "combat": 3,
+          "poor_soil": 199,
+          "village_found": 4,
+          "breakthrough_trial": 2,
+          "old_age": 62
+        },
+        "delivery": {
+          "stone": 25,
+          "food": 1853,
+          "wood": 41
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 44.79,
+        "final": {
+          "tree": 767,
+          "cultivator": 3,
+          "village": 6,
+          "mortal": 27,
+          "predator": 19,
+          "herbivore": 72
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 49,
+          "hunted": 47,
+          "grazer_steps": 6430,
+          "grazer_reversals": 384,
+          "loaded_steps": 2023,
+          "starvation": 17,
+          "breakthrough_trial": 3,
+          "village_found": 3,
+          "poor_soil": 153,
+          "combat": 2,
+          "sect_found": 2,
+          "old_age": 49,
+          "formation_step": 43,
+          "mana_depletion": 3
+        },
+        "delivery": {
+          "stone": 48,
+          "food": 1402,
+          "wood": 70
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 42.16,
+        "final": {
+          "tree": 809,
+          "cultivator": 5,
+          "village": 5,
+          "mortal": 26,
+          "sect": 3,
+          "predator": 7,
+          "herbivore": 79
+        }
+      }
+    ],
+    "herd3": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 46,
+          "hunted": 45,
+          "grazer_steps": 7929,
+          "grazer_reversals": 471,
+          "loaded_steps": 2018,
+          "starvation": 22,
+          "breakthrough_trial": 1,
+          "village_found": 5,
+          "poor_soil": 187,
+          "old_age": 65,
+          "demonic_drain": 1,
+          "combat": 1,
+          "sect_found": 1,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "wood": 70,
+          "stone": 48,
+          "food": 1962
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 56.07,
+        "final": {
+          "tree": 776,
+          "cultivator": 4,
+          "village": 6,
+          "mortal": 31,
+          "herbivore": 105,
+          "predator": 6,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 79,
+          "hunted": 78,
+          "grazer_steps": 8253,
+          "grazer_reversals": 440,
+          "loaded_steps": 1749,
+          "starvation": 13,
+          "village_found": 6,
+          "poor_soil": 209,
+          "combat": 1,
+          "old_age": 62,
+          "breakthrough_trial": 2
+        },
+        "delivery": {
+          "stone": 24,
+          "food": 1734,
+          "wood": 47
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 52.13,
+        "final": {
+          "tree": 763,
+          "cultivator": 5,
+          "village": 5,
+          "mortal": 23,
+          "predator": 18,
+          "herbivore": 81,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 43,
+          "hunted": 40,
+          "grazer_steps": 5471,
+          "grazer_reversals": 282,
+          "loaded_steps": 2241,
+          "starvation": 21,
+          "breakthrough_trial": 3,
+          "village_found": 4,
+          "poor_soil": 176,
+          "combat": 3,
+          "old_age": 55,
+          "sect_found": 1,
+          "formation_step": 2
+        },
+        "delivery": {
+          "stone": 36,
+          "food": 1655,
+          "wood": 61
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 46.72,
+        "final": {
+          "tree": 796,
+          "cultivator": 5,
+          "village": 6,
+          "mortal": 26,
+          "sect": 2,
+          "predator": 6,
+          "herbivore": 52
+        }
+      }
+    ],
+    "sense": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "grazer_steps": 7685,
+          "kill": 43,
+          "hunted": 43,
+          "grazer_reversals": 443,
+          "investigate_sound": 338,
+          "loaded_steps": 1760,
+          "breakthrough_trial": 1,
+          "starvation": 38,
+          "village_found": 5,
+          "poor_soil": 186,
+          "old_age": 63
+        },
+        "delivery": {
+          "wood": 52,
+          "stone": 36,
+          "food": 1536
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 49.96,
+        "final": {
+          "tree": 781,
+          "cultivator": 3,
+          "village": 4,
+          "mortal": 23,
+          "predator": 7,
+          "herbivore": 69,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "grazer_steps": 8351,
+          "kill": 49,
+          "hunted": 47,
+          "investigate_sound": 478,
+          "grazer_reversals": 431,
+          "loaded_steps": 1927,
+          "starvation": 15,
+          "village_found": 4,
+          "poor_soil": 203,
+          "combat": 2,
+          "breakthrough_trial": 3,
+          "old_age": 65
+        },
+        "delivery": {
+          "stone": 44,
+          "food": 1779,
+          "wood": 58
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 51.63,
+        "final": {
+          "tree": 766,
+          "cultivator": 7,
+          "village": 7,
+          "mortal": 23,
+          "predator": 7,
+          "herbivore": 102,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 37,
+          "hunted": 35,
+          "grazer_steps": 5278,
+          "loaded_steps": 1799,
+          "investigate_sound": 243,
+          "grazer_reversals": 268,
+          "starvation": 18,
+          "breakthrough_trial": 3,
+          "village_found": 4,
+          "poor_soil": 145,
+          "old_age": 49,
+          "sect_found": 1,
+          "combat": 2
+        },
+        "delivery": {
+          "stone": 39,
+          "food": 1082,
+          "wood": 60
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 41.57,
+        "final": {
+          "tree": 786,
+          "cultivator": 5,
+          "village": 4,
+          "mortal": 14,
+          "sect": 2,
+          "herbivore": 57,
+          "predator": 2
+        }
+      }
+    ],
+    "sense2": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 54,
+          "hunted": 53,
+          "grazer_steps": 8046,
+          "grazer_reversals": 454,
+          "loaded_steps": 1850,
+          "investigate_sound": 375,
+          "breakthrough_trial": 3,
+          "starvation": 25,
+          "combat": 1,
+          "village_found": 5,
+          "poor_soil": 188,
+          "old_age": 62,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "wood": 45,
+          "stone": 27,
+          "food": 1913
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 52.12,
+        "final": {
+          "tree": 776,
+          "cultivator": 3,
+          "village": 6,
+          "mortal": 31,
+          "predator": 9,
+          "herbivore": 86
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 58,
+          "hunted": 58,
+          "grazer_steps": 6940,
+          "grazer_reversals": 344,
+          "loaded_steps": 2041,
+          "investigate_sound": 536,
+          "starvation": 22,
+          "village_found": 5,
+          "poor_soil": 194,
+          "old_age": 54,
+          "breakthrough_trial": 2,
+          "sect_found": 1
+        },
+        "delivery": {
+          "stone": 31,
+          "food": 1976,
+          "wood": 55
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 52.51,
+        "final": {
+          "tree": 774,
+          "cultivator": 7,
+          "village": 6,
+          "mortal": 25,
+          "predator": 9,
+          "herbivore": 66,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 53,
+          "hunted": 50,
+          "grazer_steps": 6707,
+          "grazer_reversals": 356,
+          "loaded_steps": 1943,
+          "investigate_sound": 383,
+          "starvation": 14,
+          "breakthrough_trial": 2,
+          "village_found": 5,
+          "combat": 3,
+          "poor_soil": 160,
+          "mana_depletion": 1,
+          "old_age": 58,
+          "sect_found": 1,
+          "formation_step": 4
+        },
+        "delivery": {
+          "stone": 33,
+          "food": 2289,
+          "wood": 58
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 49.73,
+        "final": {
+          "tree": 809,
+          "cultivator": 6,
+          "village": 5,
+          "mortal": 32,
+          "sect": 1,
+          "predator": 10,
+          "herbivore": 73
+        }
+      }
+    ],
+    "haul": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 62,
+          "hunted": 61,
+          "grazer_steps": 8095,
+          "grazer_reversals": 534,
+          "loaded_steps": 1575,
+          "breakthrough_trial": 2,
+          "starvation": 20,
+          "village_found": 6,
+          "combat": 1,
+          "poor_soil": 167,
+          "old_age": 62
+        },
+        "delivery": {
+          "wood": 56,
+          "stone": 36,
+          "food": 1715
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 46.48,
+        "final": {
+          "tree": 771,
+          "cultivator": 2,
+          "village": 6,
+          "mortal": 23,
+          "predator": 12,
+          "herbivore": 89
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 66,
+          "hunted": 63,
+          "grazer_steps": 6163,
+          "grazer_reversals": 334,
+          "loaded_steps": 1474,
+          "starvation": 13,
+          "village_found": 5,
+          "combat": 3,
+          "poor_soil": 202,
+          "breakthrough_trial": 2,
+          "old_age": 56,
+          "sect_found": 2
+        },
+        "delivery": {
+          "stone": 45,
+          "wood": 77,
+          "food": 1199
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 44.47,
+        "final": {
+          "tree": 754,
+          "cultivator": 5,
+          "village": 6,
+          "mortal": 15,
+          "predator": 14,
+          "herbivore": 63,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 45,
+          "hunted": 43,
+          "grazer_steps": 7350,
+          "grazer_reversals": 402,
+          "loaded_steps": 1587,
+          "starvation": 24,
+          "village_found": 4,
+          "poor_soil": 199,
+          "mana_depletion": 1,
+          "combat": 2,
+          "breakthrough_trial": 1,
+          "old_age": 60
+        },
+        "delivery": {
+          "stone": 40,
+          "wood": 57,
+          "food": 2270
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 47.08,
+        "final": {
+          "tree": 800,
+          "cultivator": 6,
+          "village": 6,
+          "mortal": 26,
+          "herbivore": 79,
+          "predator": 7,
+          "sect": 2
+        }
+      }
+    ],
+    "combined": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 44,
+          "hunted": 43,
+          "grazer_steps": 11258,
+          "grazer_reversals": 527,
+          "loaded_steps": 1335,
+          "investigate_sound": 501,
+          "starvation": 24,
+          "breakthrough_trial": 3,
+          "village_found": 5,
+          "combat": 1,
+          "poor_soil": 206,
+          "old_age": 73,
+          "demonic_drain": 1
+        },
+        "delivery": {
+          "wood": 53,
+          "stone": 33,
+          "food": 1696
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 61.53,
+        "final": {
+          "tree": 765,
+          "cultivator": 4,
+          "village": 4,
+          "mortal": 19,
+          "predator": 8,
+          "herbivore": 126
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 68,
+          "hunted": 66,
+          "grazer_steps": 8913,
+          "grazer_reversals": 496,
+          "loaded_steps": 1202,
+          "investigate_sound": 515,
+          "starvation": 26,
+          "village_found": 4,
+          "poor_soil": 207,
+          "combat": 2,
+          "old_age": 67,
+          "sect_found": 1,
+          "breakthrough_trial": 2
+        },
+        "delivery": {
+          "stone": 37,
+          "wood": 59,
+          "food": 1966
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 66.29,
+        "final": {
+          "tree": 764,
+          "cultivator": 6,
+          "village": 5,
+          "mortal": 27,
+          "predator": 16,
+          "herbivore": 73,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 48,
+          "hunted": 47,
+          "grazer_steps": 7466,
+          "grazer_reversals": 383,
+          "loaded_steps": 1559,
+          "investigate_sound": 345,
+          "starvation": 18,
+          "combat": 1,
+          "poor_soil": 193,
+          "village_found": 5,
+          "old_age": 60,
+          "formation_step": 40,
+          "mana_depletion": 2,
+          "sect_found": 1
+        },
+        "delivery": {
+          "stone": 33,
+          "wood": 61,
+          "food": 1428
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 56.92,
+        "final": {
+          "tree": 797,
+          "cultivator": 6,
+          "village": 5,
+          "mortal": 19,
+          "predator": 6,
+          "herbivore": 79,
+          "sect": 1
+        }
+      }
+    ],
+    "confirm": [
+      {
+        "seed": 3404,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 50,
+          "hunted": 48,
+          "grazer_steps": 7978,
+          "grazer_reversals": 406,
+          "loaded_steps": 1497,
+          "investigate_sound": 471,
+          "starvation": 25,
+          "breakthrough_trial": 1,
+          "village_found": 5,
+          "combat": 2,
+          "poor_soil": 179,
+          "formation_step": 50,
+          "old_age": 61,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "stone": 39,
+          "wood": 58,
+          "food": 1358
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 48.14,
+        "final": {
+          "tree": 733,
+          "cultivator": 5,
+          "village": 3,
+          "mortal": 15,
+          "predator": 7,
+          "herbivore": 85,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3405,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 74,
+          "hunted": 70,
+          "grazer_steps": 9577,
+          "grazer_reversals": 569,
+          "loaded_steps": 1080,
+          "investigate_sound": 642,
+          "starvation": 26,
+          "combat": 4,
+          "village_found": 4,
+          "poor_soil": 256,
+          "old_age": 64,
+          "formation_step": 37,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "food": 1554,
+          "stone": 42,
+          "wood": 53
+        },
+        "formation": {
+          "return_space": 1
+        },
+        "powers": [],
+        "seconds": 58.04,
+        "final": {
+          "tree": 765,
+          "cultivator": 9,
+          "village": 5,
+          "mortal": 16,
+          "predator": 17,
+          "herbivore": 88,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3406,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 52,
+          "hunted": 46,
+          "grazer_steps": 7243,
+          "loaded_steps": 1164,
+          "investigate_sound": 430,
+          "grazer_reversals": 335,
+          "starvation": 22,
+          "combat": 6,
+          "village_found": 4,
+          "poor_soil": 161,
+          "breakthrough_trial": 3,
+          "old_age": 53,
+          "formation_step": 67,
+          "mana_depletion": 1
+        },
+        "delivery": {
+          "stone": 21,
+          "wood": 41,
+          "food": 1667
+        },
+        "formation": {
+          "return_space": 1
+        },
+        "powers": [],
+        "seconds": 46.35,
+        "final": {
+          "tree": 767,
+          "cultivator": 4,
+          "village": 6,
+          "mortal": 17,
+          "predator": 4,
+          "herbivore": 76
+        }
+      }
+    ],
+    "detour": [
+      {
+        "seed": 3401,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 53,
+          "hunted": 53,
+          "grazer_steps": 9639,
+          "grazer_reversals": 545,
+          "loaded_steps": 1801,
+          "investigate_sound": 671,
+          "starvation": 28,
+          "breakthrough_trial": 2,
+          "village_found": 5,
+          "poor_soil": 206,
+          "old_age": 79,
+          "sect_found": 2
+        },
+        "delivery": {
+          "wood": 68,
+          "stone": 39,
+          "food": 2047
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 59.18,
+        "final": {
+          "tree": 765,
+          "cultivator": 5,
+          "village": 4,
+          "mortal": 21,
+          "predator": 12,
+          "herbivore": 97,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3402,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 60,
+          "hunted": 58,
+          "grazer_steps": 8401,
+          "grazer_reversals": 418,
+          "loaded_steps": 1930,
+          "investigate_sound": 660,
+          "starvation": 20,
+          "village_found": 5,
+          "poor_soil": 195,
+          "combat": 2,
+          "old_age": 65,
+          "demonic_drain": 1,
+          "breakthrough_trial": 1
+        },
+        "delivery": {
+          "stone": 43,
+          "food": 1652,
+          "wood": 67
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 54.3,
+        "final": {
+          "tree": 768,
+          "cultivator": 7,
+          "village": 7,
+          "mortal": 19,
+          "predator": 12,
+          "herbivore": 92,
+          "sect": 1
+        }
+      },
+      {
+        "seed": 3403,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 48,
+          "hunted": 46,
+          "grazer_steps": 7341,
+          "grazer_reversals": 380,
+          "loaded_steps": 1772,
+          "investigate_sound": 355,
+          "starvation": 20,
+          "breakthrough_trial": 3,
+          "village_found": 4,
+          "combat": 2,
+          "poor_soil": 193,
+          "demonic_drain": 1,
+          "old_age": 58,
+          "formation_step": 4,
+          "sect_found": 2
+        },
+        "delivery": {
+          "stone": 40,
+          "food": 1706,
+          "wood": 78
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 49.44,
+        "final": {
+          "tree": 792,
+          "cultivator": 6,
+          "village": 5,
+          "mortal": 24,
+          "sect": 2,
+          "predator": 7,
+          "herbivore": 87
+        }
+      },
+      {
+        "seed": 3404,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 56,
+          "hunted": 53,
+          "grazer_steps": 7270,
+          "grazer_reversals": 433,
+          "loaded_steps": 1208,
+          "investigate_sound": 605,
+          "starvation": 22,
+          "breakthrough_trial": 4,
+          "combat": 3,
+          "village_found": 5,
+          "poor_soil": 176,
+          "old_age": 57,
+          "sect_found": 1
+        },
+        "delivery": {
+          "stone": 45,
+          "wood": 60,
+          "food": 2111
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 41.32,
+        "final": {
+          "tree": 745,
+          "cultivator": 6,
+          "village": 4,
+          "mortal": 25,
+          "predator": 10,
+          "herbivore": 72,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3405,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 79,
+          "hunted": 74,
+          "grazer_steps": 9354,
+          "loaded_steps": 1709,
+          "grazer_reversals": 537,
+          "investigate_sound": 684,
+          "starvation": 25,
+          "village_found": 5,
+          "poor_soil": 262,
+          "combat": 5,
+          "old_age": 61,
+          "breakthrough_trial": 4,
+          "demonic_drain": 1,
+          "formation_step": 2
+        },
+        "delivery": {
+          "food": 1327,
+          "stone": 63,
+          "wood": 52
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 43.26,
+        "final": {
+          "tree": 752,
+          "cultivator": 7,
+          "village": 6,
+          "mortal": 15,
+          "predator": 18,
+          "herbivore": 82,
+          "sect": 2
+        }
+      },
+      {
+        "seed": 3406,
+        "ticks": 300,
+        "terminal": null,
+        "counts": {
+          "kill": 55,
+          "hunted": 48,
+          "grazer_steps": 6215,
+          "loaded_steps": 1192,
+          "investigate_sound": 415,
+          "grazer_reversals": 357,
+          "starvation": 18,
+          "village_found": 4,
+          "combat": 8,
+          "poor_soil": 175,
+          "demonic_drain": 2,
+          "mana_depletion": 3,
+          "formation_step": 69,
+          "breakthrough_trial": 1,
+          "old_age": 47
+        },
+        "delivery": {
+          "stone": 51,
+          "wood": 40,
+          "food": 1205
+        },
+        "formation": {},
+        "powers": [],
+        "seconds": 33.49,
+        "final": {
+          "tree": 759,
+          "cultivator": 6,
+          "village": 3,
+          "mortal": 13,
+          "predator": 6,
+          "herbivore": 70,
+          "sect": 1
+        }
+      }
+    ]
+  }
+}

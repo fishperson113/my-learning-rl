@@ -72,3 +72,7 @@ Sau khi trả phí, mỗi lần san khí đặt hướng chuyển từ các ô d
 Mây kiếp và người đang độ kiếp cùng đưa nhu cầu trên lượng khí của ô. Tu sĩ ưu tiên gần, mây vươn thêm một ô bên ngoài tầm tu sĩ. Khi độ kiếp, trần bổ sung mỗi tick là 4 khí cho tu sĩ và 9 cho mây. Mây tích điện mở kiếp qua các nhịp hút theo cùng giới hạn. Khi ô thiếu khí, hai bên chia theo nhu cầu và luân phiên phần lẻ. Nhật ký quy phần hút cho dòng theo tỷ lệ khí đang di chuyển trong ô, có làm tròn theo đơn vị nguyên.
 
 Sự kiện `qi_transport` ghi từng đoạn thực đi theo tick và mã lần thi phép. Tại mỗi mốc, lượng gửi cộng dồn bằng lượng tới đích, lượng hai bên hút giữa đường, lượng tản khỏi luồng và lượng đang đi. Lượng tới đích vẫn là khí tự do. Replay cũ dùng đường vẽ từ định dạng sự kiện trước.
+
+## Sự kiện dò âm của thú săn
+
+Khi hươu chạy trốn, ô vừa rời phát tiếng cho lượt đó. Thú săn ở bản đồ có cao độ hoặc dùng GOAP có thể nghe trong bán kính Manhattan 3 ô nếu ô phát tiếng nằm trong tập đường đi cục bộ. Dấu âm hết hạn khi tuổi con vật tăng thêm 3 lượt, hoặc bị bỏ khi đã đến nơi hay mất đường tới. Một tiếng mới có thể cập nhật dấu cũ. Khi chọn đi dò, replay ghi `investigate_sound` với `id` của thú săn, `x, y` của bước nó đi và `sound_x, sound_y` của ô phát tiếng. Nhiều bước dò có thể ứng với cùng dấu âm. Ở bản đồ có cao độ, tia nhìn qua vách hai cấp chặn quyết định săn trực tiếp.

@@ -1,5 +1,12 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Hành vi quanh địa hình · Kết quả A/B ngày 05/12/2026
+
+- Thử các phương án riêng rồi ghép chúng trên 9 cặp seed thung lũng, mỗi thế giới chạy đủ 300 lượt. Có thêm 3 cặp dùng cùng lịch san khí. Mỗi lượt đều kiểm tra tổng linh khí và đường di chuyển qua vách, gốc cây. [Dữ liệu từng seed và các vòng thử](results/valley-behavior-ab.json) · [Workbook, sheet Thiết kế hành vi địa hình](learning-rl.xlsx).
+- Khi có nhiều đường ngắn ngang nhau, hươu chọn bước thoáng hơn. Tỷ lệ quay ngay về ô trước trong cùng trạng thái giảm từ 5,78 xuống 5,42 trên 100 bước. Thú săn có thể lần theo tiếng chân từ ô hươu vừa rời và mất tầm nhìn qua vách. Tổng thú săn còn sống sau 300 lượt giảm từ 117 xuống 96, số con mồi chết vì bị săn giảm từ 540 xuống 503. Cả 9 thế giới vẫn còn thú săn.
+- Khi nguồn gỗ hay đá ưu tiên có đường vòng về kho, dân tính thêm quãng chở hàng. Trong tình huống mỏ gần nhưng đường về xa, dân chọn được mỏ giao thuận hơn và giữ đá trên người nếu đường bị chặn. Qua 9 seed, tổng gỗ giao về là 547 → 540, đá 381 → 396, lương thực 15.154 → 14.984. Giữ cách chọn nguồn lương trước đây sau khi thử mở rộng sang cả thực phẩm.
+- Thêm độ trễ của tải gỗ khi người khuân hãm lại, và của thân trên khi thú đổi hướng. [Video A/B ở zoom chơi](docs/art/valley-secondary-motion-ab.mp4). Đối chiếu 3 trận tu sĩ riêng ghi được 246 bước đội hình và 0 cặp đồng minh đổi chỗ trong cửa sổ 3 lượt. Giữ quy tắc giãn đội hình hiện tại.
+
 ## Thiết kế thử nghiệm hành vi quanh địa hình · 05/12/2026
 
 - Sheet **Thiết kế hành vi địa hình** trong [workbook](learning-rl.xlsx) đối chiếu ba video với core ở mốc `b354059`. Các mục dưới đây đang ở trạng thái đề xuất, chờ chạy A/B.
