@@ -469,6 +469,7 @@ func _build_ground() -> void:
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ground_material = ShaderMaterial.new()
 	ground_material.shader = preload("res://assets/shaders/meadow_terrain.gdshader")
+	ground_material.set_shader_parameter("seasonal_flora", _texture("art/seasonal_flora.png"))
 	ground_material.set_shader_parameter("ground_flora", _texture("art/ground_flora.png"))
 	ground_material.set_shader_parameter("shore_lotus", _texture("art/shore_lotus.png"))
 	ground_material.set_shader_parameter("meadow", _texture("art/meadow_ground.png"))
@@ -810,7 +811,7 @@ func _draw_managed_terrain() -> void:
 				stage = 3
 			elif e.get("harvest_available",1)==0 or weather.temperature>=34.:
 				stage = 4
-			var plot_box := Rect2(field_pos-Vector2.ONE*cell_size*.55,Vector2.ONE*cell_size*1.1)
+			var plot_box := Rect2(field_pos-Vector2.ONE*cell_size*.77,Vector2.ONE*cell_size*1.54)
 			var shown := plot_box.intersection(bounds)
 			if shown.has_area():
 				var src := Rect2(Vector2(stage*24,0)+(shown.position-plot_box.position)*24./plot_box.size,shown.size*24./plot_box.size)

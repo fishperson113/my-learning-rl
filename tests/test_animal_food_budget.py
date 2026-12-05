@@ -87,3 +87,53 @@ def test_wolf_feeds_from_actual_prey_and_recovers_from_retaliation():
     assert wolf.satiety > 0
     assert wolf.combat.hp == wolves.rules.max_hp - 2
     assert int(qi.sum()) + wolf.energy + pool.total_energy == 80
+
+
+def test_cold_uses_food_before_health_and_tree_cover_avoids_extra_cost():
+    from god_model.core.weather import ValleyWeather
+    land = np.zeros((1, 2), dtype=int)
+    qi = np.full((1, 2), 40)
+    herd = Herbivores(qi, land, HerbivoreRules(((0,0,8),(1,0,8)), food_limited=True,
+                       adulthood=30, lifespan=200), iter(range(1,5)).__next__)
+    herd.weather = ValleyWeather(land.shape, 2)
+    herd.weather.temperature = -8
+    herd.canopy_ids = np.array([[0,7]])
+    for animal in herd.population.values():
+        animal.satiety = 15
+    for _ in range(6):
+        herd.upkeep(qi)
+    outside, covered = herd.population[1], herd.population[2]
+    assert outside.satiety == covered.satiety - 2
+    assert outside.combat.hp == covered.combat.hp
+    outside.satiety = covered.satiety = 0
+    for _ in range(3):
+        herd.upkeep(qi)
+    assert outside.combat.hp < covered.combat.hp
+
+
+def test_seasonal_breeding_and_autumn_reserve_require_real_food():
+    from god_model.core.weather import ValleyWeather
+    land = np.zeros((1, 1), dtype=int)
+    qi = np.array([[80]])
+    ids = iter(range(1, 20)).__next__
+    rules = PredatorRules(((0,0,20),), birth_threshold=15,bite=4,food_limited=True)
+    wolves = Predators(qi, land, rules, ids)
+    wolf = wolves.population[1]
+    wolf.age = rules.adulthood
+    sky = wolves.weather = ValleyWeather(land.shape, 2)
+    wolf.satiety = wolves.breeding_food
+    assert wolves._ready(wolf)
+    sky.season = "winter"
+    assert not wolves._ready(wolf)
+    wolf.satiety += 2
+    assert wolves._ready(wolf)
+    herd = Herbivores(qi, land, HerbivoreRules(((0,0,8),),bite=3,food_limited=True),ids)
+    herd.weather = sky
+    deer = herd.population[2]
+    deer.satiety = 12
+    paths = {(0,0):(0,(0,0))}
+    leaves = np.array([[3]])
+    assert not list(herd._utility_food_choices(paths,deer,leaves,0,None))
+    sky.season = "autumn"
+    assert list(herd._utility_food_choices(paths,deer,leaves,0,None))
+    assert not list(herd._utility_food_choices(paths,deer,leaves*0,0,None))

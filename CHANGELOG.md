@@ -1,5 +1,13 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Nhận diện mùa ở zoom chơi và sinh tồn qua đông · 05/12/2026
+
+- Cỏ xuân có hoa thấp, cỏ hạ thành búi lá cao, thu có cụm lá đồng rụng, đông còn cuống khô. Tán phụ dùng cùng mùa với tán chính. Tre giữ nhiều lá hơn cây lá rộng. Các luống ruộng có chồi, lá, bông trĩu hoặc gốc rạ riêng.
+- [Bốn mùa cùng góc làng, seed 3404](docs/art/village-four-seasons-3404.mp4). Bốn nhánh từ một trạng thái làng, cùng giờ, cùng trời quang và không có tuyết. Nhãn mùa hiện sau ba giây.
+- Hươu kiếm thêm một bữa dự trữ vào thu. Khi rét ở nơi trống, con non và cá thể đi trên tuyết dày tiêu thêm khẩu phần thường xuyên hơn. Cặp sói đủ tuổi và năng lượng cần nhiều thức ăn dự trữ hơn để sinh con ngoài mùa xuân.
+- A/B 96 lượt đầu đông trên seed 16, 71, 3404. Hai nhánh giữ cùng khí hậu, cây, ruộng và Utility AI trú ẩn. Bật chi phí rét và ngưỡng sinh sản theo mùa đưa số hươu chết đói từ 47/9.438 lên 55/9.608 lượt-cá thể. Số sói con từ 6 còn 3. Dấu và độ lớn của thay đổi quần thể cuối kỳ phụ thuộc seed.
+
+
 ## Bốn mùa và thời tiết toàn thung lũng · 05/12/2026
 
 - Quyền biến đổi thời tiết áp dụng toàn bản đồ. Búng tay chọn trời quang, nhiều mây, mưa, giông, sương mù, gió mạnh, nắng nóng hoặc tuyết. Thời tiết tự nhiên có trọng số theo bốn mùa. Một ngày kéo dài 96 lượt, một mùa hai ngày.

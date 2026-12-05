@@ -458,7 +458,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			buffer[slot+7] = at.y + offset.y - (.22 if crown == 0 else .36)
 			buffer[slot+12] = clip_data[0]
 			buffer[slot+13] = int(clip_data[2])*32 + int(clip_data[1])
-			buffer[slot+14] = 4.
+			buffer[slot+14] = 4. + 9.*8.*(14. if key.begins_with("tree_bamboo") else 13.)
 			buffer[slot+15] = animation_phase + size_on_grid*(.63 if crown == 0 else .47)/8.
 			count += 1
 		if actors.has(id):
@@ -467,6 +467,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var reaction_axis := Vector2.ZERO
 		if kind == "tree" and snapshot.get("has_relief",false):
 			visibility += 72 if key.begins_with("tree_bamboo") else 64
+		elif kind == "tree":
+			visibility += 112 if key.begins_with("tree_bamboo") else 104
 		elif kind == "cultivator" and flinches.has(id):
 			visibility += 32
 			reaction_axis = flinches[id]

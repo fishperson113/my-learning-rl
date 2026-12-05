@@ -159,6 +159,9 @@ class GridCore:
             Predators(self.qi, self.terrain, predators, allocate_id) if predators is not None else None
         )
         self._animals = tuple(group for group in (self._herbivores, self._predators) if group is not None)
+        for group in self._animals:
+            group.weather = self.weather
+            group.canopy_ids = self._trees.ids
         if self._trees is not None and self._trees.soil is not None:
             for group in self._animals:
                 if group.rules.food_limited:

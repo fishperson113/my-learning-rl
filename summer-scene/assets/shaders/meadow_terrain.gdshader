@@ -113,6 +113,7 @@ float soil_cover(vec4 levels, vec4 weights, vec2 local) {
     vec4 occupied = step(vec4(.005),levels);
     return edge_coverage(occupied,.5,local) * dot(levels,weights)/max(.001,dot(occupied,weights));
 }
+uniform sampler2D seasonal_flora : source_color, filter_nearest, repeat_disable;
 uniform vec4 seasons;
 uniform float cover;
 uniform float wetness;
@@ -202,6 +203,22 @@ void fragment() {
     }
     // Vegetation changes before roads, banks and relief are composited.
     float meadow_mask = (1.-clamp(soil.g,0.,1.))*(.65+.35*grain);
+    float value = dot(grass,vec3(.27,.59,.14));
+    vec3 spring = vec3(.19,.33,.15)+value*vec3(.67,.77,.36);
+    vec3 summer = vec3(.06,.18,.12)+value*vec3(.49,.70,.43);
+    vec3 autumn = vec3(.31,.22,.095)+value*vec3(.74,.60,.33);
+    vec3 winter = vec3(.22,.235,.24)+value*vec3(.51,.50,.45);
+    vec3 cover_color = spring*seasons.x+summer*seasons.y+autumn*seasons.z+winter*seasons.w;
+    grass = mix(grass,cover_color,meadow_mask*dot(seasons,vec4(1.)));
+    if (water < .22 && rock < .35 && pick_flora < sprig_density*.82) {
+        vec2 glyph = mod(p,16.);
+        float col = floor(hash(plot+73.)*4.);
+        vec2 uv = (vec2(col*16.,0.)+glyph+.5)/64.;
+        for(int i=0;i<4;i++){
+            vec4 ink = texture(seasonal_flora,uv+vec2(0.,float(i)*.25));
+            grass = mix(grass,ink.rgb,ink.a*seasons[i]);
+        }
+    }
     grass *= vec3(1.) + meadow_mask*(seasons.x*vec3(-.03,.08,-.04)
         + seasons.y*vec3(.02,.05,-.05) + seasons.z*vec3(.27,-.04,-.22)
         + seasons.w*vec3(.06,-.05,.13) + hot*vec3(.14,-.04,-.12));

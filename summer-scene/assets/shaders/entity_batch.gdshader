@@ -20,6 +20,7 @@ varying vec2 screen_position;
 uniform sampler2D relief_art : source_color, filter_nearest, repeat_disable;
 varying vec2 sprite_uv;
 varying float root_tile;
+varying float foliage_type;
 varying vec2 secondary_offset;
 varying float settling_load;
 varying float hidden;
@@ -82,6 +83,7 @@ void vertex() {
     if (fps == 31.) frame = min(floor(phase * frames), frames-1.);
     UV.y = 1.0 - UV.y;
     sprite_uv = UV;
+    foliage_type = (pose == 8. || pose == 13.) ? 1. : ((pose == 9. || pose == 14.) ? 2. : 0.);
     root_tile = pose == 8. ? 4. : (pose == 9. ? 5. : -1.);
     UV = (texture_cell + vec2(frame, 0.) + UV) / atlas_tiles;
     float side = fract(INSTANCE_CUSTOM.w) * 8.;
@@ -194,8 +196,27 @@ void fragment() {
         float alpha = root.a+COLOR.a*(1.-root.a);
         COLOR = vec4((root.rgb*root.a+COLOR.rgb*COLOR.a*(1.-root.a))/max(alpha,.001),alpha);
     }
-    if ((root_tile >= 0. || young_age >= 0.) && COLOR.g > COLOR.r*.90 && COLOR.g > COLOR.b*1.10) {
-        COLOR.rgb *= vec3(1.) + seasons.x*vec3(-.03,.07,-.03) + seasons.z*vec3(.29,-.06,-.19) + seasons.w*vec3(.05,-.05,.10);
+    bool petals = COLOR.r > COLOR.g*1.12 && COLOR.b > COLOR.g*.91 && COLOR.r > .42;
+    bool green_leaf = COLOR.g > COLOR.r*.88 && COLOR.g > COLOR.b*1.10;
+    if (foliage_type > .5 && fall_tile.x < 0. && (green_leaf || petals)) {
+        vec2 pixel = floor(sprite_uv*64.);
+        vec2 cluster = floor((pixel+vec2(leaf_pattern,0.))/3.);
+        float fleck = fract(sin(dot(cluster,vec2(23.1,57.3)))*4783.1);
+        float v = dot(COLOR.rgb,vec3(.28,.57,.15));
+        float leaf = smoothstep(.12,.64,v);
+        vec3 spring = mix(vec3(.18,.34,.19),vec3(.72,.84,.38),leaf);
+        if (petals || (fleck>.86 && leaf>.46 && foliage_type==1.)) spring = mix(vec3(.81,.53,.55),vec3(.98,.83,.76),leaf);
+        vec3 summer = mix(vec3(.065,.21,.16),vec3(.32,.62,.28),leaf);
+        vec3 autumn = mix(vec3(.29,.16,.11),mix(vec3(.88,.39,.12),vec3(.91,.65,.22),fleck),leaf);
+        vec3 winter = mix(vec3(.18,.20,.23),vec3(.47,.46,.43),leaf);
+        if (foliage_type==2.) {
+            autumn = mix(summer,autumn,.45);
+            winter = mix(summer,winter,.52);
+        } else {
+            COLOR.a *= 1.-seasons.w*smoothstep(.36,.62,fleck)*smoothstep(.16,.42,v)*.89;
+        }
+        COLOR.rgb = COLOR.rgb*(1.-dot(seasons,vec4(1.))) + spring*seasons.x
+                  + summer*seasons.y + autumn*seasons.z + winter*seasons.w;
         COLOR.rgb = mix(COLOR.rgb,vec3(.78,.85,.82),snow_cover*.55*(1.-smoothstep(.12,.65,sprite_uv.y)));
     }
     COLOR.rgb *= mix(vec3(1.),vec3(.63,.53,.47),damaged);

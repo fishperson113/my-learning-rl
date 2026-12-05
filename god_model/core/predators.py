@@ -82,7 +82,12 @@ class Predators(Herbivores):
 
     @property
     def breeding_food(self):
-        return self.rules.bite + self.rules.metabolism
+        # A birth abstracts the whole reproductive cycle; a well-fed pair can
+        # still raise a pup outside the spring peak.
+        extra = 0
+        if self.weather and self.rules.food_limited:
+            extra = {"spring": 0, "summer": 1, "autumn": 2, "winter": 2}[self.weather.season]
+        return self.rules.bite + self.rules.metabolism + extra
 
     def _ready(self, animal):
         if not super()._ready(animal):

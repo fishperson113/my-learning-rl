@@ -186,6 +186,9 @@ class Herbivores:
         flooded = [key for key, animal in self.population.items() if terrain[animal.y, animal.x] == 1]
         return [self._death(key, qi, "landslide") for key in flooded]
 
+    weather = None
+    canopy_ids = None
+
     def _ready(self, animal):
         return (animal.age >= self.rules.adulthood and animal.wait == 0
                 and animal.energy >= self.rules.birth_threshold
@@ -238,11 +241,17 @@ class Herbivores:
             animal.state = "idle"
             # A meat meal supports a wolf across several movement or combat turns.
             ration = 0 if rules.food_limited and animal.age % self.digestion_interval else rules.metabolism
+            cold_cost = 0
+            if (rules.food_limited and self.kind == "herbivore" and self.weather
+                    and self.weather.temperature < 0 and self.canopy_ids[animal.y, animal.x] == 0):
+                interval = 3 if animal.age < rules.adulthood or self.weather.snowpack >= 6 else 6
+                cold_cost = int((animal.age + key) % interval == 0)
+            ration += cold_cost
             digested = min(animal.satiety, ration)
             animal.satiety -= digested
             spent = 0 if rules.food_limited else min(animal.energy, ration - digested)
             if rules.food_limited and digested < ration:
-                animal.combat.hp = max(0, animal.combat.hp - 1)
+                animal.combat.hp = max(0, animal.combat.hp - min(1 + cold_cost, ration - digested))
             animal.energy -= spent
             qi[animal.y, animal.x] += spent
             starved = not animal.combat.alive if rules.food_limited else not animal.energy and not animal.satiety
@@ -303,7 +312,9 @@ class Herbivores:
         return food.energy
 
     def _utility_food_choices(self, paths, animal, food_view, hunger, traits, key=None):
-        if food_view is None or (self.rules.food_limited and animal.satiety >= 4 * self.rules.bite):
+        # Autumn forage can fill one additional meal of reserve, taken from the plant.
+        storing = self.weather is not None and self.weather.season == "autumn" and self.rules.food_limited
+        if food_view is None or (self.rules.food_limited and animal.satiety >= (4 + int(storing)) * self.rules.bite):
             return
         for cell, (distance, step) in paths.items():
             available = int(food_view[cell])
@@ -313,7 +324,7 @@ class Herbivores:
             bite = self.rules.bite
             visible = min(available, 3 * bite)
             abundance = visible / (visible + bite)
-            score = 0.19 + 0.36 * hunger + 0.38 * abundance - 0.07 * distance
+            score = 0.19 + 0.36 * hunger + 0.38 * abundance - 0.07 * distance + .10 * storing
             yield Choice("eat" if distance == 0 else "move", score, step=step if distance else None)
 
     def _utility_feed(self, qi, key, animal, food, choice):
