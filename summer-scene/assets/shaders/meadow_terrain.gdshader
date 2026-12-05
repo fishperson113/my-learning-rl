@@ -3,6 +3,7 @@ render_mode unshaded;
 
 // Dual tiles are centred on simulation vertices, with TL/TR/BL/BR encoded in RGBA.
 uniform sampler2D habitats : filter_nearest, repeat_disable;
+uniform sampler2D river_channels : filter_linear, repeat_disable;
 uniform sampler2D meadow : source_color, filter_nearest, repeat_enable;
 uniform sampler2D micro_relief : filter_nearest, repeat_enable;
 uniform float texture_depth : hint_range(0.,1.) = 1.;
@@ -170,13 +171,24 @@ void fragment() {
         if (water > .46) color = vec3(.39,.58,.46);
         if (water > .54) {
             // Keep the shoreline pinned; only surface highlights travel downstream.
-            vec2 flow = p - vec2(0.,3.6*world_seconds) + vec2(3.*sin(cell.y*.23),0.);
+            vec2 river_uv = (p+.5)/(24.*map_size);
+            vec2 row = vec2(0.,1./map_size.y);
+            vec2 channel = .5*texture(river_channels,river_uv).rg +
+                .25*(texture(river_channels,river_uv-row).rg+texture(river_channels,river_uv+row).rg);
+            float lateral = (p.x+.5)/24.-channel.x;
+            float margin = smoothstep(.35,1.,abs(lateral)/max(.5,channel.y));
+            vec2 flow = vec2(24.*lateral,p.y-6.*world_seconds);
             float ripples = noise(flow * vec2(.10,.61));
             color = vec3(.23,.46,.42);
             if (drift > .54) color += vec3(.025,.032,.023);
             if (ripples > .78) color += vec3(.07,.08,.06);
             float shallow = 1.-dot(water_corners,weights4);
             float crest = water_crest(flow,world_seconds);
+            // A slower train of short wavelets appears in the bank shallows.
+            vec2 bank_flow = vec2(lateral*24.,p.y-2.5*world_seconds);
+            float wavelet = smoothstep(.76,.96,cos(bank_flow.y*.53+1.6*sin(bank_flow.x*.19))) *
+                smoothstep(.42,.71,noise(bank_flow*vec2(.11,.075)));
+            crest = mix(crest,wavelet,margin*.80);
             color += vec3(.21,.24,.18)*crest*(.76+.54*shallow);
         }
     }

@@ -188,6 +188,7 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 		if baked.is_empty():
 			baked = preload("res://runtime/ground_data.gd").bake(snapshot.terrain,grid)
 		ground_material.set_shader_parameter("habitats", ImageTexture.create_from_image(baked.mask))
+		ground_material.set_shader_parameter("river_channels", ImageTexture.create_from_image(baked.river_channels))
 		ridges = baked.ridges
 		outcrops = baked.outcrops
 		ground_cells = snapshot.terrain

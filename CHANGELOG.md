@@ -2,6 +2,8 @@
 
 ## Vân nước Voronoi · 05/12/2026
 
+- Dòng sáng đi men theo đường giữa hai bờ của sông thung lũng. Giữa dòng trôi nhanh hơn, mép nước xuất hiện gợn ngắn và chậm hơn. Đồng hồ replay điều khiển cả hai lớp. [So chuyển động trước và sau](docs/art/river-current-ab.mp4) · [Tham khảo kỹ thuật định hướng dòng của Catlike Coding](https://catlikecoding.com/unity/tutorials/flow/directional-flow/).
+
 - Mặt sông có những đường phản sáng ngắt quãng, trôi theo dòng và biến dạng theo đồng hồ replay. Dải nước nông có nét sáng rõ hơn; lá sen và bờ giữ nguyên điểm neo. [A/B cùng khúc sông, seed 3406](docs/art/river-voronoi-ab.mp4).
 
 ## Vân địa hình và một đường vận lương tự nhiên · 05/12/2026

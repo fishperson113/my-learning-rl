@@ -31,7 +31,34 @@ static func bake(cells: Array, grid: Vector2i) -> Dictionary:
 			var ford := id == 0 and y > 0 and y + 1 < grid.y and int(cells[i-grid.x]) == 1 and int(cells[i+grid.x]) == 1
 			if ford:
 				terrain[i] = 4
-	return {"mask":dual_image(terrain,grid),"outcrops":outcrops,"ridges":_ridges(cells,grid)}
+	return {"mask":dual_image(terrain,grid),"outcrops":outcrops,"ridges":_ridges(cells,grid),
+		"river_channels":_river_channels(terrain,grid)}
+
+
+static func _river_channels(terrain: PackedByteArray, grid: Vector2i) -> Image:
+	# The valley rivers run north to south. Store the nearest channel's centre
+	# and half-width, in map cells, so the surface can bend around each bank.
+	var channels := Image.create(grid.x,grid.y,false,Image.FORMAT_RGF)
+	for y in grid.y:
+		var spans: Array[Vector2] = []
+		var x := 0
+		while x < grid.x:
+			if terrain[y*grid.x+x] not in [1,4]:
+				x += 1
+				continue
+			var start := x
+			while x < grid.x and terrain[y*grid.x+x] in [1,4]:
+				x += 1
+			spans.append(Vector2((start+x)*.5,(x-start)*.5))
+		var nearest := 0
+		for col in grid.x:
+			if spans.is_empty():
+				channels.set_pixel(col,y,Color(col+.5,1.,0.))
+				continue
+			while nearest+1 < spans.size() and col+.5 > (spans[nearest].x+spans[nearest+1].x)*.5:
+				nearest += 1
+			channels.set_pixel(col,y,Color(spans[nearest].x,spans[nearest].y,0.))
+	return channels
 
 
 static func _ridges(terrain: Array, grid: Vector2i) -> Array:
