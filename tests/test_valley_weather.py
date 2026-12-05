@@ -153,3 +153,57 @@ def test_winter_shrinks_feeding_day_and_dormancy_persists_through_midwinter_warm
     assert sky.temperature > 0 and sky.leaf_fraction == 0
     sky.advance(4*sky.season_length+12)
     assert 0 < sky.leaf_fraction < 1
+
+def test_browsed_buds_are_finite_and_delay_the_same_tree_in_spring():
+    intact, bitten = valley(), valley()
+    for core in (intact, bitten):
+        tree, sky = core._trees, core.weather
+        sky.season = "autumn"
+        tree.grow(core.qi)
+        sky.season, sky.leaf_fraction = "winter", 0
+        tree.grow(core.qi)
+        assert tree.buds[1,1] == 3 and tree.food[1,1] == 0
+    tree = bitten._trees
+    assert tree.browse_buds((1,1), 8) == 3
+    assert tree.browse_buds((1,1), 8) == 0
+    for core in (intact, bitten):
+        core.weather.season, core.weather.leaf_fraction = "spring", .5
+        core.weather.temperature, core.weather.daylight = 15, .9
+        core._trees.grow(core.qi)
+    assert intact._trees.food[1,1] > tree.food[1,1]
+    for _ in range(12):
+        tree.energy[1,1] -= 1
+        bitten.qi[1,1] += 1
+        tree.grow(bitten.qi)
+    assert tree.food[1,1] > 0 and tree.bud_debt[1,1] == 0
+
+
+def test_crop_harvest_uses_only_ripe_grain_and_restarts():
+    from types import SimpleNamespace
+    from god_model.core.crops import Crops
+    from god_model.core.settlement_life import field_food
+    terrain = np.zeros((3,3), dtype=int)
+    soil = np.full((3,3), 3)
+    sky = ValleyWeather(soil.shape, 71)
+    sky.temperature = sky.soil_temperature = 18
+    sky.daylight = 1.
+    crops = sky.crops = Crops()
+    cell = (1,1)
+    village = SimpleNamespace(resources=None, villages={cell: 1})
+    for _ in range(47):
+        crops.advance(village,sky,terrain,soil)
+        assert field_food(cell,terrain,None,soil,12,harvest=True,weather=sky) == 0
+    crops.advance(village,sky,terrain,soil)
+    assert field_food(cell,terrain,None,soil,5,harvest=True,weather=sky) == 5
+    assert crops.food(cell,12,True) == 7
+    assert crops.food(cell,12,True) == 0 and soil.sum() == 15
+
+def test_weather_moves_existing_qi_down_pressure_gradient():
+    result = {}
+    for kind in ("storm", "wind", "rain", "clear", "fog", "snow"):
+        core = GridCore([[0,0,0]], [[0,120,0]], seed=16, rules=TerrainRules(weather_enabled=True))
+        core.weather.start(kind,0,"natural")
+        core._diffuse()
+        assert core.qi.sum() == 120 and core.qi.min() >= 0
+        result[kind] = core.qi[0,0]
+    assert result["storm"] > result["wind"] > result["rain"] > result["clear"] > result["fog"] == result["snow"]

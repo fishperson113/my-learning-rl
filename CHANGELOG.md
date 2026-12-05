@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Chồi mùa đông, vụ lúa và tầm nhìn trong sương · 05/12/2026
+
+- Hươu có thể gặm chồi đã tích từ thu. Cây bị gặm ra lá chậm hơn vào xuân. Hạt trên ruộng tích từ đất, chín rồi mới được thu. Hình ruộng trong replay thể hiện giai đoạn của vụ đang trồng.
+- Tu sĩ mất dấu đối thủ xa trong sương; những viên đạn đã phóng vẫn tiếp tục bay. Gió và giông tăng trao đổi linh khí giữa các ô, sương và tuyết làm chậm. Phí đổi trời, khí trời và khí trong sinh vật dùng chung ngân sách.
+- [Đối chiếu wiki, kiểm tra ba seed và replay](docs/seasonal-interactions-audit.md).
+
 ## Ngủ đông của cây và rà soát hệ sinh thái · 05/12/2026
 
 - Cây lá rộng và tre có biến thể được core ghi vào replay. Cây lá rộng rụng lá dần cuối thu, dùng dáng trơ cành trong đông và ra lá lại vào xuân. Lá rụng đi vào nguồn hữu cơ. Tán trơ hết cung cấp thức ăn và chỗ chắn rét cho hươu.

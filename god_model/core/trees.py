@@ -67,6 +67,8 @@ class Trees:
         self.age = np.zeros_like(qi)
         self.wait = np.zeros_like(qi)
         self.rich_ticks = np.zeros_like(qi)
+        self.buds = np.zeros_like(qi)
+        self.bud_debt = np.zeros_like(qi)
         self.food = np.zeros_like(qi) if rules.food_capacity else None
         self.soil = None
         if rules.soil_fertility is not None:
@@ -106,6 +108,7 @@ class Trees:
         else:
             for y, x in np.argwhere(mask):
                 self._leave_wood(y, x)
+        self.buds[mask] = self.bud_debt[mask] = 0
         self.ids[mask] = 0
         self.energy[mask] = 0
         self.age[mask] = 0
@@ -124,7 +127,7 @@ class Trees:
             wood = int(self.wood[y, x])
             self.wood[y, x] = 0
         forage = 0 if self.food is None else int(self.food[y, x])
-        self.remains.deposit("tree", y, x, self.energy[y, x], wood, forage=forage)
+        self.remains.deposit("tree", y, x, self.energy[y, x], wood, forage=forage + int(self.buds[y, x]))
 
     def flood(self, qi, terrain):
         flooded = (terrain == 1) & (self.ids != 0)
@@ -163,6 +166,18 @@ class Trees:
                     # Bamboo is the evergreen member of the five valley tree variants.
                     deciduous = (self.ids != 0) & (self.ids % 5 != 3)
                     cap = round(self.rules.food_capacity*self.weather.leaf_fraction)
+                    if self.weather.season == "autumn":
+                        stored = np.where(deciduous, np.minimum(self.food, 3 - self.buds), 0)
+                        self.food -= stored
+                        self.buds += stored
+                    elif self.weather.season == "spring" and cap and self.weather.temperature > 0:
+                        opened = np.minimum(self.buds, np.maximum(0, cap - self.food))
+                        self.buds -= opened
+                        self.food += opened
+                        # Bitten shoots must regrow before new leaves can unfold.
+                        waiting = self.bud_debt > 0
+                        leaves[waiting] = 0
+                        self.bud_debt[waiting] -= int(self.weather.daylight > .3)
                     fallen = np.where(deciduous, np.maximum(0,self.food-cap), 0)
                     self.food -= fallen
                     if self.remains is not None:
@@ -219,6 +234,19 @@ class Trees:
     def harvest(self, position, bite):
         amount = min(int(self.food[position]), bite)
         self.food[position] -= amount
+        return amount
+
+    def deer_forage(self):
+        if getattr(self, "weather", None) and self.weather.season == "winter" and self.food is not None:
+            return self.food + self.buds
+        return self.food
+
+    def browse_buds(self, pos, limit):
+        if not getattr(self, "weather", None) or self.weather.season != "winter":
+            return 0
+        amount = min(limit, int(self.buds[pos]))
+        self.buds[pos] -= amount
+        self.bud_debt[pos] += 4 * amount
         return amount
 
     def browse(self, position, bite):
@@ -285,6 +313,7 @@ class Trees:
         tree_id = int(self.ids[position])
         if self.remains is not None:
             self._leave_wood(*position)
+        self.buds[position] = self.bud_debt[position] = 0
         self.ids[position] = self.age[position] = self.wait[position] = 0
         if self.food is not None:
             self.food[position] = 0
@@ -395,7 +424,8 @@ class Trees:
             if getattr(self, "weather", None):
                 records[-1]["tree_variant"] = int(self.ids[y,x]) % 5
                 if int(self.ids[y,x]) % 5 != 3:
-                    records[-1]["leaf_fraction"] = round(self.weather.leaf_fraction,3)
+                    records[-1]["leaf_fraction"] = round(self.weather.leaf_fraction / (1 + int(self.bud_debt[y,x]) / 4),3)
+                    records[-1].update(buds=int(self.buds[y,x]), bud_debt=int(self.bud_debt[y,x]))
             if self.food is not None:
                 records[-1]["food"] = int(self.food[y, x])
             if self.soil is not None and self.rest_until[y, x] > self.soil_turn:

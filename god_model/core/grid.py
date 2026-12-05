@@ -172,6 +172,9 @@ class GridCore:
         )
         if self._cultivators:
             self._cultivators.weather = self.weather
+        if self.weather and self._cultivators and self._trees and self._trees.soil is not None:
+            from .crops import Crops
+            self.weather.crops = Crops()
         if cultivators and cultivators.settlement_resources:
             from .settlement_resources import SettlementResources
             if not (self.utility and self._cultivators.civ and cultivators.mortal_ecology and cultivators.village_food_growth
@@ -274,6 +277,7 @@ class GridCore:
     def _diffuse(self, passing=None):
         capacity = self._capacities[self.terrain]
         quotient, remainder = np.divmod(self.qi, capacity)
+        divisor = self.weather.qi_flow_divisor if self.weather else 8
         delta = self._flow
         delta.fill(0)
         outgoing = np.zeros_like(delta) if passing else None
@@ -283,11 +287,11 @@ class GridCore:
         ):
             whole = quotient[a] - quotient[b]
             fractional = remainder[a] * capacity[b] - remainder[b] * capacity[a]
-            # Truncate the magnitude of the exact rational difference divided by 8.
+            # Truncate the magnitude of the exact pressure difference at the current mixing rate.
             forward = whole >= 0
             magnitude = np.abs(whole)
             borrow = np.where(forward, fractional < 0, fractional > 0) & (magnitude > 0)
-            transfer = (magnitude - borrow) // 8
+            transfer = (magnitude - borrow) // divisor
             transfer = np.where(forward, transfer, -transfer)
             if outgoing is not None:
                 outgoing[a] += np.maximum(transfer, 0)
@@ -781,6 +785,8 @@ class GridCore:
         if self.weather:
             self.weather.advance(self.tick)
             trees = self._trees
+            if hasattr(self.weather, "crops"):
+                self.weather.crops.advance(self._cultivators, self.weather, self.terrain, trees.soil)
             if trees is not None and hasattr(trees, "scorch_until"):
                 burning = self.weather.rain & (trees.scorch_until > trees.soil_turn)
                 for y, x in zip(*np.nonzero(burning)):
@@ -900,6 +906,9 @@ class GridCore:
             entities.extend(group.entities())
         for lane in self._currents:
             transport[lane["cast"]]["qi_in_transit"] += lane["amount"]
+        if self.weather and hasattr(self.weather, "crops"):
+            events.extend(self.weather.crops.events)
+            self.weather.crops.events.clear()
         events.extend(transport.values())
         entities.sort(key=lambda entity: entity["id"])
         total = self.total_energy

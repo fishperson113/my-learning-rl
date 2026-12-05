@@ -335,6 +335,7 @@ class Cultivators:
             events.append(self._burst(qi, person, amount))
         if self.civ:
             self.civ.forget(key)
+        self.skirmish.contacts.pop(key, None)
         self.settling_until.pop(key, None)
         cloud = self.active_trials.pop(key, None)
         if cloud and cloud["remaining"]:

@@ -50,6 +50,7 @@ def steps(terrain, origin, relief=None):
 class Skirmish:
     relief = None
     def __init__(self):
+        self.contacts = {}
         self.shots = []
         self.setbacks = {}
         self.thunder = ()
@@ -129,6 +130,7 @@ class Skirmish:
                     maneuver="recover" if dest == origin else "retreat",
                 )
             ]
+        fog = getattr(getattr(world, "weather", None), "kind", "") == "fog"
         allies = []
         enemies = []
         for other_id, other in world.people.items():
@@ -136,7 +138,7 @@ class Skirmish:
             if (
                 other_id == key
                 or other.realm is None
-                or distance(pos, origin) > 10
+                or distance(pos, origin) > (3 if fog else 10)
                 or not visible(terrain, origin, pos, self.relief)
             ):
                 continue
@@ -145,8 +147,14 @@ class Skirmish:
             elif other.realm >= Realm.FOUNDATION:
                 enemies.append((distance(origin, pos), other_id, pos))
         if not enemies:
+            last = self.contacts.pop(key, None)
+            if fog and last and last[0] in world.people:
+                actor.state = "guard"
+                return [dict(type="fog_contact_lost", id=key, target_id=last[0],
+                             x=actor.x, y=actor.y, last_x=last[1][1], last_y=last[1][0])]
             return None
         gap, target, aim = min(enemies)
+        self.contacts[key] = target, aim
         # Both factions have blade and ranged fighters. An exhausted archer can close.
         bolt = Strike(world.config.mana_cost + int(actor.realm) + 1, world.config.mana_cost)
         blade = key // 2 % 3 == 0 or actor.energy < bolt.spent + 2

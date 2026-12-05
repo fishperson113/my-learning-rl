@@ -75,11 +75,16 @@ class ValleyWeather:
         if water:
             np.minimum(self.wet + water, 8, out=self.wet)
 
+    @property
+    def qi_flow_divisor(self):
+        # Four neighbours can withdraw simultaneously; keep the divisor above four.
+        return {"storm": 5, "wind": 6, "rain": 7, "fog": 12, "snow": 12}.get(self.kind, 8)
+
     def snapshot(self, tick):
         height, width = self.wet.shape
         rain = [dict(region=[0, 0, width, height], start=self.start_tick,
                      end=self.next_front, source=self.source)] if self.rain[0, 0] else []
-        return dict(leaf_fraction=round(self.leaf_fraction,3), soil_temperature=round(self.soil_temperature,2),
+        return dict(qi_flow_divisor=self.qi_flow_divisor, leaf_fraction=round(self.leaf_fraction,3), soil_temperature=round(self.soil_temperature,2),
                     snowfall=self.kind in ("snow","rain","storm") and self.temperature<=0, wetness=round(float(self.wet.mean())/8,3), season_blend=min(1., (tick % self.season_length)/16) if tick >= self.season_length else 1.,
                     daylight=round(self.daylight, 5), next_light=round(self.light(tick+1), 5),
                     season=self.season, weather=self.kind, temperature=self.temperature,

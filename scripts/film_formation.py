@@ -9,8 +9,10 @@ from god_model.env.scenario import build_world
 from god_model.env.valley import make_scenario
 
 
-def record(path, seed=3417, *, convoy=False, strike_at=20):
+def record(path, seed=3417, *, convoy=False, strike_at=20, fog_at=None):
     config, landscape = make_scenario(seed, clustered=True)
+    if fog_at is not None:
+        config["rules"].update(weather_enabled=True, decision_interval=1)
     cx, cy = 36, 24
     for y in range(cy - 7, cy + 8):
         for x in range(cx - 9, cx + 10):
@@ -71,6 +73,8 @@ def record(path, seed=3417, *, convoy=False, strike_at=20):
         stream.write(w.json_line(dict(w.header(), landscape=landscape)))
         for t in range(65 if convoy else 33):
             action = None
+            if t == fog_at:
+                action = dict(type="change_weather", target="fog")
             if t == strike_at:
                 for key in groups["demonic"]:
                     actor = g.people[key] if key in g.people else None
@@ -90,5 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--convoy", action="store_true")
     parser.add_argument("--strike-at", type=int, default=20)
+    parser.add_argument("--fog-at", type=int, help="Call fog at this tick during the encounter")
+    parser.add_argument("--seed", type=int, default=3417)
     args = parser.parse_args()
-    record(args.output, convoy=args.convoy, strike_at=args.strike_at)
+    record(args.output, args.seed, convoy=args.convoy, strike_at=args.strike_at if args.fog_at is None else None, fog_at=args.fog_at)

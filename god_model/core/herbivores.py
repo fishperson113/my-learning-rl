@@ -198,7 +198,7 @@ class Herbivores:
 
     def _food_grid(self, qi, food):
         if self.rules.food_limited:
-            return food.food if food.food is not None else np.zeros_like(qi)
+            return food.deer_forage() if food.food is not None else np.zeros_like(qi)
         return food.energy
 
     @property
@@ -218,12 +218,17 @@ class Herbivores:
     def _feed(self, qi, key, animal, food, food_grid):
         if self.rules.food_limited:
             pos = animal.y, animal.x
-            amount = food.browse(pos, self.rules.bite)
+            leaves = food.browse(pos, self.rules.bite)
+            buds = food.browse_buds(pos, self.rules.bite - leaves)
+            amount = leaves + buds
             self._meal(key, animal, amount)
             if amount and qi[pos] and animal.energy < self.rules.birth_threshold + self.birth_energy:
                 qi[pos] -= 1
                 animal.energy += 1
             animal.state = self.feed_state
+            if buds:
+                return [dict(type="bud_bite", id=key, tree_id=int(food.ids[pos]), x=animal.x, y=animal.y,
+                             amount=buds, leaves=leaves)]
             if self.trace_browsing and amount:
                 return [{"type": "leaf_bite", "id": key, "x": animal.x, "y": animal.y,
                          "amount": amount}]
@@ -309,7 +314,7 @@ class Herbivores:
 
     def _utility_food(self, food):
         if self.rules.food_limited:
-            return food.food
+            return food.deer_forage()
         return food.energy
 
     def _utility_food_choices(self, paths, animal, food_view, hunger, traits, key=None):

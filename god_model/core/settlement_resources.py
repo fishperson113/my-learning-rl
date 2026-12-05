@@ -608,7 +608,13 @@ class SettlementResources:
             site = self.sites[home]
             record["incoming"] = dict(shipments.get(home, {}))
             if site.kind == "village":
-                record["harvest_available"] = self.available_harvest(site)
+                crops = getattr(getattr(self.trees, "weather", None), "crops", None)
+                if crops is not None:
+                    plot = crops.plots.get(site.field)
+                    record["crop_stage"] = plot.stage if plot else 0
+                    record["harvest_available"] = crops.food(site.field, 12, False)
+                else:
+                    record["harvest_available"] = self.available_harvest(site)
             if not site.built:
                 record["missing"] = {
                     item: cost - site.stock[item]

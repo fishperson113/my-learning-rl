@@ -805,12 +805,13 @@ func _draw_managed_terrain() -> void:
 		var field_pos := cell_position(Vector2(e.field[0],e.field[1]))
 		_goods(terrain_details,7,field_pos,cell_size*1.15,bounds)
 		var weather: Dictionary = current_frame.get("weather",{})
-		if e.kind == "village" and weather.has("season") and e.get("state") != "construction" and mode=="world":
+		if e.kind == "village" and weather.has("season") and (e.has("crop_stage") or e.get("state") != "construction") and mode=="world":
 			var stage := ["spring","summer","autumn","winter"].find(weather.season)
 			if weather.snowpack >= 5 or weather.temperature <= 0. or weather.get("soil_temperature",10.) <= 2.:
 				stage = 3
 			elif e.get("harvest_available",1)==0 or weather.temperature>=34.:
 				stage = 4
+			stage = int(e.get("crop_stage",stage))
 			var plot_box := Rect2(field_pos-Vector2.ONE*cell_size*.77,Vector2.ONE*cell_size*1.54)
 			var shown := plot_box.intersection(bounds)
 			if shown.has_area():

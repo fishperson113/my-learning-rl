@@ -34,3 +34,27 @@ Ba chạy độc lập, mỗi seed 820 lượt liên tục, bật tài nguyên l
 Số chết có thể lớn hơn số đầu mùa vì quần thể có sinh thêm hoặc được Thiên Đạo tạo thêm. Qua 369.245 lượt-cây lá rộng trong mùa đông, tổng lá ăn được trên những tán này bằng 0. Các cây còn hiện diện, còn gỗ và còn tham gia ngân sách linh khí. Cần thử khẩu phần chồi có giới hạn và theo dõi đàn mồi, tuổi đàn sói, vị trí xác, kho làng và quyết định của Thiên Đạo trước khi kết luận nguyên nhân mất đàn.
 
 [Replay cùng góc làng từ thu sang xuân](art/winter-canopy-audit-3404.mp4). Máy quay cố định ở (17, 41), zoom chơi 36. Các đoạn được chọn từ một lượt chạy liên tục.
+
+## Thời tiết trong Tu Tiên Chi Lộ và cách thung lũng vận hành
+
+Wiki cộng đồng phân biệt mưa thường, mưa bão và giông sét. Mưa nhẹ/nặng và tuyết nhẹ/nặng có thể xuất hiện quanh năm; bảng dùng mốc 5 °C để chọn mưa hay tuyết. Sương dày có thể đến mọi mùa. Mùa mưa dài thuộc xuân–hạ, giông sét và gió phơn nóng thuộc hạ–thu, bão bụi thuộc xuân–đông, còn mưa bão thuộc hạ–đông. Phép gọi thời tiết trong game gốc cũng chịu giới hạn mùa của hiện tượng. “Dust Devil” là phép gọi bão bụi. Hai bảng được đối chiếu chưa xác nhận vòi rồng di chuyển hay một sự kiện bão tuyết có gió riêng. [Weather](https://amazing-cultivation-simulator.fandom.com/wiki/Weather) · [Event](https://amazing-cultivation-simulator.fandom.com/wiki/Event) · [Miracle](https://amazing-cultivation-simulator.fandom.com/wiki/Miracle)
+
+Trong thung lũng, trời đổi trên toàn bản đồ, còn trao đổi linh khí diễn ra giữa hai ô kề nhau theo chênh lệch mật độ. Cùng một chênh lệch, giông truyền nhanh nhất, kế đến gió, mưa và trời thường; sương và tuyết truyền chậm nhất. Đây là quy ước của game mình. Khí rời ô nguồn đi vào ô nhận. Tu sĩ, cây và thiên kiếp tiếp tục dùng lớp khí chung này. Quyền đổi trời vẫn cần đủ phí linh khí và ghi số phí trong replay. Khí hậu tự nhiên dùng trọng số theo mùa. Thiên Đạo vẫn có thể gọi thời tiết trái mùa.
+
+Cây lá rộng dành tối đa ba đơn vị sinh khối làm chồi trong thu. Hươu có thể lấy lượng chồi còn trên cây trong đông. Mỗi đơn vị bị gặm trì hoãn đợt ra lá của cây đó bốn lượt xuân đủ sáng và ấm. Tre giữ cơ chế lá thường xanh. Ruộng làng tích lương từ đất, tích độ chín trong điều kiện phù hợp rồi mới cho gặt. Nhiều người chia chung lượng còn lại. Trong sương, tầm nhìn giao tranh của tu sĩ đã Trúc Cơ giảm từ mười xuống ba ô theo khoảng cách đi ngang/dọc. Khi mất đối thủ cuối cùng, tu sĩ dừng ngắm, ghi vị trí cuối thấy vào replay. Đạn đã phóng tiếp tục bay và va chạm.
+
+### Kết quả sau khi nối thời tiết vào dòng linh khí
+
+Cùng bản đồ ban đầu, cùng chính sách Thiên Đạo tham chiếu, mỗi bên chạy từ lượt 0 đến 819. A là bản trước ba tương tác và trước thay đổi tốc độ lan khí; B bật cả bốn thay đổi. Số hươu là kết quả quan sát. Không thêm luật cứu đàn theo đầu con.
+
+| Seed | Hươu cuối đông A → B | Cây bị gặm chồi ở B | Trong số đó có lá ăn được vào xuân trước lượt 820 | Số lần gặt ở B | Lương gặt | Tổng linh khí ở cả A và B, từng lượt |
+|---|---:|---:|---:|---:|---:|---:|
+| 16 | 5 → 3 | 221 | 180 | 9 | 60 | 1.085.773 |
+| 71 | 5 → 5 | 362 | 302 | 5 | 60 | 1.074.343 |
+| 3404 | 5 → 7 | 427 | 383 | 6 | 36 | 1.045.173 |
+
+Đối chiếu sự kiện chín và lượng gặt theo từng mã ruộng: cả 20 lần gặt đều có lương chín tại thời điểm lấy. A chưa ghi riêng nguồn ruộng trong mọi chuyến hàng nên không thể so trực tiếp số vụ từ bộ đếm mới. Đến lượt 819, 865 trong 1.010 cây từng bị gặm đã có ít nhất một lượt ra lá ăn được. Khoảng theo dõi kết thúc khi xuân mới qua 52 lượt. Chưa kết luận cây còn lại đã chết.
+
+Cả ba thế giới tự chạy đều không ghi nhận tu sĩ đang theo dõi nhau rồi mất dấu trong sương. Cảnh cuối replay là phép thử riêng tại seed 71: cùng sáu tu sĩ, cùng trận, cùng lệnh gọi sương ở lượt 2. Khi chỉ đổi tầm nhìn, cả sáu mất dấu trong B. Từ lượt 2 đến 6, A phóng thêm bảy loạt đạn và B phóng thêm không loạt nào. Đạn cũ tiếp tục bay.
+
+[Replay A/B cùng góc, zoom chơi](art/season-interactions-ab.mp4)

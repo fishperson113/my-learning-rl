@@ -144,3 +144,14 @@ def test_cliff_screens_alarm_and_stops_a_bolt_on_the_approach_side():
     impact = sim.land(world, terrain, qi, flying, following)[-1]
     assert not following and not impact["hit"] and impact["blocked_by"] == "terrain"
     assert impact["x"] == 4 and qi[0, 4] == qi.sum() == 3 and target.combat.hp == 9
+
+def test_fog_interrupts_contact_and_leaves_launched_shots_in_flight(tmp_path):
+    path = tmp_path / "fog.jsonl"
+    record(path,71,strike_at=None,fog_at=2)
+    with path.open() as stream:
+        next(stream)
+        frames = [json.loads(line) for line in stream]
+    lost = {e["id"] for e in frames[2]["events"] if e["type"] == "fog_contact_lost"}
+    assert lost and any(e["type"] == "qi_volley" for e in frames[1]["events"])
+    assert all(e["id"] not in lost for e in frames[2]["events"] if e["type"] == "qi_volley")
+    assert any(e["type"] == "bullet_travel" for e in frames[2]["events"])
