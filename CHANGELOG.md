@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Cây đổ sau khi chết · 05/12/2026
+
+- Thay bước nhảy từ cây đứng sang khúc gỗ bằng hoạt ảnh 16 khung trải qua hai lượt hiển thị. Gốc giữ tại chỗ, thân nghiêng rồi hạ xuống, mảnh vụn rơi và gỗ hiện dần. Năm dáng cây có đủ bốn trạng thái tán ban đầu. Cây bị ngập vẫn dùng hoạt ảnh riêng theo mép nước.
+- [A/B cùng replay ở seed 16](docs/art/tree-fall-ab.mp4). Ba cây chết vì kiệt khí ở lượt 28. Hai bên trùng hình trước và sau chuyển tiếp.
+
 ## Bảng màu toàn cảnh · 05/12/2026
 
 - Áp bảng màu OKLab cho địa hình, công trình, sinh vật và hiệu ứng khi chơi trực tiếp hoặc xem replay. Giữ độ sáng và sắc của sương linh khí, đạn phép và sét. Trạng thái khô héo, chết và hồi phục bám dữ liệu thực của thế giới.

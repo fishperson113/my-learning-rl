@@ -253,7 +253,24 @@ func append_tick(tick: Variant) -> bool:
 		elif cell.y != last.y:
 			facing = 0 if cell.y > last.y else 3
 		actors[id] = Vector3i(cell.x, cell.y, facing)
-	frames.append({"has_relief":not elevation.is_empty(), "terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
+	# Store visual tails on the decoded frame so live play and arbitrary seeks agree.
+	var falling: Array = []
+	if not frames.is_empty():
+		var prev: Dictionary = frames.back()
+		for tree in prev.get("falling_trees", []):
+			if number - int(tree.fell_at) < 2:
+				falling.append(tree)
+		var deaths := {}
+		for event in tick.get("events", []):
+			if event.type == "death":
+				deaths[int(event.id)] = true
+		if not deaths.is_empty():
+			for tree in prev.entities:
+				if tree.kind == "tree" and deaths.has(int(tree.id)) and not water_stroke.get("tree_front",{}).has(int(tree.id)):
+					var ghost: Dictionary = tree.duplicate()
+					ghost.fell_at = number
+					falling.append(ghost)
+	frames.append({"falling_trees":falling,"has_relief":not elevation.is_empty(), "terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
 		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"village_story": tick.get("village_story", []), "events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
 		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power, "water_stroke":water_stroke,"elevation":elevation,"player_result":tick.get("player_result",{}),

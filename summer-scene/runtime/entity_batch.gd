@@ -107,7 +107,9 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	var offsets := crowd_offsets(snapshot)
 	var stroke: Dictionary = snapshot.get("water_stroke",{})
 	var flooded: Array = stroke.get("trees",[])
-	if not flooded.is_empty():
+	var falling: Array = snapshot.get("falling_trees",[])
+	if not flooded.is_empty() or not falling.is_empty():
+		scenery.append_array(falling)
 		scenery.append_array(flooded)
 		scenery.sort_custom(func(a,b): return a.y < b.y if a.y != b.y else a.id < b.id)
 	var old_offsets: Dictionary = previous_frame.graphics.crowd_offsets if previous_frame.has("graphics") and previous_frame.graphics.has("crowd_offsets") else crowd_offsets(previous_frame)
@@ -226,7 +228,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	var buffer := PackedFloat32Array()
 	# Keep capacity in slabs so normal birth/death does not recreate a GPU buffer each update.
 	var remains: Array = snapshot.get("remains", [])
-	var capacity := ceili((ordered.size() + 3*flooded.size() + remains.size() + 2 * int(population.get("tree", 0)))/256.) * 256
+	var fall_age_by_cell := {}
+	for tree in falling:
+		fall_age_by_cell[Vector2i(tree.x,tree.y)] = snapshot.tick-tree.fell_at
+	var capacity := ceili((ordered.size() + 3*(flooded.size()+falling.size()) + remains.size() + 2 * int(population.get("tree", 0)))/256.) * 256
 	buffer.resize(16 * capacity)
 	var slots := {}
 	var count := 0
@@ -244,6 +249,9 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			buffer[base+8] = stroke.debris_front[id]
 			buffer[base+9] = 1.
 			buffer[base+11] = .25
+		elif source == "tree" and fall_age_by_cell.get(Vector2i(item.x,item.y),-1) == int(item.get("age",-2)):
+			buffer[base+9] = float(item.age)
+			buffer[base+11] = .12
 		buffer[base] = 1.
 		buffer[base+3] = float(item.x) + .5 + (id % 3 - 1) * .12
 		buffer[base+5] = 1.
@@ -281,6 +289,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var offset := Vector2(.5,.62)
 		var shift := Vector2.ZERO
 		var key: String = files[kind]
+		var fall_row := -1
 		var crown_count := 0
 		var animation_phase := id % 97
 		var once := false
@@ -293,6 +302,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				size_on_grid *= .90 + float(hash(id+127)%21)*.01
 				if key == "tree_blossom" and id % 4 != 0:
 					key = variants[1]
+				var variant_index := variants.find(key)
 				var leaf_state: String = entity.get("state", "")
 				if leaf_state in ["withered","dormant","scorched"] or (leaf_state == "browsed" and entity.get("food", 1) == 0):
 					key += "_dormant"
@@ -300,6 +310,9 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 					key += "_wilting"
 				elif leaf_state == "browsed" or (snapshot.get("layers", {}).has("forage") and entity.get("food", 5) < 5):
 					key += "_browsed"
+				if entity.has("fell_at"):
+					var stage := 3 if key.ends_with("_dormant") else (2 if key.ends_with("_wilting") else (1 if key.ends_with("_browsed") else 0))
+					fall_row = variant_index*4 + stage
 				if snapshot.get("has_relief", false):
 					offset.x += .5 if id % 2 else -.5
 				else:
@@ -474,7 +487,12 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		buffer[base+14] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
 		buffer[base+15] = animation_phase + size_on_grid/8.
 		count += 1
-		if not stroke.is_empty() and stroke.tree_front.has(id):
+		if fall_row >= 0:
+			for slot in range(first_slot,count):
+				buffer[16*slot+8] = fall_row/32.0
+				buffer[16*slot+9] = float(snapshot.tick-entity.fell_at)
+				buffer[16*slot+11] = .42
+		elif not stroke.is_empty() and stroke.tree_front.has(id):
 			for slot in range(first_slot,count):
 				buffer[16*slot+8] = stroke.tree_front[id]
 				buffer[16*slot+11] = .25

@@ -1,6 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
 uniform ivec4 carried_slots = ivec4(-1);
+uniform sampler2D tree_fall : source_color, filter_nearest, repeat_disable;
+varying vec2 fall_tile;
 uniform float phase;
 uniform float stroke_phase;
 varying float flood_alpha;
@@ -17,7 +19,14 @@ varying float hidden;
 varying float damaged;
 
 void vertex() {
+    fall_tile = vec2(-1.);
+    if (COLOR.a>.36 && COLOR.a<.48) {
+        fall_tile = vec2(min(15.,floor((round(COLOR.g)+phase)*8.)), round(COLOR.r*32.));
+    }
     flood_alpha = 1.;
+    if (COLOR.a>.08 && COLOR.a<.14) {
+        flood_alpha = smoothstep(.86,1.86,round(COLOR.g)+phase);
+    }
     if (COLOR.a>.15 && COLOR.a<.35) {
         float arrival = smoothstep(COLOR.r,COLOR.r+.055,stroke_phase);
         flood_alpha = COLOR.g>.5 ? arrival : 1.-arrival;
@@ -94,9 +103,14 @@ void fragment() {
         sample_uv = UV + ((pixel+.5)/64.-sprite_uv)/atlas_tiles;
     }
     COLOR = texture(TEXTURE,sample_uv);
+    if (fall_tile.x >= 0.) {
+        vec2 fall_pixel = fall_tile*64. + clamp(floor(sprite_uv*64.),vec2(0.),vec2(63.)) + .5;
+        COLOR = texture(tree_fall,fall_pixel/vec2(textureSize(tree_fall,0)));
+    }
     vec2 root_pixel = floor(sprite_uv*64.)-vec2(16.,31.);
     if (root_tile>=0. && all(greaterThanEqual(root_pixel,vec2(0.))) && all(lessThan(root_pixel,vec2(32.)))) {
         vec4 root = texture(relief_art,(vec2(root_tile*32.,0.)+root_pixel+.5)/vec2(192.,32.));
+        if (fall_tile.x >= 0.) root.a *= 1.-smoothstep(8.,15.,fall_tile.x);
         float alpha = root.a+COLOR.a*(1.-root.a);
         COLOR = vec4((root.rgb*root.a+COLOR.rgb*COLOR.a*(1.-root.a))/max(alpha,.001),alpha);
     }
