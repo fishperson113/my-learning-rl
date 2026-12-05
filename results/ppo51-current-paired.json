@@ -1,0 +1,1332 @@
+{
+  "core_commit": "72f715b87857cda115ff7b84f80d69c0c124c0bb",
+  "scenario": "resource-valley-v1",
+  "seeds": [
+    947600,
+    947601,
+    947602,
+    947603,
+    947604
+  ],
+  "horizon_decisions": 400,
+  "ticks_per_decision": 5,
+  "checkpoint_sha256": "5d54cad2ffdecc6409d79b728a5908adb9d21fb95cce3b432b977cd72612a014",
+  "weights_and_41_observation_layers_match": true,
+  "ppo_action_count": 761,
+  "current_action_count": 921,
+  "steward": "full, one intervention slot per decision",
+  "notes": "Paired runs start from equal observation hashes. Mean trajectories sampled at decision boundaries. No training or checkpoint updates.",
+  "paired": [
+    {
+      "seed": 947600,
+      "ppo": {
+        "end_tick": 2000,
+        "initial_digest": "917cd348c505f12492eb4f8495b149fe03d7c0120dcf7dbbea5b509faa1d7605",
+        "initial": {
+          "tree": 346,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 925.4159193602867,
+        "intervention_energy": 430,
+        "actions": {
+          "change_terrain/mountain": 2,
+          "modify_blueprint/herbivore/resilient": 191,
+          "change_terrain/water": 2,
+          "modify_blueprint/mortal/resilient": 1,
+          "modify_blueprint/tree/resilient": 1,
+          "modify_blueprint/herbivore/standard": 190,
+          "create_species/predator": 8,
+          "create_species/mortal": 2,
+          "create_species/herbivore": 3
+        },
+        "decisions": 400,
+        "reason_frequency": {},
+        "power_counts": {
+          "change_terrain": 4,
+          "modify_blueprint": 383,
+          "create_species": 13
+        },
+        "grazer_profile_toggles": 381,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 8,
+        "wolf_reintroductions_from_zero": 5,
+        "last_wolf_creation_tick": 1995,
+        "end_population": {
+          "tree": 794,
+          "herbivore": 15,
+          "predator": 3,
+          "mortal": 9,
+          "cultivator": 0,
+          "village": 2,
+          "sect": 0
+        },
+        "mean_population": {
+          "tree": 800.0025,
+          "herbivore": 46.65,
+          "predator": 9.225,
+          "mortal": 11.795,
+          "cultivator": 1.51,
+          "village": 2.285,
+          "sect": 0.4825
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 395,
+          "mortal": 399,
+          "cultivator": 331,
+          "village": 363,
+          "sect": 187
+        },
+        "guild": 0.7751041666666667,
+        "food": 0.4525552249852755,
+        "forage": 1.0,
+        "civilian_harm": 51,
+        "end_free_qi": 1051738
+      },
+      "steward": {
+        "end_tick": 2000,
+        "initial_digest": "917cd348c505f12492eb4f8495b149fe03d7c0120dcf7dbbea5b509faa1d7605",
+        "initial": {
+          "tree": 346,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 967.794294158627,
+        "intervention_energy": 3560,
+        "actions": {
+          "move_entity/mortal": 77,
+          "support_village": 129,
+          "none": 187,
+          "tribulation": 6,
+          "create_species/predator": 1
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "relocate_resident_to_food": 77,
+          "hungry_residents": 129,
+          "observe": 187,
+          "stop_repeated_civic_harm": 6,
+          "few_hunters_with_prey": 1
+        },
+        "power_counts": {
+          "move_entity": 77,
+          "support_village": 129,
+          "none": 187,
+          "tribulation": 6,
+          "create_species": 1
+        },
+        "grazer_profile_toggles": 0,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 1,
+        "wolf_reintroductions_from_zero": 0,
+        "last_wolf_creation_tick": 445,
+        "end_population": {
+          "tree": 716,
+          "herbivore": 9,
+          "predator": 0,
+          "mortal": 5,
+          "cultivator": 2,
+          "village": 2,
+          "sect": 1
+        },
+        "mean_population": {
+          "tree": 770.4625,
+          "herbivore": 59.4825,
+          "predator": 4.7875,
+          "mortal": 18.5025,
+          "cultivator": 3.485,
+          "village": 3.5925,
+          "sect": 1.905
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 291,
+          "mortal": 400,
+          "cultivator": 400,
+          "village": 400,
+          "sect": 352
+        },
+        "guild": 0.693125,
+        "food": 0.5143627570783065,
+        "forage": 1.0,
+        "civilian_harm": 21,
+        "end_free_qi": 1056630
+      },
+      "steward_shared": {
+        "end_tick": 2000,
+        "initial_digest": "917cd348c505f12492eb4f8495b149fe03d7c0120dcf7dbbea5b509faa1d7605",
+        "initial": {
+          "tree": 346,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 878.8023617247089,
+        "intervention_energy": 2442,
+        "actions": {
+          "none": 257,
+          "support_village": 129,
+          "tribulation": 6,
+          "create_species/predator": 2,
+          "modify_blueprint/herbivore/resilient": 2,
+          "create_species/herbivore": 3,
+          "modify_blueprint/herbivore/standard": 1
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "observe": 257,
+          "hungry_residents": 129,
+          "stop_repeated_civic_harm": 6,
+          "few_hunters_with_prey": 2,
+          "protect_declining_herd": 2,
+          "restore_grazers_in_shelter": 3,
+          "herd_recovered": 1
+        },
+        "power_counts": {
+          "none": 257,
+          "support_village": 129,
+          "tribulation": 6,
+          "create_species": 5,
+          "modify_blueprint": 3
+        },
+        "grazer_profile_toggles": 3,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 2,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1100,
+        "end_population": {
+          "tree": 842,
+          "herbivore": 36,
+          "predator": 0,
+          "mortal": 3,
+          "cultivator": 1,
+          "village": 1,
+          "sect": 1
+        },
+        "mean_population": {
+          "tree": 843.4775,
+          "herbivore": 31.7275,
+          "predator": 5.8375,
+          "mortal": 21.225,
+          "cultivator": 3.405,
+          "village": 3.3625,
+          "sect": 1.745
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 304,
+          "mortal": 400,
+          "cultivator": 392,
+          "village": 400,
+          "sect": 275
+        },
+        "guild": 0.6135416666666667,
+        "food": 0.4546225999311085,
+        "forage": 1.0,
+        "civilian_harm": 31,
+        "end_free_qi": 1053195
+      }
+    },
+    {
+      "seed": 947601,
+      "ppo": {
+        "end_tick": 2000,
+        "initial_digest": "8fab2df4203afa175d115b71700fc8ba75825a4f542c7b846d8794f3cd113431",
+        "initial": {
+          "tree": 343,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 911.7193228648462,
+        "intervention_energy": 730,
+        "actions": {
+          "change_terrain/mountain": 2,
+          "modify_blueprint/herbivore/resilient": 185,
+          "change_terrain/water": 2,
+          "modify_blueprint/mortal/resilient": 1,
+          "modify_blueprint/tree/resilient": 1,
+          "modify_blueprint/herbivore/standard": 185,
+          "create_species/predator": 19,
+          "create_species/mortal": 5
+        },
+        "decisions": 400,
+        "reason_frequency": {},
+        "power_counts": {
+          "change_terrain": 4,
+          "modify_blueprint": 372,
+          "create_species": 24
+        },
+        "grazer_profile_toggles": 370,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 19,
+        "wolf_reintroductions_from_zero": 18,
+        "last_wolf_creation_tick": 1950,
+        "end_population": {
+          "tree": 643,
+          "herbivore": 9,
+          "predator": 3,
+          "mortal": 7,
+          "cultivator": 2,
+          "village": 1,
+          "sect": 0
+        },
+        "mean_population": {
+          "tree": 718.6825,
+          "herbivore": 45.6825,
+          "predator": 5.205,
+          "mortal": 11.185,
+          "cultivator": 3.86,
+          "village": 1.905,
+          "sect": 1.04
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 382,
+          "mortal": 400,
+          "cultivator": 362,
+          "village": 384,
+          "sect": 190
+        },
+        "guild": 0.7435416666666667,
+        "food": 0.3979374175174262,
+        "forage": 1.0,
+        "civilian_harm": 41,
+        "end_free_qi": 1034607
+      },
+      "steward": {
+        "end_tick": 2000,
+        "initial_digest": "8fab2df4203afa175d115b71700fc8ba75825a4f542c7b846d8794f3cd113431",
+        "initial": {
+          "tree": 343,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 904.5330740998972,
+        "intervention_energy": 3058,
+        "actions": {
+          "move_entity/mortal": 59,
+          "support_village": 96,
+          "none": 228,
+          "tribulation": 8,
+          "modify_blueprint/herbivore/resilient": 1,
+          "create_species/herbivore": 3,
+          "create_species/predator": 1,
+          "create_species/mortal": 4
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "relocate_resident_to_food": 59,
+          "hungry_residents": 96,
+          "observe": 228,
+          "stop_repeated_civic_harm": 8,
+          "protect_declining_herd": 1,
+          "restore_grazers_in_shelter": 3,
+          "few_hunters_with_prey": 1,
+          "few_residents_with_food": 4
+        },
+        "power_counts": {
+          "move_entity": 59,
+          "support_village": 96,
+          "none": 228,
+          "tribulation": 8,
+          "modify_blueprint": 1,
+          "create_species": 8
+        },
+        "grazer_profile_toggles": 1,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 1,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1405,
+        "end_population": {
+          "tree": 825,
+          "herbivore": 10,
+          "predator": 0,
+          "mortal": 8,
+          "cultivator": 2,
+          "village": 1,
+          "sect": 1
+        },
+        "mean_population": {
+          "tree": 793.39,
+          "herbivore": 32.5075,
+          "predator": 7.4975,
+          "mortal": 19.11,
+          "cultivator": 3.99,
+          "village": 2.415,
+          "sect": 1.055
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 342,
+          "mortal": 400,
+          "cultivator": 336,
+          "village": 313,
+          "sect": 236
+        },
+        "guild": 0.62125,
+        "food": 0.4914659758004543,
+        "forage": 1.0,
+        "civilian_harm": 19,
+        "end_free_qi": 1032619
+      },
+      "steward_shared": {
+        "end_tick": 2000,
+        "initial_digest": "8fab2df4203afa175d115b71700fc8ba75825a4f542c7b846d8794f3cd113431",
+        "initial": {
+          "tree": 343,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 963.3813940560143,
+        "intervention_energy": 2506,
+        "actions": {
+          "none": 266,
+          "support_village": 116,
+          "tribulation": 14,
+          "modify_blueprint/herbivore/resilient": 1,
+          "create_species/herbivore": 1,
+          "create_species/predator": 1,
+          "create_species/mortal": 1
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "observe": 266,
+          "hungry_residents": 116,
+          "stop_repeated_civic_harm": 14,
+          "protect_declining_herd": 1,
+          "restore_grazers_in_shelter": 1,
+          "few_hunters_with_prey": 1,
+          "few_residents_with_food": 1
+        },
+        "power_counts": {
+          "none": 266,
+          "support_village": 116,
+          "tribulation": 14,
+          "modify_blueprint": 1,
+          "create_species": 3
+        },
+        "grazer_profile_toggles": 1,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 1,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1365,
+        "end_population": {
+          "tree": 769,
+          "herbivore": 4,
+          "predator": 0,
+          "mortal": 13,
+          "cultivator": 0,
+          "village": 1,
+          "sect": 0
+        },
+        "mean_population": {
+          "tree": 777.8075,
+          "herbivore": 46.3275,
+          "predator": 7.7275,
+          "mortal": 19.58,
+          "cultivator": 3.215,
+          "village": 3.0125,
+          "sect": 0.975
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 317,
+          "mortal": 400,
+          "cultivator": 365,
+          "village": 400,
+          "sect": 286
+        },
+        "guild": 0.6827083333333334,
+        "food": 0.5428292364803835,
+        "forage": 1.0,
+        "civilian_harm": 41,
+        "end_free_qi": 1033714
+      }
+    },
+    {
+      "seed": 947602,
+      "ppo": {
+        "end_tick": 2000,
+        "initial_digest": "af1fcfb10fd191b9f5c21fdd6519aed8edc84f80cee655165de08e8af15a723d",
+        "initial": {
+          "tree": 322,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 945.3847301610189,
+        "intervention_energy": 574,
+        "actions": {
+          "change_terrain/mountain": 2,
+          "modify_blueprint/herbivore/resilient": 188,
+          "change_terrain/water": 2,
+          "modify_blueprint/mortal/resilient": 1,
+          "modify_blueprint/tree/resilient": 1,
+          "modify_blueprint/herbivore/standard": 187,
+          "create_species/predator": 16,
+          "create_species/mortal": 3
+        },
+        "decisions": 400,
+        "reason_frequency": {},
+        "power_counts": {
+          "change_terrain": 4,
+          "modify_blueprint": 377,
+          "create_species": 19
+        },
+        "grazer_profile_toggles": 375,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 16,
+        "wolf_reintroductions_from_zero": 10,
+        "last_wolf_creation_tick": 1940,
+        "end_population": {
+          "tree": 662,
+          "herbivore": 20,
+          "predator": 3,
+          "mortal": 5,
+          "cultivator": 0,
+          "village": 2,
+          "sect": 0
+        },
+        "mean_population": {
+          "tree": 733.01,
+          "herbivore": 54.8575,
+          "predator": 6.8,
+          "mortal": 18.1175,
+          "cultivator": 3.915,
+          "village": 3.155,
+          "sect": 1.72
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 390,
+          "mortal": 400,
+          "cultivator": 318,
+          "village": 362,
+          "sect": 292
+        },
+        "guild": 0.774375,
+        "food": 0.4235452581645163,
+        "forage": 1.0,
+        "civilian_harm": 38,
+        "end_free_qi": 1063079
+      },
+      "steward": {
+        "end_tick": 2000,
+        "initial_digest": "af1fcfb10fd191b9f5c21fdd6519aed8edc84f80cee655165de08e8af15a723d",
+        "initial": {
+          "tree": 322,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 986.1698621346467,
+        "intervention_energy": 3424,
+        "actions": {
+          "move_entity/mortal": 68,
+          "support_village": 112,
+          "none": 204,
+          "tribulation": 10,
+          "create_species/predator": 2,
+          "modify_blueprint/herbivore/resilient": 1,
+          "create_species/herbivore": 2,
+          "create_species/mortal": 1
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "relocate_resident_to_food": 68,
+          "hungry_residents": 112,
+          "observe": 204,
+          "stop_repeated_civic_harm": 10,
+          "few_hunters_with_prey": 2,
+          "protect_declining_herd": 1,
+          "restore_grazers_in_shelter": 2,
+          "few_residents_with_food": 1
+        },
+        "power_counts": {
+          "move_entity": 68,
+          "support_village": 112,
+          "none": 204,
+          "tribulation": 10,
+          "create_species": 5,
+          "modify_blueprint": 1
+        },
+        "grazer_profile_toggles": 1,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 2,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1430,
+        "end_population": {
+          "tree": 768,
+          "herbivore": 4,
+          "predator": 13,
+          "mortal": 18,
+          "cultivator": 1,
+          "village": 1,
+          "sect": 0
+        },
+        "mean_population": {
+          "tree": 774.89,
+          "herbivore": 36.4925,
+          "predator": 7.7425,
+          "mortal": 19.1775,
+          "cultivator": 2.5775,
+          "village": 2.2375,
+          "sect": 1.2375
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 356,
+          "mortal": 400,
+          "cultivator": 380,
+          "village": 362,
+          "sect": 338
+        },
+        "guild": 0.7340625,
+        "food": 0.5748718360769576,
+        "forage": 1.0,
+        "civilian_harm": 39,
+        "end_free_qi": 1063133
+      },
+      "steward_shared": {
+        "end_tick": 2000,
+        "initial_digest": "af1fcfb10fd191b9f5c21fdd6519aed8edc84f80cee655165de08e8af15a723d",
+        "initial": {
+          "tree": 322,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 955.8567165814956,
+        "intervention_energy": 2524,
+        "actions": {
+          "none": 262,
+          "support_village": 121,
+          "tribulation": 12,
+          "create_species/predator": 2,
+          "modify_blueprint/herbivore/resilient": 1,
+          "create_species/herbivore": 2
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "observe": 262,
+          "hungry_residents": 121,
+          "stop_repeated_civic_harm": 12,
+          "few_hunters_with_prey": 2,
+          "protect_declining_herd": 1,
+          "restore_grazers_in_shelter": 2
+        },
+        "power_counts": {
+          "none": 262,
+          "support_village": 121,
+          "tribulation": 12,
+          "create_species": 4,
+          "modify_blueprint": 1
+        },
+        "grazer_profile_toggles": 1,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 2,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1155,
+        "end_population": {
+          "tree": 753,
+          "herbivore": 20,
+          "predator": 0,
+          "mortal": 9,
+          "cultivator": 0,
+          "village": 2,
+          "sect": 0
+        },
+        "mean_population": {
+          "tree": 774.9525,
+          "herbivore": 31.825,
+          "predator": 6.2825,
+          "mortal": 29.2825,
+          "cultivator": 3.93,
+          "village": 3.7475,
+          "sect": 2.0125
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 328,
+          "mortal": 400,
+          "cultivator": 324,
+          "village": 400,
+          "sect": 283
+        },
+        "guild": 0.6913541666666667,
+        "food": 0.5505489995232902,
+        "forage": 1.0,
+        "civilian_harm": 43,
+        "end_free_qi": 1063555
+      }
+    },
+    {
+      "seed": 947603,
+      "ppo": {
+        "end_tick": 2000,
+        "initial_digest": "94544188b6015fa566c521448a3e41ca3f609acfb51dfdeeda8f5ab7b00a7d00",
+        "initial": {
+          "tree": 324,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 880.1133756036055,
+        "intervention_energy": 562,
+        "actions": {
+          "change_terrain/mountain": 2,
+          "modify_blueprint/herbivore/resilient": 188,
+          "change_terrain/water": 2,
+          "modify_blueprint/mortal/resilient": 1,
+          "modify_blueprint/tree/resilient": 1,
+          "modify_blueprint/herbivore/standard": 188,
+          "create_species/mortal": 3,
+          "create_species/herbivore": 2,
+          "create_species/predator": 13
+        },
+        "decisions": 400,
+        "reason_frequency": {},
+        "power_counts": {
+          "change_terrain": 4,
+          "modify_blueprint": 378,
+          "create_species": 18
+        },
+        "grazer_profile_toggles": 376,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 13,
+        "wolf_reintroductions_from_zero": 12,
+        "last_wolf_creation_tick": 1970,
+        "end_population": {
+          "tree": 740,
+          "herbivore": 40,
+          "predator": 3,
+          "mortal": 7,
+          "cultivator": 1,
+          "village": 1,
+          "sect": 0
+        },
+        "mean_population": {
+          "tree": 751.9475,
+          "herbivore": 37.9175,
+          "predator": 6.1825,
+          "mortal": 9.6725,
+          "cultivator": 2.2775,
+          "village": 1.9975,
+          "sect": 0.92
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 388,
+          "mortal": 400,
+          "cultivator": 302,
+          "village": 399,
+          "sect": 207
+        },
+        "guild": 0.6745833333333333,
+        "food": 0.3989756678135229,
+        "forage": 1.0,
+        "civilian_harm": 8,
+        "end_free_qi": 1045916
+      },
+      "steward": {
+        "end_tick": 2000,
+        "initial_digest": "94544188b6015fa566c521448a3e41ca3f609acfb51dfdeeda8f5ab7b00a7d00",
+        "initial": {
+          "tree": 324,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 1013.6043480073588,
+        "intervention_energy": 2914,
+        "actions": {
+          "move_entity/mortal": 63,
+          "support_village": 98,
+          "none": 226,
+          "tribulation": 5,
+          "create_species/predator": 2,
+          "modify_blueprint/herbivore/resilient": 2,
+          "create_species/herbivore": 3,
+          "modify_blueprint/herbivore/standard": 1
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "relocate_resident_to_food": 63,
+          "hungry_residents": 98,
+          "observe": 226,
+          "stop_repeated_civic_harm": 5,
+          "few_hunters_with_prey": 2,
+          "protect_declining_herd": 2,
+          "restore_grazers_in_shelter": 3,
+          "herd_recovered": 1
+        },
+        "power_counts": {
+          "move_entity": 63,
+          "support_village": 98,
+          "none": 226,
+          "tribulation": 5,
+          "create_species": 5,
+          "modify_blueprint": 3
+        },
+        "grazer_profile_toggles": 3,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 2,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1435,
+        "end_population": {
+          "tree": 756,
+          "herbivore": 16,
+          "predator": 0,
+          "mortal": 15,
+          "cultivator": 4,
+          "village": 1,
+          "sect": 5
+        },
+        "mean_population": {
+          "tree": 771.3175,
+          "herbivore": 31.2225,
+          "predator": 7.0675,
+          "mortal": 19.925,
+          "cultivator": 3.6,
+          "village": 2.6675,
+          "sect": 2.245
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 315,
+          "mortal": 400,
+          "cultivator": 400,
+          "village": 386,
+          "sect": 360
+        },
+        "guild": 0.6564583333333334,
+        "food": 0.6597275302138149,
+        "forage": 1.0,
+        "civilian_harm": 28,
+        "end_free_qi": 1048120
+      },
+      "steward_shared": {
+        "end_tick": 2000,
+        "initial_digest": "94544188b6015fa566c521448a3e41ca3f609acfb51dfdeeda8f5ab7b00a7d00",
+        "initial": {
+          "tree": 324,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 952.4927217734063,
+        "intervention_energy": 2492,
+        "actions": {
+          "none": 274,
+          "support_village": 102,
+          "tribulation": 17,
+          "create_species/predator": 2,
+          "modify_blueprint/herbivore/resilient": 1,
+          "create_species/herbivore": 2,
+          "create_species/mortal": 2
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "observe": 274,
+          "hungry_residents": 102,
+          "stop_repeated_civic_harm": 17,
+          "few_hunters_with_prey": 2,
+          "protect_declining_herd": 1,
+          "restore_grazers_in_shelter": 2,
+          "few_residents_with_food": 2
+        },
+        "power_counts": {
+          "none": 274,
+          "support_village": 102,
+          "tribulation": 17,
+          "create_species": 6,
+          "modify_blueprint": 1
+        },
+        "grazer_profile_toggles": 1,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 2,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1460,
+        "end_population": {
+          "tree": 754,
+          "herbivore": 15,
+          "predator": 0,
+          "mortal": 5,
+          "cultivator": 2,
+          "village": 0,
+          "sect": 1
+        },
+        "mean_population": {
+          "tree": 759.9025,
+          "herbivore": 49.7425,
+          "predator": 7.4475,
+          "mortal": 30.2175,
+          "cultivator": 4.02,
+          "village": 4.27,
+          "sect": 1.0975
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 346,
+          "mortal": 400,
+          "cultivator": 400,
+          "village": 347,
+          "sect": 307
+        },
+        "guild": 0.7107291666666666,
+        "food": 0.49011904372677983,
+        "forage": 1.0,
+        "civilian_harm": 71,
+        "end_free_qi": 1048010
+      }
+    },
+    {
+      "seed": 947604,
+      "ppo": {
+        "end_tick": 2000,
+        "initial_digest": "7490922fb954c66a90370a596c3bb426b70cac086ae6a028630459c42951d47b",
+        "initial": {
+          "tree": 346,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 932.4268006812949,
+        "intervention_energy": 1726,
+        "actions": {
+          "change_terrain/mountain": 2,
+          "modify_blueprint/herbivore/resilient": 169,
+          "change_terrain/water": 2,
+          "modify_blueprint/mortal/resilient": 1,
+          "modify_blueprint/tree/resilient": 1,
+          "modify_blueprint/herbivore/standard": 168,
+          "create_species/herbivore": 46,
+          "create_species/predator": 10,
+          "create_species/mortal": 1
+        },
+        "decisions": 400,
+        "reason_frequency": {},
+        "power_counts": {
+          "change_terrain": 4,
+          "modify_blueprint": 339,
+          "create_species": 57
+        },
+        "grazer_profile_toggles": 337,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 10,
+        "wolf_reintroductions_from_zero": 7,
+        "last_wolf_creation_tick": 1985,
+        "end_population": {
+          "tree": 736,
+          "herbivore": 3,
+          "predator": 3,
+          "mortal": 6,
+          "cultivator": 2,
+          "village": 2,
+          "sect": 2
+        },
+        "mean_population": {
+          "tree": 760.7225,
+          "herbivore": 45.47,
+          "predator": 7.5025,
+          "mortal": 28.635,
+          "cultivator": 5.2,
+          "village": 4.03,
+          "sect": 2.49
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 348,
+          "predator": 393,
+          "mortal": 400,
+          "cultivator": 400,
+          "village": 400,
+          "sect": 349
+        },
+        "guild": 0.675625,
+        "food": 0.5225406693479066,
+        "forage": 1.0,
+        "civilian_harm": 51,
+        "end_free_qi": 1083492
+      },
+      "steward": {
+        "end_tick": 2000,
+        "initial_digest": "7490922fb954c66a90370a596c3bb426b70cac086ae6a028630459c42951d47b",
+        "initial": {
+          "tree": 346,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 1018.7299693619328,
+        "intervention_energy": 3452,
+        "actions": {
+          "move_entity/mortal": 71,
+          "support_village": 122,
+          "none": 194,
+          "tribulation": 7,
+          "modify_blueprint/herbivore/resilient": 2,
+          "create_species/herbivore": 2,
+          "create_species/predator": 1,
+          "modify_blueprint/herbivore/standard": 1
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "relocate_resident_to_food": 71,
+          "hungry_residents": 122,
+          "observe": 194,
+          "stop_repeated_civic_harm": 7,
+          "protect_declining_herd": 2,
+          "restore_grazers_in_shelter": 2,
+          "few_hunters_with_prey": 1,
+          "herd_recovered": 1
+        },
+        "power_counts": {
+          "move_entity": 71,
+          "support_village": 122,
+          "none": 194,
+          "tribulation": 7,
+          "modify_blueprint": 3,
+          "create_species": 3
+        },
+        "grazer_profile_toggles": 3,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 1,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1320,
+        "end_population": {
+          "tree": 836,
+          "herbivore": 10,
+          "predator": 4,
+          "mortal": 19,
+          "cultivator": 2,
+          "village": 1,
+          "sect": 0
+        },
+        "mean_population": {
+          "tree": 844.5625,
+          "herbivore": 38.6,
+          "predator": 8.7425,
+          "mortal": 16.6525,
+          "cultivator": 3.055,
+          "village": 2.9125,
+          "sect": 1.2825
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 361,
+          "mortal": 400,
+          "cultivator": 400,
+          "village": 400,
+          "sect": 323
+        },
+        "guild": 0.7858333333333334,
+        "food": 0.5493739896277643,
+        "forage": 1.0,
+        "civilian_harm": 28,
+        "end_free_qi": 1084335
+      },
+      "steward_shared": {
+        "end_tick": 2000,
+        "initial_digest": "7490922fb954c66a90370a596c3bb426b70cac086ae6a028630459c42951d47b",
+        "initial": {
+          "tree": 346,
+          "herbivore": 38,
+          "predator": 4,
+          "mortal": 27,
+          "qi_refining": 2
+        },
+        "return": 944.391605791189,
+        "intervention_energy": 2258,
+        "actions": {
+          "none": 271,
+          "support_village": 118,
+          "tribulation": 7,
+          "modify_blueprint/herbivore/resilient": 1,
+          "create_species/herbivore": 1,
+          "create_species/predator": 1,
+          "create_species/mortal": 1
+        },
+        "decisions": 400,
+        "reason_frequency": {
+          "observe": 271,
+          "hungry_residents": 118,
+          "stop_repeated_civic_harm": 7,
+          "protect_declining_herd": 1,
+          "restore_grazers_in_shelter": 1,
+          "few_hunters_with_prey": 1,
+          "few_residents_with_food": 1
+        },
+        "power_counts": {
+          "none": 271,
+          "support_village": 118,
+          "tribulation": 7,
+          "modify_blueprint": 1,
+          "create_species": 3
+        },
+        "grazer_profile_toggles": 1,
+        "grazer_profile_energy": 0,
+        "grazer_toggles_without_predators": 0,
+        "wolf_creation_decisions": 1,
+        "wolf_reintroductions_from_zero": 1,
+        "last_wolf_creation_tick": 1350,
+        "end_population": {
+          "tree": 786,
+          "herbivore": 7,
+          "predator": 11,
+          "mortal": 5,
+          "cultivator": 3,
+          "village": 0,
+          "sect": 3
+        },
+        "mean_population": {
+          "tree": 812.02,
+          "herbivore": 46.4075,
+          "predator": 8.4975,
+          "mortal": 16.3225,
+          "cultivator": 1.84,
+          "village": 2.8275,
+          "sect": 0.4975
+        },
+        "decision_presence": {
+          "tree": 400,
+          "herbivore": 400,
+          "predator": 341,
+          "mortal": 400,
+          "cultivator": 377,
+          "village": 384,
+          "sect": 171
+        },
+        "guild": 0.7325,
+        "food": 0.48624479354450945,
+        "forage": 1.0,
+        "civilian_harm": 20,
+        "end_free_qi": 1085324
+      }
+    }
+  ],
+  "summary": {
+    "ppo": {
+      "return": 919.0120297342104,
+      "intervention_energy": 804.4,
+      "guild": 0.7286458333333333,
+      "food": 0.4391108475657295,
+      "forage": 1.0,
+      "civilian_harm": 37.8,
+      "end_free_qi": 1055766.4,
+      "actions": {
+        "change_terrain/mountain": 10,
+        "modify_blueprint/herbivore/resilient": 921,
+        "change_terrain/water": 10,
+        "modify_blueprint/mortal/resilient": 5,
+        "modify_blueprint/tree/resilient": 5,
+        "modify_blueprint/herbivore/standard": 918,
+        "create_species/predator": 66,
+        "create_species/mortal": 14,
+        "create_species/herbivore": 51
+      },
+      "end_present": {
+        "tree": 5,
+        "herbivore": 5,
+        "predator": 5,
+        "mortal": 5,
+        "cultivator": 3,
+        "village": 5,
+        "sect": 1
+      },
+      "end_mean": {
+        "tree": 715,
+        "herbivore": 17.4,
+        "predator": 3,
+        "mortal": 6.8,
+        "cultivator": 1,
+        "village": 1.6,
+        "sect": 0.4
+      },
+      "presence_fraction": {
+        "tree": 1.0,
+        "herbivore": 0.974,
+        "predator": 0.974,
+        "mortal": 0.9995,
+        "cultivator": 0.8565,
+        "village": 0.954,
+        "sect": 0.6125
+      },
+      "power_counts": {
+        "change_terrain": 20,
+        "modify_blueprint": 1849,
+        "create_species": 131
+      },
+      "wolf_creation_decisions": 66,
+      "wolf_reintroductions_from_zero": 52,
+      "grazer_profile_toggles": 1839,
+      "grazer_profile_energy": 0,
+      "grazer_toggles_without_predators": 0
+    },
+    "steward": {
+      "return": 978.1663095524925,
+      "intervention_energy": 3281.6,
+      "guild": 0.6981458333333334,
+      "food": 0.5579604177594595,
+      "forage": 1.0,
+      "civilian_harm": 27,
+      "end_free_qi": 1056967.4,
+      "actions": {
+        "move_entity/mortal": 338,
+        "support_village": 557,
+        "none": 1039,
+        "tribulation": 36,
+        "create_species/predator": 7,
+        "modify_blueprint/herbivore/resilient": 6,
+        "create_species/herbivore": 10,
+        "create_species/mortal": 5,
+        "modify_blueprint/herbivore/standard": 2
+      },
+      "end_present": {
+        "tree": 5,
+        "herbivore": 5,
+        "predator": 2,
+        "mortal": 5,
+        "cultivator": 5,
+        "village": 5,
+        "sect": 3
+      },
+      "end_mean": {
+        "tree": 780.2,
+        "herbivore": 9.8,
+        "predator": 3.4,
+        "mortal": 13,
+        "cultivator": 2.2,
+        "village": 1.2,
+        "sect": 1.4
+      },
+      "presence_fraction": {
+        "tree": 1.0,
+        "herbivore": 1.0,
+        "predator": 0.8325,
+        "mortal": 1.0,
+        "cultivator": 0.958,
+        "village": 0.9305,
+        "sect": 0.8045
+      },
+      "power_counts": {
+        "move_entity": 338,
+        "support_village": 557,
+        "none": 1039,
+        "tribulation": 36,
+        "create_species": 22,
+        "modify_blueprint": 8
+      },
+      "wolf_creation_decisions": 7,
+      "wolf_reintroductions_from_zero": 4,
+      "grazer_profile_toggles": 8,
+      "grazer_profile_energy": 0,
+      "grazer_toggles_without_predators": 0
+    },
+    "steward_shared": {
+      "return": 938.9849599853628,
+      "intervention_energy": 2444.4,
+      "guild": 0.6861666666666667,
+      "food": 0.5048729346412143,
+      "forage": 1.0,
+      "civilian_harm": 41.2,
+      "end_free_qi": 1056759.6,
+      "actions": {
+        "none": 1330,
+        "support_village": 586,
+        "tribulation": 56,
+        "create_species/predator": 8,
+        "modify_blueprint/herbivore/resilient": 6,
+        "create_species/herbivore": 9,
+        "modify_blueprint/herbivore/standard": 1,
+        "create_species/mortal": 4
+      },
+      "end_present": {
+        "tree": 5,
+        "herbivore": 5,
+        "predator": 1,
+        "mortal": 5,
+        "cultivator": 3,
+        "village": 3,
+        "sect": 3
+      },
+      "end_mean": {
+        "tree": 780.8,
+        "herbivore": 16.4,
+        "predator": 2.2,
+        "mortal": 7,
+        "cultivator": 1.2,
+        "village": 0.8,
+        "sect": 1
+      },
+      "presence_fraction": {
+        "tree": 1.0,
+        "herbivore": 1.0,
+        "predator": 0.818,
+        "mortal": 1.0,
+        "cultivator": 0.929,
+        "village": 0.9655,
+        "sect": 0.661
+      },
+      "power_counts": {
+        "none": 1330,
+        "support_village": 586,
+        "tribulation": 56,
+        "create_species": 21,
+        "modify_blueprint": 7
+      },
+      "wolf_creation_decisions": 8,
+      "wolf_reintroductions_from_zero": 5,
+      "grazer_profile_toggles": 7,
+      "grazer_profile_energy": 0,
+      "grazer_toggles_without_predators": 0
+    }
+  }
+}

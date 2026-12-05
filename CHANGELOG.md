@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Đối chứng checkpoint PPO 51.200 · 05/12/2026
+
+Chạy checkpoint PPO 51.200 trên core 72f715b, thung lũng tài nguyên với năm seed 947600–947604. Mỗi seed có ba nhánh cùng trạng thái đầu, tối đa 400 quyết định và 2.000 lượt. Điểm trung bình PPO 919,0, Thiên Đạo 978,2, Thiên Đạo giới hạn cùng bộ quyền 939,0. PPO đổi đặc tính thú ăn cỏ 1839 lần. Còn sói cuối kỳ ở 5/5 seed PPO và 2/5 seed Thiên Đạo. PPO tái thả sói từ số 0 trong 52 quyết định. [Báo cáo theo seed](results/ppo51-current-paired.json) · [Nhật ký quyết định](results/ppo51-current-decisions.zip) · [Replay A/B](docs/art/ppo51-current-ab.mp4).
+
 ## Vân nước Voronoi · 05/12/2026
 
 - Hai mạng Voronoi tuần hoàn 128 × 128 trượt lệch nhau theo khúc sông. Nơi giao nhau có hai mức phản sáng; gợn chậm sát bờ vẫn theo đồng hồ replay. [A/B một lớp và hai lớp, cùng khúc sông](docs/art/river-overlap-ab.mp4) · [Tham khảo của Stalwart Fox](https://www.youtube.com/shorts/lF_oc6Tq0iU).
