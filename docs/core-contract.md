@@ -75,6 +75,8 @@ Sự kiện `qi_transport` ghi từng đoạn thực đi theo tick và mã lần
 
 ## Sự kiện dò âm của thú săn
 
+Trong mô phỏng có thức ăn hữu hạn, sói trưởng thành nhớ mình đã xa các cá thể trưởng thành khác bao lâu. Sau 12 lượt liên tục không có con trưởng thành nào trong tầm đi 12 bước, sói đủ điều kiện sinh sản bắt đầu hú tìm bạn. Hai con đang hú có thể nghe nhau qua một đường đi tối đa 24 bước. Cả hai chọn hành động độc lập qua Utility AI và mỗi lần chỉ tiến một bước. Khi đến gần nhau, tiếp cận và sinh con quay về luật ghép đôi sẵn có. Replay ghi `follow_howl` với `id`, ô đi tới `x, y` và ô phát tiếng đầu lượt `sound_x, sound_y`. Phí sinh sản, khả năng tìm mồi và tuổi thọ theo luật của cá thể. Quần thể vẫn có thể biến mất.
+
 Sói dùng Utility AI trong kịch bản thức ăn hữu hạn có thể chọn `search_ground` khi sắp cạn khẩu phần. Nó thử ô kề đi được và nhớ tối đa 24 vị trí tìm kiếm gần nhất. Khi ăn được thịt, nó ghi nhận ô đang đứng làm bãi ăn riêng. Replay vẫn dùng trạng thái di chuyển cho bước tìm kiếm. Sổ ghi quyết định có thể phân biệt đi tìm, đi dò tiếng và đuổi mồi.
 
 Mỗi sói trưởng thành cân nhắc lượng thức ăn nuôi con theo số sói trưởng thành trong bán kính Manhattan 4 ô (tính cả chính nó ở đầu lượt). Từ bốn con trở lên, sói bố mẹ cần đủ hai khẩu phần trên người, hoặc đạt điều kiện cũ và còn ít nhất một khẩu phần thịt ngay tại ô đứng. Đây là điều kiện quyết định. Việc sinh con vẫn cần một bạn ghép ở cùng ô hoặc ô kề, đủ tuổi, hết thời gian chờ, đủ linh khí và trả thức ăn từ cả hai bố mẹ.

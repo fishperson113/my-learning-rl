@@ -26,6 +26,7 @@ class Choice:
     step: tuple[int, int] | None = None
     target_id: int | None = None
     use_mana: bool = True
+    sound_cell: tuple[int, int] | None = None
 
 
 def _walk(terrain, start, max_distance, relief=None, first_steps=None):

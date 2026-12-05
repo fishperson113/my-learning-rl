@@ -478,9 +478,9 @@ class Herbivores:
                     utility.trace["tactical_plan"] = {"steps": list(sequence), "step": [step[1], step[0]]}
                 if choice.action == "flee" and step != pos:
                     self.footfalls.add(pos)
-                if choice.action == "investigate_sound":
-                    point, _ = self.heard[key]
-                    events.append({"type": "investigate_sound", "id": key, "x": step[1], "y": step[0],
+                if choice.sound_cell is not None:
+                    point = choice.sound_cell
+                    events.append({"type": choice.action, "id": key, "x": step[1], "y": step[0],
                                    "sound_x": point[1], "sound_y": point[0]})
                 animal.y, animal.x = step
                 animal.state = choice.action if choice.action in ("flee", "explore") else "move"

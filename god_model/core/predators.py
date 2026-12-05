@@ -40,6 +40,45 @@ class Predators(Herbivores):
     kind = "predator"
     feed_state = "hunt"
     melee_range = 0
+    isolation_ticks = 12
+
+    def __init__(self, qi, terrain, rules, allocate_id):
+        super().__init__(qi, terrain, rules, allocate_id)
+        self.terrain = terrain
+        self.isolated_since = {}
+        self.mate_calls = {}
+
+    def _update_mate_calls(self):
+        """Only receptive adults separated for a sustained period advertise."""
+        prior = self.isolated_since
+        self.isolated_since = {}
+        self.mate_calls = {}
+        for key, wolf in self.population.items():
+            if wolf.age < self.rules.adulthood:
+                continue
+            pos = wolf.y, wolf.x
+            close = [cell for cell in self.adult_positions
+                     if abs(cell[0] - pos[0]) + abs(cell[1] - pos[1]) <= self.food_search_radius]
+            if len(close) > 1:
+                routes = nearby_paths(self.terrain, pos, self.food_search_radius, self.relief)
+                if sum(cell in routes for cell in close) > 1:
+                    continue
+            since = self.isolated_since[key] = prior.get(key, wolf.age)
+            if wolf.age - since >= self.isolation_ticks and self._ready(wolf):
+                self.mate_calls[key] = pos
+
+    def _follow_howl(self, key, pos):
+        if key not in self.mate_calls or len(self.mate_calls) < 2:
+            return
+        radius = 2 * self.food_search_radius
+        heard = [cell for caller, cell in self.mate_calls.items() if caller != key
+                 and abs(pos[0] - cell[0]) + abs(pos[1] - cell[1]) <= radius]
+        if heard:
+            routes = nearby_paths(self.terrain, pos, radius, self.relief)
+            source = min((cell for cell in heard if cell in routes),
+                         key=lambda cell: (routes[cell], cell), default=None)
+            if source is not None:
+                yield Choice("follow_howl", 0.38, step=routes[source][1], sound_cell=source)
 
     @property
     def breeding_food(self):
@@ -133,6 +172,8 @@ class Predators(Herbivores):
         herbivores, people = food
         self.adult_positions = [(wolf.y, wolf.x) for wolf in self.population.values()
                                 if wolf.age >= self.rules.adulthood] if self.rules.food_limited else ()
+        if self.rules.food_limited:
+            self._update_mate_calls()
         self.heard = {key: cue for key, cue in getattr(self, "heard", {}).items() if key in self.population}
         self.search_trails = {key: trail for key, trail in getattr(self, "search_trails", {}).items()
                               if key in self.population}
@@ -167,6 +208,7 @@ class Predators(Herbivores):
     def _utility_food_choices(self, paths, animal, food_view, hunger, traits, key=None):
         by_position, herbivores, people = food_view
         pos = animal.y, animal.x
+        yield from self._follow_howl(key, pos)
         if self.rules.food_limited and key is not None and animal.satiety <= self.rules.bite // 3:
             yield from self._search_ground(key, pos, paths)
         elif self.rules.food_limited and key in self.feeding_sites:
@@ -188,7 +230,7 @@ class Predators(Herbivores):
                 if animal.age >= expiry or point == pos or point not in paths:
                     del self.heard[key]
                 else:
-                    yield Choice("investigate_sound", .30, step=paths[point][1])
+                    yield Choice("investigate_sound", .30, step=paths[point][1], sound_cell=point)
         if not by_position:
             return
         approaches = {}
