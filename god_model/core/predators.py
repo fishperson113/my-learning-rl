@@ -45,6 +45,20 @@ class Predators(Herbivores):
     def breeding_food(self):
         return self.rules.bite + self.rules.metabolism
 
+    def _ready(self, animal):
+        if not super()._ready(animal):
+            return False
+        if not self.rules.food_limited or animal.satiety >= 2 * self.rules.bite:
+            return True
+        # A pair can provision a pup on its own patch. Around several adults,
+        # each parent needs a full meal in reserve after providing its share.
+        row, col = animal.y, animal.x
+        adults = sum(abs(y - row) + abs(x - col) <= 4
+                     for y, x in getattr(self, "adult_positions", ()))
+        if adults < 4:
+            return True
+        return self.remains is not None and self.remains.available("meat", row, col) >= self.rules.bite
+
     def _meal(self, key, animal, amount):
         super()._meal(key, animal, amount)
         if amount and self.rules.food_limited:
@@ -117,6 +131,8 @@ class Predators(Herbivores):
 
     def _utility_food(self, food):
         herbivores, people = food
+        self.adult_positions = [(wolf.y, wolf.x) for wolf in self.population.values()
+                                if wolf.age >= self.rules.adulthood] if self.rules.food_limited else ()
         self.heard = {key: cue for key, cue in getattr(self, "heard", {}).items() if key in self.population}
         self.search_trails = {key: trail for key, trail in getattr(self, "search_trails", {}).items()
                               if key in self.population}

@@ -46,6 +46,31 @@ def test_fed_wolf_returns_toward_its_last_meal_instead_of_founder_position():
     assert wolf.x == 7
 
 
+def test_a_crowded_feeding_patch_needs_a_surplus_before_breeding():
+    terrain = np.zeros((1, 12), dtype=int)
+    qi = np.full_like(terrain, 40)
+    ids = iter(range(1, 10)).__next__
+    deer = Herbivores(qi, terrain, HerbivoreRules(()), ids)
+    rules = PredatorRules(tuple((x, 0, 20) for x in (0, 1, 8, 9)), food_limited=True)
+    wolves = Predators(qi, terrain, rules, ids)
+    wolves.remains = Remains(qi.shape)
+    for wolf in wolves.population.values():
+        wolf.age = rules.adulthood
+        wolf.satiety = wolves.breeding_food
+    parent = next(wolves.population.values())
+    wolves._utility_food((deer, None))
+    assert wolves._ready(parent)
+    for wolf in wolves.population.values():
+        wolf.x = 0
+    wolves._utility_food((deer, None))
+    assert not wolves._ready(parent)
+    parent.satiety = rules.bite * 2
+    assert wolves._ready(parent)
+    parent.satiety = wolves.breeding_food
+    wolves.remains.deposit("herbivore", 0, 0, 0, rules.bite)
+    assert wolves._ready(parent)
+
+
 def test_deer_walks_to_fallen_forage_and_leaves_the_wood():
     terrain = np.zeros((1, 2), dtype=int)
     qi = np.array([[12, 0]])

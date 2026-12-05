@@ -75,4 +75,12 @@ Sự kiện `qi_transport` ghi từng đoạn thực đi theo tick và mã lần
 
 ## Sự kiện dò âm của thú săn
 
+Sói dùng Utility AI trong kịch bản thức ăn hữu hạn có thể chọn `search_ground` khi sắp cạn khẩu phần. Nó thử ô kề đi được và nhớ tối đa 24 vị trí tìm kiếm gần nhất. Khi ăn được thịt, nó ghi nhận ô đang đứng làm bãi ăn riêng. Replay vẫn dùng trạng thái di chuyển cho bước tìm kiếm. Sổ ghi quyết định có thể phân biệt đi tìm, đi dò tiếng và đuổi mồi.
+
+Mỗi sói trưởng thành cân nhắc lượng thức ăn nuôi con theo số sói trưởng thành trong bán kính Manhattan 4 ô (tính cả chính nó ở đầu lượt). Từ bốn con trở lên, sói bố mẹ cần đủ hai khẩu phần trên người, hoặc đạt điều kiện cũ và còn ít nhất một khẩu phần thịt ngay tại ô đứng. Đây là điều kiện quyết định. Việc sinh con vẫn cần một bạn ghép ở cùng ô hoặc ô kề, đủ tuổi, hết thời gian chờ, đủ linh khí và trả thức ăn từ cả hai bố mẹ.
+
 Khi hươu chạy trốn, ô vừa rời phát tiếng cho lượt đó. Thú săn ở bản đồ có cao độ hoặc dùng GOAP có thể nghe trong bán kính Manhattan 3 ô nếu ô phát tiếng nằm trong tập đường đi cục bộ. Dấu âm hết hạn khi tuổi con vật tăng thêm 3 lượt, hoặc bị bỏ khi đã đến nơi hay mất đường tới. Một tiếng mới có thể cập nhật dấu cũ. Khi chọn đi dò, replay ghi `investigate_sound` với `id` của thú săn, `x, y` của bước nó đi và `sound_x, sound_y` của ô phát tiếng. Nhiều bước dò có thể ứng với cùng dấu âm. Ở bản đồ có cao độ, tia nhìn qua vách hai cấp chặn quyết định săn trực tiếp.
+
+## Vật che khuất trong giao tranh
+
+Hươu kiểm tra tầm nhìn trước khi bỏ chạy do thấy thú săn. Trong giao tranh tông môn, vách che mục tiêu và che tầm nhìn của nhân chứng. Khi đạn đã phóng, core kiểm tra từng đoạn đường bay tại thời điểm đạn đi qua. Nếu đạn đụng mặt vách, khí đã chi rơi ở ô cuối đạn đến được. Sự kiện `volley_impact` hoặc `blade_impact` ghi `hit=false`, `damage=0` và trường tùy chọn `blocked_by="terrain"`. Trên đồng trống, đạn vẫn có thể trúng một đối thủ khác đi vào đường bay.
