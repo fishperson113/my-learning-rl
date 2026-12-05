@@ -146,6 +146,8 @@ class Trees:
                 leaves = np.minimum(self.soil, np.minimum(uptake, self.rules.food_capacity - self.food))
                 if getattr(self, "weather", None):
                     limit = (self.weather.wet > 0).astype(int) + int(self.weather.daylight > .3)
+                    if self.weather.temperature <= 0 or self.weather.temperature >= 38:
+                        limit = 0
                     np.minimum(leaves, limit, out=leaves)
                 leaves[(self.rest_until > self.soil_turn) | (self.drought >= self.WILT)] = 0
                 self.food += leaves

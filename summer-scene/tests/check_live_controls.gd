@@ -70,8 +70,8 @@ func check() -> void:
 	if tools.waiting or game.live.finished or not tools.hint.text.begins_with("Đã thi triển"):
 		quit(1)
 		return
-	click_button(tools.hotbar.call_rain)
-	click_at(board.get_global_transform_with_canvas()*Vector2(500,290),true)
+	click_button(tools.hotbar.change_weather)
+	click_button(tools.menu.get_child(7))
 	if not tools.waiting:
 		push_error("Rain touch did not submit")
 		quit(1)

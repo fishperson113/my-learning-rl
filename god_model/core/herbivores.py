@@ -459,7 +459,11 @@ class Herbivores:
                                                              -len(by_position.get(q, ()))))
                     choices.append(Choice("explore", 0.20, step=dest))
 
-            choice = utility.choose(key, terrain, pos, choices)
+            if utility.weather and self.kind == "herbivore":
+                choices.extend(utility.refuge(paths, lambda cell: food.ids[cell] != 0, 1-hunger))
+            choice = utility.choose(key, terrain, pos, choices, self.kind)
+            if choice.action == "shelter":
+                animal.state = "shelter"
             if choice.step is not None:
                 step = choice.step
                 sequence = None

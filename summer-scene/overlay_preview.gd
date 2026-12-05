@@ -8,7 +8,7 @@ const SPRITE_SCALE = {"mortal": 1.80, "cultivator": 1.90, "herbivore": 1.78, "pr
 	"tree": 3.30, "village": 4.40, "sect": 5.30}
 const POPULATION = {"mortal": "Người phàm", "cultivator": "Tu sĩ", "herbivore": "Thú ăn cỏ",
 	"predator": "Thú săn mồi", "village": "Làng", "sect": "Tông môn"}
-const POWER_LABELS = {"call_rain": "Cầu mưa", "smooth_qi": "San linh khí", "tribulation": "Thiên kiếp",
+const POWER_LABELS = {"change_weather":"Biến đổi thời tiết","call_rain": "Cầu mưa", "smooth_qi": "San linh khí", "tribulation": "Thiên kiếp",
 	"create_species": "Kiến tạo", "support_village": "Hỗ trợ làng", "move_entity": "Di chuyển thực thể", "change_terrain": "Đổi địa hình",
 	"modify_blueprint": "Đổi bản thể", "guide_entity": "Chỉ dẫn"}
 const TERRAIN = ["tile_grass", "tile_water", "tile_mountain", "qi_outcrop"]
@@ -139,6 +139,7 @@ func _ready() -> void:
 	for file in TERRAIN:
 		textures[file] = _texture("art/" + file + ".png")
 	if managed:
+		textures.seasonal_crops = _texture("art/seasonal_crops.png")
 		textures.yao_sites = _texture("art/yao-sites.png")
 		textures.ambient_motion = _texture("art/" + art.ambientMotion.file)
 		for ridge_name in art.get("ridgeVariants",["mountain_ridge.png"]):
@@ -802,6 +803,18 @@ func _draw_managed_terrain() -> void:
 		var center := cell_position(Vector2(e.x,e.y))
 		var field_pos := cell_position(Vector2(e.field[0],e.field[1]))
 		_goods(terrain_details,7,field_pos,cell_size*1.15,bounds)
+		var weather: Dictionary = current_frame.get("weather",{})
+		if e.kind == "village" and weather.has("season") and e.get("state") != "construction" and mode=="world":
+			var stage := ["spring","summer","autumn","winter"].find(weather.season)
+			if weather.snowpack >= 5 or weather.temperature <= 0.:
+				stage = 3
+			elif e.get("harvest_available",1)==0 or weather.temperature>=34.:
+				stage = 4
+			var plot_box := Rect2(field_pos-Vector2.ONE*cell_size*.55,Vector2.ONE*cell_size*1.1)
+			var shown := plot_box.intersection(bounds)
+			if shown.has_area():
+				var src := Rect2(Vector2(stage*24,0)+(shown.position-plot_box.position)*24./plot_box.size,shown.size*24./plot_box.size)
+				terrain_details.draw_texture_rect_region(textures.seasonal_crops,shown,src)
 		if e.get("state") == "construction":
 			_goods(terrain_details,3,center,cell_size*1.44,bounds)
 		var ornament: int = ["well","fence","lantern"].find(e.get("decoration",""))
@@ -1073,6 +1086,11 @@ func _draw_debug(frame: Dictionary) -> void:
 		_caption("Seed %d" % world_seed, Vector2(774, 109), 16)
 	hud_ink.draw_line(Vector2(611, 124), Vector2(915, 124), Color("#5a604d"))
 	var y := 148
+	var climate: Dictionary = frame.get("weather",{})
+	if climate.has("season"):
+		var seasons := {"spring":"Xuân","summer":"Hạ","autumn":"Thu","winter":"Đông"}
+		var skies := {"clear":"Quang","cloudy":"Nhiều mây","rain":"Mưa","storm":"Giông","fog":"Sương mù","wind":"Gió mạnh","heat":"Nắng nóng","snow":"Tuyết"}
+		_caption("%s · %s · %.1f °C" % [seasons[climate.season],skies[climate.weather],climate.temperature],Vector2(611,129),14)
 	var col := 0
 	for kind in POPULATION:
 		_caption(POPULATION[kind], Vector2(611 + col*158, y), 17)
@@ -1130,7 +1148,11 @@ func _hud_button(symbol: String, description: String, rect: Rect2, action: Calla
 	glyph.atlas = _texture("ui/hud_symbols.png")
 	var index := int(kit.ui.icons.get(symbol,28 + EXTRA_SYMBOLS.find(symbol)))
 	glyph.region = Rect2(index*24,0,24,24)
-	button.icon = _texture("ui/call_rain.png") if symbol == "call_rain" else glyph
+	var sky_symbols := ["rain","clear","cloudy","storm","fog","wind","heat","snow","change_weather"]
+	if symbol in sky_symbols:
+		glyph.atlas = _texture("ui/weather_symbols.png")
+		glyph.region = Rect2(sky_symbols.find(symbol)*24,0,24,24)
+	button.icon = glyph
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	button.expand_icon = true

@@ -103,16 +103,18 @@ def choose(env, obs, pop, mask, decision, last, uses, impending_trials=(), *, fo
     deer = pop.get("herbivore", 0)
     deer_trend = float(layer("grazer_trend")[0, 0])
     forage = layer("plant_food")
-    if "soil_moisture" in env.layers and decision - last.get("call_rain", -4) >= 4:
-        scorched = layer("scorched")
+    if "soil_moisture" in env.layers and decision - last.get("change_weather", -4) >= 4:
         thirsty = (layer("tree") > 0) & (forage < .5) & (layer("soil_moisture") < .25) & (layer("qi") > 0)
-        action = regional_action(env, mask, "call_rain", 10 * scorched + thirsty)
-        if action:
-            x, y, w, h = env.actions[action]["region"]
-            if scorched[y:y+h,x:x+w].any():
-                return action, "quench_scorched_grove"
-            if thirsty[y:y+h,x:x+w].sum() >= 3:
-                return action, "rain_for_dry_forage"
+        target, reason = None, None
+        if layer("scorched").any() or layer("temperature")[0,0] > .68:
+            target, reason = "rain", "cool_valley"
+        elif layer("snowpack")[0,0] > .66 and layer("mortal_hungry").any():
+            target, reason = "heat", "thaw_food_supply"
+        elif thirsty.sum() >= 3 and not layer("rain").any() and layer("temperature")[0,0] > 0:
+            target, reason = "rain", "rain_for_dry_forage"
+        for i in np.flatnonzero(mask) if target else ():
+            if env.actions[i]["type"] == "change_weather" and env.actions[i]["target"] == target:
+                return int(i), reason
     guarding = bool(layer("blueprint_herbivore")[0, 0])
     protect = 2 < deer <= 28 and deer_trend < -1/7 and n_wolves >= 2
     release = deer >= 64 and deer_trend >= 0
@@ -209,7 +211,7 @@ class Steward:
         primary = env.actions[first]
         if primary["type"] == "support_village":
             self.last_delivery[tuple(primary["region"])] = env.decisions
-        if not first or not primary.get("region"):
+        if not first or not primary.get("region") or primary["type"] == "change_weather":
             return first, None
         mask = info["action_mask"].copy()
         for i in np.flatnonzero(mask):

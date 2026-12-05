@@ -148,6 +148,8 @@ class GridCore:
             trees = replace(trees, food_capacity=trees.capacity)
         self._trees = Trees(self.qi, self.terrain, trees, allocate_id) if trees is not None else None
         self.weather = ValleyWeather(self.qi.shape, seed) if self.rules.weather_enabled else None
+        if self.utility:
+            self.utility.weather = self.weather
         if self._trees is not None:
             self._trees.weather = self.weather
         self._herbivores = (
@@ -164,6 +166,8 @@ class GridCore:
         self._cultivators = (
             Cultivators(self.qi, self.terrain, cultivators, allocate_id) if cultivators is not None else None
         )
+        if self._cultivators:
+            self._cultivators.weather = self.weather
         if cultivators and cultivators.settlement_resources:
             from .settlement_resources import SettlementResources
             if not (self.utility and self._cultivators.civ and cultivators.mortal_ecology and cultivators.village_food_growth
@@ -222,6 +226,8 @@ class GridCore:
 
     @property
     def version(self):
+        if self.weather:
+            return "2.10.0"
         if self.relief:
             return "2.9.0"
         if self._cultivators and self._cultivators.resources:
@@ -702,17 +708,19 @@ class GridCore:
             kind = action.get("kind")
             events.append(self._create(region, kind))
             action, changes = {"type": "create_species", "kind": kind, "region": list(region)}, []
-        elif self.weather and action and action.get("type") == "call_rain":
-            x, y, w, h = region = self._region(action)
-            local = self.qi[y:y+h, x:x+w]
+        elif self.weather and action and action.get("type") in ("change_weather", "call_rain"):
+            kind = "rain" if action["type"] == "call_rain" else action.get("target")
+            height, width = self.qi.shape
+            region = [0, 0, width, height]
+            self._region(dict(region=region))
             fee = self.rules.intervention_fee
-            if int(local.sum()) < fee or not self.weather.available(region, self.tick):
-                raise ValueError("Rain requires regional qi and clear skies")
-            self._take(local, fee)
+            if kind not in self.weather.kinds or kind == self.weather.kind or int(self.qi.sum()) < fee:
+                raise ValueError("Weather change requires a different sky and enough qi")
+            self._take(self.qi, fee)
             self._spread(fee)
-            self.weather.start(region, self.tick, "heaven")
-            action, changes = dict(type="call_rain", region=list(region)), []
-            events.append(dict(type="rain_called", region=list(region), fee=fee))
+            self.weather.start(kind, self.tick, "heaven")
+            action, changes = dict(type="change_weather", target=kind, region=region), []
+            events.append(dict(type="weather_changed", target=kind, fee=fee))
         elif action and action.get("type") == "smooth_qi":
             region = self._region(action)
             effect = self._smooth(region)
@@ -989,7 +997,7 @@ class GridCore:
                              "heaven": [-max(1, self._initial_energy), max(1, self._initial_energy)]},
         }
         if self.weather:
-            header["env_spec"]["actions"].append("call_rain")
+            header["env_spec"]["actions"].append("change_weather")
         if self._trees is not None:
             header["tree_rules"] = asdict(self._trees.rules)
             if self._trees.soil is None:

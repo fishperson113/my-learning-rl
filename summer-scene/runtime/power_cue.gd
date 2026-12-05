@@ -1,6 +1,6 @@
 extends Control
 
-const EVENT := {"move_entity":"entity_moved", "support_village":"village_support", "tribulation":"tribulation_strike",
+const EVENT := {"change_weather":"weather_changed","move_entity":"entity_moved", "support_village":"village_support", "tribulation":"tribulation_strike",
 	"modify_blueprint":"blueprint_update", "create_species":"heaven_create",
 	"guide_entity":"entity_guided", "smooth_qi":"smooth_qi", "change_terrain":"change_terrain"}
 const SPECIES := {"mortal":"người phàm", "cultivator":"tu sĩ", "tree":"cây", "predator":"thú săn mồi", "herbivore":"thú ăn cỏ"}
@@ -19,6 +19,7 @@ var field_duration := 0.5
 var field_phase := 0.0
 var donors: Array = []
 var receivers: Array = []
+var snap_sheet: Texture2D
 var cast_sheet: Texture2D
 var pinch_sheet: Texture2D
 var lift_from := Vector2.ZERO
@@ -41,6 +42,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	casts = board.art.powers.casts
+	snap_sheet = board._texture("art/weather_snap.png")
 	cast_sheet = board._texture("art/" + str(casts.file))
 	pinch_sheet = board._texture("art/" + str(casts.pinchFile))
 	hand_sheet = board._texture("art/" + str(casts.handFile))
@@ -108,7 +110,7 @@ func cue(frame: Dictionary, seconds: float, tick_duration := 0.5) -> void:
 	key = power
 	delivering_food = false
 	start = seconds
-	ink = Color("#e6c388") if key == "move_entity" else Color(board.art.powers.effects[key].color)
+	ink = Color("#e6c388") if key in ["move_entity","change_weather"] else Color(board.art.powers.effects[key].color)
 	var kind := str(action.get("kind", ""))
 	match key:
 		"move_entity":
@@ -168,6 +170,14 @@ func present(seconds: float) -> void:
 
 func _paint() -> void:
 	if key.is_empty():
+		return
+	if key == "change_weather":
+		if elapsed < 1.2:
+			var frame := mini(5,int(elapsed*6.))
+			var alpha := smoothstep(0.,.13,elapsed)*(1.-smoothstep(.85,1.2,elapsed))
+			var center := Vector2(size.x*.5,size.y*.27+8.*(1.-alpha))
+			paint.modulate.a = 1.
+			paint.draw_texture_rect_region(snap_sheet,Rect2(center-Vector2(36,36),Vector2(72,72)),Rect2(frame*32,0,32,32),Color(1,1,1,alpha))
 		return
 	var p := board.cell_position(spot) - position
 	var scale_px := board.cell_size

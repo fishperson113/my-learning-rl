@@ -128,6 +128,8 @@ void vertex() {
     VERTEX = (VERTEX + vec2(0.,-.3125)) * growth_scale * side + travel * (pose == 3. ? smoothstep(.06,.86,phase) : phase);
     screen_position = (MODEL_MATRIX * vec4(VERTEX,0.,1.)).xy;
 }
+uniform vec4 seasons;
+uniform float snow_cover;
 void fragment() {
     if (hidden > .5 || any(lessThan(screen_position,clip_box.xy)) ||
             any(greaterThanEqual(screen_position,clip_box.zw))) discard;
@@ -191,6 +193,10 @@ void fragment() {
         if (fall_tile.x >= 0.) root.a *= 1.-smoothstep(8.,15.,fall_tile.x);
         float alpha = root.a+COLOR.a*(1.-root.a);
         COLOR = vec4((root.rgb*root.a+COLOR.rgb*COLOR.a*(1.-root.a))/max(alpha,.001),alpha);
+    }
+    if ((root_tile >= 0. || young_age >= 0.) && COLOR.g > COLOR.r*.90 && COLOR.g > COLOR.b*1.10) {
+        COLOR.rgb *= vec3(1.) + seasons.x*vec3(-.03,.07,-.03) + seasons.z*vec3(.29,-.06,-.19) + seasons.w*vec3(.05,-.05,.10);
+        COLOR.rgb = mix(COLOR.rgb,vec3(.78,.85,.82),snow_cover*.55*(1.-smoothstep(.12,.65,sprite_uv.y)));
     }
     COLOR.rgb *= mix(vec3(1.),vec3(.63,.53,.47),damaged);
     COLOR.a *= flood_alpha*crown_opacity;

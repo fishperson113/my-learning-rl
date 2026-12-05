@@ -403,7 +403,7 @@ class Cultivators:
                 stored = self.village_food.get(pos, 0)
                 room = min(growth, 8 * growth - stored)
                 soil = getattr(trees, "soil", None)
-                harvest = field_food(pos, terrain, qi, soil, room, harvest=True)
+                harvest = field_food(pos, terrain, qi, soil, room, harvest=True, weather=getattr(self,"weather",None))
                 self.village_food[pos] = stored + harvest
                 if soil is not None and harvest:
                     events.append(dict(type="farm_harvest", id=self.villages[pos], x=pos[1], y=pos[0],
@@ -755,7 +755,7 @@ class Cultivators:
                     meal = "forage_tree"
                 elif self.remains and self.remains.meat[spot]:
                     meal = "scavenge"
-                elif any(self.resources.can_tend(spot, site) for site in fields) and field_food(spot,terrain,qi,trees.soil,1):
+                elif any(self.resources.can_tend(spot, site) for site in fields) and field_food(spot,terrain,qi,trees.soil,1,weather=utility.weather):
                     meal = "eat_field"
                 else:
                     continue
@@ -764,7 +764,13 @@ class Cultivators:
         job = self.resources.order(key, person, paths, risks) if self.resources else None
         if job:
             choices.append(job[0])
-        choice = utility.choose(key, terrain, pos, choices)
+        if utility.weather:
+            choices.extend(utility.refuge(paths, self.villages.__contains__,
+                                          min(1., person.satiety / max(1, 6*config.metabolism)), risks))
+        choice = utility.choose(key, terrain, pos, choices, "mortal")
+        if choice.action == "shelter" and choice.step is None:
+            person.state = "shelter"
+            return []
         if choice.action == "resource_job":
             if choice.step is None:
                 return self.resources.perform(key, person, job[1], qi)
@@ -787,7 +793,7 @@ class Cultivators:
             person.energy += energy
             person.state = "scavenge"
         elif choice.action == "eat_field":
-            amount = field_food(pos,terrain,qi,trees.soil,forage,harvest=True)
+            amount = field_food(pos,terrain,qi,trees.soil,forage,harvest=True,weather=utility.weather)
             person.satiety += amount
             person.state = "work"
             self.resources.food_in += amount
@@ -896,7 +902,7 @@ class Cultivators:
         job = self.resources.order(key, person, paths, risks) if self.resources else None
         if job:
             choices.append(job[0])
-        choice = utility.choose(key, terrain, pos, choices)
+        choice = utility.choose(key, terrain, pos, choices, "cultivator")
         if choice.action == "resource_job":
             if choice.step is None:
                 return self.resources.perform(key, person, job[1], qi)

@@ -2,10 +2,11 @@ extends Node2D
 ## A shared pointing workflow for mouse and native touch in a live valley.
 signal order_requested(order: Dictionary)
 signal mode_requested(auto: bool)
-const TOOLS := {"call_rain":"Cầu mưa","change_terrain":"Vẽ địa hình","smooth_qi":"San khí","tribulation":"Giáng kiếp","move_entity":"Nhấc sinh vật","support_village":"Chuyển lương","create_species":"Tạo sinh linh","modify_blueprint":"Đổi đặc tính","guide_entity":"Dẫn đường"}
+const TOOLS := {"change_weather":"Biến đổi thời tiết","change_terrain":"Vẽ địa hình","smooth_qi":"San khí","tribulation":"Giáng kiếp","move_entity":"Nhấc sinh vật","support_village":"Chuyển lương","create_species":"Tạo sinh linh","modify_blueprint":"Đổi đặc tính","guide_entity":"Dẫn đường"}
+const WEATHER := {"rain":"Mưa","clear":"Trời quang","cloudy":"Nhiều mây","storm":"Giông","fog":"Sương mù","wind":"Gió mạnh","heat":"Nắng nóng","snow":"Tuyết"}
 const TERRAINS := {"water":"Nước","mountain":"Đất cao","grass":"Đồng cỏ","vein":"Linh mạch"}
 const SPECIES := {"tree":"Cây","herbivore":"Thú ăn cỏ","predator":"Thú săn mồi","mortal":"Phàm nhân","cultivator":"Tu sĩ"}
-const HINTS := {"call_rain":"Chạm để tưới rừng hoặc dập tàn lửa","change_terrain":"Kéo để vẽ · rẽ một góc hoặc chạm để chấm","smooth_qi":"Chạm vùng cần điều hòa linh khí","tribulation":"Chạm tu sĩ muốn giáng kiếp","move_entity":"Chọn sinh vật rồi chạm nơi đặt xuống","guide_entity":"Chọn sinh vật rồi chạm đích trên đất","support_village":"Chạm vùng có làng thiếu lương","create_species":"Chạm vùng muốn tạo sinh linh","modify_blueprint":"Chạm để áp dụng đặc tính cho lứa mới"}
+const HINTS := {"change_weather":"Chọn thời tiết để búng tay đổi trời khắp bản đồ","change_terrain":"Kéo để vẽ · rẽ một góc hoặc chạm để chấm","smooth_qi":"Chạm vùng cần điều hòa linh khí","tribulation":"Chạm tu sĩ muốn giáng kiếp","move_entity":"Chọn sinh vật rồi chạm nơi đặt xuống","guide_entity":"Chọn sinh vật rồi chạm đích trên đất","support_village":"Chạm vùng có làng thiếu lương","create_species":"Chạm vùng muốn tạo sinh linh","modify_blueprint":"Chạm để áp dụng đặc tính cho lứa mới"}
 var board
 var menu: GridContainer
 var mode_buttons: Array[Button] = []
@@ -98,6 +99,7 @@ func _choices(items: Dictionary, callback: Callable) -> void:
 		var button: Button = board._hud_button(symbol,items[id],Rect2(0,0,46,46),callback.bind(id))
 		button.custom_minimum_size = Vector2(46,46)
 		button.reparent(menu,false)
+	menu.columns = items.size()
 	menu.position.x = clampf(hotbar[tool].position.x + 23 - (items.size()*50-4)*.5,8,952-items.size()*50)
 	menu.show()
 
@@ -111,7 +113,9 @@ func _pick_tool(key: String) -> void:
 	option = ""
 	preset = ""
 	actor = -1
-	if tool == "change_terrain":
+	if tool == "change_weather":
+		_choices(WEATHER,_pick_option)
+	elif tool == "change_terrain":
 		_choices(TERRAINS,_pick_option)
 	elif tool in ["create_species","modify_blueprint"]:
 		var species := SPECIES.duplicate()
@@ -123,7 +127,11 @@ func _pick_tool(key: String) -> void:
 
 func _pick_option(key: String) -> void:
 	option = key
-	if tool == "modify_blueprint":
+	if tool == "change_weather":
+		_reset()
+		waiting = true
+		order_requested.emit({"type":"change_weather","target":key})
+	elif tool == "modify_blueprint":
 		_choices({"standard":"Tiêu chuẩn","resilient":"Bền bỉ"},_pick_preset)
 	else:
 		_arm()
@@ -229,7 +237,7 @@ func feedback(result: Dictionary) -> void:
 		var why := str(result.get("reason",""))
 		var reason := "Mục tiêu hoặc vùng chọn đã thay đổi."
 		if "population" in why: reason = "Loài còn đủ số lượng, hoặc vùng thiếu chỗ hay linh khí."
-		elif "Rain requires" in why: reason = "Vùng này đang mưa hoặc thiếu linh khí."
+		elif "Weather change" in why: reason = "Trời đã như vậy hoặc thế giới thiếu linh khí."
 		elif "Terrain stroke" in why: reason = "Địa hình đã phù hợp hoặc vùng thiếu linh khí."
 		elif "illage support" in why: reason = "Cần làng thiếu lương, nguồn lương gần làng và đủ linh khí."
 		elif "ribulation" in why: reason = "Tu sĩ đã rời vùng hoặc vùng thiếu linh khí."

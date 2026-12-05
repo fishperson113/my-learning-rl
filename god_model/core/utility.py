@@ -55,6 +55,7 @@ def nearby_paths(terrain, start, max_distance=5, relief=None, first_steps=None):
 
 
 class UtilityAI:
+    weather = None
     relief = None
     guidance_bonus = 0.20
     commitment_bonus = 0.04
@@ -87,7 +88,24 @@ class UtilityAI:
         return [{"entity_id": key, "target": [x, y], "expires_at": expires_at}
                 for key, ((y, x), expires_at) in sorted(self._guides.items())]
 
-    def choose(self, entity_id, terrain, pos, choices):
+    def refuge(self, paths, sheltered, satiety, risks=None):
+        sky = self.weather
+        if not sky or satiety < .35:
+            return []
+        exposure = max(.48 if sky.daylight < .24 else 0, .6 if sky.kind in ("rain", "wind") else 0,
+                       .85 if sky.kind in ("storm", "snow") or sky.temperature >= 32 or sky.temperature < 0 else 0)
+        if not exposure:
+            return []
+        best = None
+        for spot, (distance, first) in paths.items():
+            if sheltered(spot):
+                risk = max(risks[spot], risks[first]) if risks else 0
+                score = exposure * satiety - .055 * distance - 1.6 * risk
+                if best is None or score > best.score:
+                    best = Choice("shelter", score, first if distance else None)
+        return [best] if best else []
+
+    def choose(self, entity_id, terrain, pos, choices, actor=None):
         options = list(choices)
         guide = self._guides.get(entity_id)
         guide_step = None
@@ -107,12 +125,26 @@ class UtilityAI:
             guided = guide_step is not None and option.step == guide_step and option.action != "flee"
             bonus = self.guidance_bonus if guided else 0.0
             commitment = self.commitment_bonus if current_target is not None and option.target_id == current_target else 0.0
-            score = option.score + bonus + commitment
+            climate = 0.
+            if self.weather and actor:
+                sky = self.weather
+                dusk = 1 - sky.daylight
+                if actor == "predator" and option.action in ("hunt", "investigate_sound", "search_ground"):
+                    climate = .17*dusk - (.21 if sky.kind in ("storm", "fog") and option.step else 0)
+                elif actor == "herbivore" and option.action in ("eat", "scavenge"):
+                    climate = .12*sky.daylight + (.10 if sky.season == "winter" else 0)
+                elif actor == "mortal" and option.action in ("resource_job", "harvest_food", "supply_village"):
+                    climate = .12*sky.daylight - .25*dusk - (.24 if sky.kind in ("storm","snow","heat") else 0)
+                elif actor == "cultivator" and option.action == "cultivate":
+                    climate = .22*dusk + (.12 if sky.kind == "fog" else 0)
+            score = option.score + bonus + commitment + climate
             if inspect:
                 detail = {"action": option.action, "target_id": option.target_id,
                           "step": None if option.step is None else [option.step[1], option.step[0]],
                           "base": option.score, "guidance_bonus": bonus,
                           "commitment_bonus": commitment, "total": score}
+                if self.weather and actor:
+                    detail["climate"] = climate
                 if option.target_id is not None and option.step is None and option.action in ("hunt", "fight"):
                     detail["use_mana"] = option.use_mana
                 candidates.append(detail)

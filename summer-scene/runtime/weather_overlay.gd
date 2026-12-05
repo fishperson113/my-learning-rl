@@ -13,6 +13,25 @@ func _ready() -> void:
 func present(board, fraction: float) -> void:
 	var state: Dictionary = board.current_frame.get("weather",{})
 	visible = not state.is_empty() and board.mode == "world"
+	var months := ["spring","summer","autumn","winter"]
+	var index := months.find(state.get("season",""))
+	var weights := Vector4.ZERO
+	if index >= 0 and visible:
+		var blend := float(state.get("season_blend",1.))
+		weights[(index+3)%4] = 1.-blend
+		weights[index] = blend
+	var sky := str(state.get("weather",""))
+	var pack := float(state.get("snowpack",0))/12. if visible else 0.
+	board.ground_material.set_shader_parameter("seasons",weights)
+	board.ground_material.set_shader_parameter("cover",pack)
+	board.ground_material.set_shader_parameter("wetness",float(state.get("wetness",0.)) if visible else 0.)
+	board.ground_material.set_shader_parameter("hot",float(visible and sky=="heat"))
+	board.ground_material.set_shader_parameter("wind_force",float(visible and sky in ["wind","storm"]))
+	board.ground_material.set_shader_parameter("sun_angle",sin(float(board.current_frame.get("tick",0)+fraction)*TAU/96.) if visible and index>=0 else 0.)
+	if board.batch:
+		board.batch.palette.set_shader_parameter("seasons",weights)
+		board.batch.palette.set_shader_parameter("snow_cover",pack)
+	material.set_shader_parameter("front",["clear","cloudy","rain","storm","fog","wind","heat","snow"].find(sky))
 	if not visible:
 		return
 	position = board.view_rect.position

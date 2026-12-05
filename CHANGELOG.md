@@ -1,5 +1,14 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Bốn mùa và thời tiết toàn thung lũng · 05/12/2026
+
+- Quyền biến đổi thời tiết áp dụng toàn bản đồ. Búng tay chọn trời quang, nhiều mây, mưa, giông, sương mù, gió mạnh, nắng nóng hoặc tuyết. Thời tiết tự nhiên có trọng số theo bốn mùa. Một ngày kéo dài 96 lượt, một mùa hai ngày.
+- Nhiệt độ phụ thuộc mùa, ánh sáng và thời tiết. Tuyết tích rồi tan thành độ ẩm, cây và ruộng phản ứng với rét, nóng và hạn. Đất ẩm sẫm màu, tuyết phủ theo mảng mặt đất, cỏ và tán cây đổi sắc, gió lay cỏ. Ruộng của làng có các dáng theo mùa, tuyết và khả năng thu hoạch.
+- Utility AI cân nhắc trú ẩn dưới cây hoặc ở làng, hoạt động săn, vận lương và tu luyện theo điều kiện. Thiên Đạo có thể hạ nhiệt, dập cháy hoặc làm tan tuyết khi có dân đói. Bản ghi phiên trước vẫn hiển thị mưa cục bộ.
+- [Video cùng cánh đồng qua bốn mùa](docs/art/global-seasons-3404.mp4). Seed 3404 chạy 631 lượt, đủ tám trạng thái trời và giữ tổng linh khí 1.045.173. Tuyết giữa hè và lần gọi trời quang tiếp theo là hai can thiệp chủ động ở lượt 220 và 240.
+- A/B ghép cặp từ cùng trạng thái ở lượt 10, theo dõi 18 lượt. Số lượt-cá thể thú ăn cỏ trú ẩn tăng từ 0 lên 193 (3404), 72 lên 243 (16) và 74 lên 189 (71). Khả năng thu hoạch trên các ruộng đã khảo sát về 0 ở cả ba nhánh tuyết.
+
+
 ## Thời tiết thung lũng và vòng đời cây · 05/12/2026
 
 - Thế giới mới trong scene có ngày đêm, mưa tự nhiên theo seed và đất giữ ẩm. Mưa giải phóng khoáng trong ngân sách đất hiện có, dập tán đang cháy và giảm sức thiêu đốt của sét. Ánh sáng và độ ẩm cùng giới hạn lượng lá mọc lại.

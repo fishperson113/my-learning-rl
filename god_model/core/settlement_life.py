@@ -7,8 +7,13 @@ def faction(key):
     return "righteous" if key % 2 == 0 else "demonic"
 
 
-def field_food(pos, terrain, qi, soil, limit, *, harvest=False):
+def field_food(pos, terrain, qi, soil, limit, *, harvest=False, weather=None):
     """An occupied village shares the nine surrounding plots with tree roots and other farms."""
+    if weather:
+        if weather.temperature <= 0 or weather.snowpack >= 5:
+            return 0
+        if weather.temperature >= 34 or weather.wet[pos] < 2:
+            limit = (limit + 1) // 2
     if soil is None:
         return min(limit, int(qi[pos]) // 8)
     amount = 0
@@ -114,7 +119,7 @@ class SettlementLife:
             else:
                 # The first resident can restart the field even when its store is empty.
                 if (world.village_food.get(pos, 0) or
-                        not field_food(pos, terrain, qi, soil, 1)):
+                        not field_food(pos, terrain, qi, soil, 1, weather=getattr(world,"weather",None))):
                     continue
                 score = .66
             yield Choice("return_home", score - .08 * distance - 1.4 * max(risks[pos], risks[step]),

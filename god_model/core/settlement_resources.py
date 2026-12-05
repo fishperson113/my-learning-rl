@@ -370,7 +370,7 @@ class SettlementResources:
                     or self.trees.food[q]
                     or (
                         self.can_tend(q, site)
-                        and field_food(q, self.terrain, None, self.trees.soil, 1)
+                        and field_food(q, self.terrain, None, self.trees.soil, 1, weather=getattr(self.trees,"weather",None))
                     )
                     or (self.world.remains and self.world.remains.meat[q])
                 ):
@@ -574,7 +574,7 @@ class SettlementResources:
             amount, energy = self.world.remains.take("meat", *pos, 12)
         else:
             amount = field_food(
-                pos, self.terrain, qi, self.trees.soil, 12, harvest=True
+                pos, self.terrain, qi, self.trees.soil, 12, harvest=True, weather=getattr(self.trees,"weather",None)
             )
         if action == "food" and not from_pile:
             self.food_in += amount
@@ -591,7 +591,7 @@ class SettlementResources:
                 if self.can_tend((y, x), site):
                     best = max(
                         best,
-                        field_food((y, x), self.terrain, None, self.trees.soil, 12),
+                        field_food((y, x), self.terrain, None, self.trees.soil, 12, weather=getattr(self.trees,"weather",None)),
                     )
                     if best == 12:
                         return best

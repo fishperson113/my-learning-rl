@@ -13,11 +13,11 @@ def valley():
                                     soil_fertility=((8, 8), (8, 8))))
 
 
-def test_local_rain_extinguishes_without_refunding_damage_or_creating_qi():
+def test_global_rain_extinguishes_without_refunding_damage_or_creating_qi():
     wet, dry = valley(), valley()
     for world in (wet, dry):
         assert world._trees.scorch(1, 1, 8)
-    order = dict(type="call_rain", region=[1, 1, 1, 1])
+    order = dict(type="change_weather", target="rain")
     record = wet.step(order)
     control = dry.step()
     assert record["total_energy"] == control["total_energy"] == 160
@@ -25,9 +25,9 @@ def test_local_rain_extinguishes_without_refunding_damage_or_creating_qi():
     assert not any(e["type"] == "rain_quenched" for e in control["events"])
     assert wet._trees.food[1, 1] == dry._trees.food[1, 1]
     assert wet.weather.wet[1, 1] > dry.weather.wet[1, 1]
-    assert wet.weather.wet[0, 0] == dry.weather.wet[0, 0]
+    assert wet.weather.wet[0, 0] > dry.weather.wet[0, 0]
     before = wet.qi.copy()
-    with pytest.raises(ValueError, match="clear skies"):
+    with pytest.raises(ValueError, match="different sky"):
         wet.step(order)
     np.testing.assert_array_equal(before, wet.qi)
 
@@ -35,16 +35,16 @@ def test_local_rain_extinguishes_without_refunding_damage_or_creating_qi():
 def test_natural_showers_repeat_and_night_drains_moisture_more_slowly():
     a, b = (ValleyWeather((12, 12), 117) for _ in range(2))
     showers = []
-    for tick in range(a.cycle):
+    for tick in range(a.cycle*8):
         a.advance(tick)
         b.advance(tick)
         assert a.snapshot(tick) == b.snapshot(tick)
-        showers.extend(a.regions)
+        showers.extend(a.snapshot(tick)["rain"])
     assert showers and all(r["source"] == "natural" for r in showers)
     assert a.light(20) == 1 and a.light(68) == 0
     for start, expected in ((15, 2), (63, 3)):
         weather = ValleyWeather((1, 1), 117)
-        weather.next_shower = 999
+        weather.next_front = 999
         for tick in range(start, start+6):
             weather.advance(tick)
         assert weather.wet.item() == expected
@@ -54,7 +54,7 @@ def test_wet_soil_releases_existing_minerals_and_daylight_affects_leaves():
     wet, dry = valley(), valley()
     for core in (wet, dry):
         core._trees.soil.fill(0)
-    wet.weather.start([0,0,2,2], 0, "heaven")
+    wet.weather.start("rain", 0, "heaven")
     for core in (wet, dry):
         core.weather.advance(0)
         stock = core._trees.soil + core._trees.subsoil
@@ -68,3 +68,35 @@ def test_wet_soil_releases_existing_minerals_and_daylight_affects_leaves():
         core._trees.food.fill(0)
         core._trees.grow(core.qi)
     assert wet._trees.food.sum() == 1 and dry._trees.food.sum() == 0
+
+def test_summer_snow_stops_harvest_and_melt_releases_water():
+    from god_model.core.settlement_life import field_food
+    core = valley()
+    sky = core.weather
+    sky.start("snow", 210, "heaven")
+    for t in range(210, 222):
+        sky.advance(t)
+    assert sky.season == "summer" and sky.temperature < 0 and sky.snowpack == 12
+    soil = core._trees.soil.copy()
+    assert field_food((0,0),core.terrain,core.qi,soil,4,harvest=True,weather=sky) == 0
+    np.testing.assert_array_equal(soil, core._trees.soil)
+    sky.start("clear", 222, "heaven")
+    for t in range(222, 234):
+        sky.advance(t)
+    assert sky.snowpack == 0 and sky.wet.min() > 0
+    assert field_food((0,0),core.terrain,core.qi,soil,4,harvest=True,weather=sky) == 4
+    assert int((core._trees.soil - soil).sum()) == 4
+
+
+def test_night_changes_a_real_choice_and_emergency_still_wins():
+    from god_model.core.utility import UtilityAI, Choice
+    core = valley()
+    ai = UtilityAI(7)
+    ai.weather = core.weather
+    options = [Choice("cultivate",.5),Choice("seek_qi",.6,step=(0,1))]
+    for tick, expected in ((20,"seek_qi"),(68,"cultivate")):
+        ai.weather.advance(tick)
+        assert ai.choose(2,core.terrain,(0,0),options,"cultivator").action == expected
+    cover = ai.refuge({(0,0):(0,(0,0)),(0,1):(1,(0,1))}, lambda q:q==(0,1), .9)
+    assert cover[0].step == (0,1)
+    assert ai.choose(1,core.terrain,(0,0),cover+[Choice("flee",1.1)],"herbivore").action == "flee"

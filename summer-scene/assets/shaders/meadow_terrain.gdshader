@@ -113,6 +113,12 @@ float soil_cover(vec4 levels, vec4 weights, vec2 local) {
     vec4 occupied = step(vec4(.005),levels);
     return edge_coverage(occupied,.5,local) * dot(levels,weights)/max(.001,dot(occupied,weights));
 }
+uniform vec4 seasons;
+uniform float cover;
+uniform float wetness;
+uniform float hot;
+uniform float wind_force;
+uniform float sun_angle;
 void fragment() {
     vec2 cell = view_origin + UV * view_extent;
     vec2 p = floor(cell * 24.);
@@ -141,6 +147,7 @@ void fragment() {
     // A short travelling gust crosses the valley, with long quiet intervals.
     float gust_clock = mod(world_seconds + cell.x*.09 - cell.y*.045, 14.);
     float gust = smoothstep(.0,1.3,gust_clock) * (1.-smoothstep(2.4,4.0,gust_clock));
+    gust += wind_force*(.45+.45*sin(world_seconds*2.+cell.y*.24));
     vec2 bend = vec2(floor(gust*(.6 + noise(p*.085)*1.6)),0.);
     vec3 grass = texture(meadow, (p+.5+bend)/256.).rgb;
     vec4 soil_corners = (corners_at(landscape,dual)-128.)/100.;
@@ -153,9 +160,9 @@ void fragment() {
     vec2 plot = floor(p/16.);
     float colony = noise(plot*vec2(.23,.34) + noise(plot*.09)*1.6);
     float pick_flora = hash(plot+51.);
-    float cover = (.16+.63*smoothstep(.38,.67,colony+.11*soil.r))*(1.-smoothstep(.03,.52,soil.g));
+    float sprig_density = (.16+.63*smoothstep(.38,.67,colony+.11*soil.r))*(1.-smoothstep(.03,.52,soil.g));
     grass = mix(grass, vec3(.52,.57,.31)*(.91+.12*drift), (1.-smoothstep(.34,.57,colony))*.44*(1.-max(soil.r,soil.g)));
-    if (water < .20 && rock < .25 && pick_flora < cover) {
+    if (water < .20 && rock < .25 && pick_flora < sprig_density) {
         vec2 jitter = floor(vec2(hash(plot+8.),hash(plot+31.))*3.);
         vec2 pixel = mod(p,16.) - jitter;
         pixel.x += floor(gust*clamp((12.-pixel.y)/9.,0.,1.)+.25);
@@ -193,6 +200,11 @@ void fragment() {
         float rut = (1.-smoothstep(.12,.67,lane+.27*(drift-.5)))*smoothstep(.48,.88,soil.g);
         grass = mix(grass,vec3(.74,.66,.47),rut*(.17+.38*drift));
     }
+    // Vegetation changes before roads, banks and relief are composited.
+    float meadow_mask = (1.-clamp(soil.g,0.,1.))*(.65+.35*grain);
+    grass *= vec3(1.) + meadow_mask*(seasons.x*vec3(-.03,.08,-.04)
+        + seasons.y*vec3(.02,.05,-.05) + seasons.z*vec3(.27,-.04,-.22)
+        + seasons.w*vec3(.06,-.05,.13) + hot*vec3(.14,-.04,-.12));
     vec3 color = grass;
     if (rock > .36) {
         float strata = noise(p * vec2(.09,.18)) + (grain-.5)*.35;
@@ -286,6 +298,15 @@ void fragment() {
             color = mix(color,mix(dry,ash,ash_edge),dry_edge);
         }
     }
+    // Snow settles in coherent patches on horizontal surfaces; rock faces draw over it.
+    float hollows = noise(p*.018)*.60 + drift*.28 + grain*.12;
+    if (water < .49) {
+        color *= 1.-wetness*(.08+.09*(1.-hollows));
+        float snow = cover*smoothstep(hollows-.18,hollows+.12,cover);
+        color = mix(color,vec3(.77,.83,.80)*(.86+.17*grain),snow*.91);
+    } else if (water < .65) {
+        color = mix(color,vec3(.69,.79,.80),cover*.31);
+    }
     vec2 slope_normal = vec2(0.);
     if (has_relief && water < .46) {
         vec2 tile = floor(cell);
@@ -324,7 +345,7 @@ void fragment() {
     // Atlas normals are in map coordinates. Quantise diffuse light on solid ground only.
     vec3 normal = texture(micro_relief,(p+.5)/256.).rgb*2.-1.;
     normal.xy += slope_normal;
-    float diffuse = dot(normalize(normal),normalize(vec3(-.52,-.66,.69)));
+    float diffuse = dot(normalize(normal),normalize(vec3(-.52+sun_angle*.48,-.66,.69)));
     float band = floor(clamp(diffuse,0.,1.)*5.)*.20;
     float amplitude = mix(.22,.34,clamp(rock,0.,1.))*(1.-smoothstep(.30,.50,water));
     color *= 1.+texture_depth*amplitude*(band-.58);

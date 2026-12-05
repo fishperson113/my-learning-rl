@@ -93,12 +93,14 @@ class HeavenEnv(gym.Env):
             kinds.append(("support_village", {}))
         kinds.extend(("change_terrain", {"target": target}) for target in ("grass","vein"))
         if core.weather:
-            kinds.append(("call_rain", {}))
-            self.env_version = "2.6.0"
-            self.layers = (*self.layers, "daylight", "soil_moisture", "rain", "scorched")
+            self.env_version = "2.7.0"
+            self.layers = (*self.layers, "daylight", "soil_moisture", "rain", "scorched", "temperature", "snowpack",
+                           *core.weather.seasons, *("sky_" + k for k in core.weather.kinds))
         self.actions = [{"type": "none", "region": None}]
         self.actions.extend({"type": kind, "region": list(region), **parameters}
                             for kind, parameters in kinds for region in self.regions)
+        if core.weather:
+            self.actions.extend(dict(type="change_weather", target=k, region=[0,0,width,height]) for k in core.weather.kinds)
         self.action_space = gym.spaces.Discrete(len(self.actions))
         self.observation_space = gym.spaces.Box(-1.0, 1.0, (len(self.layers), height, width), np.float32)
         self.core = None
@@ -195,6 +197,9 @@ class HeavenEnv(gym.Env):
             obs[self.layers.index("daylight")].fill(weather.daylight)
             obs[self.layers.index("soil_moisture")] = weather.wet / 8
             obs[self.layers.index("rain")] = weather.rain
+            for name, value in ((weather.season, 1), ("sky_"+weather.kind, 1),
+                                ("temperature", weather.temperature/50), ("snowpack", weather.snowpack/12)):
+                obs[self.layers.index(name)].fill(value)
             trees = self.core._trees
             if trees is not None and hasattr(trees, "scorch_until"):
                 obs[self.layers.index("scorched")] = trees.scorch_until > trees.soil_turn
@@ -287,14 +292,15 @@ class HeavenEnv(gym.Env):
                 free_trees = int(np.count_nonzero((cells != 1) & (self.core._trees.ids[y:y+h, x:x+w] == 0)))
             region_stats[x, y, w, h] = (energy, np.any(cells == 0), np.any(cells != 1), has_target, free_trees)
         for index, action in enumerate(self.actions[1:], 1):
+            if action["type"] == "change_weather":
+                mask[index] = self.core.qi.sum() >= rules.intervention_fee and self.core.weather.kind != action["target"]
+                continue
             energy, grass, dry, target, tree_slots = region_stats[tuple(action["region"])]
             kind = action["type"]
             if kind == "tribulation":
                 mask[index] = target and energy >= self.core._cultivators.config.strike
             elif kind == "smooth_qi":
                 mask[index] = energy > 0
-            elif kind == "call_rain":
-                mask[index] = energy >= rules.intervention_fee and self.core.weather.available(action["region"], self.core.tick)
             elif kind == "change_terrain":
                 mask[index] = action["target"] in brush_tiles[tuple(action["region"])] and energy >= rules.intervention_fee
             elif kind == "modify_blueprint":
@@ -321,7 +327,7 @@ class HeavenEnv(gym.Env):
     def _cost(self, action):
         kind = action["type"]
         rules = self.core.rules
-        if kind in ("change_terrain", "support_village", "move_entity", "call_rain"):
+        if kind in ("change_terrain", "support_village", "move_entity", "change_weather", "call_rain"):
             return rules.intervention_fee
         if kind == "tribulation":
             return self.core._cultivators.config.strike
