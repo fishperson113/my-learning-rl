@@ -4,6 +4,13 @@ render_mode unshaded;
 // Dual tiles are centred on simulation vertices, with TL/TR/BL/BR encoded in RGBA.
 uniform sampler2D habitats : filter_nearest, repeat_disable;
 uniform sampler2D pre_flood : filter_nearest, repeat_disable;
+uniform bool paint_tip = false;
+uniform vec2 tip_a;
+uniform vec2 tip_b;
+uniform vec2 tip_c;
+uniform vec2 tip_range;
+uniform float tip_radius;
+uniform sampler2D prior_relief : filter_nearest, repeat_disable;
 uniform sampler2D stroke_path : filter_linear, repeat_disable;
 uniform vec4 stroke_area;
 uniform float stroke_phase = -1.;
@@ -68,10 +75,39 @@ float flood_reveal(vec2 cell) {
     arrival += .025*(noise(cell*2.2)-.5);
     return smoothstep(arrival,arrival+.045,stroke_phase);
 }
-float visible_water(vec2 dual, float current) {
-    if (stroke_phase < 0.) { return current; }
-    float old = edge_coverage(matching(corners_at(pre_flood,dual),1.),.5,fract(dual));
-    return mix(old,current,flood_reveal(dual-.5));
+// Sample the shoreline in continuous map space, then snap the result to art pixels.
+float shore(vec4 water, vec2 local) {
+    return mix(mix(water.x,water.y,local.x),mix(water.z,water.w,local.x),local.y);
+}
+vec2 shore_dual(vec2 dual) {
+    return dual+.32*(vec2(noise(dual*.79),noise(dual*.79+31.))-vec2(.5));
+}
+float tip_distance(vec2 p,vec2 a,vec2 b,float travel) {
+    vec2 direction = b-a;
+    float length_ab = length(direction);
+    vec2 axis = direction/max(.0001,length_ab);
+    return distance(p,a+axis*clamp(dot(p-a,axis),0.,min(length_ab,max(0.,travel))));
+}
+float tip_weight(vec2 cell) {
+    float leg = distance(tip_a,tip_b);
+    float travel = mix(tip_range.x,tip_range.y,stroke_phase)*(leg+distance(tip_b,tip_c));
+    float dist = tip_distance(cell,tip_a,tip_b,travel);
+    if (travel>=leg) dist=min(dist,tip_distance(cell,tip_b,tip_c,travel-leg));
+    float painted = 1.-smoothstep(tip_radius-.18,tip_radius+.38,dist);
+    // Settle the sub-cell antialiased fringe before the following simulation sample.
+    return mix(painted,1.,smoothstep(.82,1.,stroke_phase));
+}
+float surface_water(vec2 dual) {
+    vec2 uv = shore_dual(dual);
+    float current = shore(matching(corners_at(habitats,uv),1.),fract(uv));
+    if (stroke_phase<0.) return current;
+    float old = shore(matching(corners_at(pre_flood,uv),1.),fract(uv));
+    return mix(old,current,paint_tip ? tip_weight(dual-.5) : flood_reveal(dual-.5));
+}
+float surface_height(vec2 uv) {
+    float h = texture(relief,uv).r;
+    if (paint_tip && stroke_phase>=0.) h=mix(texture(prior_relief,uv).r,h,tip_weight(uv*map_size));
+    return h*255.;
 }
 float soil_cover(vec4 levels, vec4 weights, vec2 local) {
     vec4 occupied = step(vec4(.005),levels);
@@ -87,9 +123,17 @@ void fragment() {
     vec4 terrain = corners_at(habitats,dual);
     vec4 water_corners = matching(terrain,1.);
     vec4 vein_corners = matching(terrain,3.);
-    vec3 weights = vec3(visible_water(dual,edge_coverage(water_corners,.5,local)),
+    vec3 weights = vec3(surface_water(dual),
                         edge_coverage(matching(terrain,2.)+vein_corners,.5,local),
                         edge_coverage(matching(terrain,4.),.5,local));
+    float vein = edge_coverage(vein_corners,.5,local);
+    if (paint_tip && stroke_phase>=0.) {
+        vec4 old = corners_at(pre_flood,dual);
+        float tip = tip_weight(dual-.5);
+        weights.g = mix(edge_coverage(matching(old,2.)+matching(old,3.),.5,local),weights.g,tip);
+        weights.b = mix(edge_coverage(matching(old,4.),.5,local),weights.b,tip);
+        vein = mix(edge_coverage(matching(old,3.),.5,local),vein,tip);
+    }
     vec4 weights4 = vec4((1.-local.x)*(1.-local.y),local.x*(1.-local.y),
                          (1.-local.x)*local.y,local.x*local.y);
     float water = weights.r + (drift-.5)*.24 + (grain-.5)*.09;
@@ -155,7 +199,6 @@ void fragment() {
         color = strata > .57 ? vec3(.52,.55,.46) : vec3(.43,.48,.42);
         if (strata < .39) color = vec3(.36,.42,.39);
         if (rock < .53 && grain < .65) color = grass * .91;
-        float vein = edge_coverage(vein_corners,.5,local);
         color = mix(color,vec3(.32,.50,.47),vein*.65);
     }
     // Loose stones form scree pockets along exposed slopes, with occasional outliers.
@@ -202,7 +245,7 @@ void fragment() {
     float pick = hash(patch + 17.);
     vec2 foot = patch * 12. + vec2(4.+floor(pick*4.),8.);
     vec2 foot_dual = foot/24.+.5;
-    float bank = visible_water(foot_dual,edge_coverage(matching(corners_at(habitats,foot_dual),1.),.5,fract(foot_dual)));
+    float bank = surface_water(foot_dual);
     vec2 d = p-foot;
     if (bank > .20 && bank < .58 && pick > .24) {
         float height = -d.y;
@@ -220,7 +263,7 @@ void fragment() {
     // Lotus pockets root in shallow water. The flow animation passes underneath.
     vec2 pad_plot = floor(p/16.);
     vec2 pad_anchor = (pad_plot*16.+8.)/24.+.5;
-    float shallows = visible_water(pad_anchor,edge_coverage(matching(corners_at(habitats,pad_anchor),1.),.5,fract(pad_anchor)));
+    float shallows = surface_water(pad_anchor);
     if (water > .54 && shallows > .55 && shallows < .94 && noise(pad_plot*.22) > .49 && hash(pad_plot+29.) < .48) {
         float variant = floor(hash(pad_plot+83.)*4.);
         vec4 pad = texture(shore_lotus,(vec2(variant*16.,0.)+mod(p,16.)+.5)/vec2(64.,16.));
@@ -249,11 +292,11 @@ void fragment() {
         vec2 uv = (tile+.5)/map_size;
         vec2 unit = 1./map_size;
         vec2 f = fract((p+.5)/24.);
-        float h = round(texture(relief,uv).r*255.);
-        float south = round(texture(relief,uv+vec2(0.,unit.y)).r*255.);
-        float north = round(texture(relief,uv-vec2(0.,unit.y)).r*255.);
-        float east = round(texture(relief,uv+vec2(unit.x,0.)).r*255.);
-        float west = round(texture(relief,uv-vec2(unit.x,0.)).r*255.);
+        float h = surface_height(uv);
+        float south = surface_height(uv+vec2(0.,unit.y));
+        float north = surface_height(uv-vec2(0.,unit.y));
+        float east = surface_height(uv+vec2(unit.x,0.));
+        float west = surface_height(uv-vec2(unit.x,0.));
         slope_normal = .42*vec2(west-east,north-south);
         color *= 1.+.045*h;
         // One level is a walkable incline; two levels expose a stratified rock face.

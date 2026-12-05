@@ -29,7 +29,7 @@ def test_gym_environment_and_mask():
     assert env.observation_space.contains(obs)
     mask = info["action_mask"]
     assert mask.dtype == np.bool_
-    assert mask.tolist() == [True, False, True, False, False, False, False, True, True]
+    assert mask.tolist() == [True, False, True, False, False, False, False, True, True, True, True]
     _, reward, terminated, truncated, info = env.step(1)
     assert reward == sum(info["weighted_reward"].values())
     assert not terminated and truncated

@@ -53,6 +53,15 @@ func start(seed_value: int, steward: bool = true) -> void:
 		error = "Không khởi động được Python trong .venv của dự án."
 
 
+func set_auto(enabled: bool) -> bool:
+	var command := "A" if enabled else "M"
+	return peer != null and not finished and peer.put_data(command.to_ascii_buffer()) == OK
+
+
+func submit_order(order: Dictionary) -> bool:
+	return peer != null and not finished and peer.put_data(("!"+JSON.stringify(order)+"\n").to_utf8_buffer()) == OK
+
+
 func request_tick() -> void:
 	if peer and not pending and not finished:
 		if peer.put_data("+".to_ascii_buffer()) == OK:

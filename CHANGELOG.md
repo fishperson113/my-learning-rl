@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Thiên Đạo trong scene chơi · 05/12/2026
+
+- Chuyển Tự động / Thủ công trong cùng thế giới. Thiên Đạo tự động dùng baseline luật tay. Ở chế độ thủ công, dân và hệ sinh thái vẫn hoạt động trong lúc người chơi chọn một trong tám quyền từ thanh dưới bản đồ. Lệnh mới có hiệu lực từ kỳ quyết định tiếp theo.
+- Chuột và cảm ứng dùng chung cách chỉ vùng, chọn sinh vật và đặt đích. Nét địa hình đi thẳng hoặc rẽ một góc vuông, bút tròn đổi từng ô khi đi qua. Nước, đất cao, đồng cỏ và linh mạch đều vẽ được. Độ cao và đường đi cập nhật trong core.
+- [Hotbar trong scene](docs/art/heaven-manual-hotbar.png) · [Replay bốn nét trên seed 947600](docs/art/terrain-brush.mp4). Replay cũ vẫn giữ cách trình diễn theo dữ liệu đã ghi.
+
 ## Thiên Đạo vuốt đất tạo hồ · 05/12/2026
 
 - Bàn tay hạ xuống, lướt theo các ô thực sự đổi thành nước rồi nhấc lên. Nước lan từ nét vuốt ra hai mép. Tán cây rút đi và gỗ hiện dần khi nước tới gốc. Hoạt ảnh dùng bốn lượt hiển thị trên đồng hồ replay; core vẫn giải quyết quyền tại lượt thi triển.

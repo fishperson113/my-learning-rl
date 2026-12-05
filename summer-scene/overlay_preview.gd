@@ -184,11 +184,28 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 		stroke_phase = -1.
 		ground_material.set_shader_parameter("stroke_phase",stroke_phase)
 		if not stroke.is_empty():
-			var area: Rect2i = stroke.area
 			ground_material.set_shader_parameter("pre_flood",ImageTexture.create_from_image(stroke.prior_mask))
-			ground_material.set_shader_parameter("stroke_path",ImageTexture.create_from_image(stroke.path_image))
-			ground_material.set_shader_parameter("stroke_area",Vector4(area.position.x,area.position.y,area.size.x,area.size.y))
+			if stroke.has("brush"):
+				var points: PackedVector2Array = stroke.points
+				ground_material.set_shader_parameter("tip_a",points[0])
+				ground_material.set_shader_parameter("tip_b",points[1])
+				ground_material.set_shader_parameter("tip_c",points[-1])
+				ground_material.set_shader_parameter("tip_radius",float(stroke.brush.radius))
+				ground_material.set_shader_parameter("tip_range",Vector2(stroke.brush.first,stroke.brush.last))
+				if not stroke.prior_heights.is_empty():
+					var img := Image.create_from_data(grid.x,grid.y,false,Image.FORMAT_R8,PackedByteArray(stroke.prior_heights))
+					ground_material.set_shader_parameter("prior_relief",ImageTexture.create_from_image(img))
+			else:
+				var area: Rect2i = stroke.area
+				ground_material.set_shader_parameter("stroke_path",ImageTexture.create_from_image(stroke.path_image))
+				ground_material.set_shader_parameter("stroke_area",Vector4(area.position.x,area.position.y,area.size.x,area.size.y))
+		ground_material.set_shader_parameter("paint_tip",stroke.has("brush"))
 		stroke_hand.queue_redraw()
+	var heights: Array = snapshot.get("elevation",elevation)
+	if not heights.is_empty() and not is_same(elevation,heights):
+		elevation = heights
+		var img := Image.create_from_data(grid.x,grid.y,false,Image.FORMAT_R8,PackedByteArray(heights))
+		ground_material.set_shader_parameter("relief",ImageTexture.create_from_image(img))
 	var stress: Image = snapshot.get("ground_stress")
 	var blend_stress: bool = stress != null and current_frame.get("ground_stress") != stress and not current_frame.is_empty() and int(snapshot.tick) == int(current_frame.tick) + 1
 	if stress != null and stress != current_frame.get("ground_stress"):
@@ -273,22 +290,39 @@ func _update_water_stroke(fraction: float) -> void:
 	if water_stroke.is_empty():
 		return
 	var age := float(int(current_frame.tick)-int(water_stroke.tick))+fraction
-	stroke_phase = smoothstep(0.,1.,age/preload("res://runtime/replay_source.gd").WATER_STROKE_TICKS)
+	stroke_phase = fraction if water_stroke.has("brush") else smoothstep(0.,1.,age/preload("res://runtime/replay_source.gd").WATER_STROKE_TICKS)
 	ground_material.set_shader_parameter("stroke_phase",stroke_phase)
 	batch.palette.set_shader_parameter("stroke_phase",stroke_phase)
 	stroke_hand.queue_redraw()
 
 
 func _draw_water_stroke() -> void:
-	if water_stroke.is_empty() or stroke_phase < 0. or stroke_phase >= .94:
+	if water_stroke.is_empty() or stroke_phase < 0.:
 		return
-	var area := Rect2(water_stroke.area)
-	var u := clampf((stroke_phase-.13)/.57,0.,1.)
-	var path: PackedFloat32Array = water_stroke.path
-	var along := clampf(u*path.size()-.5,0.,path.size()-1.)
-	var v := lerpf(path[floori(along)],path[ceili(along)],fmod(along,1.))
-	var contact := map_origin+(area.position+area.size*Vector2(u,v))*cell_size
-	var lift := 1.-smoothstep(0.,.13,stroke_phase)+smoothstep(.70,.94,stroke_phase)
+	var contact: Vector2
+	var lift: float
+	var alpha: float
+	if water_stroke.has("brush"):
+		var b: Dictionary = water_stroke.brush
+		var t := lerpf(b.first,b.last,stroke_phase)
+		var path: PackedVector2Array = water_stroke.points
+		var leg := path[0].distance_to(path[1])
+		var travel := (leg+path[1].distance_to(path[-1]))*t
+		var point := path[0].move_toward(path[1],travel) if travel <= leg else path[1].move_toward(path[-1],travel-leg)
+		contact = map_origin+point*cell_size
+		lift = 0.
+		alpha = 1.-smoothstep(.96,1.,t)
+	else:
+		if stroke_phase >= .94:
+			return
+		var area := Rect2(water_stroke.area)
+		var u := clampf((stroke_phase-.13)/.57,0.,1.)
+		var path: PackedFloat32Array = water_stroke.path
+		var along := clampf(u*path.size()-.5,0.,path.size()-1.)
+		var v := lerpf(path[floori(along)],path[ceili(along)],fmod(along,1.))
+		contact = map_origin+(area.position+area.size*Vector2(u,v))*cell_size
+		lift = 1.-smoothstep(0.,.13,stroke_phase)+smoothstep(.70,.94,stroke_phase)
+		alpha = smoothstep(0.,.07,stroke_phase)*(1.-smoothstep(.76,.94,stroke_phase))
 	var side := clampf(cell_size*3.3,48.,88.)
 	var tip := contact+Vector2(.26,-.42)*side*lift
 	var box := Rect2(tip-Vector2(8.,44.)*side/64.,Vector2.ONE*side)
@@ -297,7 +331,6 @@ func _draw_water_stroke() -> void:
 		return
 	var pose := roundi(5.*(1.-lift))
 	var src := Rect2(Vector2(pose*64,0)+(clipped.position-box.position)*64./side,clipped.size*64./side)
-	var alpha := smoothstep(0.,.07,stroke_phase)*(1.-smoothstep(.76,.94,stroke_phase))
 	stroke_hand.draw_texture_rect_region(stroke_sheet,clipped,src,Color(1,1,1,alpha))
 
 
@@ -939,9 +972,6 @@ func _draw_replay_hud() -> void:
 	_caption("Thiên Đạo", Vector2(32, 42), 29, true)
 	if world_seed < 0:
 		_caption("%d × %d ô" % [grid.x, grid.y], Vector2(207, 39), 18)
-	if world_seed >= 0:
-		var mode_name := "Thiên Đạo chủ động" if steward_active else "Tự vận hành"
-		_caption(mode_name, Vector2(207, 39), 18)
 	if directing and not shot_title.is_empty():
 		var w := body_font.get_string_size(shot_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 		hud_ink.draw_rect(Rect2(26, 86, w + 20, 26), Color("#16201edf"))

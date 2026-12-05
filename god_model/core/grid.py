@@ -14,6 +14,9 @@ from .predators import PredatorRules, Predators
 from .blueprints import Blueprints, MAX_INT64, PRESETS
 from .utility import UtilityAI
 from .relief import Relief
+from .terrain_brush import brush_geometry
+
+TERRAIN_TARGETS = {'grass': 0, 'water': 1, 'mountain': 2, 'vein': 3}
 
 CORE_VERSION = "1.0.0"
 MELEE_CORE_VERSION = "1.1.0"
@@ -201,6 +204,7 @@ class GridCore:
                     self._cultivators.resources.relief = self.relief
         self._flow = np.zeros_like(self.qi)
         self._currents = []
+        self._brush = None
 
     def _allocate_id(self):
         entity_id = self._next_entity_id
@@ -320,21 +324,56 @@ class GridCore:
     def _intervene(self, action):
         if not action or (action.get("type") == "none" and action.get("region") is None):
             return {"type": "none", "region": None}, []
-        targets = {"water": 1, "mountain": 2}
-        if action.get("type") != "change_terrain" or action.get("target") not in targets:
-            raise ValueError("Action unavailable on this tick")
+        target = action.get("target")
+        if action.get("type") != "change_terrain" or target not in TERRAIN_TARGETS:
+            raise ValueError("Unknown terrain target")
         x, y, w, h = region = self._region(action)
-        cells = self.terrain[y:y+h, x:x+w]
-        grass = np.argwhere(cells == 0)
+        path = action.get("path")
+        if path is not None:
+            if not isinstance(path,(list,tuple)) or len(path) not in (2,3) or not all(
+                isinstance(p,(list,tuple)) and len(p)==2 and all(type(n) is int for n in p) for p in path
+            ):
+                raise ValueError("Expected two or three brush path coordinates")
+            path = tuple(map(tuple,path))
+        points, radius, contacts = brush_geometry(region,path)
         local_qi = self.qi[y:y+h, x:x+w]
         fee = self.rules.intervention_fee
-        if not grass.size or int(local_qi.sum()) < fee:
-            raise ValueError("Action requires grass and enough regional qi")
+        if not any(self._can_paint(r,c,target) for r,c,_ in contacts) or int(local_qi.sum()) < fee:
+            raise ValueError("Terrain stroke needs a different terrain and enough regional qi")
         self._take(local_qi, fee)
         self._spread(fee)
-        changes = [self._change(y + dy, x + dx, targets[action["target"]], "heaven")
-                   for dy, dx in grass]
-        return {"type": "change_terrain", "region": list(region), "target": action["target"]}, changes
+        self._brush = (self.tick, min(4,self.rules.decision_interval), target, points, radius, contacts)
+        selected = {"type": "change_terrain", "region": list(region), "target": target}
+        if path:
+            selected["path"] = list(map(list,path))
+        return selected, []
+
+    def _can_paint(self,r,c,target):
+        return self.terrain[r,c] != TERRAIN_TARGETS[target] or (
+            self.relief is not None and target != "vein" and self.relief.heights[r,c] != (2 if target == "mountain" else 0)
+        )
+
+    def _advance_brush(self):
+        if self._brush is None:
+            return [], None
+        start,duration,target,points,radius,contacts = self._brush
+        step = self.tick-start
+        first, last = step/duration, (step+1)/duration
+        changes = []
+        tile = TERRAIN_TARGETS[target]
+        for r,c,arrival in contacts:
+            if (step and arrival <= first) or arrival > last or not self._can_paint(r,c,target):
+                continue
+            change = self._change(r,c,tile,"heaven")
+            if self.relief and target != "vein":
+                height = 2 if target == "mountain" else 0
+                if self.relief.heights[r,c] != height:
+                    self.relief.set_height(r,c,height)
+                    change["height"] = height
+            changes.append(change)
+        if step+1 == duration:
+            self._brush = None
+        return changes, dict(points=points,radius=radius,first=first,last=last,target=target)
 
     @staticmethod
     def _take(local_qi, amount):
@@ -669,8 +708,11 @@ class GridCore:
             action, changes = {"type": "support_village", "region": list(region)}, []
         elif self._cultivators is not None and action and action.get("type") == "tribulation":
             region = self._region(action)
-            struck, events = self._cultivators.tribulation(self.qi, region)
+            requested_id = action.get("entity_id")
+            struck, events = self._cultivators.tribulation(self.qi, region, requested_id)
             action, changes = {"type": "tribulation", "region": list(region)}, []
+            if requested_id is not None:
+                action["entity_id"] = struck
         else:
             action, changes = self._intervene(action)
         return action, changes, events, struck
@@ -704,6 +746,8 @@ class GridCore:
                 casts.append(dict(action=secondary, events=effects))
                 changes.extend(extra_changes)
                 events.extend(effects)
+        painted, brush = self._advance_brush()
+        changes.extend(painted)
         transport, passing = self._advance_currents()
         def sample_field(cell, amount, kind, key, person, stock, cloud_amount=0):
             # Passive attribution of an ordinary withdrawal from mixed air.
@@ -829,6 +873,8 @@ class GridCore:
                                              for y,x in resources.deposit_cells]
             record["resource_piles"] = [dict(x=x,y=y,items={k:n for k,n in pile.items() if n})
                                         for (y,x),pile in resources.piles.items() if any(pile.values())]
+        if brush:
+            record["terrain_brush"] = brush
         if casts:
             record["casts"] = casts
         if self.remains is not None:

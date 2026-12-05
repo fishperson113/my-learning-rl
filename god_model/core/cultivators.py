@@ -1062,14 +1062,15 @@ class Cultivators:
             events.extend(self._death(qi, key, "breakthrough_trial", person.energy))
         return events
 
-    def tribulation_target(self, region):
+    def tribulation_target(self, region, entity_id=None):
         x, y, w, h = region
         return next(((key, p) for key, p in self.people.items() if p.realm is not None
+                     and (entity_id is None or key == entity_id)
                      and x <= p.x < x + w and y <= p.y < y + h), None)
 
-    def tribulation(self, qi, region):
+    def tribulation(self, qi, region, entity_id=None):
         x, y, w, h = region
-        target = self.tribulation_target(region)
+        target = self.tribulation_target(region,entity_id)
         local = qi[y:y+h, x:x+w]
         strike = self.config.strike
         if target is None or int(local.sum()) < strike:

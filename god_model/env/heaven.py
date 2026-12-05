@@ -9,6 +9,8 @@ import numpy as np
 from god_model.core import CORE_VERSION
 from god_model.core.blueprints import BLUEPRINT_SPECIES, PRESETS
 from .scenario import build_world
+from god_model.core.grid import TERRAIN_TARGETS
+from god_model.core.terrain_brush import brush_geometry
 
 
 ENV_VERSION = "1.0.0"
@@ -89,6 +91,7 @@ class HeavenEnv(gym.Env):
             kinds.extend(("move_entity", {"kind": kind}) for kind in ("mortal","cultivator","herbivore","predator"))
         if self.village_food_growth:
             kinds.append(("support_village", {}))
+        kinds.extend(("change_terrain", {"target": target}) for target in ("grass","vein"))
         self.actions = [{"type": "none", "region": None}]
         self.actions.extend({"type": kind, "region": list(region), **parameters}
                             for kind, parameters in kinds for region in self.regions)
@@ -246,8 +249,13 @@ class HeavenEnv(gym.Env):
                 if e["kind"] in ("mortal","cultivator","herbivore","predator"):
                     mobiles.setdefault(e["kind"], []).append(e)
         region_stats = {}
+        brush_tiles = {}
         for x, y, w, h in self.regions:
             cells = self.core.terrain[y:y+h, x:x+w]
+            region = (x,y,w,h)
+            contacts = brush_geometry(region)[2]
+            brush_tiles[region] = {target for target in TERRAIN_TARGETS
+                                   if any(self.core._can_paint(r,c,target) for r,c,_ in contacts)}
             energy = int(self.core.qi[y:y+h, x:x+w].sum())
             has_target = any(e["kind"] == "cultivator" and x <= e["x"] < x+w and y <= e["y"] < y+h
                              for e in self.entities)
@@ -274,7 +282,7 @@ class HeavenEnv(gym.Env):
             elif kind == "smooth_qi":
                 mask[index] = energy > 0
             elif kind == "change_terrain":
-                mask[index] = grass and energy >= rules.intervention_fee
+                mask[index] = action["target"] in brush_tiles[tuple(action["region"])] and energy >= rules.intervention_fee
             elif kind == "modify_blueprint":
                 profiles = self.core.blueprints.profiles
                 species = action["kind"]
@@ -355,14 +363,18 @@ class HeavenEnv(gym.Env):
         offenders = sorted(key for key in damaging & still_drawing if turns[key] >= 3 and totals[key] >= 12)
         return dict(active=sorted(active), depleted=sorted(drained), offenders=offenders)
 
-    def step(self, action, *, on_tick=None, companion=None):
+    def step(self, action, *, on_tick=None, companion=None, player_order=None):
         if self._done:
             raise gym.error.ResetNeeded("Call reset before stepping a new episode")
         if not self.action_space.contains(action):
             raise ValueError("Action outside the discrete space")
         invalid = not bool(self.action_masks()[action])
         chosen = self.actions[0 if invalid else action]
-        if chosen["type"] == "move_entity":
+        if player_order is not None:
+            if action != 0 or companion is not None:
+                raise ValueError("A player order occupies the decision")
+            chosen = player_order
+        elif chosen["type"] == "move_entity":
             actor, target = self._moves[(chosen["kind"],tuple(chosen["region"]))]
             chosen = dict(chosen, entity_id=actor, target=target)
         secondary = None
@@ -377,7 +389,10 @@ class HeavenEnv(gym.Env):
         casts = []
         unwitnessed_strike = False
         if self.observe_civic_harm and chosen["type"] == "tribulation":
-            target, _ = self.core._cultivators.tribulation_target(chosen["region"])
+            candidate = self.core._cultivators.tribulation_target(chosen["region"],chosen.get("entity_id"))
+            if candidate is None:
+                raise ValueError("Tribulation requires a cultivator and enough regional qi")
+            target, _ = candidate
             unwitnessed_strike = (not any(window[target] for window in self.recent_harm)
                                   and target not in self._field_pressure()["offenders"])
         cost = self._cost(chosen)

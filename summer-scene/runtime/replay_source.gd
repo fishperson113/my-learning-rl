@@ -97,6 +97,11 @@ func append_tick(tick: Variant) -> bool:
 		return _fail("Replay phải có tick liên tiếp từ 0 (dòng %d)" % (next_tick + 2))
 	var changes: Array = tick.get("terrain_changes", [])
 	var action: Variant = tick.get("action")
+	var brush: Dictionary = tick.get("terrain_brush",{})
+	var before := terrain
+	var prior_heights := elevation
+	if not water_stroke.is_empty() and water_stroke.has("brush"):
+		water_stroke = {}
 	if not water_stroke.is_empty() and number >= int(water_stroke.tick) + WATER_STROKE_TICKS:
 		water_stroke = {}
 	if not changes.is_empty():
@@ -109,9 +114,13 @@ func append_tick(tick: Variant) -> bool:
 			if not Rect2i(Vector2i.ZERO, size).has_point(cell) or tile < 0 or tile > 3:
 				return _fail("Thay đổi địa hình không hợp lệ tại dòng %d" % (next_tick + 2))
 			terrain[cell.y * size.x + cell.x] = tile
+			if change.has("height") and not elevation.is_empty():
+				if is_same(prior_heights,elevation):
+					elevation = elevation.duplicate()
+				elevation[cell.y*size.x+cell.x] = int(change.height)
 			if tile == 1 and int(prior[cell.y*size.x+cell.x]) != 1:
 				wet[cell] = true
-		if not wet.is_empty() and action is Dictionary and action.get("type") == "change_terrain" and action.get("target") == "water":
+		if brush.is_empty() and not wet.is_empty() and action is Dictionary and action.get("type") == "change_terrain" and action.get("target") == "water":
 			var area := Rect2i(wet.keys()[0],Vector2i.ONE)
 			for cell: Vector2i in wet:
 				area = area.merge(Rect2i(cell,Vector2i.ONE))
@@ -153,6 +162,37 @@ func append_tick(tick: Variant) -> bool:
 						debris_front[int(item.id)] = wet[cell]
 			water_stroke = {"tick":number,"area":area,"path":path,"path_image":path_image,"trees":flooded_trees,"tree_front":tree_front,"debris_front":debris_front,
 				"prior_mask":preload("res://runtime/ground_data.gd").dual_image(PackedByteArray(prior),size)}
+	if not brush.is_empty():
+		var points := PackedVector2Array()
+		for xy in brush.points:
+			points.append(Vector2(xy[0],xy[1]))
+		var prior_mask := preload("res://runtime/ground_data.gd").terrain_mask(before,size)
+		var tree_front := {}
+		var debris_front := {}
+		var trees := []
+		if not frames.is_empty() and brush.target == "water":
+			var removed := {}
+			for event in tick.get("events",[]):
+				if event.type == "tree_fall":
+					removed[int(event.id)] = true
+			var wet := {}
+			for change in changes:
+				if change.cause == "heaven" and int(change.to) == 1:
+					wet[Vector2i(change.x,change.y)] = true
+			for entity in frames.back().entities:
+				var cell := Vector2i(entity.x,entity.y)
+				if removed.has(int(entity.id)) and wet.has(cell):
+					trees.append(entity)
+					tree_front[int(entity.id)] = _brush_contact(Vector2(cell)+Vector2(.5,.5),points,brush)
+			var existing := {}
+			for item in frames.back().remains:
+				existing[int(item.id)] = true
+			for item in tick.get("remains",[]):
+				var cell := Vector2i(item.x,item.y)
+				if wet.has(cell) and not existing.has(int(item.id)):
+					debris_front[int(item.id)] = _brush_contact(Vector2(cell)+Vector2(.5,.5),points,brush)
+		water_stroke = {"brush":brush,"points":points,"tick":number,"prior_mask":prior_mask,
+			"trees":trees,"tree_front":tree_front,"debris_front":debris_front,"prior_heights":prior_heights}
 	if tick.has("layers"):
 		layers = layers.duplicate()
 		for key in tick.layers:
@@ -216,7 +256,7 @@ func append_tick(tick: Variant) -> bool:
 	frames.append({"has_relief":not elevation.is_empty(), "terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
 		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"village_story": tick.get("village_story", []), "events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
-		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power, "water_stroke":water_stroke,
+		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power, "water_stroke":water_stroke,"elevation":elevation,"player_result":tick.get("player_result",{}),
 		"total_energy": tick.get("total_energy", null)})
 	next_tick += 1
 	return true
@@ -226,3 +266,21 @@ func _fail(message: String) -> bool:
 	frames.clear()
 	error = message
 	return false
+
+# First instant at which the circular tip touches the cell centre, within this tick.
+func _brush_contact(cell: Vector2, points: PackedVector2Array, brush: Dictionary) -> float:
+	var travelled := 0.
+	var total := 0.
+	var first := INF
+	for i in range(1,points.size()):
+		var a := points[i-1]
+		var b := points[i]
+		var length := a.distance_to(b)
+		var axis := a.direction_to(b)
+		var along := (cell-a).dot(axis)
+		var side := absf((cell-a).cross(axis))
+		if cell.distance_to(a+axis*clampf(along,0.,length)) <= float(brush.radius):
+			first = minf(first,travelled+maxf(0.,along-sqrt(maxf(0.,float(brush.radius)**2-side**2))))
+		total += length
+		travelled += length
+	return clampf((first/maxf(1.,total)-float(brush.first))/(float(brush.last)-float(brush.first)),0.,.94)

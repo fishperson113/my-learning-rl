@@ -15,6 +15,18 @@ class Relief:
                         self.cliffs.add((a, b))
                         self.cliffs.add((b, a))
 
+    def set_height(self, y, x, height):
+        self.heights[y,x] = height
+        rows, cols = self.heights.shape
+        a = (y,x)
+        for b in ((y-1,x),(y+1,x),(y,x-1),(y,x+1)):
+            if 0 <= b[0] < rows and 0 <= b[1] < cols:
+                for edge in ((a,b),(b,a)):
+                    if abs(height-int(self.heights[b])) > 1:
+                        self.cliffs.add(edge)
+                    else:
+                        self.cliffs.discard(edge)
+
     def refresh_trunks(self, ids):
         self.trunks.clear()
         for y, x in zip(*ids.nonzero()):

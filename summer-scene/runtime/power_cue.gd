@@ -84,7 +84,7 @@ func cue(frame: Dictionary, seconds: float, tick_duration := 0.5) -> void:
 		field_currents.append(lane)
 	var action: Dictionary = frame.action
 	var power := str(action.get("type", "none"))
-	if power == "change_terrain" and action.get("target") == "water" and not frame.get("water_stroke",{}).is_empty():
+	if power == "change_terrain" and not frame.get("water_stroke",{}).is_empty():
 		key = ""
 		return
 	if not EVENT.has(power):
@@ -208,7 +208,7 @@ func _paint() -> void:
 			var pulse := sin(PI*clampf((t-.38)/.65,0.,1.))
 			if pulse > .01:
 				paint.draw_arc(fingertip,3.+12.*pulse,0,TAU,24,Color(bright,pulse),2)
-	if board.filming:
+	if board.filming or (board.world_seed >= 0 and not board.steward_active):
 		return
 	var title: String = board.POWER_LABELS[key]
 	var w := maxf(245, board.body_font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+35)

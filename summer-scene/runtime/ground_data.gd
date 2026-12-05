@@ -19,20 +19,23 @@ static func dual_image(states: PackedByteArray, grid: Vector2i) -> Image:
 	return Image.create_from_data(width,grid.y+1,false,Image.FORMAT_RGBA8,pixels)
 
 
+static func terrain_mask(cells: Array, grid: Vector2i) -> Image:
+	var terrain := PackedByteArray(cells)
+	for y in range(1,grid.y-1):
+		for x in grid.x:
+			var i := y*grid.x+x
+			if terrain[i]==0 and int(cells[i-grid.x])==1 and int(cells[i+grid.x])==1:
+				terrain[i] = 4
+	return dual_image(terrain,grid)
+
+
 static func bake(cells: Array, grid: Vector2i) -> Dictionary:
 	var outcrops := PackedInt32Array()
-	var terrain := PackedByteArray(cells)
-	for y in range(grid.y):
-		for x in range(grid.x):
-			var i := y * grid.x + x
-			var id := int(cells[i])
-			if id == 3:
-				outcrops.append(i)
-			var ford := id == 0 and y > 0 and y + 1 < grid.y and int(cells[i-grid.x]) == 1 and int(cells[i+grid.x]) == 1
-			if ford:
-				terrain[i] = 4
-	return {"mask":dual_image(terrain,grid),"outcrops":outcrops,"ridges":_ridges(cells,grid),
-		"river_channels":_river_channels(terrain,grid)}
+	for i in cells.size():
+		if int(cells[i]) == 3:
+			outcrops.append(i)
+	return {"mask":terrain_mask(cells,grid),"outcrops":outcrops,"ridges":_ridges(cells,grid),
+		"river_channels":_river_channels(PackedByteArray(cells),grid)}
 
 
 static func _river_channels(terrain: PackedByteArray, grid: Vector2i) -> Image:

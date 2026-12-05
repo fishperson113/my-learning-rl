@@ -1,5 +1,7 @@
 """Run a fresh valley with optional Heaven stewardship, locally or in the Summer viewer."""
 import argparse
+import json
+from collections import deque
 from itertools import islice
 from collections import Counter
 from pathlib import Path
@@ -28,9 +30,11 @@ def main():
         parser.error("--replay-out requires a positive tick count and offline mode")
     seed = args.seed if args.seed is not None else secrets.randbits(31)
     scenario, soils = make_scenario(seed, clustered=True)
+    orders = deque()
     if args.settlement_resources:
         scenario["cultivators"]["settlement_resources"] = True
-    if args.steward:
+    auto = args.steward
+    if auto or args.port:
         from god_model.env.heaven import HeavenEnv
         from god_model.env.steward import Steward
 
@@ -43,8 +47,23 @@ def main():
             nonlocal obs, info
             while True:
                 batch = []
-                primary, companion = policy.regional_pair(env, obs, info)
-                obs, _, terminated, truncated, info = env.step(primary, companion=companion, on_tick=batch.append)
+                if orders and not auto:
+                    order = orders.popleft()
+                    try:
+                        obs, _, terminated, truncated, info = env.step(0,player_order=order,on_tick=batch.append)
+                        batch[0]["player_result"] = {"ok":True}
+                    except ValueError as error:
+                        if batch:
+                            raise
+                        obs, _, terminated, truncated, info = env.step(0,on_tick=batch.append)
+                        batch[0]["player_result"] = {"ok":False,"reason":str(error)}
+                elif auto:
+                    primary, companion = policy.regional_pair(env, obs, info)
+                    obs, _, terminated, truncated, info = env.step(primary, companion=companion, on_tick=batch.append)
+                else:
+                    obs, _, terminated, truncated, info = env.step(0, on_tick=batch.append)
+                for frame in batch:
+                    frame["controller"] = "auto" if auto else "manual"
                 yield from batch
                 if terminated or truncated:
                     return
@@ -78,7 +97,19 @@ def main():
     if args.port:
         with socket.create_connection(("127.0.0.1", args.port)) as peer:
             peer.sendall(core.json_line(dict(core.header(), landscape=soils)))
-            while peer.recv(1) == b"+":
+            incoming = peer.makefile("rb")
+            while command := incoming.read(1):
+                if command in (b"A", b"M"):
+                    auto = command == b"A"
+                    orders.clear()
+                    continue
+                if command == b"!":
+                    order = json.loads(incoming.readline())
+                    if not auto:
+                        orders.append(order)
+                    continue
+                if command != b"+":
+                    break
                 frame = next(ticks, None)
                 if frame is None:
                     break

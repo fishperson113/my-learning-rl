@@ -29,6 +29,7 @@ var power_cue := PowerCue.new()
 var prior_casts: Array[PowerCue] = []
 var effects: Effects
 var current_tick := -1
+var player_tools
 var paused := false
 var speed_index := 2
 
@@ -83,6 +84,11 @@ func _start_board() -> void:
 	board.world_seed = world_seed if live else -1
 	board.steward_active = live != null and not OS.get_cmdline_user_args().has("--idle")
 	add_child(board)
+	if live:
+		player_tools = preload("res://runtime/player_tools.gd").new()
+		board.add_child(player_tools)
+		player_tools.order_requested.connect(_player_order)
+		player_tools.mode_requested.connect(_player_mode)
 	board.timeline.max_value = source.frames.size() - 1
 	board.step_requested.connect(func(offset): _seek(clock.index + offset))
 	board.seek_requested.connect(_seek)
@@ -107,6 +113,22 @@ func _start_board() -> void:
 		clock.playing = true
 
 
+func _player_mode(auto: bool) -> void:
+	if live.set_auto(auto):
+		board.steward_active = auto
+		player_tools.set_auto(auto)
+		clock.seek(clock.last_index)
+
+
+func _player_order(order: Dictionary) -> void:
+	if live.finished or not live.submit_order(order):
+		player_tools.feedback({"ok":false})
+		return
+	# A live intervention belongs to the present, including when inspecting history.
+	clock.seek(clock.last_index)
+	clock.playing = true
+
+
 func _process(delta: float) -> void:
 	if live:
 		if not live.error.is_empty():
@@ -125,6 +147,8 @@ func _process(delta: float) -> void:
 					producer_period = interval if producer_period == 0 else lerpf(producer_period, interval, .25)
 				last_arrival_us = now
 				source.frames.append(record.snapshot)
+				if player_tools and not record.snapshot.player_result.is_empty():
+					player_tools.feedback(record.snapshot.player_result)
 				source.next_tick += 1
 				if source.frames.size() > HISTORY:
 					source.frames.pop_front()
