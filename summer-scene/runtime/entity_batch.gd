@@ -352,6 +352,9 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 					if job in ["chop","mine"] or job.begins_with("unload_"):
 						labor_pose = 6 if job in ["chop","mine"] else 7
 						labor_axis = Vector2.LEFT if facing == "west" else Vector2.RIGHT
+					if job in ["hold_wood","unload_wood"] and old_step != Vector2i.ZERO and step == Vector2i.ZERO:
+						labor_pose = 12 if job == "unload_wood" else 10
+						labor_axis = Vector2(old_step).normalized()
 					direction = facing
 					once = not job.begins_with("carry_")
 			if not diagonal.is_empty() and sequences.has(key + "_" + clip + "_" + diagonal):
@@ -430,6 +433,9 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		elif kind in ["herbivore","cultivator"] and wounds.has(id):
 			visibility += 16
 			reaction_axis = wounds[id]
+		elif kind in ["herbivore","predator"] and step != Vector2i.ZERO and old_step != Vector2i.ZERO and step != old_step:
+			visibility += 88
+			reaction_axis = Vector2(old_step-step).normalized()
 		elif labor_pose:
 			visibility += labor_pose * 8
 			reaction_axis = labor_axis

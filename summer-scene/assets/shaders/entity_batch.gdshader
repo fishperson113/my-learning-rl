@@ -9,6 +9,8 @@ varying vec2 screen_position;
 uniform sampler2D relief_art : source_color, filter_nearest, repeat_disable;
 varying vec2 sprite_uv;
 varying float root_tile;
+varying vec2 secondary_offset;
+varying float settling_load;
 varying float hidden;
 varying float damaged;
 
@@ -34,6 +36,10 @@ void vertex() {
     // Deform around the feet so variants retain their own coat and direction.
     float squash = 0.;
     vec2 axis = vec2(cos(round(COLOR.b*8.)*.78539816), sin(round(COLOR.b*8.)*.78539816));
+    // Sample the same secondary pose after a seek, pause or display-rate change.
+    settling_load = float(pose == 10. || pose == 12.);
+    float settle = sin(phase*6.2831853)*exp(-3.*phase)*(1.-phase);
+    secondary_offset = settling_load>.5 || pose == 11. ? axis*settle*5. : vec2(0.);
     if (pose == 1.) {
         float spring = smoothstep(.20,.50,phase) - smoothstep(.52,.94,phase);
         float coil = smoothstep(0.,.17,phase) - smoothstep(.17,.34,phase);
@@ -58,7 +64,7 @@ void vertex() {
         VERTEX.x += axis.x*.055*kick;
         VERTEX.y += weight * mix(.10,.22,evading)*kick;
     }
-    if (pose == 6. || pose == 7.) {
+    if (pose == 6. || pose == 7. || pose == 12.) {
         float lift = smoothstep(0.,.32,phase)-smoothstep(.32,.54,phase);
         float contact = smoothstep(.34,.55,phase)-smoothstep(.62,.97,phase);
         float weight = .32-VERTEX.y;
@@ -73,7 +79,14 @@ void vertex() {
 void fragment() {
     if (hidden > .5 || any(lessThan(screen_position,clip_box.xy)) ||
             any(greaterThanEqual(screen_position,clip_box.zw))) discard;
-    COLOR = texture(TEXTURE,UV);
+    vec2 sample_uv = UV;
+    if (dot(secondary_offset,secondary_offset)>0.) {
+        // The upper silhouette follows through while planted feet keep their atlas address.
+        float influence = 1.-smoothstep(settling_load>.5 ? .60 : .48,.78,sprite_uv.y);
+        vec2 pixel = clamp(floor(sprite_uv*64.-secondary_offset*influence),vec2(0.),vec2(63.));
+        sample_uv = UV + ((pixel+.5)/64.-sprite_uv)/atlas_tiles;
+    }
+    COLOR = texture(TEXTURE,sample_uv);
     vec2 root_pixel = floor(sprite_uv*64.)-vec2(16.,31.);
     if (root_tile>=0. && all(greaterThanEqual(root_pixel,vec2(0.))) && all(lessThan(root_pixel,vec2(32.)))) {
         vec4 root = texture(relief_art,(vec2(root_tile*32.,0.)+root_pixel+.5)/vec2(192.,32.));
