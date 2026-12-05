@@ -225,6 +225,8 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 		var work: Dictionary = work_cues[address]
 		var contact := .55 if work.cue in ["fell_timber", "quarry_stone", "eat_field"] else 0.
 		_spawn("civicVfx", work.cue, Vector2(address.x, address.y), tick_time + contact * tick_duration)
+		if work.cue in ["fell_timber","quarry_stone"]:
+			active.back()["chips"] = work.cue
 		active.back()["work_scale"] = clampf(.82 + .09 * sqrt(float(work.amount)), .92, 1.25)
 	var action: Dictionary = snapshot.action
 	var region: Variant = action.get("region")
@@ -263,6 +265,8 @@ func _draw() -> void:
 		if item.has("wave"):
 			_draw_trial_bolt(item,to_pixel.call(item.point))
 			continue
+		if time < float(item.start):
+			continue
 		var index := int(maxf(0.0, time - float(item.start)) * float(item.fps))
 		if index >= item.frames.size():
 			continue
@@ -291,6 +295,16 @@ func _draw() -> void:
 		if item.has("work_scale") and not show_gathering:
 			continue
 		var extent := size_on_map * float(item.get("work_scale", 1.0))
+		if item.has("chips"):
+			var wood: bool = item.chips == "fell_timber"
+			var impact := point - Vector2(0.,extent*.22)
+			for j in 4:
+				var flight := minf(1.,progress*(1.1+j*.12))
+				var side := -1. if j%2 == 0 else 1.
+				var chip := impact + extent*Vector2(side*flight*(.20+.08*j),.32*flight-(.25+.04*j)*sin(PI*flight))
+				var tail := chip+Vector2(side*(3. if wood else 1.),-1.)
+				if flight < 1. and map_view.grow(-4.).has_point(chip) and not hud_cover.grow(4.).has_point(chip):
+					draw_line(chip.round(),tail.round(),Color("#e7bd74") if wood else Color("#c8c9bd"),2.)
 		var box := Rect2((point - Vector2(0.5, 0.8125) * extent).round(), Vector2.ONE * extent)
 		var clipped := box.intersection(map_view)
 		if clipped.has_area() and not clipped.intersects(hud_cover):

@@ -198,9 +198,16 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		if event.has("builder_id") and event.type in ["village_found","sect_found","village_rebuild","sect_rebuild"]:
 			jobs[worker] = "hammer"
 		if event.type == "attack" and event.has("attacker_id"):
-			strikes[int(event.attacker_id)] = true
+			var hunter := int(event.attacker_id)
+			var prey := int(event.get("target_id",-1))
+			if not previous.has(hunter) or not previous.has(prey):
+				continue
+			var axis: Vector2 = previous[hunter].direction_to(previous[prey])
+			if axis == Vector2.ZERO and positions.has(prey):
+				axis = previous[hunter].direction_to(positions[prey])
+			strikes[hunter] = axis
 			if int(event.get("damage", 0)) > 0 and event.has("target_id"):
-				wounds[int(event.target_id)] = true
+				wounds[int(event.target_id)] = axis
 	var actors: Dictionary = snapshot.actors
 	var houses: Array = []
 	var indoor: Array = []
@@ -264,6 +271,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var crown_count := 0
 		var animation_phase := id % 97
 		var once := false
+		var labor_pose := 0
+		var labor_axis := Vector2.ZERO
 		if art.propVariants.has(kind):
 			var variants: Array = art.propVariants[kind]
 			key = variants[int(hash(id)) % variants.size()]
@@ -337,6 +346,9 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				var facing := "west" if direction == "west" else "east"
 				if not job.is_empty() and sequences.has(key + "_" + job + "_" + facing):
 					clip = job
+					if job in ["chop","mine"] or job.begins_with("unload_"):
+						labor_pose = 6 if job in ["chop","mine"] else 7
+						labor_axis = Vector2.LEFT if facing == "west" else Vector2.RIGHT
 					direction = facing
 					once = not job.begins_with("carry_")
 			if not diagonal.is_empty() and sequences.has(key + "_" + clip + "_" + diagonal):
@@ -409,8 +421,13 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			reaction_axis = slips[id]
 		elif kind == "predator" and strikes.has(id):
 			visibility += 8
+			reaction_axis = strikes[id]
 		elif kind in ["herbivore","cultivator"] and wounds.has(id):
 			visibility += 16
+			reaction_axis = wounds[id]
+		elif labor_pose:
+			visibility += labor_pose * 8
+			reaction_axis = labor_axis
 		elif footwork.has(id):
 			visibility += 24
 		var base := count * 16
@@ -425,7 +442,9 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			buffer[base+8] = .5 + shift.x * .5
 			buffer[base+9] = .5 + shift.y * .5
 			buffer[base+11] = 1.
-		if reaction_axis != Vector2.ZERO:
+		if reaction_axis == Vector2.ZERO and (strikes.has(id) or wounds.has(id)):
+			buffer[base+10] = 1.
+		elif reaction_axis != Vector2.ZERO:
 			buffer[base+10] = float(posmod(roundi(reaction_axis.angle()/(PI/4.)),8))/8.
 		buffer[base+14] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
 		buffer[base+15] = animation_phase + size_on_grid/8.

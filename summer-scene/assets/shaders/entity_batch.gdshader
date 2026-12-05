@@ -28,15 +28,22 @@ void vertex() {
     float side = fract(INSTANCE_CUSTOM.w) * 8.;
     // Deform around the feet so variants retain their own coat and direction.
     float squash = 0.;
+    vec2 axis = vec2(cos(round(COLOR.b*8.)*.78539816), sin(round(COLOR.b*8.)*.78539816));
     if (pose == 1.) {
+        float spring = smoothstep(.20,.50,phase) - smoothstep(.52,.94,phase);
+        float coil = smoothstep(0.,.17,phase) - smoothstep(.17,.34,phase);
+        if (COLOR.b < .99) VERTEX += axis*(.46*spring-.07*coil)/side;
+        VERTEX.y -= .085*spring;
         squash = -.13 * (smoothstep(0., .24, phase) - smoothstep(.24, .42, phase))
                  + .07 * (smoothstep(.24, .42, phase) - smoothstep(.48, .68, phase))
                  - .08 * (smoothstep(.48, .68, phase) - smoothstep(.68, 1., phase));
     } else if (pose == 2.) {
+        float recoil = smoothstep(.46,.60,phase) - smoothstep(.64,.99,phase);
+        if (COLOR.b < .99) VERTEX += axis*recoil*(.18+.10*(.32-VERTEX.y))/side;
         squash = -.10 * (smoothstep(.52, .66, phase) - smoothstep(.68, 1., phase));
     }
     if (pose == 4. || pose == 5.) {
-        vec2 axis = vec2(cos(round(COLOR.b*8.)*.78539816), sin(round(COLOR.b*8.)*.78539816));
+
         float evading = float(pose == 5.);
         float crest = mix(.18,.38,evading);
         float kick = smoothstep(0.,crest,phase) * (1.-smoothstep(crest,.92,phase));
@@ -45,6 +52,13 @@ void vertex() {
         VERTEX += axis * weight * (.42*kick-.10*rebound);
         VERTEX.x += axis.x*.055*kick;
         VERTEX.y += weight * mix(.10,.22,evading)*kick;
+    }
+    if (pose == 6. || pose == 7.) {
+        float lift = smoothstep(0.,.32,phase)-smoothstep(.32,.54,phase);
+        float contact = smoothstep(.34,.55,phase)-smoothstep(.62,.97,phase);
+        float weight = .32-VERTEX.y;
+        VERTEX.x += axis.x*weight*(.29*contact-.16*lift);
+        VERTEX.y += weight*(pose == 6. ? .16*contact-.07*lift : .24*contact);
     }
     VERTEX.x /= 1. + squash;
     VERTEX.y = .32 + (VERTEX.y - .32) * (1. + squash);

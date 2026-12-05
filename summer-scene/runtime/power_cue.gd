@@ -306,13 +306,13 @@ func _draw_currents() -> void:
 	for i in lanes.size():
 		var lane: Dictionary = lanes[i]
 		var amount := float(lane.mass)
-		var strength := amount/(amount+75.)
+		var strength := amount/(amount+32.)
 		var fullness := sqrt(strength)
 		var end_time := 1.9+1.55*fullness
 		var t := elapsed - fmod(i*.13,.34)
 		if live:
 			t = field_phase*end_time
-		if t <= 0. or t >= end_time:
+		if not live and (t <= 0. or t >= end_time):
 			continue
 		var a: Vector2 = board.cell_position(lane.source)-position
 		var b: Vector2 = board.cell_position(lane.basin)-position
@@ -322,7 +322,8 @@ func _draw_currents() -> void:
 		var u := field_phase if live else smoothstep(.12,1.82,t)
 		var drift := smoothstep(1.3,end_time,t)
 		var center := a.lerp(b,u) + normal*cell*(sin(PI*u)*sin(i*2.3)*.53 + drift*sin(i+.8)*.38)
-		center += along*cell*.38*drift
+		if not live:
+			center += along*cell*.38*drift
 		if lane.has("via"):
 			var bend: Vector2 = board.cell_position(lane.via)-position
 			if lane.kind == "storm":
@@ -331,7 +332,12 @@ func _draw_currents() -> void:
 			delta = bend-a if u < .6 else b-bend
 		var span := Vector2(cell*(.7+1.85*fullness+drift)+delta.length()*.68*sin(PI*u),
 			cell*(.45+fullness*1.20+drift*1.35))
-		var opacity := smoothstep(0.,.48,t)*(1.-smoothstep(end_time*.55,end_time,t))*strength*.85
+		# Keep the front visible as it enters the receiving cell.
+		var opacity := smoothstep(0.,.13,u)*(1.-smoothstep(.80,1.,u))*fullness*.88
+		if live:
+			# Consecutive tile crossings form one flow. Keep a visible envelope at their seam.
+			opacity = (.64+.27*sin(PI*u))*fullness
+		span.y *= .72+.48*smoothstep(.60,.98,u)
 		mist.draw_set_transform(center,delta.angle(),Vector2.ONE)
 		mist.draw_texture_rect(mist_pixel,Rect2(-span*.5,span),false,
 			Color(fmod(i*.217+.13,1.),drift,1.,opacity))

@@ -1,5 +1,12 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Dân làng, săn mồi và san khí ở zoom chơi
+
+- Dân lấy đà trước nhát chặt hoặc bổ, hạ vai lúc dỡ hàng. Dăm gỗ và mảnh đá bật ra sau khi công cụ chạm. Sửa hiệu ứng xuất hiện sớm hơn thời điểm tiếp xúc.
+- Thú săn nén chân rồi vồ theo hướng con mồi. Con bị thương còn sống giật theo hướng va chạm. Chuyển động kết thúc ở vị trí do mô phỏng ghi lại.
+- Dòng san khí có mép trước sáng, đuôi mảnh và độ đậm theo khối lượng. Khi khí đi tiếp qua ô kế bên, màn sương giữ độ hiện để mắt theo được đường đi.
+- [Phim A/B seed 3401](docs/art/living-valley-ab.mp4) dùng chung một replay, 36 pixel mỗi ô và cùng nhịp phát ở từng cặp. Dân số 407 đốn và giao 3 gỗ, thú 379 săn con 341, rồi Thiên Đạo chuyển 698 khí ở lượt 30. Đây là thay đổi hiển thị.
+
 ## Đọc ý định giao tranh ở zoom chơi
 
 - Mốc đối chứng: seed 3417. Cần nhìn ra người ép góc, người mất thế và phản ứng của người đứng gần. Đối chiếu các lượt bằng cùng bố cục và tốc độ.
