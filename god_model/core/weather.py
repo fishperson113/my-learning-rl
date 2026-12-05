@@ -28,7 +28,10 @@ class ValleyWeather:
         self.season = "spring"
         self.kind = self.front = "clear"
         self.storm_qi = 0
-        self.center = (0, 0)
+        self.center = self.previous_center = (0, 0)
+        self.wind = (0, 0)
+        self.wind_rng = np.random.default_rng(np.random.SeedSequence([seed, 413]))
+        self.drawn = self.returned = 0
         self.front_rng = np.random.default_rng(np.random.SeedSequence([seed, 412]))
         self.phase = "quiet"
         self.flash = None
@@ -66,17 +69,35 @@ class ValleyWeather:
 
     def _storm_step(self, tick, qi):
         self.flash = None
+        self.drawn = self.returned = 0
+        self.previous_center = self.center
         if self.start_tick == tick:
             if self.storm_qi:
+                self.returned += self.storm_qi
                 qi[self.center] += self.storm_qi
                 self.storm_qi = 0
             if self.front in self.storm_seasons:
-                self.center = tuple(int(self.front_rng.integers(size)) for size in qi.shape)
+                self.center = self.previous_center = tuple(int(self.front_rng.integers(size)) for size in qi.shape)
+                self.wind = ((-1,0), (0,-1), (1,0), (0,1))[int(self.wind_rng.integers(4))]
+                if qi.shape[0] == 1:
+                    self.wind = (0, 1 if qi.shape[1] > 1 else 0)
+                elif qi.shape[1] == 1:
+                    self.wind = (1, 0)
+        elif self.front in self.storm_seasons:
+            self.wind = tuple(v if 0 <= c+v < n else -v
+                              for c,v,n in zip(self.center,self.wind,qi.shape))
+            self.center = tuple(c+v for c,v in zip(self.center,self.wind))
         if self.front not in self.storm_seasons:
             self.phase = "quiet"
             return
         y, x = self.center
         if tick < self.next_front - 10:
+            # Ordinary dispersion leaves a wake even before the seasonal front expires.
+            dispersed = (self.storm_qi + 15) // 16
+            self.returned += dispersed
+            wake = tuple(min(n-1, max(0, c-3*v)) for c,v,n in zip(self.center,self.wind,qi.shape))
+            qi[wake] += dispersed
+            self.storm_qi -= dispersed
             # Nearby air feeds the front. Thin air supplies less per tile and tick.
             air = qi[max(0,y-2):y+3, max(0,x-2):x+3]
             supply = np.minimum(2, (air // 12) + (air > 0))
@@ -87,6 +108,7 @@ class ValleyWeather:
                 cell = divmod((i + offset) % air.size, air.shape[1])
                 take = min(int(supply[cell]), budget)
                 air[cell] -= take
+                self.drawn += take
                 self.storm_qi += take
                 budget -= take
                 if not budget:
@@ -97,11 +119,13 @@ class ValleyWeather:
                                for v,n in zip(self.center, qi.shape))
                 charge = self.storm_qi // 8
                 self.storm_qi -= charge
+                self.returned += charge
                 qi[target] += charge
                 self.flash = dict(x=target[1], y=target[0], qi=charge)
         else:
             remaining = max(1, self.next_front - tick)
             released = (self.storm_qi + remaining - 1) // remaining
+            self.returned = released
             qi[self.center] += released
             self.storm_qi -= released
             self.phase = "fading"
@@ -153,7 +177,8 @@ class ValleyWeather:
         rain = [dict(region=[0, 0, width, height], start=self.start_tick,
                      end=self.next_front, source=self.source)] if self.rain[0, 0] else []
         return dict(front=self.front, storm_qi=self.storm_qi, intensity=round(self.strength,4),
-                    storm_phase=self.phase, storm_center=[self.center[1],self.center[0]], lightning=self.flash,
+                    storm_from=list(reversed(self.previous_center)), wind=list(reversed(self.wind)),
+                    storm_drawn=self.drawn, storm_returned=self.returned, storm_phase=self.phase, storm_center=[self.center[1],self.center[0]], lightning=self.flash,
                     qi_flow_divisor=self.qi_flow_divisor, leaf_fraction=round(self.leaf_fraction,3), soil_temperature=round(self.soil_temperature,2),
                     snowfall=self.kind in ("snow","rain","storm","blizzard") and self.temperature<=0, wetness=round(float(self.wet.mean())/8,3), season_blend=min(1., (tick % self.season_length)/16) if tick >= self.season_length else 1.,
                     daylight=round(self.daylight, 5), next_light=round(self.light(tick+1), 5),

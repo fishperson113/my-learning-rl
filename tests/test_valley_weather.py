@@ -241,3 +241,22 @@ def test_interrupted_front_refunds_reserve_and_out_of_season_call_is_atomic():
     assert core.weather.storm_qi and core.total_energy == 2500
     core.step(dict(type="change_weather",target="clear"))
     assert core.weather.storm_qi == 0 and core.qi.sum() == 2500
+
+def test_wind_carries_same_front_across_a_dry_boundary_before_expiry():
+    sky = ValleyWeather((56,96),16)
+    air = np.full((56,96),100)
+    air[:,53:] = 0
+    sky.start("dust_storm",0,"heaven")
+    budget = air.sum()
+    history = []
+    for t in range(sky.duration):
+        before = sky.storm_qi
+        sky.advance(t,air)
+        assert sky.storm_qi == before + sky.drawn - sky.returned
+        assert sky.storm_qi + air.sum() == budget
+        if t:
+            assert sky.center == tuple(a+b for a,b in zip(sky.previous_center,sky.wind))
+        history.append((sky.center,sky.phase,sky.storm_qi,sky.drawn))
+    assert history[0][0][1] < 53 < history[12][0][1]
+    assert any(b[1]=="active" and b[2]<a[2] and b[3]==0 for a,b in zip(history,history[1:]))
+    assert history[-1][2]==0

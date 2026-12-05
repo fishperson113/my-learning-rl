@@ -27,7 +27,10 @@ func present(board, fraction: float) -> void:
 	var centre: Array = state.get("storm_center",[0,0])
 	var bolt: Variant = state.get("lightning")
 	material.set_shader_parameter("strength",strength)
-	material.set_shader_parameter("centre",Vector2(centre[0]+.5,centre[1]+.5))
+	var origin: Array = state.get("storm_from",centre)
+	var wind: Array = state.get("wind",[1,0])
+	material.set_shader_parameter("front_wind",Vector2(wind[0],wind[1]))
+	material.set_shader_parameter("centre",Vector2(origin[0],origin[1]).lerp(Vector2(centre[0],centre[1]),fraction)+Vector2(.5,.5))
 	material.set_shader_parameter("bolt",Vector2(bolt.x+.5,bolt.y+.5) if bolt is Dictionary else Vector2(-100.,-100.))
 	material.set_shader_parameter("surge",1.-fraction if bolt is Dictionary else 0.)
 	var pack := float(state.get("snowpack",0))/12. if visible else 0.

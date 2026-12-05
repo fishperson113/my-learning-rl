@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Tâm bão trôi theo gió · 06/12/2026
+
+- Mỗi đợt giông, bão tuyết hay bão bụi nhận một hướng gió theo seed. Tâm bão di chuyển một ô mỗi lượt, mang theo dự trữ và vùng hút 5 × 5. Ở biên bản đồ gió đổi hướng. Hơi tụ và hạt bụi/tuyết trong replay dùng cùng hướng di chuyển.
+- Trong thời gian còn hút được khí, bão tản khoảng 1/16 dự trữ mỗi lượt về phía sau. Khi vào vùng nghèo khí, bão có thể yếu đi trước giai đoạn tan. Replay ghi riêng lượng hút vào, lượng trả ra và vị trí trước/sau.
+- [Một cơn bão bụi đi từ vùng giàu sang vùng cạn](docs/art/windborne-dust-storm-16.mp4). Seed 16 tự sinh bão vào lượt 83. Để quan sát ranh giới, ở lượt 82 chuyển khí tự do của các ô x ≥ 53, y < 33 sang tám hàng phía nam, bảo toàn tổng 1.085.773. Bão đạt 127 khí, giảm còn 99 khi vẫn hoạt động, sau đó tan hết ở lượt 108.
+
 ## Linh khí nuôi bão theo mùa · 05/12/2026
 
 - Giông sét hình thành vào hạ–thu, bão tuyết vào đông và bão bụi vào xuân–đông. Mỗi hiện tượng cần hút được ít nhất 24 linh khí quanh tâm bão. Sức bão theo lượng khí đang giữ, tối đa 180. Khí phóng xuống theo sét và khí còn lại khi bão tan đều về lại bản đồ.

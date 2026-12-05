@@ -10,6 +10,7 @@ uniform int front = -1;
 uniform float daylight;
 uniform float strength = 1.;
 uniform vec2 centre;
+uniform vec2 front_wind = vec2(1.,0.);
 uniform vec2 bolt;
 uniform float surge;
 uniform float clock_ticks;
@@ -69,7 +70,7 @@ void fragment() {
         pigment=mix(pigment,vec3(.88,.93,1.),min(1.,glow*1.8));
         alpha=max(alpha,.24*strength+glow*.8);
     } else if (front==8 || front==9) {
-        vec2 drift = world*vec2(1.2,2.0)-vec2(time*(1.4+strength),time*.53);
+        vec2 drift = world*vec2(1.2,2.0)-time*(front_wind*(1.4+strength)+vec2(0.,.24));
         drift.y += .4*sin(drift.x*.58+time*.2);
         float grain = 1.-smoothstep(.05,.17,length((fract(drift)-vec2(hash(floor(drift))*.6+.2,.5))*vec2(.55,1.)));
         float banks = smoothstep(.15,.93,.5+.5*sin(drift.y*.64+.6*sin(drift.x*.45)));
