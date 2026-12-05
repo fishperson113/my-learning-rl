@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Linh khí nuôi bão theo mùa · 05/12/2026
+
+- Giông sét hình thành vào hạ–thu, bão tuyết vào đông và bão bụi vào xuân–đông. Mỗi hiện tượng cần hút được ít nhất 24 linh khí quanh tâm bão. Sức bão theo lượng khí đang giữ, tối đa 180. Khí phóng xuống theo sét và khí còn lại khi bão tan đều về lại bản đồ.
+- Mức tuyết tích, tốc độ khô đất, mưa giông, tốc độ trao đổi khí và hình ảnh bão phản ánh cường độ. Menu Thiên Đạo và quyền hành trong môi trường học cùng kiểm tra mùa. Môi trường thời tiết 2.9 bổ sung quan sát sức bão.
+- [Replay seed 16 qua ba mùa và đối chứng khí thưa](docs/art/seasonal-qi-storms-seed16.mp4). Trong 700 lượt tự chạy, tổng khí luôn là 1.085.773. Cùng bão bụi và cùng tổng khí, giới hạn lượng khí tự do tại vùng phát sinh còn hai đơn vị mỗi ô trước khi bão tới làm đỉnh bão giảm từ 180 xuống 50.
+
 ## Chồi mùa đông, vụ lúa và tầm nhìn trong sương · 05/12/2026
 
 - Hươu có thể gặm chồi đã tích từ thu. Cây bị gặm ra lá chậm hơn vào xuân. Hạt trên ruộng tích từ đất, chín rồi mới được thu. Hình ruộng trong replay thể hiện giai đoạn của vụ đang trồng.

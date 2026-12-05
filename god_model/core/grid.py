@@ -272,7 +272,7 @@ class GridCore:
             if self._cultivators is not None else 0
         )
         dead_energy = self.remains.total_energy if self.remains is not None else 0
-        return int(self.qi.sum()) + tree_energy + animal_energy + people_energy + dead_energy
+        return int(self.qi.sum()) + tree_energy + animal_energy + people_energy + dead_energy + (self.weather.storm_qi if self.weather else 0)
 
     def _diffuse(self, passing=None):
         capacity = self._capacities[self.terrain]
@@ -722,7 +722,9 @@ class GridCore:
             region = [0, 0, width, height]
             self._region(dict(region=region))
             fee = self.rules.intervention_fee
-            if kind not in self.weather.kinds or kind == self.weather.kind or int(self.qi.sum()) < fee:
+            if not self.weather.allowed(kind, self.tick):
+                raise ValueError("This weather cannot form in the current season")
+            if kind == self.weather.front or int(self.qi.sum()) < fee:
                 raise ValueError("Weather change requires a different sky and enough qi")
             self._take(self.qi, fee)
             self._spread(fee)
@@ -783,7 +785,7 @@ class GridCore:
                 changes.extend(extra_changes)
                 events.extend(effects)
         if self.weather:
-            self.weather.advance(self.tick)
+            self.weather.advance(self.tick, self.qi)
             trees = self._trees
             if hasattr(self.weather, "crops"):
                 self.weather.crops.advance(self._cultivators, self.weather, self.terrain, trees.soil)

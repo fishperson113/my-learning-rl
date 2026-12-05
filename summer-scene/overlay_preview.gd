@@ -1091,7 +1091,7 @@ func _draw_debug(frame: Dictionary) -> void:
 	var climate: Dictionary = frame.get("weather",{})
 	if climate.has("season"):
 		var seasons := {"spring":"Xuân","summer":"Hạ","autumn":"Thu","winter":"Đông"}
-		var skies := {"clear":"Quang","cloudy":"Nhiều mây","rain":"Mưa","storm":"Giông","fog":"Sương mù","wind":"Gió mạnh","heat":"Nắng nóng","snow":"Tuyết"}
+		var skies := {"clear":"Quang","cloudy":"Nhiều mây","rain":"Mưa","storm":"Giông","fog":"Sương mù","wind":"Gió mạnh","heat":"Nắng nóng","snow":"Tuyết","blizzard":"Bão tuyết","dust_storm":"Bão bụi"}
 		_caption("%s · %s · %.1f °C" % [seasons[climate.season],skies[climate.weather],climate.temperature],Vector2(611,129),14)
 	var col := 0
 	for kind in POPULATION:

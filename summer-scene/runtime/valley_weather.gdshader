@@ -8,6 +8,10 @@ uniform vec2 world_offset;
 uniform float tile;
 uniform int front = -1;
 uniform float daylight;
+uniform float strength = 1.;
+uniform vec2 centre;
+uniform vec2 bolt;
+uniform float surge;
 uniform float clock_ticks;
 
 float hash(vec2 p) {
@@ -36,6 +40,7 @@ void fragment() {
     float cycle = fract(time*.8 + hash(cell));
     vec2 at = fract(world)-vec2(.25+.5*hash(cell+7.),.25+.5*hash(cell+13.));
     float ripple = (1.0-smoothstep(.018,.07,abs(length(at*vec2(1.,2.4))-cycle*.24))) * (1.0-cycle);
+    if (front==3) { wet *= strength; }
     float drops = clamp(wet*(streak*.85+ripple*.55),0.,1.);
     float shade = .42*night+.15*wet;
     float alpha = shade+(1.-shade)*drops;
@@ -57,8 +62,28 @@ void fragment() {
         float w=(1.-smoothstep(.015,.07,abs(fract(sweep.y)-.5)))*smoothstep(.3,.8,fract(sweep.x))*step(.85,hash(floor(sweep)));
         alpha=max(alpha,w*.46); pigment=mix(pigment,vec3(.81,.82,.64),w);
     } else if (front==3) {
-        float flash = 1.-smoothstep(.0,.30,mod(clock_ticks,11.));
-        pigment=mix(pigment,vec3(.70,.78,.89),flash*.52); alpha=max(alpha,.23);
+        float height = bolt.y-world.y;
+        float spine = bolt.x + .15*sin(height*6.) + .09*sin(height*13.) + height*.13;
+        float arc = (1.-smoothstep(.025,.08,abs(world.x-spine))) * step(0.,height)*step(height,5.);
+        float glow = surge * (arc + .24*exp(-distance(world,bolt)*.7));
+        pigment=mix(pigment,vec3(.88,.93,1.),min(1.,glow*1.8));
+        alpha=max(alpha,.24*strength+glow*.8);
+    } else if (front==8 || front==9) {
+        vec2 drift = world*vec2(1.2,2.0)-vec2(time*(1.4+strength),time*.53);
+        drift.y += .4*sin(drift.x*.58+time*.2);
+        float grain = 1.-smoothstep(.05,.17,length((fract(drift)-vec2(hash(floor(drift))*.6+.2,.5))*vec2(.55,1.)));
+        float banks = smoothstep(.15,.93,.5+.5*sin(drift.y*.64+.6*sin(drift.x*.45)));
+        vec3 tint = front==8 ? vec3(.83,.90,.96) : vec3(.73,.48,.26);
+        float veil = strength*(.11+.22*banks+.48*grain);
+        pigment = mix(pigment,tint,veil/max(.001,veil+alpha));
+        alpha = max(alpha,veil);
     }
+    // Vapor spirals over the actual donor patch while energy is airborne.
+    vec2 local = world-centre;
+    float radius = length(local);
+    float wisps = smoothstep(.63,1.,sin(radius*5.8 + atan(local.y,local.x+.0001)*2. + time*1.8));
+    float vapor = strength * wisps * smoothstep(.25,1.,radius) * (1.-smoothstep(1.,3.5,radius));
+    pigment = mix(pigment,vec3(.64,.83,.84),vapor*.38);
+    alpha = max(alpha,.23*vapor);
     COLOR = vec4(pigment,alpha*float(all(greaterThanEqual(world,vec2(0.))) && all(lessThan(world,grid))));
 }

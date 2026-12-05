@@ -93,9 +93,9 @@ class HeavenEnv(gym.Env):
             kinds.append(("support_village", {}))
         kinds.extend(("change_terrain", {"target": target}) for target in ("grass","vein"))
         if core.weather:
-            self.env_version = "2.8.0"
+            self.env_version = "2.9.0"
             self.layers = (*self.layers, "daylight", "soil_moisture", "rain", "scorched", "temperature", "snowpack",
-                           "leaf_potential", "root_temperature", *core.weather.seasons, *("sky_" + k for k in core.weather.kinds))
+                           "leaf_potential", "root_temperature", "storm_intensity", *core.weather.seasons, *("sky_" + k for k in core.weather.kinds))
         self.actions = [{"type": "none", "region": None}]
         self.actions.extend({"type": kind, "region": list(region), **parameters}
                             for kind, parameters in kinds for region in self.regions)
@@ -197,6 +197,7 @@ class HeavenEnv(gym.Env):
             obs[self.layers.index("daylight")].fill(weather.daylight)
             obs[self.layers.index("soil_moisture")] = weather.wet / 8
             obs[self.layers.index("rain")] = weather.rain
+            obs[self.layers.index("storm_intensity")].fill(weather.strength)
             for name, value in ((weather.season, 1), ("sky_"+weather.kind, 1),
                                 ("temperature", weather.temperature/50), ("snowpack", weather.snowpack/12)):
                 obs[self.layers.index(name)].fill(value)
@@ -297,7 +298,7 @@ class HeavenEnv(gym.Env):
             region_stats[x, y, w, h] = (energy, np.any(cells == 0), np.any(cells != 1), has_target, free_trees)
         for index, action in enumerate(self.actions[1:], 1):
             if action["type"] == "change_weather":
-                mask[index] = self.core.qi.sum() >= rules.intervention_fee and self.core.weather.kind != action["target"]
+                mask[index] = self.core.qi.sum() >= rules.intervention_fee and self.core.weather.front != action["target"] and self.core.weather.allowed(action["target"], self.core.tick)
                 continue
             energy, grass, dry, target, tree_slots = region_stats[tuple(action["region"])]
             kind = action["type"]

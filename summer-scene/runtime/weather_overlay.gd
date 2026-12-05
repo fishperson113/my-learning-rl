@@ -20,18 +20,27 @@ func present(board, fraction: float) -> void:
 		var blend := float(state.get("season_blend",1.))
 		weights[(index+3)%4] = 1.-blend
 		weights[index] = blend
-	var sky := "snow" if state.get("snowfall",false) else str(state.get("weather",""))
+	var sky := str(state.get("weather",""))
+	if state.get("snowfall",false) and sky != "blizzard":
+		sky = "snow"
+	var strength := float(state.get("intensity",1. if sky=="storm" else 0.))
+	var centre: Array = state.get("storm_center",[0,0])
+	var bolt: Variant = state.get("lightning")
+	material.set_shader_parameter("strength",strength)
+	material.set_shader_parameter("centre",Vector2(centre[0]+.5,centre[1]+.5))
+	material.set_shader_parameter("bolt",Vector2(bolt.x+.5,bolt.y+.5) if bolt is Dictionary else Vector2(-100.,-100.))
+	material.set_shader_parameter("surge",1.-fraction if bolt is Dictionary else 0.)
 	var pack := float(state.get("snowpack",0))/12. if visible else 0.
 	board.ground_material.set_shader_parameter("seasons",weights)
 	board.ground_material.set_shader_parameter("cover",pack)
 	board.ground_material.set_shader_parameter("wetness",float(state.get("wetness",0.)) if visible else 0.)
 	board.ground_material.set_shader_parameter("hot",float(visible and sky=="heat"))
-	board.ground_material.set_shader_parameter("wind_force",float(visible and sky in ["wind","storm"]))
+	board.ground_material.set_shader_parameter("wind_force",float(visible) * (1. if sky=="wind" else strength if sky in ["storm","dust_storm","blizzard"] else 0.))
 	board.ground_material.set_shader_parameter("sun_angle",sin(float(board.current_frame.get("tick",0)+fraction)*TAU/96.) if visible and index>=0 else 0.)
 	if board.batch:
 		board.batch.palette.set_shader_parameter("seasons",weights)
 		board.batch.palette.set_shader_parameter("snow_cover",pack)
-	material.set_shader_parameter("front",["clear","cloudy","rain","storm","fog","wind","heat","snow"].find(sky))
+	material.set_shader_parameter("front",["clear","cloudy","rain","storm","fog","wind","heat","snow","blizzard","dust_storm"].find(sky))
 	if not visible:
 		return
 	position = board.view_rect.position

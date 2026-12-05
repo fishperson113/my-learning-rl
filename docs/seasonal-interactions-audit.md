@@ -58,3 +58,9 @@ Cùng bản đồ ban đầu, cùng chính sách Thiên Đạo tham chiếu, m�
 Cả ba thế giới tự chạy đều không ghi nhận tu sĩ đang theo dõi nhau rồi mất dấu trong sương. Cảnh cuối replay là phép thử riêng tại seed 71: cùng sáu tu sĩ, cùng trận, cùng lệnh gọi sương ở lượt 2. Khi chỉ đổi tầm nhìn, cả sáu mất dấu trong B. Từ lượt 2 đến 6, A phóng thêm bảy loạt đạn và B phóng thêm không loạt nào. Đạn cũ tiếp tục bay.
 
 [Replay A/B cùng góc, zoom chơi](art/season-interactions-ab.mp4)
+
+### Bổ sung luật hình thành bão theo mùa
+
+Phép gọi giông, bão tuyết và bão bụi nay chịu cùng điều kiện mùa với thời tiết tự nhiên. Một cửa sổ thời tiết thuận lợi cho phép bắt đầu gom khí. Tâm bão rút khí tự do trong phạm vi 5 × 5 ô (thu hẹp ở mép bản đồ), tối đa 16 đơn vị mỗi lượt và 180 đơn vị dự trữ. Dưới ngưỡng 24, hiện tượng mạnh chưa hình thành. Trong mười lượt cuối, bão hoàn khí về tâm. Giông đủ khí có thể phóng một phần dự trữ xuống ô đất tại điểm sét đánh. Bão tuyết tăng tuyết phủ và bão bụi đẩy nhanh mất ẩm theo cường độ; các hiện tượng thời tiết này tác động trên toàn bản đồ. Ngưỡng, phạm vi và mùa bão tuyết là lựa chọn thiết kế của bản mô phỏng.
+
+Replay seed 16 dùng thung lũng có hoạt động khai thác và định cư, tự chạy 700 lượt. Các cảnh lần lượt theo bão bụi (lượt 83), giông sét (231) và bão tuyết (619). Ba cơn tự nhiên đều đạt đỉnh 180. Cảnh đối chứng chuyển 311.026 khí tự do tới dải phía nam ngay trước cùng cơn bão bụi. Tâm bão, cửa sổ thời tiết và tổng linh khí giữ nguyên. Cơn đó chỉ tụ được 50 khí. Trong kiểm thử với vùng cạn khí hoàn toàn, cùng cửa sổ thời tiết không tạo được bão. [Xem replay](art/seasonal-qi-storms-seed16.mp4).

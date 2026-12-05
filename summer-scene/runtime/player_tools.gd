@@ -3,7 +3,7 @@ extends Node2D
 signal order_requested(order: Dictionary)
 signal mode_requested(auto: bool)
 const TOOLS := {"change_weather":"Biến đổi thời tiết","change_terrain":"Vẽ địa hình","smooth_qi":"San khí","tribulation":"Giáng kiếp","move_entity":"Nhấc sinh vật","support_village":"Chuyển lương","create_species":"Tạo sinh linh","modify_blueprint":"Đổi đặc tính","guide_entity":"Dẫn đường"}
-const WEATHER := {"rain":"Mưa","clear":"Trời quang","cloudy":"Nhiều mây","storm":"Giông","fog":"Sương mù","wind":"Gió mạnh","heat":"Nắng nóng","snow":"Tuyết"}
+const WEATHER := {"rain":"Mưa","clear":"Trời quang","cloudy":"Nhiều mây","storm":"Giông","fog":"Sương mù","wind":"Gió mạnh","heat":"Nắng nóng","snow":"Tuyết","blizzard":"Bão tuyết","dust_storm":"Bão bụi"}
 const TERRAINS := {"water":"Nước","mountain":"Đất cao","grass":"Đồng cỏ","vein":"Linh mạch"}
 const SPECIES := {"tree":"Cây","herbivore":"Thú ăn cỏ","predator":"Thú săn mồi","mortal":"Phàm nhân","cultivator":"Tu sĩ"}
 const HINTS := {"change_weather":"Chọn thời tiết để búng tay đổi trời khắp bản đồ","change_terrain":"Kéo để vẽ · rẽ một góc hoặc chạm để chấm","smooth_qi":"Chạm vùng cần điều hòa linh khí","tribulation":"Chạm tu sĩ muốn giáng kiếp","move_entity":"Chọn sinh vật rồi chạm nơi đặt xuống","guide_entity":"Chọn sinh vật rồi chạm đích trên đất","support_village":"Chạm vùng có làng thiếu lương","create_species":"Chạm vùng muốn tạo sinh linh","modify_blueprint":"Chạm để áp dụng đặc tính cho lứa mới"}
@@ -95,7 +95,7 @@ func _choices(items: Dictionary, callback: Callable) -> void:
 		menu.remove_child(child)
 		child.queue_free()
 	for id in items:
-		var symbol = "ward" if id=="resilient" else id
+		var symbol = {"resilient":"ward","blizzard":"snow","dust_storm":"wind"}.get(id,id)
 		var button: Button = board._hud_button(symbol,items[id],Rect2(0,0,46,46),callback.bind(id))
 		button.custom_minimum_size = Vector2(46,46)
 		button.reparent(menu,false)
@@ -114,7 +114,15 @@ func _pick_tool(key: String) -> void:
 	preset = ""
 	actor = -1
 	if tool == "change_weather":
-		_choices(WEATHER,_pick_option)
+		var skies := WEATHER.duplicate()
+		var season: String = board.current_frame.get("weather",{}).get("season","")
+		if season != "winter":
+			skies.erase("blizzard")
+		if season not in ["spring","winter"]:
+			skies.erase("dust_storm")
+		if season not in ["summer","autumn"]:
+			skies.erase("storm")
+		_choices(skies,_pick_option)
 	elif tool == "change_terrain":
 		_choices(TERRAINS,_pick_option)
 	elif tool in ["create_species","modify_blueprint"]:

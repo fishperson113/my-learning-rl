@@ -203,7 +203,41 @@ def test_weather_moves_existing_qi_down_pressure_gradient():
     for kind in ("storm", "wind", "rain", "clear", "fog", "snow"):
         core = GridCore([[0,0,0]], [[0,120,0]], seed=16, rules=TerrainRules(weather_enabled=True))
         core.weather.start(kind,0,"natural")
+        if kind == "storm":
+            core.weather.kind = kind
+            core.weather.storm_qi = core.weather.storm_capacity
         core._diffuse()
         assert core.qi.sum() == 120 and core.qi.min() >= 0
         result[kind] = core.qi[0,0]
     assert result["storm"] > result["wind"] > result["rain"] > result["clear"] > result["fog"] == result["snow"]
+
+@pytest.mark.parametrize("front,season", [("storm",1),("blizzard",3),("dust_storm",0)])
+def test_front_lives_on_ambient_qi_and_returns_it(front, season):
+    peaks = []
+    for initial in (0, 1, 90):
+        air = np.full((3,3),initial)
+        sky = ValleyWeather(air.shape,16)
+        start = season * sky.season_length
+        sky.start(front,start,"heaven")
+        peak = 0
+        for tick in range(start,start+sky.duration):
+            sky.advance(tick, air)
+            peak = max(peak, sky.storm_qi)
+            assert air.sum() + sky.storm_qi == 9*initial and air.min() >= 0
+            assert (sky.kind == front) == (sky.storm_qi >= sky.formation_qi)
+        assert sky.storm_qi == 0
+        peaks.append(peak)
+    assert peaks[0] == 0 < peaks[1] < sky.formation_qi < peaks[2]
+
+
+def test_interrupted_front_refunds_reserve_and_out_of_season_call_is_atomic():
+    core = GridCore([[0]*5]*5,[[100]*5]*5,seed=71,
+                    rules=TerrainRules(weather_enabled=True,decision_interval=1))
+    with pytest.raises(ValueError):
+        core.step(dict(type="change_weather",target="blizzard"))
+    assert core.total_energy == 2500 and core.tick == 0
+    core.step(dict(type="change_weather",target="dust_storm"))
+    core.step()
+    assert core.weather.storm_qi and core.total_energy == 2500
+    core.step(dict(type="change_weather",target="clear"))
+    assert core.weather.storm_qi == 0 and core.qi.sum() == 2500

@@ -1,4 +1,4 @@
-"""Global valley climate. Water and snow are independent of the conserved qi ledger."""
+"""Seasonal valley climate with a conserved ambient qi reserve for severe fronts."""
 import math
 
 import numpy as np
@@ -9,11 +9,15 @@ class ValleyWeather:
     season_length = 2 * cycle
     duration = 24
     seasons = ("spring", "summer", "autumn", "winter")
-    kinds = ("clear", "cloudy", "rain", "storm", "fog", "wind", "heat", "snow")
-    # Relative likelihood per season; Heaven can still call any front in any season.
-    weights = ((6, 4, 7, 2, 4, 3, 0, 1), (7, 3, 4, 5, 1, 2, 5, 0),
-               (5, 5, 4, 2, 5, 6, 1, 1), (4, 5, 1, 1, 3, 4, 0, 8))
-    offsets = dict(clear=0, cloudy=-2, rain=-4, storm=-7, fog=-3, wind=-4, heat=12, snow=-9)
+    kinds = ("clear", "cloudy", "rain", "storm", "fog", "wind", "heat", "snow", "blizzard", "dust_storm")
+    weights = ((6, 4, 7, 0, 4, 3, 0, 1, 0, 4), (7, 3, 4, 5, 1, 2, 5, 0, 0, 0),
+               (5, 5, 4, 4, 5, 6, 1, 1, 0, 0), (4, 5, 1, 0, 3, 4, 0, 6, 6, 2))
+    storm_seasons = {"storm": ("summer", "autumn"), "blizzard": ("winter",),
+                     "dust_storm": ("spring", "winter")}
+    offsets = dict(clear=0, cloudy=-2, rain=-4, storm=-7, fog=-3, wind=-4, heat=12, snow=-9,
+                   blizzard=-14, dust_storm=3)
+    storm_capacity = 180
+    formation_qi = 24
 
     def __init__(self, shape, seed):
         self.rng = np.random.default_rng(np.random.SeedSequence([seed, 411]))
@@ -22,7 +26,12 @@ class ValleyWeather:
         self.snowpack = 0
         self.daylight = self.light(0)
         self.season = "spring"
-        self.kind = "clear"
+        self.kind = self.front = "clear"
+        self.storm_qi = 0
+        self.center = (0, 0)
+        self.front_rng = np.random.default_rng(np.random.SeedSequence([seed, 412]))
+        self.phase = "quiet"
+        self.flash = None
         self.source = "natural"
         self.start_tick = 0
         self.next_front = int(self.rng.integers(12, 28))
@@ -38,14 +47,67 @@ class ValleyWeather:
 
     def air_temperature(self):
         base = (15, 27, 13, -4)[self.seasons.index(self.season)]
-        temp = base + (self.daylight-.5)*10 + self.offsets[self.kind]
+        temp = base + (self.daylight-.5)*10 + self.offsets[self.kind] * (self.strength if self.kind in self.storm_seasons else 1.)
         return round(min(-1., temp) if self.kind == "snow" else temp, 1)
 
+    @property
+    def strength(self):
+        return self.storm_qi / self.storm_capacity
+
+    def allowed(self, kind, tick):
+        season = self.seasons[tick // self.season_length % 4]
+        return kind in self.kinds and season in self.storm_seasons.get(kind, self.seasons)
+
     def start(self, kind, tick, source):
-        self.kind, self.source, self.start_tick = kind, source, tick
+        # Keep the old centre until its remaining qi has been returned in advance().
+        self.front, self.source, self.start_tick = kind, source, tick
+        self.kind = "cloudy" if kind in self.storm_seasons else kind
         self.next_front = tick + self.duration
 
-    def advance(self, tick):
+    def _storm_step(self, tick, qi):
+        self.flash = None
+        if self.start_tick == tick:
+            if self.storm_qi:
+                qi[self.center] += self.storm_qi
+                self.storm_qi = 0
+            if self.front in self.storm_seasons:
+                self.center = tuple(int(self.front_rng.integers(size)) for size in qi.shape)
+        if self.front not in self.storm_seasons:
+            self.phase = "quiet"
+            return
+        y, x = self.center
+        if tick < self.next_front - 10:
+            # Nearby air feeds the front. Thin air supplies less per tile and tick.
+            air = qi[max(0,y-2):y+3, max(0,x-2):x+3]
+            supply = np.minimum(2, (air // 12) + (air > 0))
+            budget = min(16, self.storm_capacity - self.storm_qi)
+            # Rotate donors so no corner has permanent priority.
+            offset = tick % air.size
+            for i in range(air.size):
+                cell = divmod((i + offset) % air.size, air.shape[1])
+                take = min(int(supply[cell]), budget)
+                air[cell] -= take
+                self.storm_qi += take
+                budget -= take
+                if not budget:
+                    break
+            self.phase = "active" if self.storm_qi >= self.formation_qi else "gathering"
+            if self.front == "storm" and self.storm_qi >= 60 and (tick-self.start_tick) % 6 == 0:
+                target = tuple(int(self.front_rng.integers(max(0, v-2), min(n, v+3)))
+                               for v,n in zip(self.center, qi.shape))
+                charge = self.storm_qi // 8
+                self.storm_qi -= charge
+                qi[target] += charge
+                self.flash = dict(x=target[1], y=target[0], qi=charge)
+        else:
+            remaining = max(1, self.next_front - tick)
+            released = (self.storm_qi + remaining - 1) // remaining
+            qi[self.center] += released
+            self.storm_qi -= released
+            self.phase = "fading"
+        self.kind = self.front if self.storm_qi >= self.formation_qi else "cloudy"
+
+    def advance(self, tick, qi=None):
         index = tick // self.season_length % 4
         self.season = self.seasons[index]
         progress = (tick % self.season_length) / self.season_length
@@ -57,35 +119,43 @@ class ValleyWeather:
             kind = str(self.rng.choice(self.kinds, p=weights/weights.sum()))
             self.start(kind, tick, "natural")
             self.next_front += int(self.rng.integers(0, 14))
+        if qi is not None:
+            self._storm_step(tick, qi)
         self.daylight = self.light(tick)
         self.temperature = self.air_temperature()
-        precipitating = self.kind in ("snow", "rain", "storm")
+        precipitating = self.kind in ("snow", "rain", "storm", "blizzard")
         frozen = precipitating and self.temperature <= 0
         self.rain.fill(precipitating and not frozen)
         if frozen:
-            self.snowpack = min(12, self.snowpack + 1)
+            self.snowpack = min(12, self.snowpack + 1 + int(self.kind == "blizzard" and self.strength >= .5))
         melt = self.temperature > 0 and self.snowpack > 0
         if melt:
             self.snowpack -= 1
         period = 1 if self.temperature >= 32 else 3 if self.daylight > .5 or self.kind == "wind" else 7
+        if self.kind == "dust_storm":
+            period = max(1, round(period * (1 - .8 * self.strength)))
         if tick % period == 0:
             np.maximum(self.wet - 1, 0, out=self.wet)
         self.soil_temperature += (self.temperature - self.soil_temperature) / (10 + 2*self.snowpack)
-        water = int(melt) + (2 + int(self.kind == "storm") if self.rain[0,0] else 0)
+        water = int(melt) + (2 + int(self.kind == "storm" and self.strength >= .5) if self.rain[0,0] else 0)
         if water:
             np.minimum(self.wet + water, 8, out=self.wet)
 
     @property
     def qi_flow_divisor(self):
         # Four neighbours can withdraw simultaneously; keep the divisor above four.
-        return {"storm": 5, "wind": 6, "rain": 7, "fog": 12, "snow": 12}.get(self.kind, 8)
+        if self.kind in self.storm_seasons:
+            return 8 - round(3 * self.strength)
+        return {"wind": 6, "rain": 7, "fog": 12, "snow": 12}.get(self.kind, 8)
 
     def snapshot(self, tick):
         height, width = self.wet.shape
         rain = [dict(region=[0, 0, width, height], start=self.start_tick,
                      end=self.next_front, source=self.source)] if self.rain[0, 0] else []
-        return dict(qi_flow_divisor=self.qi_flow_divisor, leaf_fraction=round(self.leaf_fraction,3), soil_temperature=round(self.soil_temperature,2),
-                    snowfall=self.kind in ("snow","rain","storm") and self.temperature<=0, wetness=round(float(self.wet.mean())/8,3), season_blend=min(1., (tick % self.season_length)/16) if tick >= self.season_length else 1.,
+        return dict(front=self.front, storm_qi=self.storm_qi, intensity=round(self.strength,4),
+                    storm_phase=self.phase, storm_center=[self.center[1],self.center[0]], lightning=self.flash,
+                    qi_flow_divisor=self.qi_flow_divisor, leaf_fraction=round(self.leaf_fraction,3), soil_temperature=round(self.soil_temperature,2),
+                    snowfall=self.kind in ("snow","rain","storm","blizzard") and self.temperature<=0, wetness=round(float(self.wet.mean())/8,3), season_blend=min(1., (tick % self.season_length)/16) if tick >= self.season_length else 1.,
                     daylight=round(self.daylight, 5), next_light=round(self.light(tick+1), 5),
                     season=self.season, weather=self.kind, temperature=self.temperature,
                     snowpack=self.snowpack, source=self.source, since=self.start_tick, rain=rain)
