@@ -2,6 +2,8 @@ extends ColorRect
 ## Derive the atmospheric pass from replay time so pausing and seeking stay exact.
 var previous_regions: Array
 var field: ImageTexture
+var ice_key := ""
+var ice_texture: ImageTexture
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -36,6 +38,15 @@ func present(board, fraction: float) -> void:
 	var pack := float(state.get("snowpack",0))/12. if visible else 0.
 	board.ground_material.set_shader_parameter("seasons",weights)
 	board.ground_material.set_shader_parameter("cover",pack)
+	var ice: String = state.get("surface_ice","") if visible else ""
+	if ice != ice_key:
+		ice_key = ice
+		if not ice.is_empty():
+			var pixels := Marshalls.base64_to_raw(ice)
+			var img := Image.create_from_data(board.grid.x,board.grid.y,false,Image.FORMAT_L8,pixels)
+			ice_texture = ImageTexture.create_from_image(img)
+			board.ground_material.set_shader_parameter("ice_field",ice_texture)
+	board.ground_material.set_shader_parameter("has_ice",not ice.is_empty())
 	board.ground_material.set_shader_parameter("wetness",float(state.get("wetness",0.)) if visible else 0.)
 	board.ground_material.set_shader_parameter("hot",float(visible and sky=="heat"))
 	board.ground_material.set_shader_parameter("wind_force",float(visible) * (1. if sky=="wind" else strength if sky in ["storm","dust_storm","blizzard"] else 0.))

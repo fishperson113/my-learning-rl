@@ -253,6 +253,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	var buffer := PackedFloat32Array()
 	# Keep capacity in slabs so normal birth/death does not recreate a GPU buffer each update.
 	var remains: Array = snapshot.get("remains", [])
+	var tossed := {}
+	for event in snapshot.get("events",[]):
+		if event.type == "storm_toss":
+			tossed[int(event.id)] = Vector2(event.from_x,event.from_y)
 	var fall_age_by_cell := {}
 	for tree in falling:
 		fall_age_by_cell[Vector2i(tree.x,tree.y)] = snapshot.tick-tree.fell_at
@@ -284,6 +288,12 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		buffer[base+12] = sequences[clip][0]
 		buffer[base+13] = 1. # One still frame
 		buffer[base+14] = 4. # Zero movement, visible outdoors
+		if tossed.has(id):
+			var displacement := Vector2(item.x,item.y)-Vector2(tossed[id])
+			buffer[base+3] -= displacement.x
+			buffer[base+7] -= displacement.y
+			buffer[base+14] = int(displacement.x+1)+3*int(displacement.y+1)
+			buffer[base+11] = .50
 		buffer[base+15] = float(sizes[source]) / 8.
 		count += 1
 	# Preserve foot-Y ordering within each pass while sharing one atlas and draw call.

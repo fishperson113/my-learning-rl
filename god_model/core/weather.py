@@ -1,4 +1,5 @@
 """Seasonal valley climate with a conserved ambient qi reserve for severe fronts."""
+import base64
 import math
 
 import numpy as np
@@ -23,6 +24,7 @@ class ValleyWeather:
         self.rng = np.random.default_rng(np.random.SeedSequence([seed, 411]))
         self.rain = np.zeros(shape, dtype=bool)
         self.wet = np.full(shape, 4, dtype=np.int16)
+        self.ice = np.zeros(shape, dtype=np.uint8)
         self.snowpack = 0
         self.daylight = self.light(0)
         self.season = "spring"
@@ -91,54 +93,52 @@ class ValleyWeather:
             self.phase = "quiet"
             return
         y, x = self.center
-        if tick < self.next_front - 10:
-            # Ordinary dispersion leaves a wake even before the seasonal front expires.
-            dispersed = (self.storm_qi + 15) // 16
-            self.returned += dispersed
-            wake = tuple(min(n-1, max(0, c-3*v)) for c,v,n in zip(self.center,self.wind,qi.shape))
-            qi[wake] += dispersed
-            self.storm_qi -= dispersed
-            # Nearby air feeds the front. Thin air supplies less per tile and tick.
-            air = qi[max(0,y-2):y+3, max(0,x-2):x+3]
-            supply = np.minimum(2, (air // 12) + (air > 0))
-            budget = min(16, self.storm_capacity - self.storm_qi)
-            # Rotate donors so no corner has permanent priority.
-            offset = tick % air.size
-            for i in range(air.size):
-                cell = divmod((i + offset) % air.size, air.shape[1])
-                take = min(int(supply[cell]), budget)
-                air[cell] -= take
-                self.drawn += take
-                self.storm_qi += take
-                budget -= take
-                if not budget:
-                    break
-            self.phase = "active" if self.storm_qi >= self.formation_qi else "gathering"
-            if self.front == "storm" and self.storm_qi >= 60 and (tick-self.start_tick) % 6 == 0:
-                target = tuple(int(self.front_rng.integers(max(0, v-2), min(n, v+3)))
-                               for v,n in zip(self.center, qi.shape))
-                charge = self.storm_qi // 8
-                self.storm_qi -= charge
-                self.returned += charge
-                qi[target] += charge
-                self.flash = dict(x=target[1], y=target[0], qi=charge)
-        else:
-            remaining = max(1, self.next_front - tick)
-            released = (self.storm_qi + remaining - 1) // remaining
-            self.returned = released
-            qi[self.center] += released
-            self.storm_qi -= released
+        # Ordinary dispersion leaves a wake even before the seasonal front expires.
+        dispersed = (self.storm_qi + 15) // 16
+        self.returned += dispersed
+        wake = tuple(min(n-1, max(0, c-3*v)) for c,v,n in zip(self.center,self.wind,qi.shape))
+        qi[wake] += dispersed
+        self.storm_qi -= dispersed
+        # Nearby air feeds the front. Thin air supplies less per tile and tick.
+        air = qi[max(0,y-2):y+3, max(0,x-2):x+3]
+        supply = np.minimum(2, (air // 12) + (air > 0))
+        budget = min(16, self.storm_capacity - self.storm_qi)
+        # Rotate donors so no corner has permanent priority.
+        offset = tick % air.size
+        for i in range(air.size):
+            cell = divmod((i + offset) % air.size, air.shape[1])
+            take = min(int(supply[cell]), budget)
+            air[cell] -= take
+            self.drawn += take
+            self.storm_qi += take
+            budget -= take
+            if not budget:
+                break
+        self.phase = "active" if self.storm_qi >= self.formation_qi else "gathering"
+        if self.front == "storm" and self.storm_qi >= 60 and (tick-self.start_tick) % 6 == 0:
+            target = tuple(int(self.front_rng.integers(max(0, v-2), min(n, v+3)))
+                           for v,n in zip(self.center, qi.shape))
+            charge = self.storm_qi // 8
+            self.storm_qi -= charge
+            self.returned += charge
+            qi[target] += charge
+            self.flash = dict(x=target[1], y=target[0], qi=charge)
+        if self.drawn < self.returned:
             self.phase = "fading"
+        if not self.storm_qi:
+            self.front = "cloudy"
+            self.phase = "quiet"
+            self.next_front = tick + self.duration
         self.kind = self.front if self.storm_qi >= self.formation_qi else "cloudy"
 
-    def advance(self, tick, qi=None):
+    def advance(self, tick, qi=None, terrain=None):
         index = tick // self.season_length % 4
         self.season = self.seasons[index]
         progress = (tick % self.season_length) / self.season_length
         # Drop before winter; reopen buds gradually in spring. First world starts established.
         self.leaf_fraction = (max(0., min(1., (1-progress)*2)) if index == 2 else
                               0. if index == 3 else min(1., progress*3) if index == 0 and tick >= 4*self.season_length else 1.)
-        if tick >= self.next_front:
+        if tick >= self.next_front and not (self.front in self.storm_seasons and self.storm_qi):
             weights = np.array(self.weights[index], dtype=float)
             kind = str(self.rng.choice(self.kinds, p=weights/weights.sum()))
             self.start(kind, tick, "natural")
@@ -152,6 +152,22 @@ class ValleyWeather:
         self.rain.fill(precipitating and not frozen)
         if frozen:
             self.snowpack = min(12, self.snowpack + 1 + int(self.kind == "blizzard" and self.strength >= .5))
+        if terrain is not None:
+            surface = terrain == 1
+            self.ice[~surface] = 0
+            if self.temperature < -1:
+                # Sheltered shallows accumulate ice first; open channels take longer.
+                bank = np.zeros_like(surface)
+                bank[1:] |= ~surface[:-1]
+                bank[:-1] |= ~surface[1:]
+                bank[:,1:] |= ~surface[:,:-1]
+                bank[:,:-1] |= ~surface[:,1:]
+                freeze = surface & (bank | (tick % 2 == 0))
+                self.ice[freeze] = np.minimum(24, self.ice[freeze] + 1)
+            elif self.temperature > 1:
+                thaw = self.ice > 0
+                self.ice[thaw] -= 1
+                self.wet[thaw] = np.minimum(8, self.wet[thaw] + 1)
         melt = self.temperature > 0 and self.snowpack > 0
         if melt:
             self.snowpack -= 1
@@ -159,7 +175,7 @@ class ValleyWeather:
         if self.kind == "dust_storm":
             period = max(1, round(period * (1 - .8 * self.strength)))
         if tick % period == 0:
-            np.maximum(self.wet - 1, 0, out=self.wet)
+            np.maximum(self.wet - (self.ice == 0), 0, out=self.wet)
         self.soil_temperature += (self.temperature - self.soil_temperature) / (10 + 2*self.snowpack)
         water = int(melt) + (2 + int(self.kind == "storm" and self.strength >= .5) if self.rain[0,0] else 0)
         if water:
@@ -175,8 +191,9 @@ class ValleyWeather:
     def snapshot(self, tick):
         height, width = self.wet.shape
         rain = [dict(region=[0, 0, width, height], start=self.start_tick,
-                     end=self.next_front, source=self.source)] if self.rain[0, 0] else []
-        return dict(front=self.front, storm_qi=self.storm_qi, intensity=round(self.strength,4),
+                     end=max(tick+1,self.next_front), source=self.source)] if self.rain[0, 0] else []
+        return dict(surface_ice=base64.b64encode((self.ice * 10).tobytes()).decode("ascii") if self.ice.any() else "",
+                    front=self.front, storm_qi=self.storm_qi, intensity=round(self.strength,4),
                     storm_from=list(reversed(self.previous_center)), wind=list(reversed(self.wind)),
                     storm_drawn=self.drawn, storm_returned=self.returned, storm_phase=self.phase, storm_center=[self.center[1],self.center[0]], lightning=self.flash,
                     qi_flow_divisor=self.qi_flow_divisor, leaf_fraction=round(self.leaf_fraction,3), soil_temperature=round(self.soil_temperature,2),

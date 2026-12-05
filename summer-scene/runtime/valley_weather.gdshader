@@ -86,5 +86,20 @@ void fragment() {
     float vapor = strength * wisps * smoothstep(.25,1.,radius) * (1.-smoothstep(1.,3.5,radius));
     pigment = mix(pigment,vec3(.64,.83,.84),vapor*.38);
     alpha = max(alpha,.23*vapor);
+    if (strength>0. && (front==8 || front==9 || front==3)) {
+        // Layered coils widen upwards from the moving contact patch.
+        float h = clamp(-local.y/(2.4+strength*2.8),0.,1.);
+        float bend = h*(front_wind.x*.65+.36*sin(time*1.4+h*3.));
+        float span = (.23+1.95*h)*(.52+.72*strength);
+        float side = (local.x-bend)/span;
+        float rim = (1.-smoothstep(.75,1.20,abs(side))) *
+                    smoothstep(-.14,.08,-local.y)*(1.-smoothstep(.87,1.,h));
+        float bands = .5+.5*sin(h*35.+side*2.8+time*4.5+.4*sin(side*4.));
+        vec3 dust = front==9 ? mix(vec3(.31,.19,.13),vec3(.87,.68,.42),bands) :
+                    mix(vec3(.33,.43,.52),vec3(.86,.92,.94),bands);
+        float column = rim*(.25+.62*strength)*(.58+.42*bands);
+        pigment = mix(pigment,dust,column/max(.001,column+alpha*(1.-column)));
+        alpha += (1.-alpha)*column;
+    }
     COLOR = vec4(pigment,alpha*float(all(greaterThanEqual(world,vec2(0.))) && all(lessThan(world,grid))));
 }

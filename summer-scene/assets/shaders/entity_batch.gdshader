@@ -50,7 +50,7 @@ void vertex() {
     }
     float meta = round(INSTANCE_CUSTOM.z);
     vec2 travel = vec2(mod(meta, 3.), mod(floor(meta/3.),3.)) - 1.;
-    if (COLOR.a > .5) travel += round((COLOR.rg * 2. - 1.) * 16.) / 16.;
+    if (COLOR.a > .51) travel += round((COLOR.rg * 2. - 1.) * 16.) / 16.;
     float doors = floor(meta/9.);
     float pose = floor(doors/8.);
     damaged = mod(floor(doors/4.), 2.);
@@ -127,6 +127,12 @@ void vertex() {
     }
     VERTEX.x /= 1. + squash;
     VERTEX.y = .32 + (VERTEX.y - .32) * (1. + squash);
+    if (COLOR.a > .48 && COLOR.a < .51) {
+        float arc = sin(phase*3.14159);
+        float tilt = .67*arc*(travel.x >= 0. ? 1. : -1.);
+        VERTEX = mat2(vec2(cos(tilt),sin(tilt)),vec2(-sin(tilt),cos(tilt)))*VERTEX;
+        VERTEX.y -= .78*arc/max(side,.1);
+    }
     VERTEX = (VERTEX + vec2(0.,-.3125)) * growth_scale * side + travel * (pose == 3. ? smoothstep(.06,.86,phase) : phase);
     screen_position = (MODEL_MATRIX * vec4(VERTEX,0.,1.)).xy;
 }

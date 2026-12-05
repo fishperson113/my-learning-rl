@@ -1,5 +1,12 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Bão hồi sức, gió cuốn vật và sông đóng băng · 06/12/2026
+
+- Thay giai đoạn tan bắt buộc trong mười lượt cuối. Cùng một tâm bão tiếp tục hút, tản và di chuyển cho đến khi cạn khí hoặc Thiên Đạo đổi trời. Cửa sổ theo mùa vẫn quyết định lúc bão mới có thể hình thành.
+- Bụi, tuyết và giông có lõi gió xoáy chuyển động theo sức bão. Gió đủ mạnh cuốn được mảnh gỗ và xác thú nhẹ gần tâm; chúng mang theo thức ăn và linh khí, có thể được khai thác hoặc phân hủy tại chỗ mới.
+- Băng mặt nước tích theo nhiệt độ thực ở từng ô, lên từ bờ trước, che dần gợn nước, hạn chế bốc hơi và tan dần khi ấm lên. Tuyết phủ trên đất và băng trên sông có dự trữ riêng.
+- [Replay bão qua hai vùng giàu khí](docs/art/storm-rich-poor-rich-16.mp4) · [Replay cùng khúc sông qua đông–xuân](docs/art/winter-river-thaw-16.mp4). Replay bão dùng dải cạn chuẩn bị trước và hai mảnh gỗ đặt để quan sát. Replay sông gọi tuyết một lần ở lượt 750 để theo dõi cả tuyết phủ và băng tan.
+
 ## Tâm bão trôi theo gió · 06/12/2026
 
 - Mỗi đợt giông, bão tuyết hay bão bụi nhận một hướng gió theo seed. Tâm bão di chuyển một ô mỗi lượt, mang theo dự trữ và vùng hút 5 × 5. Ở biên bản đồ gió đổi hướng. Hơi tụ và hạt bụi/tuyết trong replay dùng cùng hướng di chuyển.

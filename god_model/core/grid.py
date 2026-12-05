@@ -785,7 +785,7 @@ class GridCore:
                 changes.extend(extra_changes)
                 events.extend(effects)
         if self.weather:
-            self.weather.advance(self.tick, self.qi)
+            self.weather.advance(self.tick, self.qi, self.terrain)
             trees = self._trees
             if hasattr(self.weather, "crops"):
                 self.weather.crops.advance(self._cultivators, self.weather, self.terrain, trees.soil)
@@ -824,6 +824,8 @@ class GridCore:
         if self.utility is not None:
             self.utility.begin_tick(self.tick)
         if self.remains is not None:
+            if self.weather and self.weather.kind in self.weather.storm_seasons:
+                events.extend(self.remains.blow(self.weather, self.qi.shape))
             self.remains.advance(self.qi, self.weather)
         if self._trees is not None:
             events.extend(self._trees.flood(self.qi, self.terrain))

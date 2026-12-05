@@ -116,6 +116,8 @@ float soil_cover(vec4 levels, vec4 weights, vec2 local) {
 uniform sampler2D seasonal_flora : source_color, filter_nearest, repeat_disable;
 uniform vec4 seasons;
 uniform float cover;
+uniform bool has_ice;
+uniform sampler2D ice_field : filter_linear, repeat_disable;
 uniform float wetness;
 uniform float hot;
 uniform float wind_force;
@@ -323,6 +325,13 @@ void fragment() {
         color = mix(color,vec3(.77,.83,.80)*(.86+.17*grain),snow*.91);
     } else if (water < .65) {
         color = mix(color,vec3(.69,.79,.80),cover*.31);
+    }
+    if (has_ice && water>.49) {
+        float thickness = texture(ice_field,cell/map_size).r * 255./240.;
+        float floe = smoothstep(.02,.19,thickness - .52*noise(p*.044));
+        float fissure = 1.-smoothstep(.006,.028,abs(noise(p*.058)+.08*sin(p.y*.06)-.5));
+        vec3 crust = mix(vec3(.61,.80,.83),vec3(.86,.92,.91),.5*grain+.4*cover);
+        color = mix(color,crust-vec3(.16,.11,.08)*fissure,floe);
     }
     vec2 slope_normal = vec2(0.);
     if (has_relief && water < .46) {

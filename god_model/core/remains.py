@@ -74,6 +74,34 @@ class Remains:
             self.meat[y, x] -= food
         return food, energy
 
+    def blow(self, weather, shape):
+        # Loose branches and carrion can tumble; heavy trunks and bodies stay grounded.
+        events = []
+        cy, cx = weather.center
+        for p in self.piles.values():
+            if p.kind not in ("wood", "meat") or weather.storm_qi < 30 + 4*p.food:
+                continue
+            if max(abs(p.y-cy), abs(p.x-cx)) > 2:
+                continue
+            dy, dx = weather.wind
+            ny, nx = p.y + dy, p.x + dx
+            if not (0 <= ny < shape[0] and 0 <= nx < shape[1]) or (ny,nx) == (p.y,p.x):
+                continue
+            old = p.kind, p.y, p.x
+            self.at[old].remove(p)
+            if not self.at[old]:
+                del self.at[old]
+            self.forage[p.y,p.x] -= p.forage
+            self.forage[ny,nx] += p.forage
+            if p.kind == "meat":
+                self.meat[p.y,p.x] -= p.food
+                self.meat[ny,nx] += p.food
+            events.append(dict(type="storm_toss", id=p.id, kind=p.kind, from_x=p.x, from_y=p.y,
+                               x=nx, y=ny))
+            p.y,p.x = ny,nx
+            self.at[p.kind,ny,nx].append(p)
+        return events
+
     def advance(self, qi, weather=None):
         for key, p in list(self.piles.items()):
             p.age += 1

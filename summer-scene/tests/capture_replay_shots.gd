@@ -34,6 +34,13 @@ func capture() -> void:
 			var tick := floori(moment)
 			if i == 0 or tick != game.current_tick:
 				game._show_tick(tick, true)
+			if shot.get("follow_front",false):
+				var weather: Dictionary = board.current_frame.weather
+				var c: Array = weather.storm_center
+				var prev: Array = weather.get("storm_from",c)
+				var focus := Vector2(prev[0],prev[1]).lerp(Vector2(c[0],c[1]),fmod(moment,1.))+Vector2(.5,-.55)
+				board.view_offset = (Vector2(board.grid)*.5-focus)*float(shot.scale)
+				board._layout_map()
 			var seconds: float = moment / game.clock.ticks_per_second
 			board.set_playback(fmod(moment, 1.), seconds, true, 1.)
 			game.effects.map_view = board.view_rect

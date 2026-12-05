@@ -225,7 +225,8 @@ def test_front_lives_on_ambient_qi_and_returns_it(front, season):
             peak = max(peak, sky.storm_qi)
             assert air.sum() + sky.storm_qi == 9*initial and air.min() >= 0
             assert (sky.kind == front) == (sky.storm_qi >= sky.formation_qi)
-        assert sky.storm_qi == 0
+        if initial == 90:
+            assert sky.storm_qi >= sky.formation_qi
         peaks.append(peak)
     assert peaks[0] == 0 < peaks[1] < sky.formation_qi < peaks[2]
 
@@ -242,14 +243,14 @@ def test_interrupted_front_refunds_reserve_and_out_of_season_call_is_atomic():
     core.step(dict(type="change_weather",target="clear"))
     assert core.weather.storm_qi == 0 and core.qi.sum() == 2500
 
-def test_wind_carries_same_front_across_a_dry_boundary_before_expiry():
+def test_wind_carries_same_front_across_a_dry_boundary_and_back_to_rich_air():
     sky = ValleyWeather((56,96),16)
     air = np.full((56,96),100)
-    air[:,53:] = 0
+    air[:,53:74] = 0
     sky.start("dust_storm",0,"heaven")
     budget = air.sum()
     history = []
-    for t in range(sky.duration):
+    for t in range(sky.duration + 14):
         before = sky.storm_qi
         sky.advance(t,air)
         assert sky.storm_qi == before + sky.drawn - sky.returned
@@ -258,5 +259,47 @@ def test_wind_carries_same_front_across_a_dry_boundary_before_expiry():
             assert sky.center == tuple(a+b for a,b in zip(sky.previous_center,sky.wind))
         history.append((sky.center,sky.phase,sky.storm_qi,sky.drawn))
     assert history[0][0][1] < 53 < history[12][0][1]
-    assert any(b[1]=="active" and b[2]<a[2] and b[3]==0 for a,b in zip(history,history[1:]))
-    assert history[-1][2]==0
+    assert any(b[1]=="fading" and b[2]<a[2] and b[3]==0 for a,b in zip(history,history[1:]))
+    assert history[-1][2] > history[25][2] > 0 and sky.start_tick == 0
+
+def test_starved_storm_expires_when_its_last_qi_disperses():
+    sky = ValleyWeather((8,200),16)
+    air = np.zeros((8,200),dtype=int)
+    sky.front = sky.kind = "dust_storm"
+    sky.center, sky.wind, sky.storm_qi = (4,4), (0,1), 45
+    for t in range(1,40):
+        sky.advance(t,air)
+        assert int(air.sum()) + sky.storm_qi == 45
+        if sky.front == "cloudy":
+            break
+    assert sky.storm_qi == 0 and sky.phase == "quiet"
+
+
+def test_river_ice_thaws_gradually_and_only_covers_water():
+    sky = ValleyWeather((3,5),16)
+    terrain = np.array([[0,1,1,1,0]]*3)
+    sky.start("clear",576,"natural")
+    for t in range(576,588):
+        sky.advance(t,terrain=terrain)
+    frozen = sky.ice.copy()
+    assert frozen[1,1] > frozen[1,2] > 0 and not frozen[:,0].any()
+    sky.start("clear",768,"natural")
+    sky.advance(768,terrain=terrain)
+    assert 0 < sky.ice[1,1] < frozen[1,1]
+    for t in range(769,788):
+        sky.advance(t,terrain=terrain)
+    assert not sky.ice.any()
+
+def test_wind_moves_light_remnants_with_their_food_qi_and_indexes():
+    from god_model.core.remains import Remains
+    sky = ValleyWeather((5,7),16)
+    sky.center, sky.wind, sky.storm_qi = (2,2),(0,1),80
+    remains = Remains((5,7))
+    remains.deposit("tree",2,2,9,3,forage=1)
+    remains.deposit("herbivore",2,3,7,4)
+    remains.deposit("tree",2,1,8,24)
+    moves = remains.blow(sky,(5,7))
+    assert [e["id"] for e in moves] == [1,2]
+    assert remains.available("forage",2,2)==0 and remains.available("forage",2,3)==1
+    assert remains.available("meat",2,3)==0 and remains.available("meat",2,4)==4
+    assert remains.take("meat",2,4,4)==(4,7) and remains.total_energy==17
