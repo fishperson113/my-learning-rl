@@ -4,6 +4,20 @@ Scaffold học RL và world model cho **Mô phỏng Thiên Đạo**, theo lộ t
 
 Mô phỏng để cư dân, bầy thú và các phe tự đưa ra quyết định. Người chơi hoặc agent đóng vai Thiên Đạo, chọn một tác động hữu hạn rồi quan sát hệ quả khi rút tay. Khi đề xuất thay đổi mechanic, quyền năng hoặc bài học RL, dùng [nguyên tắc thiết kế Thiên Đạo](.agents/skills/thien-dao-stewardship/SKILL.md).
 
+## Tiêu chí thiết kế cho toàn bộ game
+
+Đọc một thế giới qua những việc xảy ra nối tiếp nhau. Một vùng bị rút khí có thể đổi nơi tu luyện, nguồn thức ăn, tuyến vận lương và lý do hai phe tranh đất. Câu hỏi thiết kế là người chơi có nhận ra điều gì đã đổi, ai có thể phản ứng, và tác động của Thiên Đạo còn lại gì sau khi rút tay. Mỗi seed có quyền đi đến một kết cục riêng.
+
+| Phần game | Khi đối chiếu với video tham khảo hoặc xem replay |
+|---|---|
+| Bản đồ, vật cản, linh khí, đất và sinh vật | Theo một vùng qua thời gian. Dòng khí, đường đi, tăng trưởng, tiêu thụ và phân hủy phải để lại hậu quả tại các nơi liên quan. |
+| Utility AI, GOAP, cư dân và xã hội | Theo một nhu cầu qua nhiều người. Chẳng hạn khi làng thiếu lương, ai biết chỗ lấy, ai chở được, ai ăn và ai phải rời đi? |
+| Tu luyện, tông môn, yêu tộc và giao tranh | Theo nguồn lực hai bên tranh và hậu quả sau trận. Địa hình, nhân chứng, đòn trượt, bên rút lui và đất bị bỏ lại đều có thể đổi câu chuyện. |
+| Thiên Đạo và RL | So chờ, ra tay và rút tay ở cùng thời điểm. Đánh giá thời cơ, phạm vi, chi phí và tác động dây chuyền. Mất đàn, mất làng hay chiến tranh là những trạng thái để Thiên Đạo quyết định. |
+| Hình ảnh, chuyển động, âm thanh, HUD, camera và replay | Ở zoom chơi, theo được dấu hiệu, hành động và hậu quả. Camera có thể trở lại một địa điểm để thấy nó đổi ra sao. Dữ liệu chi tiết nằm trong lớp xem thêm. |
+
+A/B cùng seed giúp truy nguyên hậu quả của một thay đổi. Khi thử một mechanic, ưu tiên kiểm tra luật có nhất quán không và người chơi có hiểu thế giới hơn không. Khi thử một policy Thiên Đạo, mới đánh giá nó điều hòa được thế giới đến đâu.
+
 Mở [Làng thiếu lương](docs/village-choice-lab.html) từ bản tải về để thử dự đoán, so các lựa chọn của Thiên Đạo và theo dấu dân làng. [Báo cáo thử nghiệm](docs/village-choice-trials.md) có kết quả theo seed và lệnh tái lập.
 
 Dùng Python 3.11 và `uv sync` để tạo môi trường notebook. Notebook hiện chứa mục tiêu và bài tập cần triển khai. Dependencies mô hình sẽ được thêm ở chương sử dụng.

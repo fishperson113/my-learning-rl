@@ -1,0 +1,6083 @@
+{
+ "base": "1891f3d",
+ "generator": "resource-valley-v1",
+ "policy": "idle",
+ "ticks": 1000,
+ "chosen": "reachable",
+ "decision": "Use the same traversable local range for missing a mate and ordinary mate seeking. Outcomes are observations; no population targets.",
+ "primary_seeds": [
+  3401,
+  3403,
+  3414,
+  3421,
+  3430,
+  3432
+ ],
+ "additional_seeds": [
+  3451,
+  3452
+ ],
+ "checks": "Total qi invariant asserted per step. Period-end population after all systems.",
+ "fields": {
+  "mature_pups": "Born during the run and observed reaching adulthood.",
+  "breeding_offspring": "Distinct offspring subsequently recorded as either parent.",
+  "ready_turns": "Individual ready decision opportunities classified by offered local mating choices before scoring. Counts include turns after all other wolves died.",
+  "deaths": "[step, id, age at start of step, cause]",
+  "howls_followed": "[step, actor] for each selected response; no movement bonus."
+ },
+ "alternatives": {
+  "reachable": {
+   "3401": {
+    "tick": 1000,
+    "wolves": 13,
+    "deer": 7,
+    "births": 40,
+    "mature_pups": 38,
+    "breeding_offspring": 31,
+    "ready_turns": {
+     "no_local_ready_mate": 1097,
+     "distant_ready": 181,
+     "adjacent_ready": 41
+    },
+    "last_birth": 1000,
+    "extinction": null,
+    "deaths": {
+     "old_age": 27,
+     "starvation": 4
+    }
+   },
+   "3403": {
+    "tick": 1000,
+    "wolves": 11,
+    "deer": 62,
+    "births": 36,
+    "mature_pups": 35,
+    "breeding_offspring": 31,
+    "ready_turns": {
+     "no_local_ready_mate": 1094,
+     "distant_ready": 224,
+     "adjacent_ready": 36
+    },
+    "last_birth": 986,
+    "extinction": null,
+    "deaths": {
+     "old_age": 27,
+     "starvation": 2
+    }
+   },
+   "3414": {
+    "tick": 1000,
+    "wolves": 13,
+    "deer": 96,
+    "births": 40,
+    "mature_pups": 38,
+    "breeding_offspring": 32,
+    "ready_turns": {
+     "no_local_ready_mate": 1096,
+     "distant_ready": 212,
+     "adjacent_ready": 40
+    },
+    "last_birth": 998,
+    "extinction": null,
+    "deaths": {
+     "old_age": 28,
+     "starvation": 3
+    }
+   },
+   "3421": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 88,
+    "births": 14,
+    "mature_pups": 14,
+    "breeding_offspring": 11,
+    "ready_turns": {
+     "no_local_ready_mate": 484,
+     "adjacent_ready": 14,
+     "distant_ready": 79
+    },
+    "last_birth": 497,
+    "extinction": 655,
+    "deaths": {
+     "old_age": 11,
+     "starvation": 7
+    }
+   },
+   "3430": {
+    "tick": 1000,
+    "wolves": 25,
+    "deer": 100,
+    "births": 58,
+    "mature_pups": 56,
+    "breeding_offspring": 49,
+    "ready_turns": {
+     "no_local_ready_mate": 1549,
+     "distant_ready": 330,
+     "adjacent_ready": 58
+    },
+    "last_birth": 997,
+    "extinction": null,
+    "deaths": {
+     "old_age": 34,
+     "starvation": 3
+    }
+   },
+   "3432": {
+    "tick": 1000,
+    "wolves": 4,
+    "deer": 73,
+    "births": 22,
+    "mature_pups": 21,
+    "breeding_offspring": 14,
+    "ready_turns": {
+     "distant_ready": 134,
+     "adjacent_ready": 22,
+     "no_local_ready_mate": 789
+    },
+    "last_birth": 992,
+    "extinction": null,
+    "deaths": {
+     "starvation": 3,
+     "old_age": 15,
+     "combat": 4
+    }
+   }
+  },
+  "den": {
+   "3401": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 0,
+    "births": 39,
+    "mature_pups": 39,
+    "breeding_offspring": 30,
+    "ready_turns": {
+     "no_local_ready_mate": 747,
+     "distant_ready": 196,
+     "adjacent_ready": 39
+    },
+    "last_birth": 821,
+    "extinction": 964,
+    "deaths": {
+     "old_age": 27,
+     "starvation": 16
+    }
+   },
+   "3403": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 52,
+    "births": 10,
+    "mature_pups": 10,
+    "breeding_offspring": 6,
+    "ready_turns": {
+     "no_local_ready_mate": 534,
+     "distant_ready": 67,
+     "adjacent_ready": 11
+    },
+    "last_birth": 278,
+    "extinction": 498,
+    "deaths": {
+     "old_age": 10,
+     "starvation": 4
+    }
+   },
+   "3414": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 65,
+    "births": 14,
+    "mature_pups": 14,
+    "breeding_offspring": 11,
+    "ready_turns": {
+     "no_local_ready_mate": 573,
+     "distant_ready": 103,
+     "adjacent_ready": 14
+    },
+    "last_birth": 392,
+    "extinction": 576,
+    "deaths": {
+     "starvation": 3,
+     "old_age": 11,
+     "combat": 4
+    }
+   },
+   "3421": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 64,
+    "births": 10,
+    "mature_pups": 10,
+    "breeding_offspring": 5,
+    "ready_turns": {
+     "no_local_ready_mate": 358,
+     "adjacent_ready": 10,
+     "distant_ready": 74
+    },
+    "last_birth": 226,
+    "extinction": 396,
+    "deaths": {
+     "old_age": 9,
+     "starvation": 5
+    }
+   },
+   "3430": {
+    "tick": 1000,
+    "wolves": 16,
+    "deer": 11,
+    "births": 54,
+    "mature_pups": 53,
+    "breeding_offspring": 43,
+    "ready_turns": {
+     "no_local_ready_mate": 1031,
+     "distant_ready": 405,
+     "adjacent_ready": 54
+    },
+    "last_birth": 998,
+    "extinction": null,
+    "deaths": {
+     "old_age": 32,
+     "starvation": 8,
+     "combat": 2
+    }
+   },
+   "3432": {
+    "tick": 1000,
+    "wolves": 8,
+    "deer": 0,
+    "births": 41,
+    "mature_pups": 41,
+    "breeding_offspring": 30,
+    "ready_turns": {
+     "distant_ready": 306,
+     "adjacent_ready": 41,
+     "no_local_ready_mate": 922
+    },
+    "last_birth": 975,
+    "extinction": null,
+    "deaths": {
+     "old_age": 31,
+     "starvation": 5,
+     "mana_depletion": 1
+    }
+   }
+  },
+  "provision": {
+   "3401": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 99,
+    "births": 19,
+    "mature_pups": 19,
+    "breeding_offspring": 15,
+    "ready_turns": {
+     "no_local_ready_mate": 1066,
+     "distant_ready": 95,
+     "adjacent_ready": 21
+    },
+    "last_birth": 810,
+    "extinction": 968,
+    "deaths": {
+     "old_age": 16,
+     "starvation": 3,
+     "combat": 4
+    }
+   },
+   "3403": {
+    "tick": 1000,
+    "wolves": 14,
+    "deer": 29,
+    "births": 39,
+    "mature_pups": 38,
+    "breeding_offspring": 31,
+    "ready_turns": {
+     "no_local_ready_mate": 1191,
+     "distant_ready": 184,
+     "adjacent_ready": 39
+    },
+    "last_birth": 999,
+    "extinction": null,
+    "deaths": {
+     "old_age": 26,
+     "starvation": 3
+    }
+   },
+   "3414": {
+    "tick": 1000,
+    "wolves": 18,
+    "deer": 0,
+    "births": 52,
+    "mature_pups": 52,
+    "breeding_offspring": 45,
+    "ready_turns": {
+     "no_local_ready_mate": 1327,
+     "distant_ready": 354,
+     "adjacent_ready": 52
+    },
+    "last_birth": 983,
+    "extinction": null,
+    "deaths": {
+     "old_age": 32,
+     "starvation": 6
+    }
+   },
+   "3421": {
+    "tick": 1000,
+    "wolves": 12,
+    "deer": 50,
+    "births": 39,
+    "mature_pups": 38,
+    "breeding_offspring": 32,
+    "ready_turns": {
+     "no_local_ready_mate": 929,
+     "adjacent_ready": 39,
+     "distant_ready": 217
+    },
+    "last_birth": 987,
+    "extinction": null,
+    "deaths": {
+     "old_age": 23,
+     "starvation": 8
+    }
+   },
+   "3430": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 86,
+    "births": 9,
+    "mature_pups": 9,
+    "breeding_offspring": 5,
+    "ready_turns": {
+     "no_local_ready_mate": 560,
+     "distant_ready": 45,
+     "adjacent_ready": 9
+    },
+    "last_birth": 321,
+    "extinction": 423,
+    "deaths": {
+     "old_age": 10,
+     "combat": 1,
+     "starvation": 2
+    }
+   },
+   "3432": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 63,
+    "births": 6,
+    "mature_pups": 6,
+    "breeding_offspring": 3,
+    "ready_turns": {
+     "distant_ready": 13,
+     "adjacent_ready": 6,
+     "no_local_ready_mate": 404
+    },
+    "last_birth": 198,
+    "extinction": 418,
+    "deaths": {
+     "starvation": 2,
+     "combat": 2,
+     "old_age": 6
+    }
+   }
+  },
+  "dispersal": {
+   "3401": {
+    "tick": 1000,
+    "wolves": 20,
+    "deer": 21,
+    "births": 61,
+    "mature_pups": 57,
+    "breeding_offspring": 53,
+    "ready_turns": {
+     "no_local_ready_mate": 1300,
+     "distant_ready": 392,
+     "adjacent_ready": 62
+    },
+    "last_birth": 999,
+    "extinction": null,
+    "deaths": {
+     "old_age": 42,
+     "starvation": 3
+    }
+   },
+   "3403": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 99,
+    "births": 9,
+    "mature_pups": 9,
+    "breeding_offspring": 7,
+    "ready_turns": {
+     "no_local_ready_mate": 626,
+     "distant_ready": 26,
+     "adjacent_ready": 9
+    },
+    "last_birth": 440,
+    "extinction": 660,
+    "deaths": {
+     "old_age": 11,
+     "starvation": 2
+    }
+   },
+   "3414": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 0,
+    "births": 59,
+    "mature_pups": 59,
+    "breeding_offspring": 47,
+    "ready_turns": {
+     "no_local_ready_mate": 1143,
+     "distant_ready": 365,
+     "adjacent_ready": 59
+    },
+    "last_birth": 845,
+    "extinction": 992,
+    "deaths": {
+     "old_age": 45,
+     "starvation": 17,
+     "combat": 1
+    }
+   },
+   "3421": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 105,
+    "births": 11,
+    "mature_pups": 11,
+    "breeding_offspring": 8,
+    "ready_turns": {
+     "no_local_ready_mate": 381,
+     "adjacent_ready": 11,
+     "distant_ready": 45
+    },
+    "last_birth": 323,
+    "extinction": 430,
+    "deaths": {
+     "old_age": 9,
+     "starvation": 6
+    }
+   },
+   "3430": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 92,
+    "births": 11,
+    "mature_pups": 11,
+    "breeding_offspring": 6,
+    "ready_turns": {
+     "no_local_ready_mate": 554,
+     "distant_ready": 87,
+     "adjacent_ready": 11
+    },
+    "last_birth": 332,
+    "extinction": 443,
+    "deaths": {
+     "old_age": 9,
+     "combat": 4,
+     "starvation": 2
+    }
+   },
+   "3432": {
+    "tick": 1000,
+    "wolves": 10,
+    "deer": 0,
+    "births": 47,
+    "mature_pups": 47,
+    "breeding_offspring": 41,
+    "ready_turns": {
+     "distant_ready": 306,
+     "adjacent_ready": 49,
+     "no_local_ready_mate": 1041
+    },
+    "last_birth": 973,
+    "extinction": null,
+    "deaths": {
+     "starvation": 5,
+     "old_age": 36
+    }
+   }
+  },
+  "season": {
+   "3401": {
+    "tick": 1000,
+    "wolves": 7,
+    "deer": 5,
+    "births": 38,
+    "mature_pups": 37,
+    "breeding_offspring": 31,
+    "ready_turns": {
+     "no_local_ready_mate": 1251,
+     "distant_ready": 281,
+     "adjacent_ready": 39
+    },
+    "last_birth": 1000,
+    "extinction": null,
+    "deaths": {
+     "old_age": 31,
+     "starvation": 3,
+     "combat": 1
+    }
+   },
+   "3403": {
+    "tick": 1000,
+    "wolves": 11,
+    "deer": 62,
+    "births": 36,
+    "mature_pups": 35,
+    "breeding_offspring": 31,
+    "ready_turns": {
+     "no_local_ready_mate": 1094,
+     "distant_ready": 224,
+     "adjacent_ready": 36
+    },
+    "last_birth": 986,
+    "extinction": null,
+    "deaths": {
+     "old_age": 27,
+     "starvation": 2
+    }
+   },
+   "3414": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 130,
+    "births": 12,
+    "mature_pups": 12,
+    "breeding_offspring": 9,
+    "ready_turns": {
+     "no_local_ready_mate": 1018,
+     "distant_ready": 69,
+     "adjacent_ready": 12
+    },
+    "last_birth": 534,
+    "extinction": 754,
+    "deaths": {
+     "old_age": 15,
+     "starvation": 1
+    }
+   },
+   "3421": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 88,
+    "births": 13,
+    "mature_pups": 13,
+    "breeding_offspring": 10,
+    "ready_turns": {
+     "no_local_ready_mate": 576,
+     "adjacent_ready": 13,
+     "distant_ready": 68
+    },
+    "last_birth": 436,
+    "extinction": 656,
+    "deaths": {
+     "old_age": 12,
+     "starvation": 5
+    }
+   },
+   "3430": {
+    "tick": 1000,
+    "wolves": 25,
+    "deer": 100,
+    "births": 58,
+    "mature_pups": 56,
+    "breeding_offspring": 49,
+    "ready_turns": {
+     "no_local_ready_mate": 1549,
+     "distant_ready": 330,
+     "adjacent_ready": 58
+    },
+    "last_birth": 997,
+    "extinction": null,
+    "deaths": {
+     "old_age": 34,
+     "starvation": 3
+    }
+   },
+   "3432": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 79,
+    "births": 9,
+    "mature_pups": 9,
+    "breeding_offspring": 4,
+    "ready_turns": {
+     "distant_ready": 39,
+     "adjacent_ready": 9,
+     "no_local_ready_mate": 367
+    },
+    "last_birth": 206,
+    "extinction": 372,
+    "deaths": {
+     "starvation": 3,
+     "old_age": 6,
+     "combat": 4
+    }
+   }
+  },
+  "court": {
+   "3401": {
+    "tick": 1000,
+    "wolves": 12,
+    "deer": 0,
+    "births": 36,
+    "mature_pups": 36,
+    "breeding_offspring": 28,
+    "ready_turns": {
+     "no_local_ready_mate": 1069,
+     "distant_ready": 207,
+     "adjacent_ready": 36
+    },
+    "last_birth": 967,
+    "extinction": null,
+    "deaths": {
+     "old_age": 24,
+     "starvation": 4
+    }
+   },
+   "3403": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 45,
+    "births": 10,
+    "mature_pups": 10,
+    "breeding_offspring": 6,
+    "ready_turns": {
+     "no_local_ready_mate": 488,
+     "distant_ready": 30,
+     "adjacent_ready": 10
+    },
+    "last_birth": 206,
+    "extinction": 383,
+    "deaths": {
+     "old_age": 9,
+     "starvation": 5
+    }
+   },
+   "3414": {
+    "tick": 1000,
+    "wolves": 1,
+    "deer": 0,
+    "births": 53,
+    "mature_pups": 53,
+    "breeding_offspring": 42,
+    "ready_turns": {
+     "no_local_ready_mate": 990,
+     "distant_ready": 236,
+     "adjacent_ready": 53
+    },
+    "last_birth": 864,
+    "extinction": null,
+    "deaths": {
+     "old_age": 37,
+     "starvation": 19
+    }
+   },
+   "3421": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 85,
+    "births": 10,
+    "mature_pups": 10,
+    "breeding_offspring": 7,
+    "ready_turns": {
+     "no_local_ready_mate": 404,
+     "adjacent_ready": 10,
+     "distant_ready": 57
+    },
+    "last_birth": 343,
+    "extinction": 427,
+    "deaths": {
+     "old_age": 8,
+     "starvation": 6
+    }
+   },
+   "3430": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 69,
+    "births": 36,
+    "mature_pups": 36,
+    "breeding_offspring": 28,
+    "ready_turns": {
+     "no_local_ready_mate": 632,
+     "distant_ready": 147,
+     "adjacent_ready": 36
+    },
+    "last_birth": 708,
+    "extinction": 828,
+    "deaths": {
+     "old_age": 26,
+     "starvation": 13,
+     "combat": 1
+    }
+   },
+   "3432": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 0,
+    "births": 61,
+    "mature_pups": 61,
+    "breeding_offspring": 48,
+    "ready_turns": {
+     "distant_ready": 282,
+     "adjacent_ready": 62,
+     "no_local_ready_mate": 1160
+    },
+    "last_birth": 820,
+    "extinction": 988,
+    "deaths": {
+     "starvation": 24,
+     "old_age": 41
+    }
+   }
+  },
+  "call": {
+   "3401": {
+    "tick": 1000,
+    "wolves": 7,
+    "deer": 5,
+    "births": 38,
+    "mature_pups": 37,
+    "breeding_offspring": 31,
+    "ready_turns": {
+     "no_local_ready_mate": 1251,
+     "distant_ready": 281,
+     "adjacent_ready": 39
+    },
+    "last_birth": 1000,
+    "extinction": null,
+    "deaths": {
+     "old_age": 31,
+     "starvation": 3,
+     "combat": 1
+    }
+   },
+   "3403": {
+    "tick": 1000,
+    "wolves": 11,
+    "deer": 62,
+    "births": 36,
+    "mature_pups": 35,
+    "breeding_offspring": 31,
+    "ready_turns": {
+     "no_local_ready_mate": 1094,
+     "distant_ready": 224,
+     "adjacent_ready": 36
+    },
+    "last_birth": 986,
+    "extinction": null,
+    "deaths": {
+     "old_age": 27,
+     "starvation": 2
+    }
+   },
+   "3414": {
+    "tick": 1000,
+    "wolves": 13,
+    "deer": 96,
+    "births": 40,
+    "mature_pups": 38,
+    "breeding_offspring": 32,
+    "ready_turns": {
+     "no_local_ready_mate": 1096,
+     "distant_ready": 212,
+     "adjacent_ready": 40
+    },
+    "last_birth": 998,
+    "extinction": null,
+    "deaths": {
+     "old_age": 28,
+     "starvation": 3
+    }
+   },
+   "3421": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 109,
+    "births": 13,
+    "mature_pups": 13,
+    "breeding_offspring": 10,
+    "ready_turns": {
+     "no_local_ready_mate": 548,
+     "adjacent_ready": 13,
+     "distant_ready": 77
+    },
+    "last_birth": 436,
+    "extinction": 656,
+    "deaths": {
+     "old_age": 12,
+     "starvation": 5
+    }
+   },
+   "3430": {
+    "tick": 1000,
+    "wolves": 25,
+    "deer": 100,
+    "births": 58,
+    "mature_pups": 56,
+    "breeding_offspring": 49,
+    "ready_turns": {
+     "no_local_ready_mate": 1549,
+     "distant_ready": 330,
+     "adjacent_ready": 58
+    },
+    "last_birth": 997,
+    "extinction": null,
+    "deaths": {
+     "old_age": 34,
+     "starvation": 3
+    }
+   },
+   "3432": {
+    "tick": 1000,
+    "wolves": 0,
+    "deer": 75,
+    "births": 9,
+    "mature_pups": 9,
+    "breeding_offspring": 4,
+    "ready_turns": {
+     "distant_ready": 39,
+     "adjacent_ready": 9,
+     "no_local_ready_mate": 386
+    },
+    "last_birth": 206,
+    "extinction": 377,
+    "deaths": {
+     "starvation": 3,
+     "old_age": 7,
+     "combat": 3
+    }
+   }
+  }
+ },
+ "paired": {
+  "3401": {
+   "before": {
+    "seed": 3401,
+    "last_birth": 1000,
+    "extinction": null,
+    "deaths": [
+     [
+      204,
+      379,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      380,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      381,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      382,
+      219,
+      "old_age"
+     ],
+     [
+      247,
+      431,
+      219,
+      "old_age"
+     ],
+     [
+      255,
+      905,
+      101,
+      "starvation"
+     ],
+     [
+      258,
+      436,
+      219,
+      "old_age"
+     ],
+     [
+      289,
+      941,
+      116,
+      "starvation"
+     ],
+     [
+      305,
+      1045,
+      95,
+      "starvation"
+     ],
+     [
+      306,
+      623,
+      219,
+      "old_age"
+     ],
+     [
+      316,
+      746,
+      219,
+      "old_age"
+     ],
+     [
+      349,
+      779,
+      219,
+      "old_age"
+     ],
+     [
+      371,
+      899,
+      219,
+      "old_age"
+     ],
+     [
+      406,
+      961,
+      219,
+      "old_age"
+     ],
+     [
+      427,
+      1038,
+      219,
+      "old_age"
+     ],
+     [
+      476,
+      1123,
+      219,
+      "old_age"
+     ],
+     [
+      531,
+      1268,
+      219,
+      "old_age"
+     ],
+     [
+      590,
+      1377,
+      219,
+      "old_age"
+     ],
+     [
+      611,
+      1418,
+      219,
+      "old_age"
+     ],
+     [
+      645,
+      1471,
+      219,
+      "old_age"
+     ],
+     [
+      666,
+      1519,
+      219,
+      "old_age"
+     ],
+     [
+      707,
+      1586,
+      219,
+      "old_age"
+     ],
+     [
+      726,
+      1620,
+      219,
+      "old_age"
+     ],
+     [
+      763,
+      1685,
+      219,
+      "old_age"
+     ],
+     [
+      791,
+      1744,
+      219,
+      "old_age"
+     ],
+     [
+      813,
+      1783,
+      219,
+      "old_age"
+     ],
+     [
+      846,
+      1841,
+      219,
+      "old_age"
+     ],
+     [
+      870,
+      1889,
+      219,
+      "old_age"
+     ],
+     [
+      897,
+      1935,
+      219,
+      "old_age"
+     ],
+     [
+      918,
+      1974,
+      219,
+      "old_age"
+     ],
+     [
+      927,
+      1990,
+      219,
+      "old_age"
+     ],
+     [
+      934,
+      2002,
+      219,
+      "old_age"
+     ],
+     [
+      965,
+      2160,
+      141,
+      "combat"
+     ],
+     [
+      969,
+      2044,
+      219,
+      "old_age"
+     ],
+     [
+      982,
+      2067,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 49,
+      "births": 4,
+      "mature_pups": 2,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 67,
+       "distant_ready": 24,
+       "adjacent_ready": 4
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 13,
+      "deer": 61,
+      "births": 9,
+      "mature_pups": 8,
+      "breeding_offspring": 5,
+      "ready_turns": {
+       "no_local_ready_mate": 219,
+       "distant_ready": 30,
+       "adjacent_ready": 9
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 8,
+      "deer": 82,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 436,
+       "distant_ready": 50,
+       "adjacent_ready": 12
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 6,
+      "deer": 51,
+      "births": 15,
+      "mature_pups": 14,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 589,
+       "distant_ready": 62,
+       "adjacent_ready": 15
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 6,
+      "deer": 43,
+      "births": 18,
+      "mature_pups": 17,
+      "breeding_offspring": 13,
+      "ready_turns": {
+       "no_local_ready_mate": 706,
+       "distant_ready": 75,
+       "adjacent_ready": 18
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 8,
+      "deer": 45,
+      "births": 22,
+      "mature_pups": 21,
+      "breeding_offspring": 18,
+      "ready_turns": {
+       "no_local_ready_mate": 812,
+       "distant_ready": 133,
+       "adjacent_ready": 22
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 9,
+      "deer": 46,
+      "births": 26,
+      "mature_pups": 25,
+      "breeding_offspring": 21,
+      "ready_turns": {
+       "no_local_ready_mate": 909,
+       "distant_ready": 161,
+       "adjacent_ready": 26
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 9,
+      "deer": 21,
+      "births": 30,
+      "mature_pups": 30,
+      "breeding_offspring": 24,
+      "ready_turns": {
+       "no_local_ready_mate": 1033,
+       "distant_ready": 188,
+       "adjacent_ready": 30
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 9,
+      "deer": 14,
+      "births": 34,
+      "mature_pups": 34,
+      "breeding_offspring": 26,
+      "ready_turns": {
+       "no_local_ready_mate": 1145,
+       "distant_ready": 239,
+       "adjacent_ready": 35
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 7,
+      "deer": 5,
+      "births": 38,
+      "mature_pups": 37,
+      "breeding_offspring": 31,
+      "ready_turns": {
+       "no_local_ready_mate": 1251,
+       "distant_ready": 281,
+       "adjacent_ready": 39
+      }
+     }
+    ]
+   },
+   "after": {
+    "seed": 3401,
+    "last_birth": 1000,
+    "extinction": null,
+    "deaths": [
+     [
+      204,
+      379,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      380,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      381,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      382,
+      219,
+      "old_age"
+     ],
+     [
+      247,
+      431,
+      219,
+      "old_age"
+     ],
+     [
+      255,
+      905,
+      101,
+      "starvation"
+     ],
+     [
+      258,
+      436,
+      219,
+      "old_age"
+     ],
+     [
+      289,
+      941,
+      116,
+      "starvation"
+     ],
+     [
+      305,
+      1045,
+      95,
+      "starvation"
+     ],
+     [
+      306,
+      623,
+      219,
+      "old_age"
+     ],
+     [
+      316,
+      746,
+      219,
+      "old_age"
+     ],
+     [
+      349,
+      779,
+      219,
+      "old_age"
+     ],
+     [
+      371,
+      899,
+      219,
+      "old_age"
+     ],
+     [
+      406,
+      961,
+      219,
+      "old_age"
+     ],
+     [
+      427,
+      1038,
+      219,
+      "old_age"
+     ],
+     [
+      476,
+      1123,
+      219,
+      "old_age"
+     ],
+     [
+      531,
+      1268,
+      219,
+      "old_age"
+     ],
+     [
+      550,
+      1377,
+      179,
+      "starvation"
+     ],
+     [
+      615,
+      1427,
+      219,
+      "old_age"
+     ],
+     [
+      649,
+      1480,
+      219,
+      "old_age"
+     ],
+     [
+      704,
+      1590,
+      219,
+      "old_age"
+     ],
+     [
+      756,
+      1667,
+      219,
+      "old_age"
+     ],
+     [
+      777,
+      1714,
+      219,
+      "old_age"
+     ],
+     [
+      814,
+      1782,
+      219,
+      "old_age"
+     ],
+     [
+      846,
+      1844,
+      219,
+      "old_age"
+     ],
+     [
+      872,
+      1888,
+      219,
+      "old_age"
+     ],
+     [
+      901,
+      1928,
+      219,
+      "old_age"
+     ],
+     [
+      926,
+      1968,
+      219,
+      "old_age"
+     ],
+     [
+      961,
+      2022,
+      219,
+      "old_age"
+     ],
+     [
+      981,
+      2047,
+      219,
+      "old_age"
+     ],
+     [
+      997,
+      2084,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 49,
+      "births": 4,
+      "mature_pups": 2,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 67,
+       "distant_ready": 24,
+       "adjacent_ready": 4
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 13,
+      "deer": 61,
+      "births": 9,
+      "mature_pups": 8,
+      "breeding_offspring": 5,
+      "ready_turns": {
+       "no_local_ready_mate": 219,
+       "distant_ready": 30,
+       "adjacent_ready": 9
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 8,
+      "deer": 82,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 436,
+       "distant_ready": 50,
+       "adjacent_ready": 12
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 6,
+      "deer": 50,
+      "births": 15,
+      "mature_pups": 14,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 590,
+       "distant_ready": 60,
+       "adjacent_ready": 15
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 5,
+      "deer": 48,
+      "births": 17,
+      "mature_pups": 17,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 677,
+       "distant_ready": 60,
+       "adjacent_ready": 18
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 6,
+      "deer": 52,
+      "births": 20,
+      "mature_pups": 19,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 733,
+       "distant_ready": 72,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 7,
+      "deer": 41,
+      "births": 23,
+      "mature_pups": 23,
+      "breeding_offspring": 17,
+      "ready_turns": {
+       "no_local_ready_mate": 805,
+       "distant_ready": 91,
+       "adjacent_ready": 24
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 8,
+      "deer": 39,
+      "births": 27,
+      "mature_pups": 27,
+      "breeding_offspring": 20,
+      "ready_turns": {
+       "no_local_ready_mate": 874,
+       "distant_ready": 118,
+       "adjacent_ready": 28
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 12,
+      "deer": 32,
+      "births": 34,
+      "mature_pups": 32,
+      "breeding_offspring": 27,
+      "ready_turns": {
+       "no_local_ready_mate": 999,
+       "distant_ready": 168,
+       "adjacent_ready": 35
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 13,
+      "deer": 7,
+      "births": 40,
+      "mature_pups": 38,
+      "breeding_offspring": 31,
+      "ready_turns": {
+       "no_local_ready_mate": 1097,
+       "distant_ready": 181,
+       "adjacent_ready": 41
+      }
+     }
+    ],
+    "howls_followed": [
+     [
+      344,
+      779
+     ],
+     [
+      344,
+      1123
+     ],
+     [
+      345,
+      779
+     ],
+     [
+      345,
+      1123
+     ]
+    ]
+   }
+  },
+  "3403": {
+   "before": {
+    "seed": 3403,
+    "last_birth": 986,
+    "extinction": null,
+    "deaths": [
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      377,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      378,
+      219,
+      "old_age"
+     ],
+     [
+      245,
+      428,
+      219,
+      "old_age"
+     ],
+     [
+      256,
+      432,
+      219,
+      "old_age"
+     ],
+     [
+      305,
+      621,
+      219,
+      "old_age"
+     ],
+     [
+      311,
+      623,
+      219,
+      "old_age"
+     ],
+     [
+      326,
+      797,
+      185,
+      "starvation"
+     ],
+     [
+      379,
+      1092,
+      137,
+      "starvation"
+     ],
+     [
+      405,
+      958,
+      219,
+      "old_age"
+     ],
+     [
+      425,
+      1037,
+      219,
+      "old_age"
+     ],
+     [
+      444,
+      1072,
+      219,
+      "old_age"
+     ],
+     [
+      516,
+      1225,
+      219,
+      "old_age"
+     ],
+     [
+      573,
+      1365,
+      219,
+      "old_age"
+     ],
+     [
+      630,
+      1468,
+      219,
+      "old_age"
+     ],
+     [
+      651,
+      1505,
+      219,
+      "old_age"
+     ],
+     [
+      668,
+      1529,
+      219,
+      "old_age"
+     ],
+     [
+      711,
+      1600,
+      219,
+      "old_age"
+     ],
+     [
+      764,
+      1710,
+      219,
+      "old_age"
+     ],
+     [
+      774,
+      1740,
+      219,
+      "old_age"
+     ],
+     [
+      819,
+      1826,
+      219,
+      "old_age"
+     ],
+     [
+      830,
+      1847,
+      219,
+      "old_age"
+     ],
+     [
+      886,
+      1944,
+      219,
+      "old_age"
+     ],
+     [
+      889,
+      1954,
+      219,
+      "old_age"
+     ],
+     [
+      933,
+      2041,
+      219,
+      "old_age"
+     ],
+     [
+      944,
+      2062,
+      219,
+      "old_age"
+     ],
+     [
+      971,
+      2104,
+      219,
+      "old_age"
+     ],
+     [
+      999,
+      2144,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 44,
+      "births": 4,
+      "mature_pups": 2,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 76,
+       "distant_ready": 11,
+       "adjacent_ready": 4
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 10,
+      "deer": 48,
+      "births": 6,
+      "mature_pups": 5,
+      "breeding_offspring": 3,
+      "ready_turns": {
+       "no_local_ready_mate": 210,
+       "distant_ready": 29,
+       "adjacent_ready": 6
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 8,
+      "deer": 72,
+      "births": 10,
+      "mature_pups": 9,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 245,
+       "distant_ready": 43,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 5,
+      "deer": 51,
+      "births": 11,
+      "mature_pups": 11,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 385,
+       "distant_ready": 47,
+       "adjacent_ready": 11
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 6,
+      "deer": 44,
+      "births": 15,
+      "mature_pups": 14,
+      "breeding_offspring": 13,
+      "ready_turns": {
+       "no_local_ready_mate": 476,
+       "distant_ready": 82,
+       "adjacent_ready": 15
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 7,
+      "deer": 51,
+      "births": 18,
+      "mature_pups": 17,
+      "breeding_offspring": 14,
+      "ready_turns": {
+       "no_local_ready_mate": 544,
+       "distant_ready": 103,
+       "adjacent_ready": 18
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 7,
+      "deer": 57,
+      "births": 21,
+      "mature_pups": 21,
+      "breeding_offspring": 16,
+      "ready_turns": {
+       "no_local_ready_mate": 703,
+       "distant_ready": 124,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 9,
+      "deer": 47,
+      "births": 26,
+      "mature_pups": 25,
+      "breeding_offspring": 22,
+      "ready_turns": {
+       "no_local_ready_mate": 846,
+       "distant_ready": 164,
+       "adjacent_ready": 26
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 11,
+      "deer": 55,
+      "births": 32,
+      "mature_pups": 30,
+      "breeding_offspring": 28,
+      "ready_turns": {
+       "no_local_ready_mate": 937,
+       "distant_ready": 207,
+       "adjacent_ready": 32
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 11,
+      "deer": 62,
+      "births": 36,
+      "mature_pups": 35,
+      "breeding_offspring": 31,
+      "ready_turns": {
+       "no_local_ready_mate": 1094,
+       "distant_ready": 224,
+       "adjacent_ready": 36
+      }
+     }
+    ]
+   },
+   "after": {
+    "seed": 3403,
+    "last_birth": 986,
+    "extinction": null,
+    "deaths": [
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      377,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      378,
+      219,
+      "old_age"
+     ],
+     [
+      245,
+      428,
+      219,
+      "old_age"
+     ],
+     [
+      256,
+      432,
+      219,
+      "old_age"
+     ],
+     [
+      305,
+      621,
+      219,
+      "old_age"
+     ],
+     [
+      311,
+      623,
+      219,
+      "old_age"
+     ],
+     [
+      326,
+      797,
+      185,
+      "starvation"
+     ],
+     [
+      379,
+      1092,
+      137,
+      "starvation"
+     ],
+     [
+      405,
+      958,
+      219,
+      "old_age"
+     ],
+     [
+      425,
+      1037,
+      219,
+      "old_age"
+     ],
+     [
+      444,
+      1072,
+      219,
+      "old_age"
+     ],
+     [
+      516,
+      1225,
+      219,
+      "old_age"
+     ],
+     [
+      573,
+      1365,
+      219,
+      "old_age"
+     ],
+     [
+      630,
+      1468,
+      219,
+      "old_age"
+     ],
+     [
+      651,
+      1505,
+      219,
+      "old_age"
+     ],
+     [
+      668,
+      1529,
+      219,
+      "old_age"
+     ],
+     [
+      711,
+      1600,
+      219,
+      "old_age"
+     ],
+     [
+      764,
+      1710,
+      219,
+      "old_age"
+     ],
+     [
+      774,
+      1740,
+      219,
+      "old_age"
+     ],
+     [
+      819,
+      1826,
+      219,
+      "old_age"
+     ],
+     [
+      830,
+      1847,
+      219,
+      "old_age"
+     ],
+     [
+      886,
+      1944,
+      219,
+      "old_age"
+     ],
+     [
+      889,
+      1954,
+      219,
+      "old_age"
+     ],
+     [
+      933,
+      2041,
+      219,
+      "old_age"
+     ],
+     [
+      944,
+      2062,
+      219,
+      "old_age"
+     ],
+     [
+      971,
+      2104,
+      219,
+      "old_age"
+     ],
+     [
+      999,
+      2144,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 44,
+      "births": 4,
+      "mature_pups": 2,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 76,
+       "distant_ready": 11,
+       "adjacent_ready": 4
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 10,
+      "deer": 48,
+      "births": 6,
+      "mature_pups": 5,
+      "breeding_offspring": 3,
+      "ready_turns": {
+       "no_local_ready_mate": 210,
+       "distant_ready": 29,
+       "adjacent_ready": 6
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 8,
+      "deer": 72,
+      "births": 10,
+      "mature_pups": 9,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 245,
+       "distant_ready": 43,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 5,
+      "deer": 51,
+      "births": 11,
+      "mature_pups": 11,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 385,
+       "distant_ready": 47,
+       "adjacent_ready": 11
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 6,
+      "deer": 44,
+      "births": 15,
+      "mature_pups": 14,
+      "breeding_offspring": 13,
+      "ready_turns": {
+       "no_local_ready_mate": 476,
+       "distant_ready": 82,
+       "adjacent_ready": 15
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 7,
+      "deer": 51,
+      "births": 18,
+      "mature_pups": 17,
+      "breeding_offspring": 14,
+      "ready_turns": {
+       "no_local_ready_mate": 544,
+       "distant_ready": 103,
+       "adjacent_ready": 18
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 7,
+      "deer": 57,
+      "births": 21,
+      "mature_pups": 21,
+      "breeding_offspring": 16,
+      "ready_turns": {
+       "no_local_ready_mate": 703,
+       "distant_ready": 124,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 9,
+      "deer": 47,
+      "births": 26,
+      "mature_pups": 25,
+      "breeding_offspring": 22,
+      "ready_turns": {
+       "no_local_ready_mate": 846,
+       "distant_ready": 164,
+       "adjacent_ready": 26
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 11,
+      "deer": 55,
+      "births": 32,
+      "mature_pups": 30,
+      "breeding_offspring": 28,
+      "ready_turns": {
+       "no_local_ready_mate": 937,
+       "distant_ready": 207,
+       "adjacent_ready": 32
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 11,
+      "deer": 62,
+      "births": 36,
+      "mature_pups": 35,
+      "breeding_offspring": 31,
+      "ready_turns": {
+       "no_local_ready_mate": 1094,
+       "distant_ready": 224,
+       "adjacent_ready": 36
+      }
+     }
+    ],
+    "howls_followed": []
+   }
+  },
+  "3414": {
+   "before": {
+    "seed": 3414,
+    "last_birth": 534,
+    "extinction": 754,
+    "deaths": [
+     [
+      204,
+      374,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      377,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      421,
+      176,
+      "starvation"
+     ],
+     [
+      242,
+      419,
+      219,
+      "old_age"
+     ],
+     [
+      297,
+      612,
+      219,
+      "old_age"
+     ],
+     [
+      308,
+      618,
+      219,
+      "old_age"
+     ],
+     [
+      352,
+      782,
+      219,
+      "old_age"
+     ],
+     [
+      377,
+      920,
+      219,
+      "old_age"
+     ],
+     [
+      408,
+      968,
+      219,
+      "old_age"
+     ],
+     [
+      484,
+      1192,
+      219,
+      "old_age"
+     ],
+     [
+      587,
+      1402,
+      219,
+      "old_age"
+     ],
+     [
+      643,
+      1533,
+      219,
+      "old_age"
+     ],
+     [
+      699,
+      1675,
+      219,
+      "old_age"
+     ],
+     [
+      754,
+      1784,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 56,
+      "births": 4,
+      "mature_pups": 3,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 75,
+       "distant_ready": 17,
+       "adjacent_ready": 4
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 11,
+      "deer": 72,
+      "births": 7,
+      "mature_pups": 6,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 204,
+       "distant_ready": 26,
+       "adjacent_ready": 7
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 5,
+      "deer": 92,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 5,
+      "ready_turns": {
+       "no_local_ready_mate": 462,
+       "distant_ready": 41,
+       "adjacent_ready": 8
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 3,
+      "deer": 90,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 6,
+      "ready_turns": {
+       "no_local_ready_mate": 637,
+       "distant_ready": 57,
+       "adjacent_ready": 9
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 3,
+      "deer": 106,
+      "births": 11,
+      "mature_pups": 11,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 678,
+       "distant_ready": 62,
+       "adjacent_ready": 11
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 3,
+      "deer": 107,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 9,
+      "ready_turns": {
+       "no_local_ready_mate": 759,
+       "distant_ready": 69,
+       "adjacent_ready": 12
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 1,
+      "deer": 158,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 9,
+      "ready_turns": {
+       "no_local_ready_mate": 970,
+       "distant_ready": 69,
+       "adjacent_ready": 12
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 0,
+      "deer": 175,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 9,
+      "ready_turns": {
+       "no_local_ready_mate": 1018,
+       "distant_ready": 69,
+       "adjacent_ready": 12
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 0,
+      "deer": 158,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 9,
+      "ready_turns": {
+       "no_local_ready_mate": 1018,
+       "distant_ready": 69,
+       "adjacent_ready": 12
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 0,
+      "deer": 130,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 9,
+      "ready_turns": {
+       "no_local_ready_mate": 1018,
+       "distant_ready": 69,
+       "adjacent_ready": 12
+      }
+     }
+    ]
+   },
+   "after": {
+    "seed": 3414,
+    "last_birth": 998,
+    "extinction": null,
+    "deaths": [
+     [
+      204,
+      374,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      377,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      421,
+      176,
+      "starvation"
+     ],
+     [
+      242,
+      419,
+      219,
+      "old_age"
+     ],
+     [
+      297,
+      612,
+      219,
+      "old_age"
+     ],
+     [
+      308,
+      618,
+      219,
+      "old_age"
+     ],
+     [
+      352,
+      782,
+      219,
+      "old_age"
+     ],
+     [
+      377,
+      920,
+      219,
+      "old_age"
+     ],
+     [
+      408,
+      968,
+      219,
+      "old_age"
+     ],
+     [
+      463,
+      1127,
+      219,
+      "old_age"
+     ],
+     [
+      522,
+      1276,
+      219,
+      "old_age"
+     ],
+     [
+      530,
+      1288,
+      219,
+      "old_age"
+     ],
+     [
+      585,
+      1425,
+      219,
+      "old_age"
+     ],
+     [
+      593,
+      1458,
+      219,
+      "old_age"
+     ],
+     [
+      609,
+      1707,
+      125,
+      "starvation"
+     ],
+     [
+      640,
+      1548,
+      219,
+      "old_age"
+     ],
+     [
+      642,
+      1842,
+      101,
+      "starvation"
+     ],
+     [
+      648,
+      1585,
+      219,
+      "old_age"
+     ],
+     [
+      695,
+      1682,
+      219,
+      "old_age"
+     ],
+     [
+      783,
+      1902,
+      219,
+      "old_age"
+     ],
+     [
+      799,
+      1934,
+      219,
+      "old_age"
+     ],
+     [
+      842,
+      2047,
+      219,
+      "old_age"
+     ],
+     [
+      859,
+      2096,
+      219,
+      "old_age"
+     ],
+     [
+      876,
+      2143,
+      219,
+      "old_age"
+     ],
+     [
+      915,
+      2264,
+      219,
+      "old_age"
+     ],
+     [
+      931,
+      2312,
+      219,
+      "old_age"
+     ],
+     [
+      972,
+      2406,
+      219,
+      "old_age"
+     ],
+     [
+      975,
+      2418,
+      219,
+      "old_age"
+     ],
+     [
+      999,
+      2471,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 56,
+      "births": 4,
+      "mature_pups": 3,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 75,
+       "distant_ready": 17,
+       "adjacent_ready": 4
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 11,
+      "deer": 73,
+      "births": 7,
+      "mature_pups": 6,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 195,
+       "distant_ready": 35,
+       "adjacent_ready": 7
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 5,
+      "deer": 93,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 5,
+      "ready_turns": {
+       "no_local_ready_mate": 407,
+       "distant_ready": 46,
+       "adjacent_ready": 8
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 6,
+      "deer": 79,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 510,
+       "distant_ready": 65,
+       "adjacent_ready": 12
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 8,
+      "deer": 89,
+      "births": 16,
+      "mature_pups": 16,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 634,
+       "distant_ready": 65,
+       "adjacent_ready": 16
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 7,
+      "deer": 109,
+      "births": 19,
+      "mature_pups": 19,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 739,
+       "distant_ready": 74,
+       "adjacent_ready": 19
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 6,
+      "deer": 141,
+      "births": 23,
+      "mature_pups": 22,
+      "breeding_offspring": 18,
+      "ready_turns": {
+       "no_local_ready_mate": 797,
+       "distant_ready": 93,
+       "adjacent_ready": 23
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 9,
+      "deer": 88,
+      "births": 28,
+      "mature_pups": 28,
+      "breeding_offspring": 23,
+      "ready_turns": {
+       "no_local_ready_mate": 853,
+       "distant_ready": 123,
+       "adjacent_ready": 28
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 12,
+      "deer": 77,
+      "births": 34,
+      "mature_pups": 33,
+      "breeding_offspring": 28,
+      "ready_turns": {
+       "no_local_ready_mate": 971,
+       "distant_ready": 154,
+       "adjacent_ready": 34
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 13,
+      "deer": 96,
+      "births": 40,
+      "mature_pups": 38,
+      "breeding_offspring": 32,
+      "ready_turns": {
+       "no_local_ready_mate": 1096,
+       "distant_ready": 212,
+       "adjacent_ready": 40
+      }
+     }
+    ],
+    "howls_followed": [
+     [
+      174,
+      377
+     ],
+     [
+      174,
+      618
+     ],
+     [
+      175,
+      377
+     ],
+     [
+      175,
+      618
+     ],
+     [
+      176,
+      377
+     ],
+     [
+      176,
+      618
+     ],
+     [
+      177,
+      377
+     ],
+     [
+      177,
+      618
+     ],
+     [
+      178,
+      377
+     ],
+     [
+      178,
+      618
+     ],
+     [
+      179,
+      377
+     ],
+     [
+      299,
+      782
+     ],
+     [
+      299,
+      920
+     ],
+     [
+      300,
+      782
+     ],
+     [
+      300,
+      920
+     ],
+     [
+      301,
+      782
+     ],
+     [
+      301,
+      920
+     ],
+     [
+      302,
+      782
+     ],
+     [
+      302,
+      920
+     ],
+     [
+      303,
+      782
+     ],
+     [
+      303,
+      920
+     ],
+     [
+      304,
+      782
+     ],
+     [
+      304,
+      920
+     ]
+    ]
+   }
+  },
+  "3421": {
+   "before": {
+    "seed": 3421,
+    "last_birth": 436,
+    "extinction": 656,
+    "deaths": [
+     [
+      204,
+      373,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      374,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      245,
+      423,
+      219,
+      "old_age"
+     ],
+     [
+      251,
+      425,
+      219,
+      "old_age"
+     ],
+     [
+      280,
+      772,
+      158,
+      "starvation"
+     ],
+     [
+      283,
+      966,
+      104,
+      "starvation"
+     ],
+     [
+      284,
+      981,
+      92,
+      "starvation"
+     ],
+     [
+      289,
+      906,
+      137,
+      "starvation"
+     ],
+     [
+      316,
+      737,
+      219,
+      "old_age"
+     ],
+     [
+      320,
+      742,
+      219,
+      "old_age"
+     ],
+     [
+      386,
+      949,
+      215,
+      "starvation"
+     ],
+     [
+      464,
+      1123,
+      219,
+      "old_age"
+     ],
+     [
+      480,
+      1176,
+      219,
+      "old_age"
+     ],
+     [
+      546,
+      1336,
+      219,
+      "old_age"
+     ],
+     [
+      656,
+      1542,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 46,
+      "births": 4,
+      "mature_pups": 2,
+      "breeding_offspring": 0,
+      "ready_turns": {
+       "no_local_ready_mate": 58,
+       "adjacent_ready": 4,
+       "distant_ready": 31
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 13,
+      "deer": 55,
+      "births": 9,
+      "mature_pups": 8,
+      "breeding_offspring": 5,
+      "ready_turns": {
+       "no_local_ready_mate": 170,
+       "adjacent_ready": 9,
+       "distant_ready": 39
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 5,
+      "deer": 78,
+      "births": 11,
+      "mature_pups": 11,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 279,
+       "adjacent_ready": 11,
+       "distant_ready": 58
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 3,
+      "deer": 54,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 9,
+      "ready_turns": {
+       "no_local_ready_mate": 361,
+       "adjacent_ready": 12,
+       "distant_ready": 68
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 2,
+      "deer": 64,
+      "births": 13,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 484,
+       "adjacent_ready": 13,
+       "distant_ready": 68
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 1,
+      "deer": 73,
+      "births": 13,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 576,
+       "adjacent_ready": 13,
+       "distant_ready": 68
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 0,
+      "deer": 74,
+      "births": 13,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 576,
+       "adjacent_ready": 13,
+       "distant_ready": 68
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 0,
+      "deer": 112,
+      "births": 13,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 576,
+       "adjacent_ready": 13,
+       "distant_ready": 68
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 0,
+      "deer": 106,
+      "births": 13,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 576,
+       "adjacent_ready": 13,
+       "distant_ready": 68
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 0,
+      "deer": 88,
+      "births": 13,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 576,
+       "adjacent_ready": 13,
+       "distant_ready": 68
+      }
+     }
+    ]
+   },
+   "after": {
+    "seed": 3421,
+    "last_birth": 497,
+    "extinction": 655,
+    "deaths": [
+     [
+      204,
+      373,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      374,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      245,
+      423,
+      219,
+      "old_age"
+     ],
+     [
+      251,
+      425,
+      219,
+      "old_age"
+     ],
+     [
+      280,
+      772,
+      158,
+      "starvation"
+     ],
+     [
+      283,
+      966,
+      104,
+      "starvation"
+     ],
+     [
+      284,
+      981,
+      92,
+      "starvation"
+     ],
+     [
+      289,
+      906,
+      137,
+      "starvation"
+     ],
+     [
+      316,
+      737,
+      219,
+      "old_age"
+     ],
+     [
+      320,
+      742,
+      219,
+      "old_age"
+     ],
+     [
+      386,
+      949,
+      215,
+      "starvation"
+     ],
+     [
+      464,
+      1123,
+      219,
+      "old_age"
+     ],
+     [
+      480,
+      1176,
+      219,
+      "old_age"
+     ],
+     [
+      546,
+      1336,
+      219,
+      "old_age"
+     ],
+     [
+      605,
+      1680,
+      107,
+      "starvation"
+     ],
+     [
+      655,
+      1542,
+      218,
+      "starvation"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 46,
+      "births": 4,
+      "mature_pups": 2,
+      "breeding_offspring": 0,
+      "ready_turns": {
+       "no_local_ready_mate": 58,
+       "adjacent_ready": 4,
+       "distant_ready": 31
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 13,
+      "deer": 55,
+      "births": 9,
+      "mature_pups": 8,
+      "breeding_offspring": 5,
+      "ready_turns": {
+       "no_local_ready_mate": 170,
+       "adjacent_ready": 9,
+       "distant_ready": 39
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 5,
+      "deer": 78,
+      "births": 11,
+      "mature_pups": 11,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 279,
+       "adjacent_ready": 11,
+       "distant_ready": 58
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 3,
+      "deer": 54,
+      "births": 12,
+      "mature_pups": 12,
+      "breeding_offspring": 9,
+      "ready_turns": {
+       "no_local_ready_mate": 361,
+       "adjacent_ready": 12,
+       "distant_ready": 68
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 3,
+      "deer": 64,
+      "births": 14,
+      "mature_pups": 13,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 465,
+       "adjacent_ready": 14,
+       "distant_ready": 79
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 2,
+      "deer": 75,
+      "births": 14,
+      "mature_pups": 14,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 484,
+       "adjacent_ready": 14,
+       "distant_ready": 79
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 0,
+      "deer": 70,
+      "births": 14,
+      "mature_pups": 14,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 484,
+       "adjacent_ready": 14,
+       "distant_ready": 79
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 0,
+      "deer": 97,
+      "births": 14,
+      "mature_pups": 14,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 484,
+       "adjacent_ready": 14,
+       "distant_ready": 79
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 0,
+      "deer": 134,
+      "births": 14,
+      "mature_pups": 14,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 484,
+       "adjacent_ready": 14,
+       "distant_ready": 79
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 0,
+      "deer": 88,
+      "births": 14,
+      "mature_pups": 14,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 484,
+       "adjacent_ready": 14,
+       "distant_ready": 79
+      }
+     }
+    ],
+    "howls_followed": [
+     [
+      491,
+      1336
+     ]
+    ]
+   }
+  },
+  "3430": {
+   "before": {
+    "seed": 3430,
+    "last_birth": 314,
+    "extinction": 439,
+    "deaths": [
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      377,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      378,
+      219,
+      "old_age"
+     ],
+     [
+      244,
+      427,
+      219,
+      "old_age"
+     ],
+     [
+      304,
+      618,
+      219,
+      "old_age"
+     ],
+     [
+      339,
+      987,
+      134,
+      "starvation"
+     ],
+     [
+      354,
+      788,
+      219,
+      "old_age"
+     ],
+     [
+      371,
+      928,
+      209,
+      "starvation"
+     ],
+     [
+      380,
+      927,
+      219,
+      "old_age"
+     ],
+     [
+      393,
+      1242,
+      107,
+      "starvation"
+     ],
+     [
+      405,
+      1266,
+      107,
+      "starvation"
+     ],
+     [
+      414,
+      1286,
+      99,
+      "combat"
+     ],
+     [
+      439,
+      1093,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 6,
+      "deer": 51,
+      "births": 2,
+      "mature_pups": 2,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 118,
+       "distant_ready": 15,
+       "adjacent_ready": 2
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 9,
+      "deer": 57,
+      "births": 5,
+      "mature_pups": 5,
+      "breeding_offspring": 2,
+      "ready_turns": {
+       "no_local_ready_mate": 245,
+       "distant_ready": 46,
+       "adjacent_ready": 5
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 8,
+      "deer": 87,
+      "births": 9,
+      "mature_pups": 7,
+      "breeding_offspring": 5,
+      "ready_turns": {
+       "no_local_ready_mate": 415,
+       "distant_ready": 80,
+       "adjacent_ready": 9
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 3,
+      "deer": 90,
+      "births": 10,
+      "mature_pups": 10,
+      "breeding_offspring": 7,
+      "ready_turns": {
+       "no_local_ready_mate": 504,
+       "distant_ready": 80,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 0,
+      "deer": 114,
+      "births": 10,
+      "mature_pups": 10,
+      "breeding_offspring": 7,
+      "ready_turns": {
+       "no_local_ready_mate": 504,
+       "distant_ready": 80,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 0,
+      "deer": 132,
+      "births": 10,
+      "mature_pups": 10,
+      "breeding_offspring": 7,
+      "ready_turns": {
+       "no_local_ready_mate": 504,
+       "distant_ready": 80,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 0,
+      "deer": 88,
+      "births": 10,
+      "mature_pups": 10,
+      "breeding_offspring": 7,
+      "ready_turns": {
+       "no_local_ready_mate": 504,
+       "distant_ready": 80,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 0,
+      "deer": 90,
+      "births": 10,
+      "mature_pups": 10,
+      "breeding_offspring": 7,
+      "ready_turns": {
+       "no_local_ready_mate": 504,
+       "distant_ready": 80,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 0,
+      "deer": 84,
+      "births": 10,
+      "mature_pups": 10,
+      "breeding_offspring": 7,
+      "ready_turns": {
+       "no_local_ready_mate": 504,
+       "distant_ready": 80,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 0,
+      "deer": 88,
+      "births": 10,
+      "mature_pups": 10,
+      "breeding_offspring": 7,
+      "ready_turns": {
+       "no_local_ready_mate": 504,
+       "distant_ready": 80,
+       "adjacent_ready": 10
+      }
+     }
+    ]
+   },
+   "after": {
+    "seed": 3430,
+    "last_birth": 997,
+    "extinction": null,
+    "deaths": [
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      377,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      378,
+      219,
+      "old_age"
+     ],
+     [
+      244,
+      427,
+      219,
+      "old_age"
+     ],
+     [
+      293,
+      958,
+      113,
+      "starvation"
+     ],
+     [
+      294,
+      1065,
+      83,
+      "starvation"
+     ],
+     [
+      304,
+      618,
+      219,
+      "old_age"
+     ],
+     [
+      342,
+      768,
+      219,
+      "old_age"
+     ],
+     [
+      354,
+      789,
+      219,
+      "old_age"
+     ],
+     [
+      397,
+      955,
+      219,
+      "old_age"
+     ],
+     [
+      426,
+      1057,
+      219,
+      "old_age"
+     ],
+     [
+      454,
+      1119,
+      219,
+      "old_age"
+     ],
+     [
+      481,
+      1207,
+      219,
+      "old_age"
+     ],
+     [
+      501,
+      1452,
+      134,
+      "starvation"
+     ],
+     [
+      519,
+      1290,
+      219,
+      "old_age"
+     ],
+     [
+      574,
+      1433,
+      219,
+      "old_age"
+     ],
+     [
+      618,
+      1538,
+      219,
+      "old_age"
+     ],
+     [
+      661,
+      1620,
+      219,
+      "old_age"
+     ],
+     [
+      691,
+      1671,
+      219,
+      "old_age"
+     ],
+     [
+      716,
+      1726,
+      219,
+      "old_age"
+     ],
+     [
+      747,
+      1777,
+      219,
+      "old_age"
+     ],
+     [
+      779,
+      1846,
+      219,
+      "old_age"
+     ],
+     [
+      802,
+      1894,
+      219,
+      "old_age"
+     ],
+     [
+      806,
+      1906,
+      219,
+      "old_age"
+     ],
+     [
+      837,
+      1982,
+      219,
+      "old_age"
+     ],
+     [
+      840,
+      1989,
+      219,
+      "old_age"
+     ],
+     [
+      861,
+      2017,
+      219,
+      "old_age"
+     ],
+     [
+      864,
+      2022,
+      219,
+      "old_age"
+     ],
+     [
+      892,
+      2076,
+      219,
+      "old_age"
+     ],
+     [
+      901,
+      2091,
+      219,
+      "old_age"
+     ],
+     [
+      921,
+      2131,
+      219,
+      "old_age"
+     ],
+     [
+      947,
+      2187,
+      219,
+      "old_age"
+     ],
+     [
+      951,
+      2194,
+      219,
+      "old_age"
+     ],
+     [
+      961,
+      2214,
+      219,
+      "old_age"
+     ],
+     [
+      976,
+      2238,
+      219,
+      "old_age"
+     ],
+     [
+      985,
+      2246,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 6,
+      "deer": 51,
+      "births": 2,
+      "mature_pups": 2,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 118,
+       "distant_ready": 15,
+       "adjacent_ready": 2
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 10,
+      "deer": 54,
+      "births": 6,
+      "mature_pups": 6,
+      "breeding_offspring": 2,
+      "ready_turns": {
+       "no_local_ready_mate": 196,
+       "distant_ready": 48,
+       "adjacent_ready": 6
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 8,
+      "deer": 92,
+      "births": 11,
+      "mature_pups": 10,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "no_local_ready_mate": 309,
+       "distant_ready": 57,
+       "adjacent_ready": 11
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 7,
+      "deer": 88,
+      "births": 14,
+      "mature_pups": 13,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "no_local_ready_mate": 385,
+       "distant_ready": 74,
+       "adjacent_ready": 14
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 7,
+      "deer": 61,
+      "births": 17,
+      "mature_pups": 16,
+      "breeding_offspring": 14,
+      "ready_turns": {
+       "no_local_ready_mate": 532,
+       "distant_ready": 94,
+       "adjacent_ready": 17
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 8,
+      "deer": 80,
+      "births": 21,
+      "mature_pups": 20,
+      "breeding_offspring": 17,
+      "ready_turns": {
+       "no_local_ready_mate": 622,
+       "distant_ready": 115,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 11,
+      "deer": 76,
+      "births": 27,
+      "mature_pups": 27,
+      "breeding_offspring": 23,
+      "ready_turns": {
+       "no_local_ready_mate": 753,
+       "distant_ready": 140,
+       "adjacent_ready": 27
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 16,
+      "deer": 85,
+      "births": 35,
+      "mature_pups": 33,
+      "breeding_offspring": 29,
+      "ready_turns": {
+       "no_local_ready_mate": 1001,
+       "distant_ready": 196,
+       "adjacent_ready": 35
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 19,
+      "deer": 107,
+      "births": 45,
+      "mature_pups": 45,
+      "breeding_offspring": 37,
+      "ready_turns": {
+       "no_local_ready_mate": 1301,
+       "distant_ready": 256,
+       "adjacent_ready": 45
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 25,
+      "deer": 100,
+      "births": 58,
+      "mature_pups": 56,
+      "breeding_offspring": 49,
+      "ready_turns": {
+       "no_local_ready_mate": 1549,
+       "distant_ready": 330,
+       "adjacent_ready": 58
+      }
+     }
+    ],
+    "howls_followed": [
+     [
+      106,
+      375
+     ],
+     [
+      108,
+      375
+     ],
+     [
+      109,
+      375
+     ],
+     [
+      109,
+      376
+     ]
+    ]
+   }
+  },
+  "3432": {
+   "before": {
+    "seed": 3432,
+    "last_birth": 206,
+    "extinction": 372,
+    "deaths": [
+     [
+      164,
+      420,
+      152,
+      "starvation"
+     ],
+     [
+      204,
+      373,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      374,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      208,
+      605,
+      128,
+      "starvation"
+     ],
+     [
+      218,
+      786,
+      72,
+      "combat"
+     ],
+     [
+      232,
+      795,
+      83,
+      "starvation"
+     ],
+     [
+      238,
+      1019,
+      31,
+      "combat"
+     ],
+     [
+      239,
+      956,
+      37,
+      "combat"
+     ],
+     [
+      253,
+      428,
+      219,
+      "old_age"
+     ],
+     [
+      310,
+      608,
+      219,
+      "old_age"
+     ],
+     [
+      372,
+      898,
+      214,
+      "combat"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 50,
+      "births": 4,
+      "mature_pups": 3,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "distant_ready": 13,
+       "adjacent_ready": 4,
+       "no_local_ready_mate": 73
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 10,
+      "deer": 61,
+      "births": 7,
+      "mature_pups": 7,
+      "breeding_offspring": 2,
+      "ready_turns": {
+       "distant_ready": 38,
+       "adjacent_ready": 7,
+       "no_local_ready_mate": 178
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 2,
+      "deer": 95,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 39,
+       "adjacent_ready": 9,
+       "no_local_ready_mate": 301
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 0,
+      "deer": 81,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 39,
+       "adjacent_ready": 9,
+       "no_local_ready_mate": 367
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 0,
+      "deer": 110,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 39,
+       "adjacent_ready": 9,
+       "no_local_ready_mate": 367
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 0,
+      "deer": 113,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 39,
+       "adjacent_ready": 9,
+       "no_local_ready_mate": 367
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 0,
+      "deer": 99,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 39,
+       "adjacent_ready": 9,
+       "no_local_ready_mate": 367
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 0,
+      "deer": 70,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 39,
+       "adjacent_ready": 9,
+       "no_local_ready_mate": 367
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 0,
+      "deer": 80,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 39,
+       "adjacent_ready": 9,
+       "no_local_ready_mate": 367
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 0,
+      "deer": 79,
+      "births": 9,
+      "mature_pups": 9,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 39,
+       "adjacent_ready": 9,
+       "no_local_ready_mate": 367
+      }
+     }
+    ]
+   },
+   "after": {
+    "seed": 3432,
+    "last_birth": 992,
+    "extinction": null,
+    "deaths": [
+     [
+      164,
+      420,
+      152,
+      "starvation"
+     ],
+     [
+      204,
+      373,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      374,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      375,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      376,
+      219,
+      "old_age"
+     ],
+     [
+      208,
+      605,
+      128,
+      "starvation"
+     ],
+     [
+      218,
+      786,
+      72,
+      "combat"
+     ],
+     [
+      232,
+      795,
+      83,
+      "starvation"
+     ],
+     [
+      238,
+      1019,
+      31,
+      "combat"
+     ],
+     [
+      239,
+      956,
+      37,
+      "combat"
+     ],
+     [
+      253,
+      428,
+      219,
+      "old_age"
+     ],
+     [
+      310,
+      608,
+      219,
+      "old_age"
+     ],
+     [
+      377,
+      898,
+      219,
+      "old_age"
+     ],
+     [
+      491,
+      1159,
+      219,
+      "old_age"
+     ],
+     [
+      506,
+      1381,
+      115,
+      "combat"
+     ],
+     [
+      551,
+      1280,
+      219,
+      "old_age"
+     ],
+     [
+      665,
+      1463,
+      219,
+      "old_age"
+     ],
+     [
+      729,
+      1589,
+      219,
+      "old_age"
+     ],
+     [
+      786,
+      1706,
+      219,
+      "old_age"
+     ],
+     [
+      856,
+      1854,
+      219,
+      "old_age"
+     ],
+     [
+      917,
+      1975,
+      219,
+      "old_age"
+     ],
+     [
+      983,
+      2104,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 50,
+      "births": 4,
+      "mature_pups": 3,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "distant_ready": 13,
+       "adjacent_ready": 4,
+       "no_local_ready_mate": 73
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 10,
+      "deer": 61,
+      "births": 7,
+      "mature_pups": 7,
+      "breeding_offspring": 2,
+      "ready_turns": {
+       "distant_ready": 38,
+       "adjacent_ready": 7,
+       "no_local_ready_mate": 178
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 3,
+      "deer": 94,
+      "births": 10,
+      "mature_pups": 10,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "distant_ready": 50,
+       "adjacent_ready": 10,
+       "no_local_ready_mate": 245
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 3,
+      "deer": 67,
+      "births": 12,
+      "mature_pups": 11,
+      "breeding_offspring": 6,
+      "ready_turns": {
+       "distant_ready": 70,
+       "adjacent_ready": 12,
+       "no_local_ready_mate": 270
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 3,
+      "deer": 78,
+      "births": 13,
+      "mature_pups": 13,
+      "breeding_offspring": 6,
+      "ready_turns": {
+       "distant_ready": 70,
+       "adjacent_ready": 13,
+       "no_local_ready_mate": 345
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 3,
+      "deer": 114,
+      "births": 15,
+      "mature_pups": 15,
+      "breeding_offspring": 8,
+      "ready_turns": {
+       "distant_ready": 83,
+       "adjacent_ready": 15,
+       "no_local_ready_mate": 389
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 4,
+      "deer": 110,
+      "births": 17,
+      "mature_pups": 16,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "distant_ready": 92,
+       "adjacent_ready": 17,
+       "no_local_ready_mate": 464
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 3,
+      "deer": 54,
+      "births": 18,
+      "mature_pups": 18,
+      "breeding_offspring": 11,
+      "ready_turns": {
+       "distant_ready": 109,
+       "adjacent_ready": 18,
+       "no_local_ready_mate": 580
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 4,
+      "deer": 69,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 12,
+      "ready_turns": {
+       "distant_ready": 131,
+       "adjacent_ready": 20,
+       "no_local_ready_mate": 650
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 4,
+      "deer": 73,
+      "births": 22,
+      "mature_pups": 21,
+      "breeding_offspring": 14,
+      "ready_turns": {
+       "distant_ready": 134,
+       "adjacent_ready": 22,
+       "no_local_ready_mate": 789
+      }
+     }
+    ],
+    "howls_followed": [
+     [
+      265,
+      608
+     ],
+     [
+      265,
+      898
+     ],
+     [
+      503,
+      1280
+     ],
+     [
+      503,
+      1463
+     ]
+    ]
+   }
+  },
+  "3451": {
+   "before": {
+    "seed": 3451,
+    "last_birth": 397,
+    "extinction": 573,
+    "deaths": [
+     [
+      204,
+      384,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      385,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      386,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      387,
+      219,
+      "old_age"
+     ],
+     [
+      253,
+      433,
+      219,
+      "old_age"
+     ],
+     [
+      256,
+      436,
+      219,
+      "old_age"
+     ],
+     [
+      302,
+      1095,
+      95,
+      "starvation"
+     ],
+     [
+      308,
+      638,
+      219,
+      "old_age"
+     ],
+     [
+      315,
+      760,
+      219,
+      "old_age"
+     ],
+     [
+      339,
+      787,
+      219,
+      "old_age"
+     ],
+     [
+      363,
+      823,
+      219,
+      "old_age"
+     ],
+     [
+      370,
+      925,
+      219,
+      "old_age"
+     ],
+     [
+      398,
+      987,
+      219,
+      "old_age"
+     ],
+     [
+      419,
+      1313,
+      107,
+      "starvation"
+     ],
+     [
+      420,
+      1011,
+      219,
+      "old_age"
+     ],
+     [
+      436,
+      1276,
+      143,
+      "starvation"
+     ],
+     [
+      436,
+      1334,
+      119,
+      "starvation"
+     ],
+     [
+      439,
+      1166,
+      185,
+      "starvation"
+     ],
+     [
+      442,
+      1122,
+      219,
+      "old_age"
+     ],
+     [
+      463,
+      1384,
+      125,
+      "starvation"
+     ],
+     [
+      464,
+      1291,
+      161,
+      "starvation"
+     ],
+     [
+      475,
+      1178,
+      215,
+      "starvation"
+     ],
+     [
+      520,
+      1485,
+      122,
+      "starvation"
+     ],
+     [
+      573,
+      1408,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 53,
+      "births": 4,
+      "mature_pups": 2,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 105,
+       "distant_ready": 9,
+       "adjacent_ready": 5
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 13,
+      "deer": 62,
+      "births": 9,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 226,
+       "distant_ready": 32,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 12,
+      "deer": 78,
+      "births": 14,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 393,
+       "distant_ready": 68,
+       "adjacent_ready": 15
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 11,
+      "deer": 84,
+      "births": 20,
+      "mature_pups": 19,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 473,
+       "distant_ready": 86,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 2,
+      "deer": 56,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 535,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 0,
+      "deer": 71,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 0,
+      "deer": 65,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 0,
+      "deer": 72,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 0,
+      "deer": 116,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 0,
+      "deer": 103,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     }
+    ]
+   },
+   "after": {
+    "seed": 3451,
+    "last_birth": 397,
+    "extinction": 573,
+    "deaths": [
+     [
+      204,
+      384,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      385,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      386,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      387,
+      219,
+      "old_age"
+     ],
+     [
+      253,
+      433,
+      219,
+      "old_age"
+     ],
+     [
+      256,
+      436,
+      219,
+      "old_age"
+     ],
+     [
+      302,
+      1095,
+      95,
+      "starvation"
+     ],
+     [
+      308,
+      638,
+      219,
+      "old_age"
+     ],
+     [
+      315,
+      760,
+      219,
+      "old_age"
+     ],
+     [
+      339,
+      787,
+      219,
+      "old_age"
+     ],
+     [
+      363,
+      823,
+      219,
+      "old_age"
+     ],
+     [
+      370,
+      925,
+      219,
+      "old_age"
+     ],
+     [
+      398,
+      987,
+      219,
+      "old_age"
+     ],
+     [
+      419,
+      1313,
+      107,
+      "starvation"
+     ],
+     [
+      420,
+      1011,
+      219,
+      "old_age"
+     ],
+     [
+      436,
+      1276,
+      143,
+      "starvation"
+     ],
+     [
+      436,
+      1334,
+      119,
+      "starvation"
+     ],
+     [
+      439,
+      1166,
+      185,
+      "starvation"
+     ],
+     [
+      442,
+      1122,
+      219,
+      "old_age"
+     ],
+     [
+      463,
+      1384,
+      125,
+      "starvation"
+     ],
+     [
+      464,
+      1291,
+      161,
+      "starvation"
+     ],
+     [
+      475,
+      1178,
+      215,
+      "starvation"
+     ],
+     [
+      520,
+      1485,
+      122,
+      "starvation"
+     ],
+     [
+      573,
+      1408,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 8,
+      "deer": 53,
+      "births": 4,
+      "mature_pups": 2,
+      "breeding_offspring": 1,
+      "ready_turns": {
+       "no_local_ready_mate": 105,
+       "distant_ready": 9,
+       "adjacent_ready": 5
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 13,
+      "deer": 62,
+      "births": 9,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 226,
+       "distant_ready": 32,
+       "adjacent_ready": 10
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 12,
+      "deer": 78,
+      "births": 14,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 393,
+       "distant_ready": 68,
+       "adjacent_ready": 15
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 11,
+      "deer": 84,
+      "births": 20,
+      "mature_pups": 19,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 473,
+       "distant_ready": 86,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 2,
+      "deer": 56,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 535,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 0,
+      "deer": 71,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 0,
+      "deer": 65,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 0,
+      "deer": 72,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 0,
+      "deer": 116,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 0,
+      "deer": 103,
+      "births": 20,
+      "mature_pups": 20,
+      "breeding_offspring": 15,
+      "ready_turns": {
+       "no_local_ready_mate": 596,
+       "distant_ready": 90,
+       "adjacent_ready": 21
+      }
+     }
+    ],
+    "howls_followed": []
+   }
+  },
+  "3452": {
+   "before": {
+    "seed": 3452,
+    "last_birth": 319,
+    "extinction": 403,
+    "deaths": [
+     [
+      204,
+      318,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      319,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      320,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      321,
+      219,
+      "old_age"
+     ],
+     [
+      296,
+      547,
+      219,
+      "old_age"
+     ],
+     [
+      314,
+      555,
+      219,
+      "old_age"
+     ],
+     [
+      363,
+      1150,
+      110,
+      "starvation"
+     ],
+     [
+      367,
+      1055,
+      155,
+      "starvation"
+     ],
+     [
+      369,
+      757,
+      219,
+      "old_age"
+     ],
+     [
+      376,
+      876,
+      219,
+      "old_age"
+     ],
+     [
+      399,
+      922,
+      218,
+      "starvation"
+     ],
+     [
+      403,
+      1405,
+      83,
+      "starvation"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 6,
+      "deer": 62,
+      "births": 2,
+      "mature_pups": 1,
+      "breeding_offspring": 0,
+      "ready_turns": {
+       "no_local_ready_mate": 78,
+       "adjacent_ready": 2,
+       "distant_ready": 4
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 9,
+      "deer": 81,
+      "births": 5,
+      "mature_pups": 5,
+      "breeding_offspring": 2,
+      "ready_turns": {
+       "no_local_ready_mate": 186,
+       "adjacent_ready": 5,
+       "distant_ready": 15
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 6,
+      "deer": 123,
+      "births": 7,
+      "mature_pups": 7,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 412,
+       "adjacent_ready": 7,
+       "distant_ready": 19
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 1,
+      "deer": 117,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 507,
+       "adjacent_ready": 8,
+       "distant_ready": 31
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 0,
+      "deer": 95,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 507,
+       "adjacent_ready": 8,
+       "distant_ready": 31
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 0,
+      "deer": 116,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 507,
+       "adjacent_ready": 8,
+       "distant_ready": 31
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 0,
+      "deer": 100,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 507,
+       "adjacent_ready": 8,
+       "distant_ready": 31
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 0,
+      "deer": 73,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 507,
+       "adjacent_ready": 8,
+       "distant_ready": 31
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 0,
+      "deer": 97,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 507,
+       "adjacent_ready": 8,
+       "distant_ready": 31
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 0,
+      "deer": 80,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 4,
+      "ready_turns": {
+       "no_local_ready_mate": 507,
+       "adjacent_ready": 8,
+       "distant_ready": 31
+      }
+     }
+    ]
+   },
+   "after": {
+    "seed": 3452,
+    "last_birth": 983,
+    "extinction": null,
+    "deaths": [
+     [
+      204,
+      318,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      319,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      320,
+      219,
+      "old_age"
+     ],
+     [
+      204,
+      321,
+      219,
+      "old_age"
+     ],
+     [
+      314,
+      553,
+      219,
+      "old_age"
+     ],
+     [
+      353,
+      736,
+      219,
+      "old_age"
+     ],
+     [
+      370,
+      858,
+      219,
+      "old_age"
+     ],
+     [
+      394,
+      918,
+      219,
+      "old_age"
+     ],
+     [
+      408,
+      939,
+      219,
+      "old_age"
+     ],
+     [
+      449,
+      1117,
+      219,
+      "old_age"
+     ],
+     [
+      463,
+      1140,
+      219,
+      "old_age"
+     ],
+     [
+      470,
+      1156,
+      219,
+      "old_age"
+     ],
+     [
+      525,
+      1323,
+      219,
+      "old_age"
+     ],
+     [
+      534,
+      1690,
+      108,
+      "combat"
+     ],
+     [
+      545,
+      1401,
+      219,
+      "old_age"
+     ],
+     [
+      579,
+      1490,
+      219,
+      "old_age"
+     ],
+     [
+      584,
+      1502,
+      219,
+      "old_age"
+     ],
+     [
+      600,
+      1561,
+      219,
+      "old_age"
+     ],
+     [
+      623,
+      1615,
+      219,
+      "old_age"
+     ],
+     [
+      634,
+      1642,
+      219,
+      "old_age"
+     ],
+     [
+      661,
+      1725,
+      219,
+      "old_age"
+     ],
+     [
+      662,
+      1730,
+      219,
+      "old_age"
+     ],
+     [
+      684,
+      1795,
+      219,
+      "old_age"
+     ],
+     [
+      715,
+      1886,
+      219,
+      "old_age"
+     ],
+     [
+      716,
+      1888,
+      219,
+      "old_age"
+     ],
+     [
+      733,
+      1941,
+      219,
+      "old_age"
+     ],
+     [
+      751,
+      2006,
+      219,
+      "old_age"
+     ],
+     [
+      772,
+      2088,
+      219,
+      "old_age"
+     ],
+     [
+      782,
+      2119,
+      219,
+      "old_age"
+     ],
+     [
+      798,
+      2165,
+      219,
+      "old_age"
+     ],
+     [
+      803,
+      2186,
+      219,
+      "old_age"
+     ],
+     [
+      814,
+      2226,
+      219,
+      "old_age"
+     ],
+     [
+      830,
+      2259,
+      219,
+      "old_age"
+     ],
+     [
+      831,
+      2262,
+      219,
+      "old_age"
+     ],
+     [
+      840,
+      2284,
+      219,
+      "old_age"
+     ],
+     [
+      849,
+      2307,
+      219,
+      "old_age"
+     ],
+     [
+      862,
+      2568,
+      140,
+      "starvation"
+     ],
+     [
+      871,
+      2371,
+      219,
+      "old_age"
+     ],
+     [
+      886,
+      2412,
+      219,
+      "old_age"
+     ],
+     [
+      886,
+      2413,
+      219,
+      "old_age"
+     ],
+     [
+      911,
+      2475,
+      219,
+      "old_age"
+     ],
+     [
+      912,
+      2476,
+      219,
+      "old_age"
+     ],
+     [
+      913,
+      2481,
+      219,
+      "old_age"
+     ],
+     [
+      947,
+      2580,
+      219,
+      "old_age"
+     ],
+     [
+      954,
+      2602,
+      219,
+      "old_age"
+     ],
+     [
+      966,
+      2627,
+      219,
+      "old_age"
+     ],
+     [
+      968,
+      2629,
+      219,
+      "old_age"
+     ],
+     [
+      973,
+      2644,
+      219,
+      "old_age"
+     ]
+    ],
+    "checkpoints": [
+     {
+      "tick": 100,
+      "wolves": 5,
+      "deer": 62,
+      "births": 1,
+      "mature_pups": 0,
+      "breeding_offspring": 0,
+      "ready_turns": {
+       "no_local_ready_mate": 94,
+       "distant_ready": 11,
+       "adjacent_ready": 1
+      }
+     },
+     {
+      "tick": 200,
+      "wolves": 9,
+      "deer": 80,
+      "births": 5,
+      "mature_pups": 4,
+      "breeding_offspring": 3,
+      "ready_turns": {
+       "no_local_ready_mate": 161,
+       "distant_ready": 25,
+       "adjacent_ready": 5
+      }
+     },
+     {
+      "tick": 300,
+      "wolves": 8,
+      "deer": 110,
+      "births": 8,
+      "mature_pups": 8,
+      "breeding_offspring": 6,
+      "ready_turns": {
+       "no_local_ready_mate": 301,
+       "distant_ready": 44,
+       "adjacent_ready": 8
+      }
+     },
+     {
+      "tick": 400,
+      "wolves": 9,
+      "deer": 101,
+      "births": 13,
+      "mature_pups": 13,
+      "breeding_offspring": 10,
+      "ready_turns": {
+       "no_local_ready_mate": 521,
+       "distant_ready": 86,
+       "adjacent_ready": 13
+      }
+     },
+     {
+      "tick": 500,
+      "wolves": 13,
+      "deer": 106,
+      "births": 21,
+      "mature_pups": 19,
+      "breeding_offspring": 16,
+      "ready_turns": {
+       "no_local_ready_mate": 695,
+       "distant_ready": 140,
+       "adjacent_ready": 21
+      }
+     },
+     {
+      "tick": 600,
+      "wolves": 14,
+      "deer": 114,
+      "births": 28,
+      "mature_pups": 27,
+      "breeding_offspring": 22,
+      "ready_turns": {
+       "no_local_ready_mate": 947,
+       "distant_ready": 196,
+       "adjacent_ready": 28
+      }
+     },
+     {
+      "tick": 700,
+      "wolves": 19,
+      "deer": 85,
+      "births": 38,
+      "mature_pups": 35,
+      "breeding_offspring": 31,
+      "ready_turns": {
+       "no_local_ready_mate": 1204,
+       "distant_ready": 259,
+       "adjacent_ready": 38
+      }
+     },
+     {
+      "tick": 800,
+      "wolves": 22,
+      "deer": 88,
+      "births": 48,
+      "mature_pups": 45,
+      "breeding_offspring": 39,
+      "ready_turns": {
+       "no_local_ready_mate": 1422,
+       "distant_ready": 309,
+       "adjacent_ready": 48
+      }
+     },
+     {
+      "tick": 900,
+      "wolves": 24,
+      "deer": 42,
+      "births": 60,
+      "mature_pups": 57,
+      "breeding_offspring": 50,
+      "ready_turns": {
+       "no_local_ready_mate": 1590,
+       "distant_ready": 414,
+       "adjacent_ready": 60
+      }
+     },
+     {
+      "tick": 1000,
+      "wolves": 27,
+      "deer": 13,
+      "births": 71,
+      "mature_pups": 71,
+      "breeding_offspring": 57,
+      "ready_turns": {
+       "no_local_ready_mate": 1903,
+       "distant_ready": 522,
+       "adjacent_ready": 71
+      }
+     }
+    ],
+    "howls_followed": [
+     [
+      43,
+      321
+     ],
+     [
+      126,
+      321
+     ],
+     [
+      127,
+      320
+     ],
+     [
+      127,
+      321
+     ],
+     [
+      568,
+      1561
+     ],
+     [
+      568,
+      1615
+     ],
+     [
+      569,
+      1561
+     ],
+     [
+      570,
+      1561
+     ]
+    ]
+   }
+  }
+ },
+ "variant_rules": {
+  "den": "Both parents and offspring remember the last birth cell as their rest destination after eating.",
+  "provision": "Both parental food contributions go to newborn satiety.",
+  "dispersal": "A receptive adult with no locally reachable adult explores unvisited nearby cells.",
+  "season": "Two isolated receptive adults can follow a reachable call after one full reproduction cooldown.",
+  "court": "A ready adult without an immediately ready local partner may approach a nearby adult finishing its recovery.",
+  "call": "Two receptive adults outside ordinary local contact for at least 12 turns may approach a call along a traversable route up to 24 steps.",
+  "reachable": "As call, with ordinary local contact measured by reachable steps instead of geometric proximity."
+ },
+ "prior_mate_trace": {
+  "3414": [
+   [
+    300,
+    [
+     {
+      "id": 618,
+      "pos": [
+       33,
+       34
+      ],
+      "age": 212,
+      "hp": 22,
+      "qi": 12,
+      "food": 20,
+      "cooldown": 0,
+      "mate": null
+     },
+     {
+      "id": 782,
+      "pos": [
+       42,
+       82
+      ],
+      "age": 168,
+      "hp": 22,
+      "qi": 12,
+      "food": 28,
+      "cooldown": 0,
+      "mate": [
+       38,
+       16,
+       12,
+       0
+      ]
+     },
+     {
+      "id": 920,
+      "pos": [
+       16,
+       70
+      ],
+      "age": 143,
+      "hp": 22,
+      "qi": 12,
+      "food": 16,
+      "cooldown": 0,
+      "mate": [
+       13,
+       2,
+       12,
+       0
+      ]
+     },
+     {
+      "id": 968,
+      "pos": [
+       6,
+       57
+      ],
+      "age": 112,
+      "hp": 22,
+      "qi": 12,
+      "food": 9,
+      "cooldown": 19,
+      "mate": [
+       14,
+       2,
+       12,
+       0
+      ]
+     },
+     {
+      "id": 1192,
+      "pos": [
+       12,
+       65
+      ],
+      "age": 36,
+      "hp": 20,
+      "qi": 12,
+      "food": 2,
+      "cooldown": 0,
+      "mate": [
+       13,
+       16,
+       12,
+       0
+      ]
+     }
+    ]
+   ],
+   [
+    500,
+    [
+     {
+      "id": 1402,
+      "pos": [
+       12,
+       59
+      ],
+      "age": 133,
+      "hp": 22,
+      "qi": 12,
+      "food": 3,
+      "cooldown": 34,
+      "mate": [
+       1,
+       3,
+       12,
+       34
+      ]
+     },
+     {
+      "id": 1533,
+      "pos": [
+       13,
+       59
+      ],
+      "age": 77,
+      "hp": 22,
+      "qi": 12,
+      "food": 3,
+      "cooldown": 34,
+      "mate": [
+       0,
+       9,
+       12,
+       0
+      ]
+     },
+     {
+      "id": 1675,
+      "pos": [
+       13,
+       59
+      ],
+      "age": 21,
+      "hp": 22,
+      "qi": 12,
+      "food": 9,
+      "cooldown": 0,
+      "mate": [
+       0,
+       3,
+       12,
+       34
+      ]
+     }
+    ]
+   ],
+   [
+    525,
+    [
+     {
+      "id": 1402,
+      "pos": [
+       16,
+       61
+      ],
+      "age": 158,
+      "hp": 22,
+      "qi": 12,
+      "food": 11,
+      "cooldown": 9,
+      "mate": [
+       8,
+       1,
+       10,
+       0
+      ]
+     },
+     {
+      "id": 1533,
+      "pos": [
+       4,
+       65
+      ],
+      "age": 102,
+      "hp": 22,
+      "qi": 12,
+      "food": 8,
+      "cooldown": 9,
+      "mate": [
+       8,
+       1,
+       10,
+       0
+      ]
+     },
+     {
+      "id": 1675,
+      "pos": [
+       9,
+       62
+      ],
+      "age": 46,
+      "hp": 21,
+      "qi": 10,
+      "food": 1,
+      "cooldown": 0,
+      "mate": [
+       8,
+       8,
+       12,
+       9
+      ]
+     }
+    ]
+   ]
+  ],
+  "3421": [
+   [
+    300,
+    [
+     {
+      "id": 737,
+      "pos": [
+       31,
+       13
+      ],
+      "age": 204,
+      "hp": 20,
+      "qi": 12,
+      "food": 24,
+      "cooldown": 0,
+      "mate": null
+     },
+     {
+      "id": 742,
+      "pos": [
+       36,
+       63
+      ],
+      "age": 200,
+      "hp": 22,
+      "qi": 12,
+      "food": 5,
+      "cooldown": 15,
+      "mate": [
+       0,
+       5,
+       12,
+       0
+      ]
+     },
+     {
+      "id": 949,
+      "pos": [
+       18,
+       65
+      ],
+      "age": 130,
+      "hp": 22,
+      "qi": 12,
+      "food": 7,
+      "cooldown": 0,
+      "mate": [
+       14,
+       0,
+       7,
+       15
+      ]
+     },
+     {
+      "id": 1123,
+      "pos": [
+       30,
+       67
+      ],
+      "age": 56,
+      "hp": 21,
+      "qi": 7,
+      "food": 0,
+      "cooldown": 15,
+      "mate": [
+       10,
+       5,
+       12,
+       0
+      ]
+     },
+     {
+      "id": 1176,
+      "pos": [
+       36,
+       63
+      ],
+      "age": 40,
+      "hp": 22,
+      "qi": 12,
+      "food": 5,
+      "cooldown": 0,
+      "mate": [
+       0,
+       5,
+       12,
+       15
+      ]
+     }
+    ]
+   ],
+   [
+    500,
+    [
+     {
+      "id": 1336,
+      "pos": [
+       35,
+       69
+      ],
+      "age": 174,
+      "hp": 22,
+      "qi": 12,
+      "food": 8,
+      "cooldown": 0,
+      "mate": [
+       13,
+       19,
+       12,
+       0
+      ]
+     },
+     {
+      "id": 1542,
+      "pos": [
+       42,
+       65
+      ],
+      "age": 64,
+      "hp": 22,
+      "qi": 12,
+      "food": 19,
+      "cooldown": 0,
+      "mate": [
+       13,
+       8,
+       12,
+       0
+      ]
+     }
+    ]
+   ],
+   [
+    525,
+    [
+     {
+      "id": 1336,
+      "pos": [
+       28,
+       68
+      ],
+      "age": 199,
+      "hp": 22,
+      "qi": 12,
+      "food": 10,
+      "cooldown": 0,
+      "mate": [
+       17,
+       11,
+       12,
+       0
+      ]
+     },
+     {
+      "id": 1542,
+      "pos": [
+       42,
+       65
+      ],
+      "age": 89,
+      "hp": 22,
+      "qi": 12,
+      "food": 11,
+      "cooldown": 0,
+      "mate": [
+       17,
+       10,
+       12,
+       0
+      ]
+     }
+    ]
+   ]
+  ]
+ }
+}

@@ -1,5 +1,14 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Sói lạc đàn tìm bạn theo tiếng hú · 05/12/2026
+
+- Đưa tiêu chí thiết kế vào README và sheet **Tổng quan**. Khi tham khảo game hoặc video, theo một chuỗi tương tác giữa thế giới, cư dân, phe phái, Thiên Đạo và cách người xem đọc diễn biến qua hình, âm thanh, HUD và camera. Kết quả cân bằng thuộc về phép thử policy của Thiên Đạo.
+
+- Trace sáu thế giới tự chạy qua 1.000 lượt. Trước thay đổi, ở 3414, 3421, 3430 và 3432, cả 44 con non đều đến tuổi trưởng thành nhưng chỉ 30 con từng sinh con. Lứa cuối xuất hiện ở lượt 534, 436, 314 và 206. Hai đàn còn lại tiếp tục sinh tới lượt 1.000 và 986.
+- Khi sống cách các cá thể trưởng thành khác ít nhất 12 lượt và đã đủ điều kiện sinh sản, sói có thể đáp tiếng hú theo một đường qua địa hình. Tầm tìm bạn thông thường là 12 bước, tầm tiếng hú tối đa 24 bước. Replay ghi vị trí nguồn tiếng và bước đi thực tế. Thiên Đạo có thể quan sát hoặc can thiệp khi tình thế xấu đi.
+- Sau 1.000 lượt, số sói ở sáu seed 3401, 3403, 3414, 3421, 3430 và 3432 lần lượt là 13, 11, 13, 0, 25 và 4. Cả sáu thế giới còn hươu. Hai seed bổ sung 3451 và 3452 cho hai diễn biến khác nhau, một nơi hết sói và một nơi còn 27 sói cùng 13 hươu.
+- Cùng seed 3421, ở bản mới một con chọn theo tiếng hú ở lượt 491, một con non sinh ở lượt 497, rồi chết đói ở lượt 605. Sói cuối cùng chết đói ở lượt 655. Giữ kết quả này như một tình huống để Thiên Đạo cân nhắc. Đã thử cả quay về hang sinh, tăng khẩu phần con non, đi tìm bạn tự do và tiếp cận cá thể sắp sẵn sàng. [Các nhánh thử, sự kiện và số liệu từng seed](results/wolf-replacement-ab.json) · [Workbook](learning-rl.xlsx).
+
 ## Chỉ số dùng chung cho Utility AI, giao tranh và replay · 05/12/2026
 
 - Khi cân nhắc một đòn đánh, Utility AI lấy sức đòn và chi phí linh khí từ cùng công thức mà giao tranh dùng khi ra đòn. Kiếm và đạn khí giữ sức đòn lúc xuất chiêu. Khi trúng, core ghi đúng số HP mục tiêu thực mất và cả số HP người đánh mất do phản đòn.

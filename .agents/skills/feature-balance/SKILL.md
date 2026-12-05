@@ -7,6 +7,8 @@ description: Playtest and document balance changes in Mô phỏng Thiên Đạo.
 
 ## Xác định phép thử
 
+Khi dùng video tham khảo để thiết kế hành vi cá thể, đánh giá thông tin mà cá thể có tại chỗ, hành động nó thực hiện được và hậu quả người xem có thể lần theo. Ghi quần thể cuối lượt làm dữ liệu cho Thiên Đạo. Một seed mất loài vẫn hợp lệ nếu chuỗi quyết định và nguyên nhân tử vong giải thích được kết quả.
+
 Ghi quyết định mà feature tạo ra, khi nào nó đáng dùng và biến nào cần đổi. Chọn trước chỉ số chính, mốc tick, chênh lệch tối thiểu có ý nghĩa và dấu hiệu tác dụng phụ. Ví dụ, khi thử Kiến tạo thú săn mồi, đo còn ít nhất một cá thể gốc sau 50 tick, theo dõi mức rút linh khí và kiểm tra các quần thể khác qua lượt dài. Chọn mốc theo feature và nhịp quyết định của Thiên Đạo.
 
 ## Chạy đối chứng trên CPU

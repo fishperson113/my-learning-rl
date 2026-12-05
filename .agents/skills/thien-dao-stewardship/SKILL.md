@@ -9,6 +9,8 @@ Lấy cảm hứng từ Dwarf Fortress ở cách cá thể, địa điểm và b
 
 ## Khi thiết kế mechanic
 
+Áp dụng cùng triết lý cho toàn bộ game, từ địa hình, linh khí, sinh thái, hậu cần, xã hội và giao tranh đến quyền năng, RL, HUD, âm thanh, camera và replay. Khi học từ một video, chọn một tương tác giữa các hệ thống rồi theo dấu hiệu ban đầu, lựa chọn, chi phí và hệ quả lúc Thiên Đạo rút tay. Dùng kết quả các seed để mô tả những diễn biến có thể xảy ra. Đọc [tiêu chí thiết kế chung](../../../README.md#tiêu-chí-thiết-kế-cho-toàn-bộ-game) khi đánh giá ở cấp sản phẩm.
+
 Hỏi ai có động cơ, biết gì tại chỗ và có tài nguyên nào để hành động. Chẳng hạn, dân chọn vận lương khi kho nhà thiếu, còn dân tị nạn có thể chọn nơi lập làng nếu luật định cư cho phép. Tránh giao các quyết định ấy cho người chơi qua lệnh xây, phân việc hoặc vạch tuyến. Nếu sói liên tục chết đói ngay cạnh mồi dù săn được về mặt chỉ số, thử lại chuỗi phát hiện, đuổi, bắt và ăn. Sửa mắt xích bị hỏng trước khi dùng quyền trời để bù.
 
 ## Khi đóng vai Thiên Đạo
