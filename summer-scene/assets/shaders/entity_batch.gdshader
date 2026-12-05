@@ -3,6 +3,7 @@ render_mode unshaded;
 uniform ivec4 carried_slots = ivec4(-1);
 uniform sampler2D tree_fall : source_color, filter_nearest, repeat_disable;
 varying vec2 fall_tile;
+varying vec2 old_canopy;
 uniform float phase;
 uniform float stroke_phase;
 varying float flood_alpha;
@@ -22,6 +23,13 @@ void vertex() {
     fall_tile = vec2(-1.);
     if (COLOR.a>.36 && COLOR.a<.48) {
         fall_tile = vec2(min(15.,floor((round(COLOR.g)+phase)*8.)), round(COLOR.r*32.));
+    }
+    old_canopy = vec2(-1.);
+    if (COLOR.a>.03 && COLOR.a<.07) {
+        float address = round(COLOR.r*255.) + 256.*round(COLOR.g*255.);
+        float count = max(1., round(COLOR.b*255.));
+        address += mod(floor(seconds*8. + floor(INSTANCE_CUSTOM.w)),count);
+        old_canopy = vec2(mod(address,atlas_tiles.x),floor(address/atlas_tiles.x));
     }
     flood_alpha = 1.;
     if (COLOR.a>.08 && COLOR.a<.14) {
@@ -103,6 +111,21 @@ void fragment() {
         sample_uv = UV + ((pixel+.5)/64.-sprite_uv)/atlas_tiles;
     }
     COLOR = texture(TEXTURE,sample_uv);
+    if (old_canopy.x >= 0.) {
+        vec2 pixel = clamp(floor(sprite_uv*64.),vec2(0.),vec2(63.));
+        vec4 prior = texture(TEXTURE,(old_canopy+(pixel+.5)/64.)/atlas_tiles);
+        // Nearby leaves turn together; green first appears near the surviving branches.
+        vec2 cluster = floor(pixel / 5.);
+        float patch = fract(sin(dot(cluster,vec2(17.1,53.7))) * 1453.);
+        float delay = .30*patch + .15*(1.-sprite_uv.y);
+        float t = smoothstep(delay,delay+.55,phase);
+        vec4 next = COLOR;
+        // Amber precedes shedding, new foliage starts pale. Keep bark and endpoints intact.
+        prior.rgb = mix(prior.rgb,vec3(.61,.46,.22),.48*t*max(0.,prior.a-next.a));
+        next.rgb = mix(next.rgb,vec3(.56,.70,.37),.40*(1.-t)*max(0.,next.a-prior.a));
+        float alpha = mix(prior.a,next.a,t);
+        COLOR = vec4(mix(prior.rgb*prior.a,next.rgb*next.a,t)/max(alpha,.0001),alpha);
+    }
     if (fall_tile.x >= 0.) {
         vec2 fall_pixel = fall_tile*64. + clamp(floor(sprite_uv*64.),vec2(0.),vec2(63.)) + .5;
         COLOR = texture(tree_fall,fall_pixel/vec2(textureSize(tree_fall,0)));

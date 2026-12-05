@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Tán cây héo và hồi xanh · 05/12/2026
+
+- Cả năm dáng cây chuyển dần giữa tán đầy, bị ăn, héo và trơ cành theo trạng thái của từng cây. Các cụm lá đổi màu lệch nhịp trong một lượt hiển thị. Cây còn sống xanh lại khi core ghi nhận hồi phục, kể cả khi xem lại hoặc tua replay.
+- [A/B cùng cụm cây seed 16](docs/art/tree-canopy-ab.mp4). Cây bắt đầu héo ở lượt 7, trơ cành ở lượt 15. Thiên Đạo san khí ở lượt 20. Một số cây bắt đầu hồi ở lượt 22 và xanh đầy ở lượt 26.
+
 ## Cây đổ sau khi chết · 05/12/2026
 
 - Thay bước nhảy từ cây đứng sang khúc gỗ bằng hoạt ảnh 16 khung trải qua hai lượt hiển thị. Gốc giữ tại chỗ, thân nghiêng rồi hạ xuống, mảnh vụn rơi và gỗ hiện dần. Năm dáng cây có đủ bốn trạng thái tán ban đầu. Cây bị ngập vẫn dùng hoạt ảnh riêng theo mép nước.

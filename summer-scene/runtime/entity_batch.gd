@@ -80,9 +80,24 @@ static func crowd_offsets(frame: Dictionary) -> Dictionary:
 	return offsets
 
 
+static func _leaf_suffix(tree: Dictionary, frame: Dictionary) -> String:
+	var state: String = tree.get("state","")
+	if state in ["withered","dormant","scorched"] or (state == "browsed" and tree.get("food",1) == 0):
+		return "_dormant"
+	if state == "wilting":
+		return "_wilting"
+	if state == "browsed" or (frame.get("layers",{}).has("forage") and tree.get("food",5) < 5):
+		return "_browsed"
+	return ""
+
+
 # Data-only routine: live states can be prepared on the decoder thread.
 static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dictionary,
 		sizes: Dictionary, art: Dictionary, sequences: Dictionary) -> Dictionary:
+	var previous_leaves := {}
+	for tree in previous_frame.get("entities",[]):
+		if tree.kind == "tree":
+			previous_leaves[int(tree.id)] = _leaf_suffix(tree,previous_frame)
 	var ordered: Array = snapshot.entities.duplicate()
 	ordered.sort_custom(func(a,b): return a.y < b.y if a.y != b.y else a.id < b.id)
 	var doors := {}
@@ -289,6 +304,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var offset := Vector2(.5,.62)
 		var shift := Vector2.ZERO
 		var key: String = files[kind]
+		var prior_canopy: Array = []
 		var fall_row := -1
 		var crown_count := 0
 		var animation_phase := id % 97
@@ -303,13 +319,11 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				if key == "tree_blossom" and id % 4 != 0:
 					key = variants[1]
 				var variant_index := variants.find(key)
-				var leaf_state: String = entity.get("state", "")
-				if leaf_state in ["withered","dormant","scorched"] or (leaf_state == "browsed" and entity.get("food", 1) == 0):
-					key += "_dormant"
-				elif leaf_state == "wilting":
-					key += "_wilting"
-				elif leaf_state == "browsed" or (snapshot.get("layers", {}).has("forage") and entity.get("food", 5) < 5):
-					key += "_browsed"
+				var variant := key
+				var suffix := _leaf_suffix(entity,snapshot)
+				key += suffix
+				if previous_leaves.has(id) and previous_leaves[id] != suffix:
+					prior_canopy = sequences[variant + str(previous_leaves[id])]
 				if entity.has("fell_at"):
 					var stage := 3 if key.ends_with("_dormant") else (2 if key.ends_with("_wilting") else (1 if key.ends_with("_browsed") else 0))
 					fall_row = variant_index*4 + stage
@@ -496,6 +510,13 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			for slot in range(first_slot,count):
 				buffer[16*slot+8] = stroke.tree_front[id]
 				buffer[16*slot+11] = .25
+		elif not prior_canopy.is_empty():
+			var address := int(prior_canopy[0])
+			for slot in range(first_slot,count):
+				buffer[16*slot+8] = (address % 256)/255.0
+				buffer[16*slot+9] = (address >> 8)/255.0
+				buffer[16*slot+10] = int(prior_canopy[1])/255.0
+				buffer[16*slot+11] = .05
 	return {"ready_poses":ready_poses,"slots":slots,"prior_positions":previous,"prior_offsets":old_offsets,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,"domains":holds,
 		"population":population,"positions":positions,"entrances":doors,"practicing":practicing,"crowd_offsets":offsets}
 
