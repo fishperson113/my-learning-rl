@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Thiết kế thử nghiệm hành vi quanh địa hình · 05/12/2026
+
+- Sheet **Thiết kế hành vi địa hình** trong [workbook](learning-rl.xlsx) đối chiếu ba video với core ở mốc `b354059`. Các mục dưới đây đang ở trạng thái đề xuất, chờ chạy A/B.
+- Ưu tiên hươu lách qua đồng loại ở chân vách, dân chọn nguồn theo chi phí giao về kho, rồi thú săn điều tra vị trí phát tiếng khi mất dấu. Thử chuyển động phụ của tải gỗ và đầu thú trên cùng replay. Chỉ thử giãn đội hình tu sĩ khi trace ghi nhận tranh chỗ.
+- Thiết kế phép thử ghép cặp seed 3401–3403, tách từng thay đổi và ghi cả lượt kết thúc sớm. Đối chiếu đường đi, giao hàng, sinh tồn và bảo toàn linh khí trước khi cân nhắc cập nhật baseline. Sheet có liên kết đến từng đoạn tham chiếu và điều kiện giữ hoặc loại mỗi phương án.
+
 ## Cao nguyên, triền dốc và thân cây
 
 - Thung lũng sinh theo cụm có lớp cao độ riêng trong replay. Ô thấp, triền và mặt cao nguyên mang giá trị 0, 1 và 2. Các loài có thể đi cả hai chiều qua bậc một cấp. Chênh hai cấp tạo vách. Cao độ đứng yên khi linh khí và loại đất thay đổi.
