@@ -2,10 +2,10 @@ extends Node2D
 ## A shared pointing workflow for mouse and native touch in a live valley.
 signal order_requested(order: Dictionary)
 signal mode_requested(auto: bool)
-const TOOLS := {"change_terrain":"Vẽ địa hình","smooth_qi":"San khí","tribulation":"Giáng kiếp","move_entity":"Nhấc sinh vật","support_village":"Chuyển lương","create_species":"Tạo sinh linh","modify_blueprint":"Đổi đặc tính","guide_entity":"Dẫn đường"}
+const TOOLS := {"call_rain":"Cầu mưa","change_terrain":"Vẽ địa hình","smooth_qi":"San khí","tribulation":"Giáng kiếp","move_entity":"Nhấc sinh vật","support_village":"Chuyển lương","create_species":"Tạo sinh linh","modify_blueprint":"Đổi đặc tính","guide_entity":"Dẫn đường"}
 const TERRAINS := {"water":"Nước","mountain":"Đất cao","grass":"Đồng cỏ","vein":"Linh mạch"}
 const SPECIES := {"tree":"Cây","herbivore":"Thú ăn cỏ","predator":"Thú săn mồi","mortal":"Phàm nhân","cultivator":"Tu sĩ"}
-const HINTS := {"change_terrain":"Kéo để vẽ · rẽ một góc hoặc chạm để chấm","smooth_qi":"Chạm vùng cần điều hòa linh khí","tribulation":"Chạm tu sĩ muốn giáng kiếp","move_entity":"Chọn sinh vật rồi chạm nơi đặt xuống","guide_entity":"Chọn sinh vật rồi chạm đích trên đất","support_village":"Chạm vùng có làng thiếu lương","create_species":"Chạm vùng muốn tạo sinh linh","modify_blueprint":"Chạm để áp dụng đặc tính cho lứa mới"}
+const HINTS := {"call_rain":"Chạm để tưới rừng hoặc dập tàn lửa","change_terrain":"Kéo để vẽ · rẽ một góc hoặc chạm để chấm","smooth_qi":"Chạm vùng cần điều hòa linh khí","tribulation":"Chạm tu sĩ muốn giáng kiếp","move_entity":"Chọn sinh vật rồi chạm nơi đặt xuống","guide_entity":"Chọn sinh vật rồi chạm đích trên đất","support_village":"Chạm vùng có làng thiếu lương","create_species":"Chạm vùng muốn tạo sinh linh","modify_blueprint":"Chạm để áp dụng đặc tính cho lứa mới"}
 var board
 var menu: GridContainer
 var mode_buttons: Array[Button] = []
@@ -34,7 +34,7 @@ func _ready() -> void:
 		mode_buttons.append(b)
 	for key in TOOLS:
 		var i := hotbar.size()
-		var b: Button = board._hud_button("manual" if key=="move_entity" else key,TOOLS[key]+" · "+HINTS[key],Rect2(271+i*53,430,46,46),_pick_tool.bind(key))
+		var b: Button = board._hud_button("manual" if key=="move_entity" else key,TOOLS[key]+" · "+HINTS[key],Rect2((960-TOOLS.size()*53+7)*.5+i*53,430,46,46),_pick_tool.bind(key))
 		b.toggle_mode = true
 		hotbar[key] = b
 	menu = GridContainer.new()
@@ -141,7 +141,7 @@ func _cell(pos: Vector2) -> Vector2i:
 	return Vector2i(((pos-board.map_origin)/board.cell_size).floor())
 
 func _inside(pos: Vector2) -> bool:
-	return not Rect2(271,430,417,46).has_point(pos) and board.view_rect.has_point(pos) and not board.hud_cover().has_point(pos) and Rect2i(Vector2i.ZERO,board.grid).has_point(_cell(pos))
+	return not Rect2((960-TOOLS.size()*53+7)*.5,430,TOOLS.size()*53-7,46).has_point(pos) and board.view_rect.has_point(pos) and not board.hud_cover().has_point(pos) and Rect2i(Vector2i.ZERO,board.grid).has_point(_cell(pos))
 
 func _track(cell: Vector2i) -> void:
 	pointer_cell = cell
@@ -229,6 +229,7 @@ func feedback(result: Dictionary) -> void:
 		var why := str(result.get("reason",""))
 		var reason := "Mục tiêu hoặc vùng chọn đã thay đổi."
 		if "population" in why: reason = "Loài còn đủ số lượng, hoặc vùng thiếu chỗ hay linh khí."
+		elif "Rain requires" in why: reason = "Vùng này đang mưa hoặc thiếu linh khí."
 		elif "Terrain stroke" in why: reason = "Địa hình đã phù hợp hoặc vùng thiếu linh khí."
 		elif "illage support" in why: reason = "Cần làng thiếu lương, nguồn lương gần làng và đủ linh khí."
 		elif "ribulation" in why: reason = "Tu sĩ đã rời vùng hoặc vùng thiếu linh khí."

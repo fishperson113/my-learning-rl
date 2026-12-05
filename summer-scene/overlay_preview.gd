@@ -8,7 +8,7 @@ const SPRITE_SCALE = {"mortal": 1.80, "cultivator": 1.90, "herbivore": 1.78, "pr
 	"tree": 3.30, "village": 4.40, "sect": 5.30}
 const POPULATION = {"mortal": "Người phàm", "cultivator": "Tu sĩ", "herbivore": "Thú ăn cỏ",
 	"predator": "Thú săn mồi", "village": "Làng", "sect": "Tông môn"}
-const POWER_LABELS = {"smooth_qi": "San linh khí", "tribulation": "Thiên kiếp",
+const POWER_LABELS = {"call_rain": "Cầu mưa", "smooth_qi": "San linh khí", "tribulation": "Thiên kiếp",
 	"create_species": "Kiến tạo", "support_village": "Hỗ trợ làng", "move_entity": "Di chuyển thực thể", "change_terrain": "Đổi địa hình",
 	"modify_blueprint": "Đổi bản thể", "guide_entity": "Chỉ dẫn"}
 const TERRAIN = ["tile_grass", "tile_water", "tile_mountain", "qi_outcrop"]
@@ -58,6 +58,7 @@ var trial_weather: Texture2D
 var world_seed := -1
 var steward_active := false
 var managed := false
+var sky: ColorRect
 var current_frame: Dictionary = {}
 var playback_phase := 1.0
 var playback_seconds := 0.0
@@ -117,6 +118,8 @@ func _ready() -> void:
 	cell_size = minf(180.0 / grid.x, 180.0 / grid.y)
 	if managed:
 		_build_ground()
+		sky = preload("res://runtime/weather_overlay.gd").new()
+		add_child(sky)
 		fit_cell = floorf(minf(view_rect.size.x / grid.x, view_rect.size.y / grid.y))
 		fit_cell = maxf(1.0, fit_cell)
 		_layout_map()
@@ -262,6 +265,7 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 				_layout_map()
 				break
 	current_frame = snapshot
+	sky.present(self,playback_phase)
 	_update_water_stroke(playback_phase)
 	frame_index = index
 	population = data.population
@@ -275,6 +279,7 @@ func set_playback(fraction: float, seconds: float, active: bool, multiplier: flo
 	if fraction == playback_phase and seconds == playback_seconds and playing == active and speed == multiplier:
 		return
 	playback_phase = fraction
+	sky.present(self,fraction)
 	_update_water_stroke(fraction)
 	playback_seconds = seconds
 	ground_material.set_shader_parameter("world_seconds",seconds)
@@ -493,6 +498,8 @@ func _layout_map() -> void:
 	var max_offset := ((map_size - view_rect.size) * 0.5).max(Vector2.ZERO)
 	view_offset = view_offset.clamp(-max_offset, max_offset)
 	map_origin = ((view_rect.get_center() - map_size * 0.5 + view_offset) * (2. / 3.)).round() * 1.5
+	if sky:
+		sky.present(self,playback_phase)
 	var visible_ground := view_rect.intersection(Rect2(map_origin, map_size))
 	ground.position = visible_ground.position
 	ground.size = visible_ground.size
@@ -519,6 +526,8 @@ func _select(key: String) -> void:
 	if terrain_details:
 		terrain_details.queue_redraw()
 	mode = key if mode != key else "world"
+	if sky:
+		sky.present(self,playback_phase)
 	if mode != "world":
 		last_overlay = mode
 	for item in buttons:
@@ -1121,7 +1130,7 @@ func _hud_button(symbol: String, description: String, rect: Rect2, action: Calla
 	glyph.atlas = _texture("ui/hud_symbols.png")
 	var index := int(kit.ui.icons.get(symbol,28 + EXTRA_SYMBOLS.find(symbol)))
 	glyph.region = Rect2(index*24,0,24,24)
-	button.icon = glyph
+	button.icon = _texture("ui/call_rain.png") if symbol == "call_rain" else glyph
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	button.expand_icon = true

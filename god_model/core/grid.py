@@ -13,6 +13,7 @@ from .cultivators import CultivatorConfig, Cultivators
 from .predators import PredatorRules, Predators
 from .blueprints import Blueprints, MAX_INT64, PRESETS
 from .utility import UtilityAI
+from .weather import ValleyWeather
 from .relief import Relief
 from .terrain_brush import brush_geometry
 
@@ -22,6 +23,7 @@ CORE_VERSION = "1.0.0"
 MELEE_CORE_VERSION = "1.1.0"
 BLUEPRINT_CORE_VERSION = "1.3.0"
 UTILITY_CORE_VERSION = "1.4.0"
+
 
 
 @dataclass(frozen=True)
@@ -47,7 +49,11 @@ class TerrainRules:
     heaven_lockout_loss: bool = False
     relocation_enabled: bool = False
 
+    weather_enabled: bool = False
+
     def __post_init__(self, blueprint_fee):
+        if type(self.weather_enabled) is not bool:
+            raise ValueError("weather_enabled must be a boolean")
         if len(self.capacities) != 4:
             raise ValueError("Each terrain code needs one capacity")
         grass, *others = self.capacities
@@ -57,7 +63,7 @@ class TerrainRules:
             raise ValueError("Invalid terrain capacities")
         object.__setattr__(self, "capacities", tuple(self.capacities))
         for name, value in asdict(self).items():
-            if name not in ("capacities", "blueprints_enabled", "utility_ai_enabled", "remains_enabled", "heaven_lockout_loss", "relocation_enabled") and (
+            if name not in ("capacities", "blueprints_enabled", "utility_ai_enabled", "remains_enabled", "heaven_lockout_loss", "relocation_enabled", "weather_enabled") and (
                 type(value) is not int or not 0 <= value < 2**63
             ):
                 raise ValueError(f"Invalid {name}")
@@ -141,6 +147,9 @@ class GridCore:
         if trees is not None and cultivators is not None and cultivators.mortal_food_only and not trees.food_capacity:
             trees = replace(trees, food_capacity=trees.capacity)
         self._trees = Trees(self.qi, self.terrain, trees, allocate_id) if trees is not None else None
+        self.weather = ValleyWeather(self.qi.shape, seed) if self.rules.weather_enabled else None
+        if self._trees is not None:
+            self._trees.weather = self.weather
         self._herbivores = (
             Herbivores(self.qi, self.terrain, herbivores, allocate_id) if herbivores is not None else None
         )
@@ -693,6 +702,17 @@ class GridCore:
             kind = action.get("kind")
             events.append(self._create(region, kind))
             action, changes = {"type": "create_species", "kind": kind, "region": list(region)}, []
+        elif self.weather and action and action.get("type") == "call_rain":
+            x, y, w, h = region = self._region(action)
+            local = self.qi[y:y+h, x:x+w]
+            fee = self.rules.intervention_fee
+            if int(local.sum()) < fee or not self.weather.available(region, self.tick):
+                raise ValueError("Rain requires regional qi and clear skies")
+            self._take(local, fee)
+            self._spread(fee)
+            self.weather.start(region, self.tick, "heaven")
+            action, changes = dict(type="call_rain", region=list(region)), []
+            events.append(dict(type="rain_called", region=list(region), fee=fee))
         elif action and action.get("type") == "smooth_qi":
             region = self._region(action)
             effect = self._smooth(region)
@@ -746,6 +766,15 @@ class GridCore:
                 casts.append(dict(action=secondary, events=effects))
                 changes.extend(extra_changes)
                 events.extend(effects)
+        if self.weather:
+            self.weather.advance(self.tick)
+            trees = self._trees
+            if trees is not None and hasattr(trees, "scorch_until"):
+                burning = self.weather.rain & (trees.scorch_until > trees.soil_turn)
+                for y, x in zip(*np.nonzero(burning)):
+                    events.append(dict(type="rain_quenched", x=int(x), y=int(y)))
+                # Preserve recovery from the damage already dealt to the crown.
+                trees.scorch_until[burning] = trees.soil_turn
         painted, brush = self._advance_brush()
         changes.extend(painted)
         transport, passing = self._advance_currents()
@@ -846,6 +875,8 @@ class GridCore:
                 if strength > 0:
                     flashes.append(((strike["y"], strike["x"]), min(5, 1 + strength // 8)))
                 if self._trees is not None and not strike.get("blocked", False):
+                    if self.weather and self.weather.rain[strike["y"], strike["x"]]:
+                        strength //= 2
                     events.extend(self._trees.scorch(strike["x"], strike["y"], strength))
             # All local witnesses respond on their next turn, independent of actor order.
             self._cultivators.skirmish.thunder = tuple(flashes)
@@ -873,6 +904,8 @@ class GridCore:
                                              for y,x in resources.deposit_cells]
             record["resource_piles"] = [dict(x=x,y=y,items={k:n for k,n in pile.items() if n})
                                         for (y,x),pile in resources.piles.items() if any(pile.values())]
+        if self.weather:
+            record["weather"] = self.weather.snapshot(self.tick)
         if brush:
             record["terrain_brush"] = brush
         if casts:
@@ -926,6 +959,8 @@ class GridCore:
     def header(self):
         h, w = self.qi.shape
         terrain_rules = asdict(self.rules)
+        if not self.rules.weather_enabled:
+            del terrain_rules["weather_enabled"]
         if not self.rules.relocation_enabled:
             del terrain_rules["relocation_enabled"]
         if not self.rules.heaven_lockout_loss:
@@ -953,6 +988,8 @@ class GridCore:
                              "flow": [-max(1, self._initial_energy), max(1, self._initial_energy)],
                              "heaven": [-max(1, self._initial_energy), max(1, self._initial_energy)]},
         }
+        if self.weather:
+            header["env_spec"]["actions"].append("call_rain")
         if self._trees is not None:
             header["tree_rules"] = asdict(self._trees.rules)
             if self._trees.soil is None:

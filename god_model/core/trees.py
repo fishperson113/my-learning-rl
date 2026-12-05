@@ -144,6 +144,9 @@ class Trees:
         if self.soil is not None:
             if self.food is not None:
                 leaves = np.minimum(self.soil, np.minimum(uptake, self.rules.food_capacity - self.food))
+                if getattr(self, "weather", None):
+                    limit = (self.weather.wet > 0).astype(int) + int(self.weather.daylight > .3)
+                    np.minimum(leaves, limit, out=leaves)
                 leaves[(self.rest_until > self.soil_turn) | (self.drought >= self.WILT)] = 0
                 self.food += leaves
                 self.soil -= leaves
@@ -169,7 +172,10 @@ class Trees:
             rot = dry & (self.remains.humus > 0) & (self.soil < 32)
             self.remains.humus[rot] -= 1
             self.soil[rot] += 1
-        weather = (dry & (self.weather_phase == self.soil_turn % 4)
+        exposed = self.weather_phase == self.soil_turn % 4
+        if getattr(self, "weather", None):
+            exposed |= self.weather.rain
+        weather = (dry & exposed
                    & (self.subsoil > 0) & (self.soil < self.soil_capacity))
         self.subsoil[weather] -= 1
         self.soil[weather] += 1

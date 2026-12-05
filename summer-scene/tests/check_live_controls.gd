@@ -47,7 +47,7 @@ func check() -> void:
 		quit(1)
 		return
 	click_at(touch.position,true)
-	if not tools.manual or tools.hotbar.size()!=8:
+	if not tools.manual or tools.hotbar.size()!=9:
 		push_error("manual hotbar unavailable")
 		quit(1)
 		return
@@ -68,6 +68,18 @@ func check() -> void:
 		await process_frame
 	print("Manual feedback ",tools.hint.text)
 	if tools.waiting or game.live.finished or not tools.hint.text.begins_with("Đã thi triển"):
+		quit(1)
+		return
+	click_button(tools.hotbar.call_rain)
+	click_at(board.get_global_transform_with_canvas()*Vector2(500,290),true)
+	if not tools.waiting:
+		push_error("Rain touch did not submit")
+		quit(1)
+		return
+	while tools.waiting and Time.get_ticks_msec()<deadline:
+		await process_frame
+	if tools.waiting or not tools.hint.text.begins_with("Đã thi triển"):
+		push_error("Rain failed: "+tools.hint.text)
 		quit(1)
 		return
 	click_button(tools.mode_buttons[0])

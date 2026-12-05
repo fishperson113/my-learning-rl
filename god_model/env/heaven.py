@@ -92,6 +92,10 @@ class HeavenEnv(gym.Env):
         if self.village_food_growth:
             kinds.append(("support_village", {}))
         kinds.extend(("change_terrain", {"target": target}) for target in ("grass","vein"))
+        if core.weather:
+            kinds.append(("call_rain", {}))
+            self.env_version = "2.6.0"
+            self.layers = (*self.layers, "daylight", "soil_moisture", "rain", "scorched")
         self.actions = [{"type": "none", "region": None}]
         self.actions.extend({"type": kind, "region": list(region), **parameters}
                             for kind, parameters in kinds for region in self.regions)
@@ -186,6 +190,14 @@ class HeavenEnv(gym.Env):
                     if target and harm[target[0]]:
                         key, person = target
                         alerts[person.y, person.x] = min(harm[key], 3) / 3
+        if self.core.weather:
+            weather = self.core.weather
+            obs[self.layers.index("daylight")].fill(weather.daylight)
+            obs[self.layers.index("soil_moisture")] = weather.wet / 8
+            obs[self.layers.index("rain")] = weather.rain
+            trees = self.core._trees
+            if trees is not None and hasattr(trees, "scorch_until"):
+                obs[self.layers.index("scorched")] = trees.scorch_until > trees.soil_turn
         return obs
 
     def _observe_ecology(self, obs, mortal_counts):
@@ -281,6 +293,8 @@ class HeavenEnv(gym.Env):
                 mask[index] = target and energy >= self.core._cultivators.config.strike
             elif kind == "smooth_qi":
                 mask[index] = energy > 0
+            elif kind == "call_rain":
+                mask[index] = energy >= rules.intervention_fee and self.core.weather.available(action["region"], self.core.tick)
             elif kind == "change_terrain":
                 mask[index] = action["target"] in brush_tiles[tuple(action["region"])] and energy >= rules.intervention_fee
             elif kind == "modify_blueprint":
@@ -307,7 +321,7 @@ class HeavenEnv(gym.Env):
     def _cost(self, action):
         kind = action["type"]
         rules = self.core.rules
-        if kind in ("change_terrain", "support_village", "move_entity"):
+        if kind in ("change_terrain", "support_village", "move_entity", "call_rain"):
             return rules.intervention_fee
         if kind == "tribulation":
             return self.core._cultivators.config.strike

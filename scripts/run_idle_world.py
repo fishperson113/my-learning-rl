@@ -30,6 +30,7 @@ def main():
         parser.error("--replay-out requires a positive tick count and offline mode")
     seed = args.seed if args.seed is not None else secrets.randbits(31)
     scenario, soils = make_scenario(seed, clustered=True)
+    scenario["rules"]["weather_enabled"] = True
     orders = deque()
     if args.settlement_resources:
         scenario["cultivators"]["settlement_resources"] = True

@@ -103,6 +103,16 @@ def choose(env, obs, pop, mask, decision, last, uses, impending_trials=(), *, fo
     deer = pop.get("herbivore", 0)
     deer_trend = float(layer("grazer_trend")[0, 0])
     forage = layer("plant_food")
+    if "soil_moisture" in env.layers and decision - last.get("call_rain", -4) >= 4:
+        scorched = layer("scorched")
+        thirsty = (layer("tree") > 0) & (forage < .5) & (layer("soil_moisture") < .25) & (layer("qi") > 0)
+        action = regional_action(env, mask, "call_rain", 10 * scorched + thirsty)
+        if action:
+            x, y, w, h = env.actions[action]["region"]
+            if scorched[y:y+h,x:x+w].any():
+                return action, "quench_scorched_grove"
+            if thirsty[y:y+h,x:x+w].sum() >= 3:
+                return action, "rain_for_dry_forage"
     guarding = bool(layer("blueprint_herbivore")[0, 0])
     protect = 2 < deer <= 28 and deer_trend < -1/7 and n_wolves >= 2
     release = deer >= 64 and deer_trend >= 0

@@ -1,5 +1,12 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Thời tiết thung lũng và vòng đời cây · 05/12/2026
+
+- Thế giới mới trong scene có ngày đêm, mưa tự nhiên theo seed và đất giữ ẩm. Mưa giải phóng khoáng trong ngân sách đất hiện có, dập tán đang cháy và giảm sức thiêu đốt của sét. Ánh sáng và độ ẩm cùng giới hạn lượng lá mọc lại.
+- Thêm quyền Cầu mưa vào hotbar và baseline Thiên Đạo. Auto xét cây cháy, độ ẩm, thức ăn và linh khí địa phương. Replay ghi vùng mưa, nguồn mưa và ánh sáng để tua lại đúng thời điểm.
+- [Mưa và ngày đêm ở seed 3404](docs/art/valley-weather-3404.mp4). Trong 110 lượt baseline gọi mưa năm lần. Tổng linh khí giữ ở 1.045.173.
+- [Một cú máy theo cụm cây mẹ 317](docs/art/tree-life-continuous-3404.mp4). Cây con nảy mầm ở lượt 39. Kịch bản dời khí ra ngoài cụm ở lượt 82, san khí ở lượt 90, cây hồi xanh ở lượt 101. Nhánh đối chứng vẫn héo tại cùng thời điểm.
+
 ## Hạt rời tán cây mẹ · 05/12/2026
 
 - Khi replay ghi nhận cây sinh con, hạt rời mép tán mẹ, chao sang ô cây con rồi chạm đất trước lúc mầm nhú. Đường bay dùng đúng cặp ID trong sự kiện sinh. Cây sinh từ linh khí vẫn nảy mầm tại chỗ.
