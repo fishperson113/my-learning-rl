@@ -671,9 +671,9 @@ func _draw_managed_terrain() -> void:
 	for e in store_records:
 		var center := cell_position(Vector2(e.x,e.y))
 		var field_pos := cell_position(Vector2(e.field[0],e.field[1]))
-		_goods(terrain_details,7,field_pos,cell_size*.85,bounds)
+		_goods(terrain_details,7,field_pos,cell_size*1.15,bounds)
 		if e.get("state") == "construction":
-			_goods(terrain_details,3,center,cell_size*1.18,bounds)
+			_goods(terrain_details,3,center,cell_size*1.44,bounds)
 		var ornament: int = ["well","fence","lantern"].find(e.get("decoration",""))
 		if ornament >= 0:
 			_goods(terrain_details,4+ornament,field_pos+Vector2(.25,-.2)*cell_size,.6*cell_size,bounds)

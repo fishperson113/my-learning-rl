@@ -56,6 +56,6 @@ static func _ridges(terrain: Array, grid: Vector2i) -> Array:
 			if not buckets.has(bucket):
 				buckets[bucket] = []
 			buckets[bucket].append(point)
-			var extent := Vector2(2.65 + pattern * 0.26, 2.35 + pattern * 0.28)
+			var extent := Vector2(3.20 + pattern * 0.30, 2.72 + pattern * 0.31)
 			ridges.append(Rect2(point, extent))
 	return ridges

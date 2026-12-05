@@ -293,7 +293,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				var grove := sin(at.x*.54 + sin(at.y*.47)) + cos(at.y*.64 - at.x*.22)
 				if grove > -.12:
 					crown_count = 2 if grove > .68 else 1
-				size_on_grid *= lerpf(.72, 1.09, smoothstep(-1.2,.7,grove))
+				size_on_grid *= lerpf(.94, 1.17, smoothstep(-1.2,.7,grove))
 			else:
 				houses.append({"cell":Vector2i(at),"center":at+offset,"size":size_on_grid})
 		else:
@@ -401,7 +401,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			var flank := 1. if (id % 2 == crown) else -1.
 			var slot := count * 16
 			buffer[slot] = 1.
-			buffer[slot+3] = at.x + offset.x + flank * (.71 if crown == 0 else .55)
+			buffer[slot+3] = at.x + offset.x + flank * (.85 if crown == 0 else .64)
 			buffer[slot+5] = 1.
 			buffer[slot+7] = at.y + offset.y - (.22 if crown == 0 else .36)
 			buffer[slot+12] = clip_data[0]

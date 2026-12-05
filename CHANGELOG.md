@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Bố cục cảnh quan ở zoom chơi
+
+- Nới tán cây ở rìa rừng, tăng bề ngang và chiều cao của sống núi. Ruộng và móng công trình chiếm diện tích lớn hơn trên màn hình. Vị trí gốc cây, mỏ, kho và sản lượng vẫn do core xác định.
+- Cỏ nền phủ cả những mảng trước đây gần trống. Bụi thấp lớn và cụm phụ nhỏ lệch tâm bám theo tọa độ thế giới. Sân làng giữ nền sáng với mảng đất mòn ngắt quãng để người xem theo được việc vận chuyển.
+- [So sánh bố cục ở làng, rìa rừng và đồng bằng](docs/art/valley-composition-ab.mp4). Hai phía dùng replay 3401, cùng góc máy và 36 pixel mỗi ô.
+
 ## Dân làng, săn mồi và san khí ở zoom chơi
 
 - Dân lấy đà trước nhát chặt hoặc bổ, hạ vai lúc dỡ hàng. Dăm gỗ và mảnh đá bật ra sau khi công cụ chạm. Sửa hiệu ứng xuất hiện sớm hơn thời điểm tiếp xúc.

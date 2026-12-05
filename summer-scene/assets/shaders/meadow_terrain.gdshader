@@ -77,7 +77,7 @@ void fragment() {
     vec2 plot = floor(p/16.);
     float colony = noise(plot*vec2(.23,.34) + noise(plot*.09)*1.6);
     float pick_flora = hash(plot+51.);
-    float cover = (.035+.96*smoothstep(.47,.63,colony+.11*soil.r))*(1.-smoothstep(.03,.52,soil.g));
+    float cover = (.16+.63*smoothstep(.38,.67,colony+.11*soil.r))*(1.-smoothstep(.03,.52,soil.g));
     grass = mix(grass, vec3(.52,.57,.31)*(.91+.12*drift), (1.-smoothstep(.34,.57,colony))*.44*(1.-max(soil.r,soil.g)));
     if (water < .20 && rock < .25 && pick_flora < cover) {
         vec2 jitter = floor(vec2(hash(plot+8.),hash(plot+31.))*3.);
@@ -90,6 +90,32 @@ void fragment() {
             vec4 sprig = texture(ground_flora,(tile*16.+pixel+.5)/vec2(64.,48.));
             grass = mix(grass,sprig.rgb,sprig.a);
         }
+    }
+    // A staggered patch carries one broad clump and an off-centre companion.
+    // Different scales break up open ground while the settlement interior stays legible.
+    if (water < .20 && rock < .25) {
+        vec2 band = vec2(p.x + mod(floor(p.y/50.),2.)*32., p.y);
+        vec2 block = floor(band/vec2(64.,50.));
+        vec2 seed = vec2(hash(block+117.),hash(block+83.));
+        vec2 foot = floor(vec2(24.,29.)+seed*vec2(16.,12.));
+        vec2 q = mod(band,vec2(64.,50.))-foot;
+        float edge = 1.-smoothstep(.34,.83,soil.g);
+        float size = mix(1.40,2.30,seed.x);
+        for (int j=0; j<2; j++) {
+            vec2 offset = j==0 ? vec2(0.) : vec2(seed.y>.5 ? -15. : 15.,4.);
+            float scale = j==0 ? size : size*.64;
+            vec2 texel = floor((q-offset)/scale+vec2(8.,14.));
+            if (all(greaterThanEqual(texel,vec2(0.))) && all(lessThan(texel,vec2(16.)))) {
+                float variant = mod(floor(seed.y*4.)+float(j),4.);
+                float row = soil.r>.38 ? 1. : (seed.x>.73 ? 2. : 0.);
+                vec4 leaf = texture(ground_flora,(vec2(variant,row)*16.+texel+.5)/vec2(64.,48.));
+                grass = mix(grass,leaf.rgb,leaf.a*edge*(.60+.28*seed.y-.24*soil.r));
+            }
+        }
+        // Broken swathes of worn earth lead through the clearing.
+        float lane = abs(fract((cell.y+.32*cell.x+1.25*noise(cell*.14))/4.)-.5)*4.;
+        float rut = (1.-smoothstep(.12,.67,lane+.27*(drift-.5)))*smoothstep(.48,.88,soil.g);
+        grass = mix(grass,vec3(.74,.66,.47),rut*(.17+.38*drift));
     }
     vec3 color = grass;
     if (rock > .36) {
