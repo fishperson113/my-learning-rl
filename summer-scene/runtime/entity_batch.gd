@@ -305,6 +305,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var shift := Vector2.ZERO
 		var key: String = files[kind]
 		var prior_canopy: Array = []
+		var shedding := false
 		var fall_row := -1
 		var crown_count := 0
 		var animation_phase := id % 97
@@ -324,6 +325,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				key += suffix
 				if previous_leaves.has(id) and previous_leaves[id] != suffix:
 					prior_canopy = sequences[variant + str(previous_leaves[id])]
+					shedding = suffix == "_dormant" or (suffix == "_wilting" and previous_leaves[id] != "_dormant")
 				if entity.has("fell_at"):
 					var stage := 3 if key.ends_with("_dormant") else (2 if key.ends_with("_wilting") else (1 if key.ends_with("_browsed") else 0))
 					fall_row = variant_index*4 + stage
@@ -516,7 +518,13 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				buffer[16*slot+8] = (address % 256)/255.0
 				buffer[16*slot+9] = (address >> 8)/255.0
 				buffer[16*slot+10] = int(prior_canopy[1])/255.0
-				buffer[16*slot+11] = .05
+				buffer[16*slot+11] = .065 if shedding else .05
+		if kind == "tree" and snapshot.get("tree_births",{}).has(id):
+			var age := int(snapshot.tick)-int(snapshot.tree_births[id])
+			for slot in range(first_slot,count):
+				# Preserve the atlas address and age independently of drought or flood.
+				var rate := (80 if slot < count-1 else 32) + age
+				buffer[16*slot+13] = rate*32 + int(clip_data[1])
 	return {"ready_poses":ready_poses,"slots":slots,"prior_positions":previous,"prior_offsets":old_offsets,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,"domains":holds,
 		"population":population,"positions":positions,"entrances":doors,"practicing":practicing,"crowd_offsets":offsets}
 

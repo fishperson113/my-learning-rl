@@ -159,6 +159,7 @@ func _ready() -> void:
 		terrain_details.draw.connect(_draw_managed_terrain)
 		batch = preload("res://runtime/entity_batch.gd").new()
 		batch.configure(_texture("art/world_entity_atlas.png"), _data("art/world_entity_atlas.json"))
+		batch.palette.set_shader_parameter("seedlings", _texture("art/tree_seedling.png"))
 		batch.palette.set_shader_parameter("tree_fall", _texture("art/tree_fall.png"))
 		batch.palette.set_shader_parameter("relief_art", _texture("art/relief_landmarks.png"))
 		add_child(batch)

@@ -18,6 +18,8 @@ func capture() -> void:
 			quit(1)
 			return
 		var board = game.board
+		if shot.has("tree_lifecycle"):
+			board.batch.palette.set_shader_parameter("show_tree_lifecycle",bool(shot.tree_lifecycle))
 		game.colour_pass.visible = shot.get("palette",true)
 		if shot.has("texture_depth"):
 			board.ground_material.set_shader_parameter("texture_depth", float(shot.texture_depth))

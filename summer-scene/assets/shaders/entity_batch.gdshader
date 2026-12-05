@@ -4,6 +4,12 @@ uniform ivec4 carried_slots = ivec4(-1);
 uniform sampler2D tree_fall : source_color, filter_nearest, repeat_disable;
 varying vec2 fall_tile;
 varying vec2 old_canopy;
+uniform sampler2D seedlings : source_color, filter_nearest, repeat_disable;
+uniform bool show_tree_lifecycle = true;
+varying float young_age;
+varying float crown_opacity;
+varying float shedding;
+varying float leaf_pattern;
 uniform float phase;
 uniform float stroke_phase;
 varying float flood_alpha;
@@ -24,8 +30,10 @@ void vertex() {
     if (COLOR.a>.36 && COLOR.a<.48) {
         fall_tile = vec2(min(15.,floor((round(COLOR.g)+phase)*8.)), round(COLOR.r*32.));
     }
+    leaf_pattern = mod(floor(INSTANCE_CUSTOM.w)+floor(INSTANCE_CUSTOM.x*.17),7.);
+    shedding = float(show_tree_lifecycle && COLOR.a>.058 && COLOR.a<.075);
     old_canopy = vec2(-1.);
-    if (COLOR.a>.03 && COLOR.a<.07) {
+    if (COLOR.a>.03 && COLOR.a<.075) {
         float address = round(COLOR.r*255.) + 256.*round(COLOR.g*255.);
         float count = max(1., round(COLOR.b*255.));
         address += mod(floor(seconds*8. + floor(INSTANCE_CUSTOM.w)),count);
@@ -50,6 +58,21 @@ void vertex() {
     vec2 texture_cell = vec2(mod(INSTANCE_CUSTOM.x, atlas_tiles.x), floor(INSTANCE_CUSTOM.x/atlas_tiles.x));
     float frames = mod(INSTANCE_CUSTOM.y, 32.);
     float fps = floor(INSTANCE_CUSTOM.y / 32.);
+    young_age = -1.;
+    crown_opacity = 1.;
+    float growth_scale = 1.;
+    if (fps >= 32.) {
+        bool flank = fps >= 80.;
+        young_age = fps - (flank ? 80. : 32.) + phase;
+        growth_scale = mix(.43,1.,smoothstep(0.,40.,young_age));
+        if (flank) crown_opacity = smoothstep(16.,36.,young_age);
+        if (!show_tree_lifecycle) {
+            young_age = -1.;
+            growth_scale = 1.;
+            crown_opacity = 1.;
+        }
+        fps = frames > 1. ? 8. : 0.;
+    }
     float frame = mod(floor(seconds*fps + floor(INSTANCE_CUSTOM.w)),frames);
     if (fps == 31.) frame = min(floor(phase * frames), frames-1.);
     UV.y = 1.0 - UV.y;
@@ -97,7 +120,7 @@ void vertex() {
     }
     VERTEX.x /= 1. + squash;
     VERTEX.y = .32 + (VERTEX.y - .32) * (1. + squash);
-    VERTEX = (VERTEX + vec2(0.,-.3125)) * side + travel * (pose == 3. ? smoothstep(.06,.86,phase) : phase);
+    VERTEX = (VERTEX + vec2(0.,-.3125)) * growth_scale * side + travel * (pose == 3. ? smoothstep(.06,.86,phase) : phase);
     screen_position = (MODEL_MATRIX * vec4(VERTEX,0.,1.)).xy;
 }
 void fragment() {
@@ -130,13 +153,40 @@ void fragment() {
         vec2 fall_pixel = fall_tile*64. + clamp(floor(sprite_uv*64.),vec2(0.),vec2(63.)) + .5;
         COLOR = texture(tree_fall,fall_pixel/vec2(textureSize(tree_fall,0)));
     }
+    if (young_age>=0. && young_age<14.) {
+        vec2 px = clamp(floor(sprite_uv*64.),vec2(0.),vec2(63.))+.5;
+        float stage = smoothstep(0.,9.,young_age)*2.;
+        vec4 s0 = texture(seedlings,(px+vec2(64.*floor(stage),0.))/vec2(192.,64.));
+        vec4 s1 = texture(seedlings,(px+vec2(64.*ceil(stage),0.))/vec2(192.,64.));
+        vec4 seed = mix(vec4(s0.rgb*s0.a,s0.a),vec4(s1.rgb*s1.a,s1.a),fract(stage));
+        if (fall_tile.x>=0.) seed *= 1.-smoothstep(0.,15.,fall_tile.x);
+        vec4 grown = mix(seed,vec4(COLOR.rgb*COLOR.a,COLOR.a),smoothstep(6.,14.,young_age));
+        COLOR = vec4(grown.rgb/max(.0001,grown.a),grown.a);
+    }
+    if (shedding>.5) {
+        vec2 pixel = floor(sprite_uv*64.);
+        for (int i=0;i<5;i++) {
+            float k = float(i);
+            float u = clamp((phase-.055*k)/.75,0.,1.);
+            vec2 origin = vec2(16.+k*7.,21.+5.*sin(k*2.+leaf_pattern));
+            vec2 pos = floor(origin+vec2(5.*sin(k+leaf_pattern+u*5.)-5.*sin(k+leaf_pattern)+6.*u,25.*u*u+5.*u));
+            vec2 d = pixel-pos;
+            if (abs(d.x)<=1. && abs(d.y-.5*sign(sin(u*8.+k))*d.x)<1.2) {
+                float opacity = smoothstep(0.,.12,u)*(1.-smoothstep(.72,1.,u));
+                vec3 leaf = mix(vec3(.57,.35,.16),vec3(.86,.67,.32),step(0.,d.x));
+                COLOR.rgb = mix(COLOR.rgb,leaf,opacity);
+                COLOR.a = max(COLOR.a,opacity);
+            }
+        }
+    }
     vec2 root_pixel = floor(sprite_uv*64.)-vec2(16.,31.);
     if (root_tile>=0. && all(greaterThanEqual(root_pixel,vec2(0.))) && all(lessThan(root_pixel,vec2(32.)))) {
         vec4 root = texture(relief_art,(vec2(root_tile*32.,0.)+root_pixel+.5)/vec2(192.,32.));
+        if (young_age>=0.) root.a *= smoothstep(9.,24.,young_age);
         if (fall_tile.x >= 0.) root.a *= 1.-smoothstep(8.,15.,fall_tile.x);
         float alpha = root.a+COLOR.a*(1.-root.a);
         COLOR = vec4((root.rgb*root.a+COLOR.rgb*COLOR.a*(1.-root.a))/max(alpha,.001),alpha);
     }
     COLOR.rgb *= mix(vec3(1.),vec3(.63,.53,.47),damaged);
-    COLOR.a *= flood_alpha;
+    COLOR.a *= flood_alpha*crown_opacity;
 }

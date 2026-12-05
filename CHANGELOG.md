@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Cây lan hạt và lá rụng · 05/12/2026
+
+- Khi core ghi nhận cây mới từ hạt hoặc từ linh khí, replay bắt đầu bằng mầm hai lá, chuyển sang cây non, rồi mở tán dần trong 40 lượt hiển thị. Cây có sẵn lúc tạo thế giới giữ nguyên dáng ban đầu.
+- Khi tán chuyển sang héo hoặc trơ cành, lá tách ra, chao ngang và rơi xuống. Hồi xanh dùng chuyển tiếp cũ.
+- [Video A/B ở zoom chơi](docs/art/tree-seedling-leaves-ab.mp4). Seed 3404 ghi nhận cây 317 sinh cây 579 ở lượt 39. Đoạn sau theo dõi cụm cây héo ở seed 16.
+
 ## Tán cây héo và hồi xanh · 05/12/2026
 
 - Cả năm dáng cây chuyển dần giữa tán đầy, bị ăn, héo và trơ cành theo trạng thái của từng cây. Các cụm lá đổi màu lệch nhịp trong một lượt hiển thị. Cây còn sống xanh lại khi core ghi nhận hồi phục, kể cả khi xem lại hoặc tua replay.
