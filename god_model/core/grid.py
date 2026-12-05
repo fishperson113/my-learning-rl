@@ -99,6 +99,7 @@ def _integer_grid(values, maximum):
 
 
 class GridCore:
+    relief = None  # Saved worlds from before elevation use flat navigation.
     blueprints = None
 
     def __init__(self, terrain, qi, *, seed: int, rules: TerrainRules | None = None,
