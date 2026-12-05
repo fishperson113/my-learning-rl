@@ -29,6 +29,7 @@ var power_cue := PowerCue.new()
 var prior_casts: Array[PowerCue] = []
 var effects: Effects
 var current_tick := -1
+var colour_pass := ColorRect.new()
 var player_tools
 var paused := false
 var speed_index := 2
@@ -102,6 +103,17 @@ func _start_board() -> void:
 	add_child(effects)
 	power_cue.board = board
 	add_child(power_cue)
+	# Composite the world, including translucent qi and combat, before HUD ink.
+	colour_pass.size = Vector2(960,540)
+	colour_pass.z_index = 50
+	colour_pass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pigments := ShaderMaterial.new()
+	pigments.shader = preload("res://assets/shaders/valley_palette.gdshader")
+	pigments.set_shader_parameter("palette",board._texture("art/valley_palette.png"))
+	pigments.set_shader_parameter("linear_canvas",get_viewport().use_hdr_2d)
+	colour_pass.material = pigments
+	add_child(colour_pass)
+	board.hud.z_index = 100
 	if OS.get_cmdline_user_args().has("--film"):
 		board.set_filming(true)
 		board.set_directing(not OS.get_cmdline_user_args().has("--fixed-shot"))
@@ -165,6 +177,7 @@ func _process(delta: float) -> void:
 			live.request_tick()
 		if not board:
 			return
+	colour_pass.visible = board.mode == "world"
 	var available_index := clock.last_index
 	if not live and not OS.has_feature("movie"):
 		available_index = _prepare_replay_ahead()

@@ -18,6 +18,7 @@ func capture() -> void:
 			quit(1)
 			return
 		var board = game.board
+		game.colour_pass.visible = shot.get("palette",true)
 		if shot.has("texture_depth"):
 			board.ground_material.set_shader_parameter("texture_depth", float(shot.texture_depth))
 		board.set_filming(true)

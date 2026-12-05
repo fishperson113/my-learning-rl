@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Bảng màu toàn cảnh · 05/12/2026
+
+- Áp bảng màu OKLab cho địa hình, công trình, sinh vật và hiệu ứng khi chơi trực tiếp hoặc xem replay. Giữ độ sáng và sắc của sương linh khí, đạn phép và sét. Trạng thái khô héo, chết và hồi phục bám dữ liệu thực của thế giới.
+- [Bảng A/B bảy cảnh](docs/valley-palette-ab.md) và [video cùng replay, cùng camera](docs/art/valley-palette-ab.mp4).
+
 ## HUD biểu tượng · 05/12/2026
 
 - Thu gọn thanh quyền năng và các nút điều khiển. Biểu tượng căn giữa trong ô vuông, nhóm địa hình hiện ngay trên quyền đang chọn. Bản đồ mở rộng tới mép trên màn hình.
