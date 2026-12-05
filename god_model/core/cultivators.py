@@ -1243,9 +1243,16 @@ class Cultivators:
                 continue
             if utility is not None and self.civ:
                 if person.realm is None:
-                    alarm = self.skirmish.flee(terrain, key, person)
+                    pos = person.y, person.x
+                    alarm = self.skirmish.flee(terrain, key, person,
+                                               sheltered=pos in self.villages or pos in self.sects)
                     if alarm:
                         events.append(alarm)
+                        if self.resources and key in self.resources.cargo and (
+                            alarm["from_x"], alarm["from_y"]
+                        ) != (alarm["x"], alarm["y"]):
+                            origin = alarm["from_y"], alarm["from_x"]
+                            events.append(self.resources.drop_load(key, origin))
                         acted.add(key)
                         continue
                 else:

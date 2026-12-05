@@ -66,6 +66,27 @@ def test_settlers_build_both_kinds_and_conserve_materials():
     assert {s for s, _ in deliveries} == {"mortal", "cultivator"}
 
 
+def test_dropped_food_can_be_salvaged_with_its_original_qi():
+    world = stocked_world()
+    group = world._cultivators
+    goods = group.resources
+    carrier, rescuer = list(group.people)[:2]
+    person = group.people[rescuer]
+    pos = person.y, person.x
+    goods.claim(pos, "village", world.terrain, "commoner", [])
+    goods.workplace[carrier] = pos
+    world.qi[pos] -= 5
+    goods.cargo[carrier] = "food", 3, 5, pos
+    energy = world.total_energy
+    assert goods.drop_load(carrier, pos)["amount"] == 3
+    assert goods.workplace[carrier] == pos
+    event, = goods.perform(rescuer, person, ("food", pos, pos), world.qi)
+    assert event["from_pile"] and goods.cargo[rescuer] == ("food", 3, 5, pos)
+    goods.perform(rescuer, person, ("deliver", pos, pos), world.qi)
+    assert group.village_food[pos] == 3 and goods.sites[pos].food_qi == 5
+    assert world.total_energy == energy
+
+
 def test_no_stone_no_build_and_no_tree_on_a_reserved_site():
     world = stocked_world()
     resources = world._cultivators.resources

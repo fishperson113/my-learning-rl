@@ -52,9 +52,11 @@ class Skirmish:
     def __init__(self):
         self.shots = []
         self.setbacks = {}
+        self.thunder = ()
 
-    def flee(self, terrain, key, actor):
-        if not self.shots:
+    def flee(self, terrain, key, actor, *, sheltered=False):
+        thunder = () if sheltered else getattr(self, "thunder", ())
+        if not self.shots and not thunder:
             return None
         origin = actor.y, actor.x
         threats = [
@@ -63,6 +65,9 @@ class Skirmish:
             for point in (shot["source"], shot["aim"])
             if distance(origin, point) <= 4 and visible(terrain, origin, point, self.relief)
         ]
+        flashes = [point for point, radius in thunder if distance(origin, point) <= radius
+                   and visible(terrain, origin, point, self.relief)]
+        threats.extend(flashes)
         if not threats:
             return None
 
@@ -74,6 +79,7 @@ class Skirmish:
         actor.state = "flee"
         return dict(
             type="battle_alarm",
+            **({"cause": "thunder", "sound_x": flashes[0][1], "sound_y": flashes[0][0]} if flashes else {}),
             id=key,
             x=actor.x,
             y=actor.y,

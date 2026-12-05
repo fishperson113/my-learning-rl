@@ -1,5 +1,12 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Đường vận chuyển, giao tranh và hậu quả thiên kiếp · 05/12/2026
+
+- Phu vận phải chạy khỏi vị trí vì giao tranh sẽ bỏ kiện tại ô vừa rời. Kiện giữ loại, số lượng và khí kèm theo. Người khác có thể thu hồi và giao kho theo luật vận chuyển sẵn có. Người phu còn nhớ nơi làm việc. Camera và replay nhận ra lúc bỏ hàng, thu hồi vật tư và lúc sói đáp tiếng hú.
+- Sét thật từ quyền giáng kiếp hoặc sóng độ kiếp làm nhân chứng nhìn thấy trong phạm vi cục bộ giật mình ở lượt kế. Dân trong làng hoặc tông môn có chỗ trú. Sét chạm đất làm sém phần lá ăn được trên cây tại tâm và bốn ô kề. Một phần lá thành tro bổ sung dưỡng chất ở gốc, cây cần thời gian hồi tán. Sóng được đỡ vẫn có thể gây hoảng, chỉ sóng xuyên thủ mới làm sém lá.
+- Đối chứng với core `350d8cc`, seed 3417. Sau bốn lượt của kịch bản giao tranh, trước thay đổi hai phu vẫn mang 3 và 1 gỗ. Ở bản mới, cả 4 gỗ còn trên mặt đất. Ở nhánh giáng kiếp sớm, một phu nghe động, chạy một ô và bỏ 1 gỗ. Trong seed 16, một cú giáng kiếp làm hai tán cây mất tổng 20 lá, cộng 10 dưỡng chất vào đất. Trong hai nhánh đứng ngoài và san khí, cùng vạt rừng còn 0 và 5 cây ở lượt 53.
+- Quay trực tiếp trong Summer ở zoom chơi. Đoạn dựng làng dùng thế giới gieo tự nhiên 3404. Vị trí mở màn của trận đánh và khu rừng được bố trí để so hậu quả trên cùng điều kiện. [Phim 38,5 giây](docs/art/world-interactions.mp4) · [Sáu replay, số liệu đối chứng và lịch quay](docs/art/world-interactions-replays.zip).
+
 ## Sói lạc đàn tìm bạn theo tiếng hú · 05/12/2026
 
 - Đưa tiêu chí thiết kế vào README và sheet **Tổng quan**. Khi tham khảo game hoặc video, theo một chuỗi tương tác giữa thế giới, cư dân, phe phái, Thiên Đạo và cách người xem đọc diễn biến qua hình, âm thanh, HUD và camera. Kết quả cân bằng thuộc về phép thử policy của Thiên Đạo.

@@ -772,7 +772,7 @@ class GridCore:
                     predators = () if self._predators is None else self._predators.population.values()
                     threats = tuple((animal.y, animal.x) for animal in predators)
                     acted = ()
-                if self._cultivators and self._cultivators.skirmish.shots:
+                if self._cultivators and (self._cultivators.skirmish.shots or getattr(self._cultivators.skirmish, "thunder", ())):
                     fleeing = set(acted)
                     for key, animal in group.population.items():
                         alarm = self._cultivators.skirmish.flee(self.terrain, key, animal)
@@ -793,6 +793,18 @@ class GridCore:
                                                  self._trees, self._herbivores, self._predators, utility=self.utility))
             self._cultivators.sample_field = None
             entities.extend(self._cultivators.entities())
+        if self._cultivators is not None:
+            flashes = []
+            for strike in tuple(events):
+                if strike["type"] not in ("tribulation_strike", "trial_bolt"):
+                    continue
+                strength = strike.get("charge", strike.get("bolt", 0))
+                if strength > 0:
+                    flashes.append(((strike["y"], strike["x"]), min(5, 1 + strength // 8)))
+                if self._trees is not None and not strike.get("blocked", False):
+                    events.extend(self._trees.scorch(strike["x"], strike["y"], strength))
+            # All local witnesses respond on their next turn, independent of actor order.
+            self._cultivators.skirmish.thunder = tuple(flashes)
         if self._trees is not None:
             entities.extend(self._trees.entities())
         for group in self._animals:

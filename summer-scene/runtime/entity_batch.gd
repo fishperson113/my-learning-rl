@@ -285,7 +285,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				if key == "tree_blossom" and id % 4 != 0:
 					key = variants[1]
 				var leaf_state: String = entity.get("state", "")
-				if leaf_state in ["withered","dormant"] or (leaf_state == "browsed" and entity.get("food", 1) == 0):
+				if leaf_state in ["withered","dormant","scorched"] or (leaf_state == "browsed" and entity.get("food", 1) == 0):
 					key += "_dormant"
 				elif leaf_state == "wilting":
 					key += "_wilting"

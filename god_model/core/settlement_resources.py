@@ -74,10 +74,15 @@ class SettlementResources:
     def drop(self, key, pos):
         self.workplace.pop(key, None)
         getattr(self, "timber_seen", {}).pop(key, None)
+        self.drop_load(key, pos)
+
+    def drop_load(self, key, pos):
         if key in self.cargo:
             item, amount, energy, _ = self.cargo.pop(key)
             self.piles[pos][item] += amount
             self.pile_qi[pos] += energy
+            return dict(type="cargo_dropped", id=key, x=pos[1], y=pos[0],
+                        item=item, amount=amount, energy=energy)
 
     def claim(self, pos, kind, terrain, owner, events):
         if (
@@ -541,6 +546,7 @@ class SettlementResources:
         pile = self.piles.get(pos)
         from_pile = bool(pile and pile[action])
         if from_pile:
+            event["from_pile"] = True
             amount = min(3, pile[action])
             if action == "food":
                 energy = self.pile_qi[pos] * amount // pile[action]

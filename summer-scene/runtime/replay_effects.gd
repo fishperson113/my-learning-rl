@@ -12,6 +12,7 @@ var pose_clips: Dictionary
 var entity_sheet: Texture2D
 var aura_sheet: Texture2D
 var weather_sheet: Texture2D
+var goods_sheet: Texture2D
 var assets: Dictionary
 var textures: Dictionary
 var active: Array[Dictionary] = []
@@ -32,6 +33,7 @@ func configure(data: Dictionary, clips: Dictionary = {}) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	assets = data
 	entity_sheet = load(ASSET_ROOT + "world_entity_atlas.png")
+	goods_sheet = load(ASSET_ROOT + "settlement_goods.png")
 	var aura_path := ASSET_ROOT+"realm_aura.png"
 	aura_sheet = load(aura_path) if ResourceLoader.exists(aura_path) else ImageTexture.create_from_image(Image.load_from_file(aura_path))
 	var path_weather := ASSET_ROOT+"trial_weather.png"
@@ -78,6 +80,16 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 			releases[int(prior.id)] = Vector2(prior.x,prior.y)
 	for event in snapshot.events:
 		var key: String = event.type
+		if key == "resource_harvest" and event.get("from_pile",false) and int(event.amount) > 0:
+			key = "cargo_recovered"
+		if key in ["cargo_dropped","cargo_recovered","canopy_scorched","follow_howl"]:
+			var point := Vector2(event.x,event.y)
+			var source := Vector2(event.get("sound_x",event.x),event.get("sound_y",event.y))
+			var delay := HEAVEN_WINDUP if key == "canopy_scorched" and snapshot.action.get("type") == "tribulation" else 0.
+			active.append({"reaction":key,"point":point,"source":source,"start":tick_time+delay,
+				"frames":[0],"fps":1./maxf(.48,tick_duration),"amount":event.get("lost_food",event.get("amount",1)),
+				"item":event.get("item","")})
+			continue
 		if key == "battle_alarm" and already_alarmed.has(int(event.id)):
 			continue
 		if key == "qi_volley" and event.get("ballistic",false):
@@ -276,6 +288,9 @@ func _draw() -> void:
 			continue
 		if time < float(item.start):
 			continue
+		if item.has("reaction"):
+			_draw_world_reaction(item)
+			continue
 		var index := int(maxf(0.0, time - float(item.start)) * float(item.fps))
 		if index >= item.frames.size():
 			continue
@@ -320,6 +335,36 @@ func _draw() -> void:
 			var ratio := 64.0 / extent
 			region = Rect2(region.position + (clipped.position - box.position) * ratio, clipped.size * ratio)
 			draw_texture_rect_region(textures[item.bank], clipped, region)
+
+
+func _draw_world_reaction(item: Dictionary) -> void:
+	var u := clampf((time-float(item.start))*float(item.fps),0.,1.)
+	var p: Vector2 = to_pixel.call(item.source)
+	var cell := size_on_map / 1.55
+	if not map_view.encloses(Rect2(p-Vector2.ONE*cell,Vector2.ONE*cell*2.)) or hud_cover.has_point(p):
+		return
+	match item.reaction:
+		"cargo_dropped","cargo_recovered":
+			var index := ["wood","stone","food"].find(item.item)
+			if index >= 0:
+				if item.reaction == "cargo_recovered":
+					u = 1.-u
+				var side := cell*.64
+				var center := p+Vector2(-.28*(1.-u),-.5*(1.-u)-.30*absf(sin(PI*u*1.8))*(1.-u))*cell
+				draw_texture_rect_region(goods_sheet,Rect2((center-Vector2.ONE*side*.5).round(),Vector2.ONE*side),Rect2(index*16,0,16,16))
+		"canopy_scorched":
+			for i in mini(9,int(item.amount)):
+				var angle := i*2.4
+				var offset := Vector2(cos(angle)*(.08+.55*u),-.68+.17*sin(angle)-.22*sin(PI*u)+.74*u*u)*cell
+				var tint := Color("#efae56").lerp(Color("#594737"),u)
+				tint.a = 1.-u*.65
+				draw_rect(Rect2((p+offset).round(),Vector2(3,2)),tint)
+		"follow_howl":
+			var target: Vector2 = to_pixel.call(item.point)
+			var bearing := p.direction_to(target).angle()
+			for i in 2:
+				var t := fmod(u+i*.5,1.)
+				draw_arc(p+Vector2.UP*cell*.4,cell*(.16+t*.65),bearing-.7,bearing+.7,7,Color(.88,.92,.78,1.-t),2.)
 
 
 func _draw_skirmish(item: Dictionary) -> void:

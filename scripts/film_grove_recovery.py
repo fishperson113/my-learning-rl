@@ -83,7 +83,7 @@ def record(folder: Path, seed: int):
         prefix.append(world.json_line(frame))
         history.append(measure(world))
     folder.mkdir(parents=True, exist_ok=True)
-    for policy in ("wait", "smooth"):
+    for policy in ("wait", "smooth", "strike"):
         branch = copy.deepcopy(world)
         metrics = history.copy()
         with (folder / f"{policy}.jsonl").open("wb") as stream:
@@ -92,6 +92,8 @@ def record(folder: Path, seed: int):
                 power = None
                 if policy == "smooth" and tick in (20, 45):
                     power = {"type": "smooth_qi", "region": [4, 3, 17, 7]}
+                if policy == "strike" and tick == 20:
+                    power = {"type": "tribulation", "region": [4, 3, 17, 7]}
                 frame = branch.step(power)
                 assert branch.total_energy == initial_energy
                 stream.write(branch.json_line(frame))

@@ -9,7 +9,7 @@ from god_model.env.scenario import build_world
 from god_model.env.valley import make_scenario
 
 
-def record(path, seed=3417):
+def record(path, seed=3417, *, convoy=False, strike_at=20):
     config, landscape = make_scenario(seed, clustered=True)
     cx, cy = 36, 24
     for y in range(cy - 7, cy + 8):
@@ -22,6 +22,9 @@ def record(path, seed=3417):
         return abs(x - cx) > 8 or abs(y - cy) > 6
 
     config["trees"]["initial"] = [v for v in config["trees"]["initial"] if outside(v)]
+    if convoy:
+        config["cultivators"]["settlement_resources"] = True
+        config["trees"]["initial"].append((cx - 7, cy + 3, 12))
     config["cultivators"].update(initial_yao=[], awaken_per_million=0)
     positions = [
         (-2, -1),
@@ -53,11 +56,22 @@ def record(path, seed=3417):
             actor.x = cx + (-4 if side == "righteous" else 4)
             actor.y = cy + (row - 1) * 3
     budget = w.total_energy
+    if convoy:
+        source = cy + 3, cx - 7
+        home = cy + 4, cx - 2
+        g.resources.claim(home, "village", w.terrain, "commoner", [])
+        assert home in g.resources.sites
+        for key in list(g.people)[6:]:
+            amount = min(int(w._trees.wood[source]), 3)
+            if amount:
+                w._trees.wood[source] -= amount
+                g.resources.extracted["wood"] += amount
+                g.resources.cargo[key] = "wood", amount, 0, home
     with path.open("wb") as stream:
         stream.write(w.json_line(dict(w.header(), landscape=landscape)))
-        for t in range(33):
+        for t in range(65 if convoy else 33):
             action = None
-            if t == 20:
+            if t == strike_at:
                 for key in groups["demonic"]:
                     actor = g.people[key] if key in g.people else None
                     if actor and w.qi[actor.y, actor.x] >= g.config.strike:
@@ -74,4 +88,7 @@ def record(path, seed=3417):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    record(parser.parse_args().output)
+    parser.add_argument("--convoy", action="store_true")
+    parser.add_argument("--strike-at", type=int, default=20)
+    args = parser.parse_args()
+    record(args.output, convoy=args.convoy, strike_at=args.strike_at)

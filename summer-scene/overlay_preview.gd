@@ -1056,6 +1056,8 @@ func set_directing(enabled: bool) -> void:
 
 
 const SUBJECTS := {"breakthrough": [9,"Đột phá cảnh giới"], "trial_bolt": [8,"Sét giáng trong kỳ độ kiếp"],
+	"cargo_dropped": [6,"Phu vận bỏ hàng tránh giao tranh"], "canopy_scorched": [5,"Sét sém tán cây"],
+	"follow_howl": [3,"Sói lạc đàn đáp tiếng hú"],
 	"sect_found": [6,"Tông môn lập phái"], "village_found": [4,"Lập làng"],
 	"tribulation_strike": [5, "Giáng thiên kiếp"], "village_burn": [5, "Làng bị tập kích"],
 	"sect_raid": [5, "Giao tranh tông môn"], "demonic_drain": [4, "Ma tu đoạt linh khí"],
@@ -1070,6 +1072,8 @@ func direct_frame(frame: Dictionary, previous: Dictionary, lead := 0) -> void:
 	var winner := ""
 	for event in frame.events:
 		var subject: Array = SUBJECTS.get(event.type, [])
+		if event.type == "resource_harvest" and event.get("from_pile",false) and int(event.amount) > 0:
+			subject = [4,"Dân thu hồi vật tư trên đường"]
 		if event.type == "blade_windup":
 			subject = [4,"Kiếm tu vào thế"]
 		if event.type == "formation_step" and event.get("maneuver","") == "retreat":

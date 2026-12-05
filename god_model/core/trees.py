@@ -189,6 +189,28 @@ class Trees:
             self.last_close_browse[position] = self.soil_turn
         return amount
 
+    def scorch(self, x, y, strength):
+        """A grounded bolt scorches edible foliage, leaving minerals at its roots."""
+        if self.soil is None or self.food is None or strength <= 0:
+            return []
+        events = []
+        for row, col in ((y, x), (y-1, x), (y+1, x), (y, x-1), (y, x+1)):
+            if not (0 <= row < self.ids.shape[0] and 0 <= col < self.ids.shape[1]):
+                continue
+            cell = row, col
+            if not self.ids[cell] or not self.food[cell]:
+                continue
+            loss = self.harvest(cell, max(1, strength // (2 if cell == (y, x) else 4)))
+            ash = min(loss // 2, max(0, 32 - int(self.soil[cell])))
+            self.soil[cell] += ash
+            if not hasattr(self, "scorch_until"):
+                self.scorch_until = np.zeros_like(self.ids)
+            self.scorch_until[cell] = self.soil_turn + loss
+            self.rest_until[cell] = max(self.rest_until[cell], self.soil_turn + loss)
+            events.append(dict(type="canopy_scorched", x=col, y=row, id=int(self.ids[cell]),
+                               lost_food=loss, ash=ash))
+        return events
+
     @property
     def birth_energy(self):
         if self.blueprints is None:
@@ -204,6 +226,8 @@ class Trees:
             self.drought[y, x] = 0
             self.last_close_browse[y, x] = -9
             self.rest_until[y, x] = 0
+            if hasattr(self, "scorch_until"):
+                self.scorch_until[y, x] = 0
         if self.food is not None:
             self.food[y, x] = 0
         if self.capacities is not None:
@@ -332,4 +356,7 @@ class Trees:
                 records[-1]["browse_recovery_ticks"] = int(self.rest_until[y, x] - self.soil_turn)
             if self.soil is not None and self.drought[y, x] >= self.WILT:
                 records[-1]["state"] = "withered" if self.drought[y, x] >= self.WITHER else "wilting"
+            if hasattr(self, "scorch_until") and self.scorch_until[y, x] > self.soil_turn:
+                records[-1]["state"] = "scorched"
+                records[-1].pop("browse_recovery_ticks", None)
         return records
