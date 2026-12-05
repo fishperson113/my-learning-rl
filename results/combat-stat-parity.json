@@ -1,0 +1,579 @@
+{
+  "baseline": "31a2460",
+  "candidate": "7749f14",
+  "policy": "idle except explicitly marked smooth_qi cases",
+  "generator": "resource-valley-v1",
+  "checksum": "SHA-256 over canonical sorted compact JSON for every complete tick, excluding only the six attack contact fields listed in scripts/audit_stat_parity.py.",
+  "before": [
+    {
+      "seed": 3401,
+      "ticks": 600,
+      "san_qi": false,
+      "hash": "d4ab662b1ddd967201627d84501596014f61e05962aecf7dddc72cb1eaded601",
+      "kinds": {
+        "tree": 853,
+        "cultivator": 8,
+        "village": 5,
+        "mortal": 35,
+        "predator": 8,
+        "herbivore": 45,
+        "sect": 1
+      },
+      "attacks": 175,
+      "kills": 83,
+      "san_qi_casts": 0,
+      "deaths": {
+        "hunted": 81,
+        "starvation": 78,
+        "breakthrough_trial": 4,
+        "poor_soil": 481,
+        "old_age": 173,
+        "combat": 2
+      }
+    },
+    {
+      "seed": 3403,
+      "ticks": 1000,
+      "san_qi": false,
+      "hash": "855d5e0c15ff675b2782bd35d0908db2cbfd02753cc630c50d4e3bb571973878",
+      "kinds": {
+        "tree": 883,
+        "village": 3,
+        "cultivator": 4,
+        "mortal": 12,
+        "sect": 2,
+        "predator": 11,
+        "herbivore": 62
+      },
+      "attacks": 262,
+      "kills": 124,
+      "san_qi_casts": 0,
+      "deaths": {
+        "hunted": 120,
+        "starvation": 134,
+        "breakthrough_trial": 8,
+        "poor_soil": 904,
+        "demonic_drain": 1,
+        "old_age": 302,
+        "combat": 5,
+        "mana_depletion": 3
+      }
+    },
+    {
+      "seed": 3412,
+      "ticks": 600,
+      "san_qi": false,
+      "hash": "08b6409ea17adebad9d640ebecb33164d923d6f568db8ec77dcc47d5e2be6846",
+      "kinds": {
+        "tree": 822,
+        "cultivator": 8,
+        "village": 3,
+        "sect": 3,
+        "mortal": 48,
+        "herbivore": 87
+      },
+      "attacks": 112,
+      "kills": 54,
+      "san_qi_casts": 0,
+      "deaths": {
+        "hunted": 53,
+        "starvation": 95,
+        "breakthrough_trial": 5,
+        "poor_soil": 558,
+        "old_age": 184,
+        "mana_depletion": 1,
+        "combat": 1
+      }
+    },
+    {
+      "seed": 3411,
+      "ticks": 600,
+      "san_qi": true,
+      "hash": "d169d6b1e75a50688a7aa242c6f0a914b8bcd7b47dcc464448be5a92b28334b7",
+      "kinds": {
+        "tree": 895,
+        "cultivator": 3,
+        "village": 4,
+        "mortal": 32,
+        "predator": 13,
+        "herbivore": 21
+      },
+      "attacks": 230,
+      "kills": 115,
+      "san_qi_casts": 3,
+      "deaths": {
+        "hunted": 113,
+        "breakthrough_trial": 3,
+        "starvation": 91,
+        "poor_soil": 546,
+        "combat": 2,
+        "old_age": 168
+      }
+    }
+  ],
+  "after": [
+    {
+      "seed": 3401,
+      "ticks": 600,
+      "san_qi": false,
+      "hash": "d4ab662b1ddd967201627d84501596014f61e05962aecf7dddc72cb1eaded601",
+      "attacks": 175,
+      "kills": 83,
+      "san_qi_casts": 0,
+      "kinds": {
+        "tree": 853,
+        "cultivator": 8,
+        "village": 5,
+        "mortal": 35,
+        "predator": 8,
+        "herbivore": 45,
+        "sect": 1
+      },
+      "losses": {
+        "damage": 888,
+        "counter_damage": 212
+      }
+    },
+    {
+      "seed": 3403,
+      "ticks": 1000,
+      "san_qi": false,
+      "hash": "855d5e0c15ff675b2782bd35d0908db2cbfd02753cc630c50d4e3bb571973878",
+      "attacks": 262,
+      "kills": 124,
+      "san_qi_casts": 0,
+      "kinds": {
+        "tree": 883,
+        "village": 3,
+        "cultivator": 4,
+        "mortal": 12,
+        "sect": 2,
+        "predator": 11,
+        "herbivore": 62
+      },
+      "losses": {
+        "damage": 1356,
+        "counter_damage": 341
+      }
+    },
+    {
+      "seed": 3412,
+      "ticks": 600,
+      "san_qi": false,
+      "hash": "08b6409ea17adebad9d640ebecb33164d923d6f568db8ec77dcc47d5e2be6846",
+      "attacks": 112,
+      "kills": 54,
+      "san_qi_casts": 0,
+      "kinds": {
+        "tree": 822,
+        "cultivator": 8,
+        "village": 3,
+        "sect": 3,
+        "mortal": 48,
+        "herbivore": 87
+      },
+      "losses": {
+        "damage": 575,
+        "counter_damage": 136
+      }
+    },
+    {
+      "seed": 3411,
+      "ticks": 600,
+      "san_qi": true,
+      "hash": "d169d6b1e75a50688a7aa242c6f0a914b8bcd7b47dcc464448be5a92b28334b7",
+      "attacks": 230,
+      "kills": 115,
+      "san_qi_casts": 3,
+      "kinds": {
+        "tree": 895,
+        "cultivator": 3,
+        "village": 4,
+        "mortal": 32,
+        "predator": 13,
+        "herbivore": 21
+      },
+      "losses": {
+        "damage": 1169,
+        "counter_damage": 249
+      }
+    }
+  ],
+  "formation": {
+    "seed": 3417,
+    "ticks": 33,
+    "match": true,
+    "counts": {
+      "volley_impact_miss": 25,
+      "applied_hp_loss": 45,
+      "volley_impact_hit": 5,
+      "blade_impact_miss": 12,
+      "blade_impact_hit": 3
+    }
+  },
+  "reference": "results/predator-survival-long-ab.json; compare every cumulative checkpoint including utility action counts, births, kills, mortality, predator/grazer population and actual cast fees.",
+  "matched_ecology": [
+    {
+      "seed": 3401,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 8,
+      "grazers": 45,
+      "deaths": {
+        "old_age": 15,
+        "starvation": 3
+      },
+      "activity": {
+        "empty_stomach_turns": 436,
+        "attacks": 164,
+        "kills": 81,
+        "births": 22,
+        "empty_search_ground": 236,
+        "empty_flee": 1
+      },
+      "fees": []
+    },
+    {
+      "seed": 3402,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 5,
+      "grazers": 90,
+      "deaths": {
+        "old_age": 11,
+        "starvation": 3
+      },
+      "activity": {
+        "empty_stomach_turns": 425,
+        "attacks": 122,
+        "kills": 61,
+        "births": 15,
+        "empty_search_ground": 249,
+        "empty_flee": 3
+      },
+      "fees": []
+    },
+    {
+      "seed": 3403,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 7,
+      "grazers": 51,
+      "deaths": {
+        "old_age": 13,
+        "starvation": 2
+      },
+      "activity": {
+        "empty_stomach_turns": 531,
+        "attacks": 126,
+        "kills": 63,
+        "births": 18,
+        "empty_search_ground": 367,
+        "empty_flee": 2
+      },
+      "fees": []
+    },
+    {
+      "seed": 3404,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 5,
+      "grazers": 25,
+      "deaths": {
+        "old_age": 13,
+        "starvation": 3
+      },
+      "activity": {
+        "empty_stomach_turns": 485,
+        "attacks": 131,
+        "kills": 66,
+        "births": 17,
+        "empty_search_ground": 358
+      },
+      "fees": []
+    },
+    {
+      "seed": 3405,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 6,
+      "grazers": 91,
+      "deaths": {
+        "old_age": 14,
+        "starvation": 3
+      },
+      "activity": {
+        "empty_stomach_turns": 296,
+        "attacks": 126,
+        "kills": 65,
+        "births": 19,
+        "empty_search_ground": 212,
+        "empty_flee": 1
+      },
+      "fees": []
+    },
+    {
+      "seed": 3406,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 13,
+      "grazers": 69,
+      "deaths": {
+        "starvation": 4,
+        "old_age": 17
+      },
+      "activity": {
+        "empty_stomach_turns": 491,
+        "attacks": 181,
+        "kills": 91,
+        "births": 30,
+        "empty_search_ground": 324,
+        "empty_flee": 4
+      },
+      "fees": []
+    },
+    {
+      "seed": 3410,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 10,
+      "grazers": 125,
+      "deaths": {
+        "combat": 3,
+        "old_age": 13
+      },
+      "activity": {
+        "empty_stomach_turns": 113,
+        "attacks": 179,
+        "kills": 90,
+        "births": 22
+      },
+      "fees": []
+    },
+    {
+      "seed": 3411,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 13,
+      "grazers": 21,
+      "deaths": {
+        "old_age": 18,
+        "starvation": 5
+      },
+      "activity": {
+        "empty_stomach_turns": 731,
+        "attacks": 224,
+        "kills": 113,
+        "births": 32,
+        "empty_search_ground": 471
+      },
+      "fees": []
+    },
+    {
+      "seed": 3412,
+      "ticks": 600,
+      "san_qi": false,
+      "checkpoints_equal": 6,
+      "predators": 0,
+      "grazers": 87,
+      "deaths": {
+        "old_age": 10,
+        "starvation": 5
+      },
+      "activity": {
+        "empty_stomach_turns": 511,
+        "attacks": 106,
+        "kills": 53,
+        "births": 11,
+        "empty_search_ground": 345
+      },
+      "fees": []
+    },
+    {
+      "seed": 3401,
+      "ticks": 1000,
+      "san_qi": false,
+      "checkpoints_equal": 10,
+      "predators": 7,
+      "grazers": 5,
+      "deaths": {
+        "old_age": 31,
+        "starvation": 3,
+        "combat": 1
+      },
+      "activity": {
+        "empty_stomach_turns": 664,
+        "attacks": 271,
+        "kills": 134,
+        "births": 38,
+        "empty_search_ground": 304,
+        "empty_flee": 1
+      },
+      "fees": []
+    },
+    {
+      "seed": 3403,
+      "ticks": 1000,
+      "san_qi": false,
+      "checkpoints_equal": 10,
+      "predators": 11,
+      "grazers": 62,
+      "deaths": {
+        "old_age": 27,
+        "starvation": 2
+      },
+      "activity": {
+        "empty_stomach_turns": 578,
+        "attacks": 237,
+        "kills": 119,
+        "births": 36,
+        "empty_search_ground": 367,
+        "empty_flee": 2
+      },
+      "fees": []
+    },
+    {
+      "seed": 3414,
+      "ticks": 1000,
+      "san_qi": false,
+      "checkpoints_equal": 10,
+      "predators": 0,
+      "grazers": 130,
+      "deaths": {
+        "old_age": 15,
+        "starvation": 1
+      },
+      "activity": {
+        "empty_stomach_turns": 219,
+        "attacks": 125,
+        "kills": 63,
+        "births": 12,
+        "empty_search_ground": 75,
+        "empty_flee": 1
+      },
+      "fees": []
+    },
+    {
+      "seed": 3421,
+      "ticks": 1000,
+      "san_qi": false,
+      "checkpoints_equal": 10,
+      "predators": 0,
+      "grazers": 88,
+      "deaths": {
+        "old_age": 12,
+        "starvation": 5
+      },
+      "activity": {
+        "empty_stomach_turns": 637,
+        "attacks": 117,
+        "kills": 59,
+        "births": 13,
+        "empty_search_ground": 352,
+        "empty_flee": 1
+      },
+      "fees": []
+    },
+    {
+      "seed": 3430,
+      "ticks": 1000,
+      "san_qi": false,
+      "checkpoints_equal": 10,
+      "predators": 0,
+      "grazers": 88,
+      "deaths": {
+        "old_age": 9,
+        "starvation": 4,
+        "combat": 1
+      },
+      "activity": {
+        "empty_stomach_turns": 461,
+        "attacks": 90,
+        "kills": 45,
+        "births": 10,
+        "empty_search_ground": 336,
+        "empty_flee": 4
+      },
+      "fees": []
+    },
+    {
+      "seed": 3432,
+      "ticks": 1000,
+      "san_qi": false,
+      "checkpoints_equal": 10,
+      "predators": 0,
+      "grazers": 79,
+      "deaths": {
+        "starvation": 3,
+        "old_age": 6,
+        "combat": 4
+      },
+      "activity": {
+        "empty_stomach_turns": 289,
+        "attacks": 81,
+        "kills": 39,
+        "births": 9,
+        "empty_search_ground": 180,
+        "empty_flee": 4
+      },
+      "fees": []
+    },
+    {
+      "seed": 3411,
+      "ticks": 600,
+      "san_qi": true,
+      "checkpoints_equal": 6,
+      "predators": 13,
+      "grazers": 21,
+      "deaths": {
+        "old_age": 18,
+        "starvation": 5
+      },
+      "activity": {
+        "empty_stomach_turns": 731,
+        "attacks": 224,
+        "kills": 113,
+        "births": 32,
+        "empty_search_ground": 471
+      },
+      "fees": [
+        [
+          31,
+          790
+        ],
+        [
+          91,
+          733
+        ],
+        [
+          151,
+          693
+        ]
+      ]
+    }
+  ],
+  "engine_check": {
+    "sample": "adjacent predator versus 4-HP grazer",
+    "hp_loss_at_xy": [
+      [
+        0,
+        0,
+        4
+      ],
+      [
+        1,
+        0,
+        3
+      ]
+    ],
+    "runtime": "Summer headless ReplayEffects.enter_tick; both contact points verified after victim removal"
+  }
+}

@@ -1,5 +1,13 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Chỉ số dùng chung cho Utility AI, giao tranh và replay · 05/12/2026
+
+- Khi cân nhắc một đòn đánh, Utility AI lấy sức đòn và chi phí linh khí từ cùng công thức mà giao tranh dùng khi ra đòn. Kiếm và đạn khí giữ sức đòn lúc xuất chiêu. Khi trúng, core ghi đúng số HP mục tiêu thực mất và cả số HP người đánh mất do phản đòn.
+- Replay hiển thị kết quả ở vị trí hai bên lúc tiếp xúc, kể cả khi mục tiêu đã chết và bị gỡ khỏi bản đồ. Trong cảnh kiểm tra bằng Summer, hươu còn 4 HP mất 4, sói mất 3 do phản đòn. Đạn chạm vách hiện là bị chặn. Replay cũ vẫn mở được.
+- Chạy lại hai phiên bản trên bốn seed qua tổng cộng 2.800 lượt, gồm một thế giới có ba lần san khí. Trạng thái, quyết định và sự kiện từng lượt khớp sau khi loại các trường bổ sung để vẽ đòn đánh. Cả hai ghi 779 lần tiếp xúc. Trận tu sĩ riêng ở seed 3417 cũng khớp cả 33 lượt, với 8 đòn trúng, 37 đòn hụt và 45 HP thực mất. [Dữ liệu đối chứng](results/combat-stat-parity.json) · [Workbook, sheet Thú săn dài hạn](learning-rl.xlsx).
+
+- Đối chiếu thêm 16 cặp với baseline sinh thái ở 120 mốc. Cả 120 mốc khớp về số sói và hươu, quyết định của sói, nguyên nhân tử vong và hoạt động săn. Tại lượt 1.000, hai trong sáu seed còn cả sói và hươu ở cả hai phiên bản.
+
 ## Bãi săn, nuôi con và vật che khuất · 05/12/2026
 
 - Truy nguyên số lần hạ mồi trên ba seed 3401–3403. Ở lượt 300, bản trước đợt sửa này ghi 309 đòn của sói và 156 mục tiêu bị sói hạ; mốc lịch sử `b354059` ghi 362 đòn và 180 mục tiêu. Tỷ lệ hạ trên số đòn xấp xỉ một nửa ở cả hai. Đến lượt 600, tổng mục tiêu bị hạ đảo chiều thành 211 và 191. Trên 9 seed hiện hành có 6.008 quyết định đứng yên khi bụng rỗng. Trong seed 3403 hai con chết ở vùng không còn đường tới hươu, trong khi bốn con khác chết ở vùng có hươu. [Trace, số liệu từng seed và từng 100 lượt](results/predator-survival-long-ab.json).
