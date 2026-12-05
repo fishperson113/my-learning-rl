@@ -64,6 +64,11 @@ void vertex() {
     if (fps >= 32.) {
         bool flank = fps >= 80.;
         young_age = fps - (flank ? 80. : 32.) + phase;
+        // Slots 72 and 73 mark the first two intervals of parent-linked dispersal.
+        if (fps==72. || fps==73.) {
+            young_age = fps-72.+phase;
+            crown_opacity = smoothstep(1.46,1.96,young_age);
+        }
         growth_scale = mix(.43,1.,smoothstep(0.,40.,young_age));
         if (flank) crown_opacity = smoothstep(16.,36.,young_age);
         if (!show_tree_lifecycle) {

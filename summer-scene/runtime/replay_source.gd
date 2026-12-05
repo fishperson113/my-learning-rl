@@ -255,7 +255,13 @@ func append_tick(tick: Variant) -> bool:
 		actors[id] = Vector3i(cell.x, cell.y, facing)
 	# Store visual tails on the decoded frame so live play and arbitrary seeks agree.
 	var sprouts := {}
+	var seed_flights := {}
+	var new_seeds := {}
 	if not frames.is_empty():
+		for id in frames.back().get("seed_flights",{}):
+			var flight: Dictionary = frames.back().seed_flights[id]
+			if number == int(flight.tick)+1:
+				seed_flights[id] = flight
 		var previous_births: Dictionary = frames.back().get("tree_births",{})
 		for id in previous_births:
 			if number - int(previous_births[id]) < 40:
@@ -263,6 +269,17 @@ func append_tick(tick: Variant) -> bool:
 	for event in tick.get("events",[]):
 		if event.type in ["birth","qi_born"] and event.get("kind") == "tree":
 			sprouts[int(event.id)] = number
+			if event.type == "birth" and event.has("parent_id"):
+				new_seeds[int(event.id)] = int(event.parent_id)
+	if not new_seeds.is_empty():
+		var roots := {}
+		for tree in tick.get("entities",[]):
+			if tree.kind == "tree":
+				roots[int(tree.id)] = Vector2(tree.x,tree.y)
+		for child in new_seeds:
+			var parent: int = new_seeds[child]
+			if roots.has(child) and roots.has(parent):
+				seed_flights[child] = {"tick":number,"parent":parent,"source":roots[parent],"dest":roots[child]}
 	var falling: Array = []
 	if not frames.is_empty():
 		var prev: Dictionary = frames.back()
@@ -279,7 +296,7 @@ func append_tick(tick: Variant) -> bool:
 					var ghost: Dictionary = tree.duplicate()
 					ghost.fell_at = number
 					falling.append(ghost)
-	frames.append({"tree_births":sprouts,"falling_trees":falling,"has_relief":not elevation.is_empty(), "terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
+	frames.append({"seed_flights":seed_flights,"tree_births":sprouts,"falling_trees":falling,"has_relief":not elevation.is_empty(), "terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
 		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"village_story": tick.get("village_story", []), "events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
 		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power, "water_stroke":water_stroke,"elevation":elevation,"player_result":tick.get("player_result",{}),

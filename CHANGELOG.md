@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Hạt rời tán cây mẹ · 05/12/2026
+
+- Khi replay ghi nhận cây sinh con, hạt rời mép tán mẹ, chao sang ô cây con rồi chạm đất trước lúc mầm nhú. Đường bay dùng đúng cặp ID trong sự kiện sinh. Cây sinh từ linh khí vẫn nảy mầm tại chỗ.
+- [A/B cùng seed 3404 ở zoom chơi](docs/art/tree-seed-flight-ab.mp4). Cây 317 sinh cây 579 ở lượt 39.
+
 ## Cây lan hạt và lá rụng · 05/12/2026
 
 - Khi core ghi nhận cây mới từ hạt hoặc từ linh khí, replay bắt đầu bằng mầm hai lá, chuyển sang cây non, rồi mở tán dần trong 40 lượt hiển thị. Cây có sẵn lúc tạo thế giới giữ nguyên dáng ban đầu.

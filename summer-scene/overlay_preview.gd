@@ -750,6 +750,7 @@ func _draw() -> void:
 		if show_entities:
 			_draw_marks_and_doors(clip_box)
 			_draw_loads(clip_box)
+			_draw_seeds(frame,clip_box)
 	else:
 		_draw_tiles(frame, clip_box, values, entry, self)
 		if show_entities:
@@ -823,6 +824,34 @@ func _goods(canvas: Node2D, index: int, center: Vector2, side: float, bounds: Re
 	var rect := Rect2((center-Vector2.ONE*side*.5).round(),Vector2.ONE*side)
 	if goods_sheet and bounds.encloses(rect):
 		canvas.draw_texture_rect_region(goods_sheet,rect,Rect2(index*16,0,16,16))
+
+
+func _draw_seeds(frame: Dictionary, bounds: Rect2) -> void:
+	var flights: Dictionary = frame.get("seed_flights",{})
+	for child in flights:
+		var flight: Dictionary = flights[child]
+		var age := float(frame.tick-flight.tick)+playback_phase
+		if age >= 1.76:
+			continue
+		var relief: bool = frame.get("has_relief",false)
+		var source := cell_position(flight.source + batch.tree_offset(flight.parent,relief))
+		var dest := cell_position(flight.dest + batch.tree_offset(child,relief))
+		var side := signf(dest.x-source.x)
+		if side == 0.:
+			side = 1. if int(child)%2 else -1.
+		source += Vector2(.23*side,-.92)*cell_size
+		var u := clampf(age/1.46,0.,1.)
+		var lift := sin(PI*u)
+		var at := source.lerp(dest,smoothstep(0.,1.,u))
+		at += Vector2(side*.19*sin(TAU*u),-.45*lift)*cell_size
+		var unit := clampf(cell_size*.06,1.4,3.1)
+		if not bounds.grow(-4.*unit).has_point(at):
+			continue
+		var opacity := (1.-smoothstep(1.46,1.76,age))*smoothstep(0.,.12,age)
+		var axis := Vector2(side*cos(u*TAU),-.65).normalized()
+		draw_line(at+axis*unit,at+axis*3.*unit,Color(.93,.81,.52,opacity),unit)
+		draw_circle(at,unit*1.35,Color(.26,.19,.10,opacity))
+		draw_circle(at-Vector2(.25,.32)*unit,unit*.83,Color(.87,.66,.29,opacity))
 
 
 func _draw_loads(bounds: Rect2) -> void:

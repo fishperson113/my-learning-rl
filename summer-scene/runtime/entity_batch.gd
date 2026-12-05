@@ -80,6 +80,12 @@ static func crowd_offsets(frame: Dictionary) -> Dictionary:
 	return offsets
 
 
+static func tree_offset(id: int, relief: bool) -> Vector2:
+	if relief:
+		return Vector2(.5 if id % 2 else -.5,0.)
+	return Vector2(sin(id*1.7),cos(id*2.1))*.17
+
+
 static func _leaf_suffix(tree: Dictionary, frame: Dictionary) -> String:
 	var state: String = tree.get("state","")
 	if state in ["withered","dormant","scorched"] or (state == "browsed" and tree.get("food",1) == 0):
@@ -329,10 +335,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 				if entity.has("fell_at"):
 					var stage := 3 if key.ends_with("_dormant") else (2 if key.ends_with("_wilting") else (1 if key.ends_with("_browsed") else 0))
 					fall_row = variant_index*4 + stage
-				if snapshot.get("has_relief", false):
-					offset.x += .5 if id % 2 else -.5
-				else:
-					offset += Vector2(sin(id * 1.7), cos(id * 2.1)) * .17
+				offset += tree_offset(id,snapshot.get("has_relief",false))
 				animation_phase = int((at.x * .13 + at.y * .07) * 8)
 				# One root may have several visible crowns. Clearings keep a smaller silhouette.
 				var grove := sin(at.x*.54 + sin(at.y*.47)) + cos(at.y*.64 - at.x*.22)
@@ -524,6 +527,8 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			for slot in range(first_slot,count):
 				# Preserve the atlas address and age independently of drought or flood.
 				var rate := (80 if slot < count-1 else 32) + age
+				if slot == count-1 and snapshot.get("seed_flights",{}).has(id):
+					rate = 72 + age
 				buffer[16*slot+13] = rate*32 + int(clip_data[1])
 	return {"ready_poses":ready_poses,"slots":slots,"prior_positions":previous,"prior_offsets":old_offsets,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,"domains":holds,
 		"population":population,"positions":positions,"entrances":doors,"practicing":practicing,"crowd_offsets":offsets}
