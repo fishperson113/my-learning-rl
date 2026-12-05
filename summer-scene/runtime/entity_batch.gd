@@ -105,6 +105,11 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		if entity.kind in ["sect","village"] and entity.get("state") != "construction":
 			doors[Vector2i(entity.x,entity.y)] = true
 	var offsets := crowd_offsets(snapshot)
+	var stroke: Dictionary = snapshot.get("water_stroke",{})
+	var flooded: Array = stroke.get("trees",[])
+	if not flooded.is_empty():
+		scenery.append_array(flooded)
+		scenery.sort_custom(func(a,b): return a.y < b.y if a.y != b.y else a.id < b.id)
 	var old_offsets: Dictionary = previous_frame.graphics.crowd_offsets if previous_frame.has("graphics") and previous_frame.graphics.has("crowd_offsets") else crowd_offsets(previous_frame)
 	var previous: Dictionary = {}
 	var practicing := {}
@@ -221,7 +226,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	var buffer := PackedFloat32Array()
 	# Keep capacity in slabs so normal birth/death does not recreate a GPU buffer each update.
 	var remains: Array = snapshot.get("remains", [])
-	var capacity := ceili((ordered.size() + remains.size() + 2 * int(population.get("tree", 0)))/256.) * 256
+	var capacity := ceili((ordered.size() + 3*flooded.size() + remains.size() + 2 * int(population.get("tree", 0)))/256.) * 256
 	buffer.resize(16 * capacity)
 	var slots := {}
 	var count := 0
@@ -235,6 +240,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			continue
 		var base := count * 16
 		var id := int(item.id)
+		if not stroke.is_empty() and stroke.debris_front.has(id):
+			buffer[base+8] = stroke.debris_front[id]
+			buffer[base+9] = 1.
+			buffer[base+11] = .25
 		buffer[base] = 1.
 		buffer[base+3] = float(item.x) + .5 + (id % 3 - 1) * .12
 		buffer[base+5] = 1.
@@ -407,6 +416,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			flags.append([start+offset,delta+shift, size_on_grid, int(faction=="demonic"), from_door,to_door,kind=="sect"])
 		var clip_data: Array = sequences[key]
 		# Side crowns share the root's leaf state and precede the trunk in the same batch.
+		var first_slot := count
 		for crown in crown_count:
 			var flank := 1. if (id % 2 == crown) else -1.
 			var slot := count * 16
@@ -464,6 +474,10 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		buffer[base+14] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
 		buffer[base+15] = animation_phase + size_on_grid/8.
 		count += 1
+		if not stroke.is_empty() and stroke.tree_front.has(id):
+			for slot in range(first_slot,count):
+				buffer[16*slot+8] = stroke.tree_front[id]
+				buffer[16*slot+11] = .25
 	return {"ready_poses":ready_poses,"slots":slots,"prior_positions":previous,"prior_offsets":old_offsets,"buffer":buffer,"count":count,"houses":houses,"indoor":indoor,"flags":flags,"realm_signs":signs,"domains":holds,
 		"population":population,"positions":positions,"entrances":doors,"practicing":practicing,"crowd_offsets":offsets}
 

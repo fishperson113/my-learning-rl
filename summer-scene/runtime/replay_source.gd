@@ -4,6 +4,8 @@ var size := Vector2i.ZERO
 var frames: Array[Dictionary] = []
 var error := ""
 var terrain: Array = []
+var water_stroke := {}
+const WATER_STROKE_TICKS := 4
 var elevation: Array = []
 var landscape: Array = []
 var layers: Dictionary = {}
@@ -56,6 +58,7 @@ func open(path: String) -> bool:
 
 func read_header(header: Variant) -> bool:
 	next_tick = 0
+	water_stroke = {}
 	stone_deposits = {}
 	uses = {}
 	last_power = {}
@@ -93,14 +96,63 @@ func append_tick(tick: Variant) -> bool:
 	if number != next_tick:
 		return _fail("Replay phải có tick liên tiếp từ 0 (dòng %d)" % (next_tick + 2))
 	var changes: Array = tick.get("terrain_changes", [])
+	var action: Variant = tick.get("action")
+	if not water_stroke.is_empty() and number >= int(water_stroke.tick) + WATER_STROKE_TICKS:
+		water_stroke = {}
 	if not changes.is_empty():
+		var prior := terrain
 		terrain = terrain.duplicate()
+		var wet := {}
 		for change in changes:
 			var cell := Vector2i(int(change.x), int(change.y))
 			var tile := int(change.to)
 			if not Rect2i(Vector2i.ZERO, size).has_point(cell) or tile < 0 or tile > 3:
 				return _fail("Thay đổi địa hình không hợp lệ tại dòng %d" % (next_tick + 2))
 			terrain[cell.y * size.x + cell.x] = tile
+			if tile == 1 and int(prior[cell.y*size.x+cell.x]) != 1:
+				wet[cell] = true
+		if not wet.is_empty() and action is Dictionary and action.get("type") == "change_terrain" and action.get("target") == "water":
+			var area := Rect2i(wet.keys()[0],Vector2i.ONE)
+			for cell: Vector2i in wet:
+				area = area.merge(Rect2i(cell,Vector2i.ONE))
+			var path := PackedFloat32Array()
+			var path_image := Image.create(area.size.x,1,false,Image.FORMAT_RF)
+			for x in area.size.x:
+				var ideal := .5-.16*sin(TAU*(x+.5)/area.size.x)
+				var best := INF
+				var height := ideal
+				for y in area.size.y:
+					var v := (y+.5)/area.size.y
+					if wet.has(area.position+Vector2i(x,y)) and absf(v-ideal)<best:
+						height = v
+						best = absf(v-ideal)
+				path.append(height)
+				path_image.set_pixel(x,0,Color(height,0,0))
+			for cell: Vector2i in wet:
+				var q := (Vector2(cell)+Vector2(.5,.5)-Vector2(area.position))/Vector2(area.size)
+				wet[cell] = .13+.57*q.x+.25*absf(q.y-path[cell.x-area.position.x])
+			var flooded_trees := []
+			var tree_front := {}
+			var debris_front := {}
+			if not frames.is_empty():
+				var removed := {}
+				for event in tick.get("events",[]):
+					if event.type == "tree_fall":
+						removed[int(event.id)] = true
+				for entity in frames.back().entities:
+					var cell := Vector2i(entity.x,entity.y)
+					if entity.kind == "tree" and removed.has(int(entity.id)) and wet.has(cell):
+						flooded_trees.append(entity)
+						tree_front[int(entity.id)] = wet[cell]
+				var existing := {}
+				for item in frames.back().remains:
+					existing[int(item.id)] = true
+				for item in tick.get("remains",[]):
+					var cell := Vector2i(item.x,item.y)
+					if wet.has(cell) and not existing.has(int(item.id)):
+						debris_front[int(item.id)] = wet[cell]
+			water_stroke = {"tick":number,"area":area,"path":path,"path_image":path_image,"trees":flooded_trees,"tree_front":tree_front,"debris_front":debris_front,
+				"prior_mask":preload("res://runtime/ground_data.gd").dual_image(PackedByteArray(prior),size)}
 	if tick.has("layers"):
 		layers = layers.duplicate()
 		for key in tick.layers:
@@ -110,7 +162,6 @@ func append_tick(tick: Variant) -> bool:
 			layers[key] = values
 			if key == "qi":
 				_sample_ground(values, number)
-	var action: Variant = tick.get("action")
 	var action_type: String = action.get("type", "none") if action is Dictionary else "none"
 	if action_type != "none":
 		uses = uses.duplicate()
@@ -165,7 +216,7 @@ func append_tick(tick: Variant) -> bool:
 	frames.append({"has_relief":not elevation.is_empty(), "terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
 		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"village_story": tick.get("village_story", []), "events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
-		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power,
+		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power, "water_stroke":water_stroke,
 		"total_energy": tick.get("total_energy", null)})
 	next_tick += 1
 	return true

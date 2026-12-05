@@ -84,6 +84,9 @@ func cue(frame: Dictionary, seconds: float, tick_duration := 0.5) -> void:
 		field_currents.append(lane)
 	var action: Dictionary = frame.action
 	var power := str(action.get("type", "none"))
+	if power == "change_terrain" and action.get("target") == "water" and not frame.get("water_stroke",{}).is_empty():
+		key = ""
+		return
 	if not EVENT.has(power):
 		return
 	var hit: Dictionary = {}

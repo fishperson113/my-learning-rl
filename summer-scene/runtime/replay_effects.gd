@@ -251,7 +251,7 @@ func enter_tick(snapshot: Dictionary, previous: Dictionary, tick_time: float, ti
 		active.back()["work_scale"] = clampf(.82 + .09 * sqrt(float(work.amount)), .92, 1.25)
 	var action: Dictionary = snapshot.action
 	var region: Variant = action.get("region")
-	if action.get("type") in REGION_POWERS and region is Array and region.size() == 4:
+	if action.get("type") in REGION_POWERS and action.get("target") != "water" and region is Array and region.size() == 4:
 		var center := Vector2(region[0], region[1]) + (Vector2(region[2], region[3]) - Vector2.ONE) * 0.5
 		_spawn("powers", action.type, center, tick_time)
 

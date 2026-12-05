@@ -40,6 +40,10 @@ var stress_texture: ImageTexture
 var previous_stress_texture: ImageTexture
 var ground_material: ShaderMaterial
 var ground_cells: Array = []
+var water_stroke := {}
+var stroke_phase := -1.
+var stroke_hand: Node2D
+var stroke_sheet: Texture2D
 var outcrops := PackedInt32Array()
 var ridges: Array = []
 var ridge_textures: Array[Texture2D] = []
@@ -157,6 +161,11 @@ func _ready() -> void:
 		batch.configure(_texture("art/world_entity_atlas.png"), _data("art/world_entity_atlas.json"))
 		batch.palette.set_shader_parameter("relief_art", _texture("art/relief_landmarks.png"))
 		add_child(batch)
+		stroke_hand = Node2D.new()
+		add_child(stroke_hand)
+		stroke_sheet = _texture("art/"+str(art.powers.casts.handFile))
+		stroke_hand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		stroke_hand.draw.connect(_draw_water_stroke)
 		if FileAccess.file_exists(ROOT+"art/faction_marks.png"):
 			faction_marks = _texture("art/faction_marks.png")
 		goods_sheet = _texture("art/settlement_goods.png")
@@ -169,6 +178,17 @@ func _ready() -> void:
 
 
 func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
+	var stroke: Dictionary = snapshot.get("water_stroke",{})
+	if not is_same(stroke,water_stroke):
+		water_stroke = stroke
+		stroke_phase = -1.
+		ground_material.set_shader_parameter("stroke_phase",stroke_phase)
+		if not stroke.is_empty():
+			var area: Rect2i = stroke.area
+			ground_material.set_shader_parameter("pre_flood",ImageTexture.create_from_image(stroke.prior_mask))
+			ground_material.set_shader_parameter("stroke_path",ImageTexture.create_from_image(stroke.path_image))
+			ground_material.set_shader_parameter("stroke_area",Vector4(area.position.x,area.position.y,area.size.x,area.size.y))
+		stroke_hand.queue_redraw()
 	var stress: Image = snapshot.get("ground_stress")
 	var blend_stress: bool = stress != null and current_frame.get("ground_stress") != stress and not current_frame.is_empty() and int(snapshot.tick) == int(current_frame.tick) + 1
 	if stress != null and stress != current_frame.get("ground_stress"):
@@ -223,6 +243,7 @@ func present(snapshot: Dictionary, previous: Dictionary, index: int) -> void:
 				_layout_map()
 				break
 	current_frame = snapshot
+	_update_water_stroke(playback_phase)
 	frame_index = index
 	population = data.population
 	if changed_ground or layer_changed or snapshot.get("has_resources",false):
@@ -235,6 +256,7 @@ func set_playback(fraction: float, seconds: float, active: bool, multiplier: flo
 	if fraction == playback_phase and seconds == playback_seconds and playing == active and speed == multiplier:
 		return
 	playback_phase = fraction
+	_update_water_stroke(fraction)
 	playback_seconds = seconds
 	ground_material.set_shader_parameter("world_seconds",seconds)
 	ground_material.set_shader_parameter("stress_phase",smoothstep(0.,.85,fraction))
@@ -245,6 +267,38 @@ func set_playback(fraction: float, seconds: float, active: bool, multiplier: flo
 		speed = multiplier
 		speed_label.text = "%s×" % String.num(speed, 2).trim_suffix(".00")
 	queue_redraw()
+
+
+func _update_water_stroke(fraction: float) -> void:
+	if water_stroke.is_empty():
+		return
+	var age := float(int(current_frame.tick)-int(water_stroke.tick))+fraction
+	stroke_phase = smoothstep(0.,1.,age/preload("res://runtime/replay_source.gd").WATER_STROKE_TICKS)
+	ground_material.set_shader_parameter("stroke_phase",stroke_phase)
+	batch.palette.set_shader_parameter("stroke_phase",stroke_phase)
+	stroke_hand.queue_redraw()
+
+
+func _draw_water_stroke() -> void:
+	if water_stroke.is_empty() or stroke_phase < 0. or stroke_phase >= .94:
+		return
+	var area := Rect2(water_stroke.area)
+	var u := clampf((stroke_phase-.13)/.57,0.,1.)
+	var path: PackedFloat32Array = water_stroke.path
+	var along := clampf(u*path.size()-.5,0.,path.size()-1.)
+	var v := lerpf(path[floori(along)],path[ceili(along)],fmod(along,1.))
+	var contact := map_origin+(area.position+area.size*Vector2(u,v))*cell_size
+	var lift := 1.-smoothstep(0.,.13,stroke_phase)+smoothstep(.70,.94,stroke_phase)
+	var side := clampf(cell_size*3.3,48.,88.)
+	var tip := contact+Vector2(.26,-.42)*side*lift
+	var box := Rect2(tip-Vector2(8.,44.)*side/64.,Vector2.ONE*side)
+	var clipped := box.intersection(view_rect)
+	if not clipped.has_area():
+		return
+	var pose := roundi(5.*(1.-lift))
+	var src := Rect2(Vector2(pose*64,0)+(clipped.position-box.position)*64./side,clipped.size*64./side)
+	var alpha := smoothstep(0.,.07,stroke_phase)*(1.-smoothstep(.76,.94,stroke_phase))
+	stroke_hand.draw_texture_rect_region(stroke_sheet,clipped,src,Color(1,1,1,alpha))
 
 
 func cell_position(cell: Vector2) -> Vector2:
@@ -409,6 +463,7 @@ func _layout_map() -> void:
 	if batch:
 		batch.place(map_origin,cell_size,visible_ground)
 		terrain_details.queue_redraw()
+		stroke_hand.queue_redraw()
 	queue_redraw()
 
 

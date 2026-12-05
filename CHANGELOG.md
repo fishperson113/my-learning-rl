@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Thiên Đạo vuốt đất tạo hồ · 05/12/2026
+
+- Bàn tay hạ xuống, lướt theo các ô thực sự đổi thành nước rồi nhấc lên. Nước lan từ nét vuốt ra hai mép. Tán cây rút đi và gỗ hiện dần khi nước tới gốc. Hoạt ảnh dùng bốn lượt hiển thị trên đồng hồ replay; core vẫn giải quyết quyền tại lượt thi triển.
+- [A/B cùng seed 947600, lượt 10, cùng 71 ô đất đổi thành nước](docs/art/god-lake-swipe-ab.mp4).
+
 ## Đối chứng checkpoint PPO 51.200 · 05/12/2026
 
 Chạy checkpoint PPO 51.200 trên core 72f715b, thung lũng tài nguyên với năm seed 947600–947604. Mỗi seed có ba nhánh cùng trạng thái đầu, tối đa 400 quyết định và 2.000 lượt. Điểm trung bình PPO 919,0, Thiên Đạo 978,2, Thiên Đạo giới hạn cùng bộ quyền 939,0. PPO đổi đặc tính thú ăn cỏ 1839 lần. Còn sói cuối kỳ ở 5/5 seed PPO và 2/5 seed Thiên Đạo. PPO tái thả sói từ số 0 trong 52 quyết định. [Báo cáo theo seed](results/ppo51-current-paired.json) · [Nhật ký quyết định](results/ppo51-current-decisions.zip) · [Replay A/B](docs/art/ppo51-current-ab.mp4).

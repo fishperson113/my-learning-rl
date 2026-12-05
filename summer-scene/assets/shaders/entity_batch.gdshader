@@ -2,6 +2,8 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform ivec4 carried_slots = ivec4(-1);
 uniform float phase;
+uniform float stroke_phase;
+varying float flood_alpha;
 uniform float seconds;
 uniform vec4 clip_box;
 uniform vec2 atlas_tiles;
@@ -15,6 +17,11 @@ varying float hidden;
 varying float damaged;
 
 void vertex() {
+    flood_alpha = 1.;
+    if (COLOR.a>.15 && COLOR.a<.35) {
+        float arrival = smoothstep(COLOR.r,COLOR.r+.055,stroke_phase);
+        flood_alpha = COLOR.g>.5 ? arrival : 1.-arrival;
+    }
     float meta = round(INSTANCE_CUSTOM.z);
     vec2 travel = vec2(mod(meta, 3.), mod(floor(meta/3.),3.)) - 1.;
     if (COLOR.a > .5) travel += round((COLOR.rg * 2. - 1.) * 16.) / 16.;
@@ -94,4 +101,5 @@ void fragment() {
         COLOR = vec4((root.rgb*root.a+COLOR.rgb*COLOR.a*(1.-root.a))/max(alpha,.001),alpha);
     }
     COLOR.rgb *= mix(vec3(1.),vec3(.63,.53,.47),damaged);
+    COLOR.a *= flood_alpha;
 }

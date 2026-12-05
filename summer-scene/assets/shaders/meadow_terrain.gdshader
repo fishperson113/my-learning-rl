@@ -3,6 +3,10 @@ render_mode unshaded;
 
 // Dual tiles are centred on simulation vertices, with TL/TR/BL/BR encoded in RGBA.
 uniform sampler2D habitats : filter_nearest, repeat_disable;
+uniform sampler2D pre_flood : filter_nearest, repeat_disable;
+uniform sampler2D stroke_path : filter_linear, repeat_disable;
+uniform vec4 stroke_area;
+uniform float stroke_phase = -1.;
 uniform sampler2D water_webs : filter_linear, repeat_enable;
 uniform sampler2D river_channels : filter_linear, repeat_disable;
 uniform sampler2D meadow : source_color, filter_nearest, repeat_enable;
@@ -57,6 +61,18 @@ vec4 corners_at(sampler2D layer, vec2 dual) {
 vec4 matching(vec4 ids, float kind) {
     return 1.-step(vec4(.5),abs(ids-kind));
 }
+float flood_reveal(vec2 cell) {
+    vec2 q = clamp((cell-stroke_area.xy)/max(stroke_area.zw,vec2(1.)),vec2(0.),vec2(1.));
+    float path_y = texture(stroke_path,vec2(q.x,.5)).r;
+    float arrival = .13+.57*q.x+.25*abs(q.y-path_y);
+    arrival += .025*(noise(cell*2.2)-.5);
+    return smoothstep(arrival,arrival+.045,stroke_phase);
+}
+float visible_water(vec2 dual, float current) {
+    if (stroke_phase < 0.) { return current; }
+    float old = edge_coverage(matching(corners_at(pre_flood,dual),1.),.5,fract(dual));
+    return mix(old,current,flood_reveal(dual-.5));
+}
 float soil_cover(vec4 levels, vec4 weights, vec2 local) {
     vec4 occupied = step(vec4(.005),levels);
     return edge_coverage(occupied,.5,local) * dot(levels,weights)/max(.001,dot(occupied,weights));
@@ -71,7 +87,7 @@ void fragment() {
     vec4 terrain = corners_at(habitats,dual);
     vec4 water_corners = matching(terrain,1.);
     vec4 vein_corners = matching(terrain,3.);
-    vec3 weights = vec3(edge_coverage(water_corners,.5,local),
+    vec3 weights = vec3(visible_water(dual,edge_coverage(water_corners,.5,local)),
                         edge_coverage(matching(terrain,2.)+vein_corners,.5,local),
                         edge_coverage(matching(terrain,4.),.5,local));
     vec4 weights4 = vec4((1.-local.x)*(1.-local.y),local.x*(1.-local.y),
@@ -186,7 +202,7 @@ void fragment() {
     float pick = hash(patch + 17.);
     vec2 foot = patch * 12. + vec2(4.+floor(pick*4.),8.);
     vec2 foot_dual = foot/24.+.5;
-    float bank = edge_coverage(matching(corners_at(habitats,foot_dual),1.),.5,fract(foot_dual));
+    float bank = visible_water(foot_dual,edge_coverage(matching(corners_at(habitats,foot_dual),1.),.5,fract(foot_dual)));
     vec2 d = p-foot;
     if (bank > .20 && bank < .58 && pick > .24) {
         float height = -d.y;
@@ -204,7 +220,7 @@ void fragment() {
     // Lotus pockets root in shallow water. The flow animation passes underneath.
     vec2 pad_plot = floor(p/16.);
     vec2 pad_anchor = (pad_plot*16.+8.)/24.+.5;
-    float shallows = edge_coverage(matching(corners_at(habitats,pad_anchor),1.),.5,fract(pad_anchor));
+    float shallows = visible_water(pad_anchor,edge_coverage(matching(corners_at(habitats,pad_anchor),1.),.5,fract(pad_anchor)));
     if (water > .54 && shallows > .55 && shallows < .94 && noise(pad_plot*.22) > .49 && hash(pad_plot+29.) < .48) {
         float variant = floor(hash(pad_plot+83.)*4.);
         vec4 pad = texture(shore_lotus,(vec2(variant*16.,0.)+mod(p,16.)+.5)/vec2(64.,16.));
