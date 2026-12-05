@@ -28,7 +28,7 @@ class Choice:
     use_mana: bool = True
 
 
-def _walk(terrain, start, max_distance, relief=None):
+def _walk(terrain, start, max_distance, relief=None, first_steps=None):
     height, width = terrain.shape
     visited = {start}
     queue = deque([(start, 0, start)])
@@ -38,7 +38,8 @@ def _walk(terrain, start, max_distance, relief=None):
         if distance == max_distance:
             continue
         y, x = cell
-        for neighbor in ((y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x)):
+        neighbors = first_steps if distance == 0 and first_steps else ((y-1,x),(y,x-1),(y,x+1),(y+1,x))
+        for neighbor in neighbors:
             row, col = neighbor
             if 0 <= row < height and 0 <= col < width and neighbor not in visited and terrain[neighbor] != 1:
                 if relief and relief.blocked(cell, neighbor):
@@ -47,9 +48,9 @@ def _walk(terrain, start, max_distance, relief=None):
                 queue.append((neighbor, distance + 1, neighbor if distance == 0 else first))
 
 
-def nearby_paths(terrain, start, max_distance=5, relief=None):
+def nearby_paths(terrain, start, max_distance=5, relief=None, first_steps=None):
     """Return distance and first step to each reachable cell in the search radius."""
-    return {cell: (distance, first) for cell, distance, first in _walk(terrain, start, max_distance, relief)}
+    return {cell: (distance, first) for cell, distance, first in _walk(terrain, start, max_distance, relief, first_steps)}
 
 
 class UtilityAI:

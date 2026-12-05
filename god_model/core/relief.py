@@ -25,12 +25,17 @@ class Relief:
     def blocked(self, a, b):
         return (a, b) in self.cliffs or (a, b) in self.trunks
 
-    def raycast(self, start, end):
+    def cliff_between(self, a, b):
+        return (a, b) in self.cliffs
+
+    def raycast(self, start, end, *, cliffs_only=False):
         """First barrier on a centre-to-centre grid ray; corner crossings test both shoulders."""
+        hits = self.cliff_between if cliffs_only else self.blocked
+
         y, x = start
         dy, dx = int(end[0] - y), int(end[1] - x)
         if abs(dy) + abs(dx) == 1:
-            return end if self.blocked(start, end) else None
+            return end if hits(start, end) else None
         sy, sx = (dy > 0) - (dy < 0), (dx > 0) - (dx < 0)
         ny, nx = abs(dy), abs(dx)
         iy = ix = 0
@@ -40,13 +45,13 @@ class Relief:
             if cross == 0:
                 b = y + sy, x + sx
                 for shoulder in ((y + sy, x), (y, x + sx)):
-                    if self.blocked(a, shoulder) or self.blocked(shoulder, b):
+                    if hits(a, shoulder) or hits(shoulder, b):
                         return b
             elif cross < 0:
                 b = y, x + sx
             else:
                 b = y + sy, x
-            if self.blocked(a, b):
+            if hits(a, b):
                 return b
             iy += b[0] != y
             ix += b[1] != x

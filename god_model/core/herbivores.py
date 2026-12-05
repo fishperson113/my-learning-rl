@@ -304,7 +304,7 @@ class Herbivores:
             return food.food
         return food.energy
 
-    def _utility_food_choices(self, paths, animal, food_view, hunger, traits):
+    def _utility_food_choices(self, paths, animal, food_view, hunger, traits, key=None):
         if food_view is None or (self.rules.food_limited and animal.satiety >= 4 * self.rules.bite):
             return
         for cell, (distance, step) in paths.items():
@@ -380,6 +380,7 @@ class Herbivores:
         return choices
 
     def _utility_turns(self, qi, terrain, food, threats, existing, birth_energy, utility):
+        self.footfalls = set()
         if not existing:
             return []
         food_view = self._utility_food(food)
@@ -389,6 +390,7 @@ class Herbivores:
             animal = self.population[key]
             by_position[animal.y, animal.x].add(key)
 
+        previous_cells = self.last_herd_positions
         steering = self._herd_choices(by_position, terrain) if self.rules.herding else {}
         contacts = []
         pack_slots = {}
@@ -397,7 +399,15 @@ class Herbivores:
         for key in existing:
             animal = self.population[key]
             pos = animal.y, animal.x
-            paths = nearby_paths(terrain, pos, self.food_search_radius if self.rules.food_limited else 5, self.relief)
+            first_steps = None
+            if self.kind == "herbivore" and self.rules.herding:
+                y, x = pos
+                neighbors = [(y-1,x),(y,x-1),(y,x+1),(y+1,x)]
+                if any(by_position.get(q) for q in neighbors):
+                    prior = previous_cells.get(key, pos)
+                    first_steps = sorted(neighbors, key=lambda q: (len(by_position.get(q, ())), q == prior))
+            paths = nearby_paths(terrain, pos, self.food_search_radius if self.rules.food_limited else 5,
+                                 self.relief, first_steps)
             traits = utility.traits(key)
             hunger = max(0.0, 1 - (animal.energy + animal.satiety) / reserve)
             if self.rules.food_limited:
@@ -410,7 +420,7 @@ class Herbivores:
                 choices.append(herd_step)
             if threats:
                 choices.extend(self._flee_choices(paths, threats, traits.boldness))
-            choices.extend(self._utility_food_choices(paths, animal, food_view, hunger, traits))
+            choices.extend(self._utility_food_choices(paths, animal, food_view, hunger, traits, key))
             meal_capacity = self.rules.bite * (4 if self.rules.food_limited else 1)
             if self.remains is not None and animal.satiety < meal_capacity:
                 for cell, (distance, step) in paths.items():
@@ -441,7 +451,13 @@ class Herbivores:
                 neighbors = sorted(cell for cell, (distance, _) in paths.items() if distance == 1)
                 if neighbors:
                     bearing = random.Random(f"{utility.seed}:{key}:{(animal.age + key) // 5}")
-                    choices.append(Choice("explore", 0.20, step=bearing.choice(neighbors)))
+                    dest = bearing.choice(neighbors)
+                    prior = previous_cells.get(key, pos)
+                    if dest == prior and pos != prior:
+                        dy, dx = pos[0]-prior[0], pos[1]-prior[1]
+                        dest = max(neighbors, key=lambda q: (dy*(q[0]-pos[0])+dx*(q[1]-pos[1]),
+                                                             -len(by_position.get(q, ()))))
+                    choices.append(Choice("explore", 0.20, step=dest))
 
             choice = utility.choose(key, terrain, pos, choices)
             if choice.step is not None:
@@ -460,6 +476,12 @@ class Herbivores:
                     step = self._pursue(qi, terrain, animal, prey, step)
                 if sequence and utility.debug_entity_id == key:
                     utility.trace["tactical_plan"] = {"steps": list(sequence), "step": [step[1], step[0]]}
+                if choice.action == "flee" and step != pos:
+                    self.footfalls.add(pos)
+                if choice.action == "investigate_sound":
+                    point, _ = self.heard[key]
+                    events.append({"type": "investigate_sound", "id": key, "x": step[1], "y": step[0],
+                                   "sound_x": point[1], "sound_y": point[0]})
                 animal.y, animal.x = step
                 animal.state = choice.action if choice.action in ("flee", "explore") else "move"
                 by_position[pos].remove(key)

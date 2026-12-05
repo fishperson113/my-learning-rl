@@ -110,6 +110,7 @@ class Predators(Herbivores):
 
     def _utility_food(self, food):
         herbivores, people = food
+        self.heard = {key: cue for key, cue in getattr(self, "heard", {}).items() if key in self.population}
         by_position = defaultdict(list)
         for key, prey in herbivores.population.items():
             by_position[prey.y, prey.x].append(key)
@@ -119,7 +120,7 @@ class Predators(Herbivores):
                     by_position[person.y, person.x].append(key)
         return by_position, herbivores, people
 
-    def _utility_food_choices(self, paths, animal, food_view, hunger, traits):
+    def _utility_food_choices(self, paths, animal, food_view, hunger, traits, key=None):
         by_position, herbivores, people = food_view
         if self.rules.food_limited and self.rules.initial:
             # Return to known hunting grounds after following prey out of range.
@@ -130,16 +131,41 @@ class Predators(Herbivores):
                 closest = min(paths, key=lambda p: abs(p[0] - home_y) + abs(p[1] - home_x))
                 if closest != pos:
                     yield Choice("return_home", 0.19, step=paths[closest][1])
+        pos = animal.y, animal.x
+        if key is not None and (self.relief or self.rules.goap_enabled):
+            # A footfall records the take-off cell, not the prey's destination.
+            sounds = (q for q in getattr(herbivores, "footfalls", ()) if q in paths
+                      and abs(q[0]-pos[0])+abs(q[1]-pos[1]) <= 3)
+            nearest = min(sounds, key=lambda q: (paths[q][0], q), default=None)
+            if nearest is not None:
+                self.heard[key] = nearest, animal.age + 3
+            cue = self.heard.get(key)
+            if cue:
+                point, expiry = cue
+                if animal.age >= expiry or point == pos or point not in paths:
+                    del self.heard[key]
+                else:
+                    yield Choice("investigate_sound", .30, step=paths[point][1])
         if not by_position:
             return
         approaches = {}
+        # A melee approach may inspect the same prey from five neighbours.
+        sight = {}
         # Index the first reachable attack position for each prey, including melee reach.
         for (y, x), (distance, step) in paths.items():
             targets = ((y, x),)
             if self.melee_range:
                 targets += ((y - 1, x), (y, x - 1), (y, x + 1), (y + 1, x))
             for cell in targets:
-                for key in by_position.get(cell, ()):
+                occupants = by_position.get(cell)
+                if not occupants:
+                    continue
+                if self.relief:
+                    if cell not in sight:
+                        sight[cell] = self.relief.raycast(pos, cell, cliffs_only=True) is None
+                    if not sight[cell]:
+                        continue
+                for key in occupants:
                     if key not in approaches or distance < approaches[key][0]:
                         approaches[key] = distance, step
 

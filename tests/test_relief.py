@@ -34,3 +34,37 @@ def test_ray_hits_trunk_from_either_side_and_corner_until_tree_is_removed():
     assert nearby_paths(terrain, (1, 3), relief=relief)[(1, 2)][0] == 3
     relief.refresh_trunks(terrain)
     assert relief.raycast((1, 0), (1, 4)) is None
+
+def test_predator_investigates_takeoff_cell_while_hidden_prey_moves():
+    from god_model.core import HerbivoreRules, PredatorRules, TreeRules
+    from god_model.core.utility import nearby_paths
+
+    heights = np.zeros((7, 8), dtype=int)
+    heights[2:5, 4:6] = 2
+    heights[2,5] = 1
+    w = GridCore(np.zeros_like(heights), np.full_like(heights, 80), seed=12,
+                 elevation=heights, rules=TerrainRules(utility_ai_enabled=True, dwell=100),
+                 trees=TreeRules((), 1, 20), herbivores=HerbivoreRules(((4, 3, 12),)),
+                 predators=PredatorRules(((2, 3, 18),)))
+    pack, herd = w._predators, w._herbivores
+    key, hunter = next(iter(pack.population.items()))
+    prey = next(herd.population.values())
+    # Make the top reachable via a ramp around the other side. The direct ray
+    # still hits the cliff in both hidden locations.
+    paths = nearby_paths(w.terrain, (3, 2), 12, w.relief)
+    assert (3,4) in paths and (3,5) in paths
+    herd.footfalls = {(3, 3)}
+
+    def choices():
+        return list(pack._utility_food_choices(paths, hunter, pack._utility_food((herd, None)),
+                                               1., w.utility.traits(key), key))
+
+    first = choices()
+    herd.footfalls.clear()
+    prey.x = 5
+    second = choices()
+    assert first == second
+    assert any(c.action == "investigate_sound" and c.step == (3, 3) and c.target_id is None for c in first)
+    assert not any(c.action == "hunt" for c in first)
+    hunter.age += 3
+    assert not any(c.action == "investigate_sound" for c in choices())
