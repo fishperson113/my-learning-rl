@@ -50,6 +50,7 @@ func capture() -> void:
 			game.power_cue.present(seconds)
 			for cast in game.prior_casts:
 				cast.present(seconds)
+			game._update_carried_slots()
 			await process_frame
 			await RenderingServer.frame_post_draw
 			var error := root.get_texture().get_image().save_png(folder.path_join("frames/%05d.png" % number))

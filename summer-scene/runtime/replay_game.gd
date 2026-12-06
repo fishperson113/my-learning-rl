@@ -205,10 +205,14 @@ func _process(delta: float) -> void:
 		else:
 			cast.present(seconds)
 	power_cue.present(seconds)
+	_update_carried_slots()
+
+
+func _update_carried_slots() -> void:
 	var hidden_slots := Vector4i(-1,-1,-1,-1)
 	var count := 0
 	for cast in prior_casts + [power_cue]:
-		if cast.visible and cast.key == "move_entity" and cast.elapsed < 1.90 and board.show_entities:
+		if cast.visible and cast.key == "move_entity" and cast.elapsed < cast.CREATURE_HANDOFF and board.show_entities:
 			var slot: Array = board.batch.actor_slots.get(cast.carried_id, [])
 			if not slot.is_empty() and count < 4:
 				hidden_slots[count] = int(slot[0])

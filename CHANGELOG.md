@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Bàn tay đưa sinh vật về đất · 06/12/2026
+
+- Bàn tay hạ xuống, khép ngón ở nguồn, nhấc sinh vật lên rồi chở qua bản đồ. Khi ngón mở ở đích, sinh vật rơi xuống, chùng người khi chạm đất rồi mới nối lại chuyển động trong replay. Scene và công cụ quay cùng ẩn sprite đang được cầm để sinh vật chỉ hiện ở một nơi.
+- [A/B seed 16 ở zoom chơi](docs/art/creature-hand-ab-16.mp4) theo người dân 390 từ (19, 28) đến (17, 41), tới cả bước đầu tiên sau khi được thả.
+
 ## Nhấc lương và giao vào kho · 06/12/2026
 
 - Bàn tay chạm quai giỏ tại ô cấp lương trước khi nhấc. Bóng giỏ đi dọc mặt đất trong lúc chở. Tới kho, tay dừng trên cao, mở ngón rồi giỏ rơi xuống và nảy nhẹ. [A/B seed 16, cùng góc máy](docs/art/food-hand-delivery-ab-16.mp4) theo lần chuyển 12 lương từ ô (16, 25) về làng ở (12, 25).
