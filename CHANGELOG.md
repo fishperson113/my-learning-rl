@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Nhịp chuyển vật liệu và phản ứng trong replay · 06/12/2026
+
+- Địa hình bị ngón tay sửa có một đợt trồi và lắng cục bộ. Mép nước cho vòng bọt sáng, đất khô cho bụi trầm màu. Các hiệu ứng atlas dùng chung của quyền năng, sinh thái và làng có nhịp nở rồi ổn định. Dăm gỗ và đá bật sau tiếp xúc, mưa chạm đất trước khi lan vòng.
+- [Replay A/B seed 947600](docs/art/staged-terrain-ab.mp4) cho thấy nét tạo nước và nâng đất từ cùng bản ghi core.
+
 ## Kiểm tra chung trên GitHub · 06/12/2026
 
 - Mỗi push và pull request chạy Ruff và pytest trên Windows với nhóm PPO từ lockfile. Git hook và GitHub Actions dùng chung script kiểm tra.

@@ -321,15 +321,19 @@ func _draw() -> void:
 		if item.has("work_scale") and not show_gathering:
 			continue
 		var extent := size_on_map * float(item.get("work_scale", 1.0))
+		# Stage atlas effects around their ground contact. Keep projectile travel and hit timing intact.
+		var crest := sin(PI * smoothstep(0., .65, progress))
+		extent *= .88 + .12 * smoothstep(0., .22, progress) + .16 * crest
+		point.y -= size_on_map * .085 * crest
 		if item.has("chips"):
 			var wood: bool = item.chips == "fell_timber"
 			var impact := point - Vector2(0.,extent*.22)
 			for j in 4:
-				var flight := minf(1.,progress*(1.1+j*.12))
+				var flight := clampf((progress-.16-j*.025)*(1.55+j*.12),0.,1.)
 				var side := -1. if j%2 == 0 else 1.
 				var chip := impact + extent*Vector2(side*flight*(.20+.08*j),.32*flight-(.25+.04*j)*sin(PI*flight))
 				var tail := chip+Vector2(side*(3. if wood else 1.),-1.)
-				if flight < 1. and map_view.grow(-4.).has_point(chip) and not hud_cover.grow(4.).has_point(chip):
+				if flight > 0. and flight < 1. and map_view.grow(-4.).has_point(chip) and not hud_cover.grow(4.).has_point(chip):
 					draw_line(chip.round(),tail.round(),Color("#e7bd74") if wood else Color("#c8c9bd"),2.)
 		var box := Rect2((point - Vector2(0.5, 0.8125) * extent).round(), Vector2.ONE * extent)
 		var clipped := box.intersection(map_view)

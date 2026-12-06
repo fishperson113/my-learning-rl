@@ -1,5 +1,11 @@
 # Nền frontend Thiên Đạo
 
+### Nhịp phản ứng ở zoom chơi
+
+Chọn một điểm tiếp xúc mà người chơi nhìn được. Cho chuyển động chính đạt đỉnh ở đó, rồi để phản ứng của vật liệu đến sau và lắng xuống. Trong [short của Cobo Makes Games](https://www.youtube.com/shorts/lOTBILVcLJ8), bọt báo trước đất trồi, bờ tung nước rồi cỏ và đá mới lộ. Áp dụng theo vật liệu và theo thời gian replay. Nét vẽ Thiên Đạo đẩy đất dưới ngón tay, giọt mưa chạm đất rồi lan vòng, dăm gỗ rời thân sau nhát chặt. Giao tranh đã có nhịp lấy đà, tiếp xúc và giật lùi riêng. Khi thêm hiệu ứng mới, giữ vị trí và thời điểm trúng đích do core ghi nhận.
+
+[A/B hai nét vẽ trên cùng seed 947600](art/staged-terrain-ab.mp4), cùng camera ở 33 pixel mỗi ô. A nằm bên trái, B bên phải.
+
 [Kiến trúc dự án](../README.md#kiến-trúc-dự-án) nối phần hiển thị dưới đây với core, policy và workbook.
 
 Mở dự án `summer-scene` và chạy mặc định. `game.tscn` gieo thế giới 88×52 ô và chạy trực tiếp bằng core Python. **Space** dừng/phát, **←/→** nhảy một tick, **↑/↓** chỉnh tốc độ từ 0,25× đến 4×. Mức 1× là 2 tick/giây. Lăn chuột để zoom, kéo chuột phải để dịch camera và **Home** để đặt lại khung xem. **F1–F5** và **Q** đổi lớp bản đồ, **B** mở bảng thống kê. Scene làng, bộ thử asset và bộ thử chiến đấu vẫn mở riêng.

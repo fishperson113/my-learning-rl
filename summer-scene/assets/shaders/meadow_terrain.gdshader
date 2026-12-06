@@ -104,6 +104,16 @@ float surface_water(vec2 dual) {
     float old = shore(matching(corners_at(pre_flood,uv),1.),fract(uv));
     return mix(old,current,paint_tip ? tip_weight(dual-.5) : flood_reveal(dual-.5));
 }
+// First contact of a round fingertip with this patch, measured along one leg.
+float brush_contact(vec2 patch, vec2 a, vec2 b) {
+    vec2 delta = b-a;
+    float span = length(delta);
+    vec2 axis = delta/max(span,.0001);
+    float along = dot(patch-a,axis);
+    float side = length(patch-a-axis*along);
+    if (distance(patch,a+axis*clamp(along,0.,span)) > tip_radius+.5) return 100000.;
+    return clamp(along-sqrt(max(0.,tip_radius*tip_radius-side*side)),0.,span);
+}
 float surface_height(vec2 uv) {
     float h = texture(relief,uv).r;
     if (paint_tip && stroke_phase>=0.) h=mix(texture(prior_relief,uv).r,h,tip_weight(uv*map_size));
@@ -375,6 +385,31 @@ void fragment() {
     float band = floor(clamp(diffuse,0.,1.)*5.)*.20;
     float amplitude = mix(.22,.34,clamp(rock,0.,1.))*(1.-smoothstep(.30,.50,water));
     color *= 1.+texture_depth*amplitude*(band-.58);
+    // Material displaced by the stroke crests locally, then settles into the actual biome.
+    if (paint_tip && stroke_phase>=0. && stroke_phase<1.) {
+        vec4 prior = corners_at(pre_flood,dual);
+        float changed = dot(step(vec4(.5),abs(prior-terrain)),weights4);
+        if (changed>.02) {
+            vec2 patch = floor(cell)+.5;
+            float leg = distance(tip_a,tip_b);
+            float total = max(.001,leg+distance(tip_b,tip_c));
+            float arrival = min(brush_contact(patch,tip_a,tip_b),
+                                leg+brush_contact(patch,tip_b,tip_c))/total;
+            float local_start = clamp((arrival-tip_range.x)/max(.001,tip_range.y-tip_range.x),0.,1.);
+            float u = clamp((stroke_phase-.65*local_start)/.35,0.,1.);
+            vec2 offset = fract((p+.5)/24.)-.5;
+            offset += .16*(vec2(hash(patch),hash(patch+17.))-.5);
+            float radius = length(offset*vec2(1.,1.35));
+            float swell = smoothstep(.04,.46,u)*(1.-smoothstep(.46,1.,u));
+            float mound = 1.-smoothstep(.49*swell,.49*swell+.055,radius);
+            float wave = 1.-smoothstep(.012,.065,abs(radius-(.06+.66*u)));
+            float shore_change = dot(abs(matching(prior,1.)-water_corners),weights4);
+            vec3 sediment = mix(vec3(.48,.37,.25),vec3(.82,.72,.49),grain);
+            color = mix(color,sediment,mound*swell*changed*.82);
+            color = mix(color,mix(sediment,vec3(.86,.94,.86),shore_change),
+                        wave*changed*sin(3.14159*u)*(.32+.52*shore_change));
+        }
+    }
     // Cloud shadows travel through world space with the replay clock.
     float cloud = smoothstep(.43, .72, noise(cell * .073 + vec2(world_seconds * .035, 0.)));
     color *= mix(vec3(1.025,1.015,1.), vec3(.90,.94,.97), cloud);
