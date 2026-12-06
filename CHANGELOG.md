@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Nhấc lương và giao vào kho · 06/12/2026
+
+- Bàn tay chạm quai giỏ tại ô cấp lương trước khi nhấc. Bóng giỏ đi dọc mặt đất trong lúc chở. Tới kho, tay dừng trên cao, mở ngón rồi giỏ rơi xuống và nảy nhẹ. [A/B seed 16, cùng góc máy](docs/art/food-hand-delivery-ab-16.mp4) theo lần chuyển 12 lương từ ô (16, 25) về làng ở (12, 25).
+
 ## Nhịp chuyển vật liệu và phản ứng trong replay · 06/12/2026
 
 - Địa hình bị ngón tay sửa có một đợt trồi và lắng cục bộ. Mép nước cho vòng bọt sáng, đất khô cho bụi trầm màu. Các hiệu ứng atlas dùng chung của quyền năng, sinh thái và làng có nhịp nở rồi ổn định. Dăm gỗ và đá bật sau tiếp xúc, mưa chạm đất trước khi lan vòng.
