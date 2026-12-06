@@ -2,6 +2,8 @@
 
 ## Điểm kẹp khi di chuyển thú · 06/12/2026
 
+- [Art Bible](learning-rl.xlsx) đã cập nhật nhịp A20–A22 và A24 theo scene hiện tại. Dòng 154–157 ghi điểm kẹp cho hươu, sói, cách đo cho loài mới và các replay dùng để duyệt ở zoom chơi.
+
 - Đặt đầu ngón tay ngang lưng theo hình thể hươu và sói trong atlas. Thú hoàn tất nhịp chân đang chạy rồi giữ tư thế khi được nhấc. Sau tiếp đất, sprite dùng lại nhịp frame của chính cá thể để nối với chuyển động thường.
 - [Video A/B ở 36 px/ô](docs/art/wildlife-hand-ab-16.mp4) gồm hai lần chạy riêng trên seed 16. Ở lượt thứ nhất Thiên Đạo nhấc hươu 350, ở lượt thứ hai nhấc sói 386. Hai vế mỗi cảnh phát cùng log, cùng góc máy.
 
