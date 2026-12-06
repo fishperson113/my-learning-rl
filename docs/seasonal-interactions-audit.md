@@ -61,6 +61,12 @@ Cả ba thế giới tự chạy đều không ghi nhận tu sĩ đang theo dõi
 
 ### Bổ sung luật hình thành bão theo mùa
 
-Phép gọi giông, bão tuyết và bão bụi nay chịu cùng điều kiện mùa với thời tiết tự nhiên. Một cửa sổ thời tiết thuận lợi cho phép bắt đầu gom khí. Tâm bão rút khí tự do trong phạm vi 5 × 5 ô (thu hẹp ở mép bản đồ), tối đa 16 đơn vị mỗi lượt và 180 đơn vị dự trữ. Dưới ngưỡng 24, hiện tượng mạnh chưa hình thành. Trong mười lượt cuối, bão hoàn khí về tâm. Giông đủ khí có thể phóng một phần dự trữ xuống ô đất tại điểm sét đánh. Bão tuyết tăng tuyết phủ và bão bụi đẩy nhanh mất ẩm theo cường độ; các hiện tượng thời tiết này tác động trên toàn bản đồ. Ngưỡng, phạm vi và mùa bão tuyết là lựa chọn thiết kế của bản mô phỏng.
+Phép gọi giông, bão tuyết và bão bụi nay chịu cùng điều kiện mùa với thời tiết tự nhiên. Một cửa sổ thời tiết thuận lợi cho phép bắt đầu gom khí. Tâm bão rút khí tự do trong phạm vi 5 × 5 ô (thu hẹp ở mép bản đồ), tối đa 16 đơn vị mỗi lượt và 180 đơn vị dự trữ. Dưới ngưỡng 24, hiện tượng mạnh chưa hình thành. ~~Trong mười lượt cuối, bão hoàn khí về tâm.~~ Luật này thuộc bản thử ngày 05/12. Từ ngày 06/12, tâm bão di chuyển theo gió, vừa hút khí tại vị trí mới vừa tản khí về phía sau. Cùng một cơn bão có thể hồi sức nếu trở lại vùng giàu khí trước khi dự trữ cạn. Giông đủ khí có thể phóng một phần dự trữ xuống ô đất tại điểm sét đánh. Bão tuyết tăng tuyết phủ và bão bụi đẩy nhanh mất ẩm theo cường độ; các hiện tượng thời tiết này tác động trên toàn bản đồ. Ngưỡng, phạm vi và mùa bão tuyết là lựa chọn thiết kế của bản mô phỏng.
 
 Replay seed 16 dùng thung lũng có hoạt động khai thác và định cư, tự chạy 700 lượt. Các cảnh lần lượt theo bão bụi (lượt 83), giông sét (231) và bão tuyết (619). Ba cơn tự nhiên đều đạt đỉnh 180. Cảnh đối chứng chuyển 311.026 khí tự do tới dải phía nam ngay trước cùng cơn bão bụi. Tâm bão, cửa sổ thời tiết và tổng linh khí giữ nguyên. Cơn đó chỉ tụ được 50 khí. Trong kiểm thử với vùng cạn khí hoàn toàn, cùng cửa sổ thời tiết không tạo được bão. [Xem replay](art/seasonal-qi-storms-seed16.mp4).
+
+### Đối chứng ngày 06/12
+
+- Cùng cơn bão bụi ở seed 16 đạt 135 khí, giảm còn 98 khi qua dải cạn đã chuẩn bị, rồi tăng lên 180. Các mảnh gỗ bị cuốn vẫn có thể phân hủy ở vị trí mới. [Replay đường bão](art/storm-rich-poor-rich-16.mp4)
+- Cùng khúc sông, tuyết phủ trên đất đã tan khi ô nước được theo dõi vẫn còn 7/24 mức băng. [Replay đông sang xuân](art/winter-river-thaw-16.mp4)
+- Trong phép thử giữ nguyên nguồn thức ăn ở hai bờ, dân và hươu tự chọn đường qua băng dài hai bước hoặc đường vòng dài bốn bước. Ngưỡng vào ô băng là 12/24 và tăng lên 14/24 khi nhiệt độ vượt 1 °C. [Replay hai tuyến đường](art/ice-crossing-routes-16.mp4)
