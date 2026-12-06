@@ -4,19 +4,19 @@ import math
 
 import numpy as np
 
+from .navigation import walk
+from .weather_rules import WEATHER_RULES
+
 
 class ValleyWeather:
     cycle = 96
     season_length = 2 * cycle
     duration = 24
     seasons = ("spring", "summer", "autumn", "winter")
-    kinds = ("clear", "cloudy", "rain", "storm", "fog", "wind", "heat", "snow", "blizzard", "dust_storm")
-    weights = ((6, 4, 7, 0, 4, 3, 0, 1, 0, 4), (7, 3, 4, 5, 1, 2, 5, 0, 0, 0),
-               (5, 5, 4, 4, 5, 6, 1, 1, 0, 0), (4, 5, 1, 0, 3, 4, 0, 6, 6, 2))
-    storm_seasons = {"storm": ("summer", "autumn"), "blizzard": ("winter",),
-                     "dust_storm": ("spring", "winter")}
-    offsets = dict(clear=0, cloudy=-2, rain=-4, storm=-7, fog=-3, wind=-4, heat=12, snow=-9,
-                   blizzard=-14, dust_storm=3)
+    kinds = tuple(WEATHER_RULES)
+    weights = tuple(zip(*(rule.seasonal_weights for rule in WEATHER_RULES.values())))
+    storm_seasons = {kind: rule.storm_seasons for kind, rule in WEATHER_RULES.items() if rule.storm_seasons}
+    offsets = {kind: rule.temperature_offset for kind, rule in WEATHER_RULES.items()}
     crossing_ice = 12
     storm_capacity = 180
     formation_qi = 24
@@ -150,7 +150,7 @@ class ValleyWeather:
             self._storm_step(tick, qi)
         self.daylight = self.light(tick)
         self.temperature = self.air_temperature()
-        precipitating = self.kind in ("snow", "rain", "storm", "blizzard")
+        precipitating = WEATHER_RULES[self.kind].precipitation
         frozen = precipitating and self.temperature <= 0
         self.rain.fill(precipitating and not frozen)
         if frozen:
@@ -189,7 +189,7 @@ class ValleyWeather:
         # Four neighbours can withdraw simultaneously; keep the divisor above four.
         if self.kind in self.storm_seasons:
             return 8 - round(3 * self.strength)
-        return {"wind": 6, "rain": 7, "fog": 12, "snow": 12}.get(self.kind, 8)
+        return WEATHER_RULES[self.kind].flow_divisor
 
     def refresh_routes(self, terrain):
         self.surface = terrain
@@ -205,9 +205,8 @@ class ValleyWeather:
                 or self.ice[pos] >= self.crossing_ice + 2 or self.temperature <= 1):
             return None
         # Already on cracking ice: escape across remaining ice to the nearest reachable bank.
-        from .utility import _walk
         escape = np.where(self.ice > 0, 0, self.surface)
-        return next((step for cell, _, step in _walk(escape,pos,8,relief)
+        return next((step for cell, _, step in walk(escape,pos,8,relief)
                      if self.surface[cell] != 1), None)
 
     def snapshot(self, tick):
@@ -219,7 +218,7 @@ class ValleyWeather:
                     storm_from=list(reversed(self.previous_center)), wind=list(reversed(self.wind)),
                     storm_drawn=self.drawn, storm_returned=self.returned, storm_phase=self.phase, storm_center=[self.center[1],self.center[0]], lightning=self.flash,
                     qi_flow_divisor=self.qi_flow_divisor, leaf_fraction=round(self.leaf_fraction,3), soil_temperature=round(self.soil_temperature,2),
-                    snowfall=self.kind in ("snow","rain","storm","blizzard") and self.temperature<=0, wetness=round(float(self.wet.mean())/8,3), season_blend=min(1., (tick % self.season_length)/16) if tick >= self.season_length else 1.,
+                    snowfall=WEATHER_RULES[self.kind].precipitation and self.temperature<=0, wetness=round(float(self.wet.mean())/8,3), season_blend=min(1., (tick % self.season_length)/16) if tick >= self.season_length else 1.,
                     daylight=round(self.daylight, 5), next_light=round(self.light(tick+1), 5),
                     season=self.season, weather=self.kind, temperature=self.temperature,
                     snowpack=self.snowpack, source=self.source, since=self.start_tick, rain=rain)

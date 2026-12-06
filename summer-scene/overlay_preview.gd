@@ -1,5 +1,6 @@
 extends Node2D
 
+const WeatherDisplay = preload("res://runtime/weather_display.gd")
 const ROOT = "res://assets/"
 const MAP_ORIGIN = Vector2(13, 40)
 const CELL = 15
@@ -1091,8 +1092,7 @@ func _draw_debug(frame: Dictionary) -> void:
 	var climate: Dictionary = frame.get("weather",{})
 	if climate.has("season"):
 		var seasons := {"spring":"Xuân","summer":"Hạ","autumn":"Thu","winter":"Đông"}
-		var skies := {"clear":"Quang","cloudy":"Nhiều mây","rain":"Mưa","storm":"Giông","fog":"Sương mù","wind":"Gió mạnh","heat":"Nắng nóng","snow":"Tuyết","blizzard":"Bão tuyết","dust_storm":"Bão bụi"}
-		_caption("%s · %s · %.1f °C" % [seasons[climate.season],skies[climate.weather],climate.temperature],Vector2(611,129),14)
+		_caption("%s · %s · %.1f °C" % [seasons[climate.season],WeatherDisplay.caption(climate.weather),climate.temperature],Vector2(611,129),14)
 	var col := 0
 	for kind in POPULATION:
 		_caption(POPULATION[kind], Vector2(611 + col*158, y), 17)
@@ -1150,10 +1150,10 @@ func _hud_button(symbol: String, description: String, rect: Rect2, action: Calla
 	glyph.atlas = _texture("ui/hud_symbols.png")
 	var index := int(kit.ui.icons.get(symbol,28 + EXTRA_SYMBOLS.find(symbol)))
 	glyph.region = Rect2(index*24,0,24,24)
-	var sky_symbols := ["rain","clear","cloudy","storm","fog","wind","heat","snow","change_weather"]
-	if symbol in sky_symbols:
+	var weather_slot := WeatherDisplay.icon_slot(symbol)
+	if weather_slot >= 0:
 		glyph.atlas = _texture("ui/weather_symbols.png")
-		glyph.region = Rect2(sky_symbols.find(symbol)*24,0,24,24)
+		glyph.region = Rect2(weather_slot*24,0,24,24)
 	button.icon = glyph
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER

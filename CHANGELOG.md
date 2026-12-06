@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Gom logic tìm đường và khai báo thời tiết · 06/12/2026
+
+- Tìm thức ăn, bờ an toàn, đích dẫn đường và tuyến vận hàng dùng chung phép duyệt ô trong `god_model/core/navigation.py`. Giữ thứ tự xét các bước có cùng khoảng cách và đường import cũ của `nearby_paths`.
+- Các thông số thời tiết nằm trong `god_model/core/weather_rules.py`. Menu, HUD và lớp khí tượng của Summer Engine tra chung `runtime/weather_display.gd` cho tên, biểu tượng và mã shader. Comment tại hai bảng nêu rõ cách bổ sung loại mới và giữ các chỉ số mà replay, artwork và RL đang dùng.
+- Replay seed 16 có Thiên Đạo và tài nguyên làng cho kết quả giống từng byte trong 200 lượt trước và sau thay đổi.
+
 ## Lối tắt qua sông đóng băng · 06/12/2026
 
 - Phàm nhân, hươu và thú săn dùng độ dày băng hiện tại khi chọn đường. Có thể vào ô nước từ 12/24 mức băng, hoặc 14/24 khi nhiệt độ trên 1 °C. Tuyến tìm thức ăn và tuyến vận hàng được tính lại theo mặt sông. Địa hình nước giữ nguyên cho sinh thái và xây dựng.

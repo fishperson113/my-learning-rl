@@ -1,6 +1,6 @@
 """Dry-land food search for herbivores."""
 
-from collections import defaultdict, deque
+from collections import defaultdict
 from dataclasses import dataclass, field
 
 import random
@@ -10,31 +10,17 @@ import numpy as np
 from .animal_tactics import escape_step
 from .combat import CombatStats
 from .entity_table import EntityTable
-from .utility import Choice, nearby_paths
+from .navigation import ground_passage, nearby_paths, walk
+from .utility import Choice
 
 
 def next_food_step(terrain, tree_energy, start, relief=None):
     """Return the first step toward the nearest reachable tree, in (row, column)."""
-    rows, columns = terrain.shape
     if terrain[start] == 1 or tree_energy[start] > 0 or not tree_energy.any():
         return start
 
-    queue = deque([(start, start)])
-    seen = {start}
-    while queue:
-        (row, column), first_step = queue.popleft()
-        for cell in ((row - 1, column), (row, column - 1), (row, column + 1), (row + 1, column)):
-            y, x = cell
-            if not (0 <= y < rows and 0 <= x < columns) or cell in seen or terrain[cell] == 1:
-                continue
-            if relief and relief.blocked((row, column), cell):
-                continue
-            seen.add(cell)
-            step = cell if (row, column) == start else first_step
-            if tree_energy[cell] > 0:
-                return step
-            queue.append((cell, step))
-    return start
+    return next((step for cell, _, step in walk(terrain, start, None, relief)
+                 if tree_energy[cell] > 0), start)
 
 
 def _escape_step(terrain, start, threats, relief=None):
@@ -540,7 +526,7 @@ class Herbivores:
         if utility is None:
             events.extend(self._legacy_turns(qi, terrain, food, threats, existing, acted, birth_energy))
         else:
-            events.extend(self._utility_turns(qi, self.weather.passage(terrain) if self.weather else terrain, food, threats, existing, birth_energy, utility))
+            events.extend(self._utility_turns(qi, ground_passage(terrain, self.weather), food, threats, existing, birth_energy, utility))
         if self.rich_ticks is not None:
             rich = (terrain != 1) & (qi > rules.qi_birth_threshold)
             for animal in self.population.values():

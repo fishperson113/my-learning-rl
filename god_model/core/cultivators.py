@@ -9,7 +9,8 @@ from .combat import CombatStats, contact_event, preview_strike, in_melee_range, 
 from .cultivation import CultivationRules, Realm
 from .herbivores import next_food_step
 from .entity_table import EntityTable
-from .utility import Choice, nearby_paths
+from .navigation import ground_passage, nearby_paths
+from .utility import Choice
 from .settlement_life import SettlementLife, faction, field_food
 from .civilization_goap import supply_order, ground_supply, ground_site
 
@@ -628,7 +629,7 @@ class Cultivators:
     def _utility_mortal_turn(self, qi, terrain, trees, key, person, herbivores, predators, utility):
         config = self.config
         pos = person.y, person.x
-        travel_grid = utility.weather.passage(terrain) if utility.weather else terrain
+        travel_grid = ground_passage(terrain, utility.weather)
         paths = nearby_paths(travel_grid, pos, relief=self.relief)
         raiders = [(i, p) for i,p in self.people.items() if p.realm is not None and faction(i) == "demonic"
                    and (p.y,p.x) in paths] if self.civ else ()
@@ -1253,7 +1254,7 @@ class Cultivators:
             if utility is not None and self.civ:
                 if person.realm is None:
                     pos = person.y, person.x
-                    alarm = self.skirmish.flee(utility.weather.passage(terrain) if utility.weather else terrain, key, person,
+                    alarm = self.skirmish.flee(ground_passage(terrain, utility.weather), key, person,
                                                sheltered=pos in self.villages or pos in self.sects)
                     if alarm:
                         events.append(alarm)

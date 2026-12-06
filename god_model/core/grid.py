@@ -12,6 +12,7 @@ from .herbivores import HerbivoreRules, Herbivores
 from .cultivators import CultivatorConfig, Cultivators
 from .predators import PredatorRules, Predators
 from .blueprints import Blueprints, MAX_INT64, PRESETS
+from .navigation import ground_passage
 from .utility import UtilityAI
 from .weather import ValleyWeather
 from .relief import Relief
@@ -874,7 +875,7 @@ class GridCore:
                 if self._cultivators and (self._cultivators.skirmish.shots or getattr(self._cultivators.skirmish, "thunder", ())):
                     fleeing = set(acted)
                     for key, animal in group.population.items():
-                        alarm = self._cultivators.skirmish.flee(self.weather.passage(self.terrain) if self.weather and self.utility else self.terrain, key, animal)
+                        alarm = self._cultivators.skirmish.flee(ground_passage(self.terrain, self.weather if self.utility else None), key, animal)
                         if alarm:
                             fleeing.add(key)
                             events.append(alarm)

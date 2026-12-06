@@ -1,8 +1,9 @@
 """Seeded personality, local movement and per-entity utility scoring."""
 
-from collections import deque
 from dataclasses import dataclass
 from hashlib import blake2b
+
+from .navigation import nearby_paths, walk  # nearby_paths is also a public import here.
 
 
 @dataclass(frozen=True)
@@ -27,31 +28,6 @@ class Choice:
     target_id: int | None = None
     use_mana: bool = True
     sound_cell: tuple[int, int] | None = None
-
-
-def _walk(terrain, start, max_distance, relief=None, first_steps=None):
-    height, width = terrain.shape
-    visited = {start}
-    queue = deque([(start, 0, start)])
-    while queue:
-        cell, distance, first = queue.popleft()
-        yield cell, distance, first
-        if distance == max_distance:
-            continue
-        y, x = cell
-        neighbors = first_steps if distance == 0 and first_steps else ((y-1,x),(y,x-1),(y,x+1),(y+1,x))
-        for neighbor in neighbors:
-            row, col = neighbor
-            if 0 <= row < height and 0 <= col < width and neighbor not in visited and terrain[neighbor] != 1:
-                if relief and relief.blocked(cell, neighbor):
-                    continue
-                visited.add(neighbor)
-                queue.append((neighbor, distance + 1, neighbor if distance == 0 else first))
-
-
-def nearby_paths(terrain, start, max_distance=5, relief=None, first_steps=None):
-    """Return distance and first step to each reachable cell in the search radius."""
-    return {cell: (distance, first) for cell, distance, first in _walk(terrain, start, max_distance, relief, first_steps)}
 
 
 class UtilityAI:
@@ -114,7 +90,7 @@ class UtilityAI:
         guide = self._guides.get(entity_id)
         guide_step = None
         if guide is not None and pos != guide[0]:
-            guide_step = next((first for cell, _, first in _walk(terrain, pos, None, self.relief) if cell == guide[0]), None)
+            guide_step = next((first for cell, _, first in walk(terrain, pos, None, self.relief) if cell == guide[0]), None)
             if guide_step is not None and not any(option.step == guide_step and option.action != "flee"
                                                   for option in options):
                 options.append(Choice("follow_guidance", 0.25, guide_step))

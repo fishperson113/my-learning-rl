@@ -1,5 +1,6 @@
 extends ColorRect
 ## Derive the atmospheric pass from replay time so pausing and seeking stay exact.
+const WeatherDisplay = preload("res://runtime/weather_display.gd")
 var previous_regions: Array
 var field: ImageTexture
 var ice_key := ""
@@ -49,12 +50,12 @@ func present(board, fraction: float) -> void:
 	board.ground_material.set_shader_parameter("has_ice",not ice.is_empty())
 	board.ground_material.set_shader_parameter("wetness",float(state.get("wetness",0.)) if visible else 0.)
 	board.ground_material.set_shader_parameter("hot",float(visible and sky=="heat"))
-	board.ground_material.set_shader_parameter("wind_force",float(visible) * (1. if sky=="wind" else strength if sky in ["storm","dust_storm","blizzard"] else 0.))
+	board.ground_material.set_shader_parameter("wind_force",WeatherDisplay.wind_force(sky,strength) if visible else 0.)
 	board.ground_material.set_shader_parameter("sun_angle",sin(float(board.current_frame.get("tick",0)+fraction)*TAU/96.) if visible and index>=0 else 0.)
 	if board.batch:
 		board.batch.palette.set_shader_parameter("seasons",weights)
 		board.batch.palette.set_shader_parameter("snow_cover",pack)
-	material.set_shader_parameter("front",["clear","cloudy","rain","storm","fog","wind","heat","snow","blizzard","dust_storm"].find(sky))
+	material.set_shader_parameter("front",WeatherDisplay.FRONTS.get(sky,{}).get("shader",-1))
 	if not visible:
 		return
 	position = board.view_rect.position

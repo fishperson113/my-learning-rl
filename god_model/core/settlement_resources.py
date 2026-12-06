@@ -7,7 +7,8 @@ import numpy as np
 
 from .cultivation import Realm
 from .settlement_life import faction, field_food
-from .utility import Choice, nearby_paths
+from .navigation import ground_passage, nearby_paths
+from .utility import Choice
 
 
 COST = {"village": (6, 2), "sect": (10, 8)}
@@ -222,7 +223,7 @@ class SettlementResources:
 
     def order(self, key, p, paths, risks):
         sky = getattr(self.world,"weather",None)
-        travel = sky.passage(self.terrain) if sky and p.realm is None else self.terrain
+        travel = ground_passage(self.terrain, sky if p.realm is None else None)
         if key in self.world.yao:
             return None
         pos = p.y, p.x
