@@ -194,7 +194,9 @@ func _paint() -> void:
 			paint.draw_line(at, at - Vector2(0,corner.y*14), bright, 2)
 	if key == "smooth_qi":
 		_draw_smoothing(t,scale_px,p)
-	elif key == "move_entity" or delivering_food:
+	elif delivering_food:
+		_draw_food_delivery(t, scale_px)
+	elif key == "move_entity":
 		_draw_lift(t, scale_px, bright)
 	else:
 		# The hand leads the eye to the target; the spell remains after it withdraws.
@@ -360,12 +362,62 @@ func _draw_smoothing(t: float, cell: float, fallback: Vector2) -> void:
 			Rect2(roundi(5.*reach*(1.-release))*64,0,64,64),Color(1,1,1,reach*(1.-release)))
 
 
+# Replay coordinates are the donor and store from village_support. Animate only the transfer.
+func _draw_food_delivery(t: float, cell: float) -> void:
+	var donor := board.cell_position(lift_from) - position
+	var store := board.cell_position(spot) - position
+	var transit := smoothstep(.93, 2.06, t)
+	var ground := donor.lerp(store, transit)
+	var unit := clampf(cell / 24., .8, 2.4)
+	var lift := smoothstep(.52, .93, t)
+	var drop := clampf((t - 2.32) / .36, 0., 1.)
+	var bounce := sin(PI * smoothstep(2.68, 2.92, t))
+	var height := cell * (1.16 * lift * (1. - drop * drop) + .18 * sin(PI * transit) + .13 * bounce)
+	var base := (ground - Vector2(0., height)).round()
+	var size_factor := 1. - .48 * smoothstep(2.97, 3.32, t)
+	var cargo_alpha := 1. - smoothstep(3.02, 3.38, t)
+	var cargo_unit := unit * size_factor
+	# The moving shadow connects the suspended basket to the ground directly below.
+	paint.draw_set_transform(ground.round(), 0., Vector2(1., .32))
+	paint.draw_circle(Vector2.ZERO, unit * (8. - 2. * lift * (1. - drop)), Color(.13,.10,.08,.44*cargo_alpha))
+	paint.draw_set_transform(Vector2.ZERO)
+	# Slats mark the receiving spot while the load is overhead. Flash only on contact.
+	var dock := smoothstep(1.58, 2.14, t) * (1. - smoothstep(3.07, 3.50, t))
+	for j in 3:
+		var plank := store + Vector2(-9., -1. + j * 2.) * unit
+		paint.draw_rect(Rect2(plank.round(), Vector2(18., 1.6) * unit), Color(.84,.64,.39,.83*dock))
+	if cargo_alpha > 0.:
+		paint.draw_set_transform(base, 0., Vector2.ONE * cargo_unit)
+		var rim := PackedVector2Array([Vector2(-9,-6),Vector2(9,-6),Vector2(6,1),Vector2(-6,1)])
+		paint.draw_colored_polygon(rim,Color(.29,.18,.12,cargo_alpha))
+		paint.draw_rect(Rect2(-8,-5,16,2),Color(.95,.69,.36,cargo_alpha))
+		paint.draw_rect(Rect2(-5,-2,10,2),Color(.74,.45,.22,cargo_alpha))
+		paint.draw_texture_rect(food_meat,Rect2(-8,-16,16,13),false,Color(1,1,1,cargo_alpha))
+		for side in [-1., 1.]:
+			paint.draw_line(Vector2(side*8.,-6.),Vector2(0.,-16.),Color(.95,.81,.54,cargo_alpha),1.5)
+		paint.draw_set_transform(Vector2.ZERO)
+	var grip := smoothstep(.32,.52,t) * (1. - smoothstep(2.22,2.36,t))
+	var retreat := smoothstep(2.33,2.92,t)
+	# Fingers detach at the top of the drop. The basket finishes falling on its own.
+	var finger := ground - Vector2(0., cell*(1.16*lift+.18*sin(PI*transit)) + 16.*unit)
+	finger += Vector2(.52,-.82)*cell*(1.-smoothstep(.05,.37,t)+retreat)
+	var side_px := clampf(cell*2.8,52.,92.)
+	var alpha := smoothstep(0.,.17,t)*(1.-retreat)
+	paint.draw_texture_rect_region(pinch_sheet,Rect2((finger-Vector2(30,46)*side_px/64.).round(),Vector2.ONE*side_px),
+		Rect2(roundi(grip*7.)*64,0,64,64),Color(1,1,1,alpha))
+	if t >= 2.68 and t < 3.06:
+		var wave := smoothstep(2.68,3.06,t)
+		paint.draw_set_transform(store.round(),0.,Vector2(1.,.42))
+		paint.draw_arc(Vector2.ZERO, unit*(5.+11.*wave),0.,TAU,20,Color(.98,.78,.42,.9*(1.-wave)),2.)
+		paint.draw_set_transform(Vector2.ZERO)
+
+
 func _draw_lift(t: float, cell: float, bright: Color) -> void:
 	var progress := smoothstep(.32,1.52,t)
 	var from := board.cell_position(lift_from)-position
 	var dest := board.cell_position(spot)-position
 	var landing: Variant = board.current_frame.get("actors",{}).get(carried_id)
-	if not delivering_food and landing != null:
+	if landing != null:
 		dest = dest.lerp(board.cell_position(Vector2(landing.x,landing.y))-position,smoothstep(1.05,1.70,t))
 	var ground_point := from.lerp(dest,progress)
 	var lift := sin(PI*progress)*clampf(cell*1.6,15.,54.)
@@ -378,18 +430,7 @@ func _draw_lift(t: float, cell: float, bright: Color) -> void:
 	var height_scale := 1.0 - .06*load_pose + .10*takeoff - .12*impact + .04*rebound
 	var release := smoothstep(1.61,2.16,t)
 	var pinch := smoothstep(.08,.28,t)*(1.-release)
-	if delivering_food:
-		var unit := clampf(cell*.095,1.4,3.5)
-		var landing_point := foot - Vector2(0,rebound*unit*1.6)
-		var meat_size := food_meat.get_size() * unit * .56 * Vector2(1./height_scale,height_scale)
-		var alpha := 1.-smoothstep(2.1,2.45,t)
-		paint.draw_texture_rect(food_meat, Rect2(landing_point-meat_size*Vector2(.5,.85),meat_size),false,Color(1,1,1,alpha))
-		var i := int(spot.y)*board.grid.x+int(spot.x)
-		if impact+rebound > .01 and int(board.current_frame.terrain[i]) == 0:
-			for sign_x in [-1.,1.]:
-				var root := dest+Vector2(float(sign_x)*3.*unit,0)
-				paint.draw_line(root,root+Vector2(float(sign_x)*(1.+impact*2.)*unit,-unit*(2.-impact)),Color("#82955a"),2.)
-	elif t < 1.90 and carried_tile >= 0 and board.show_entities and board.current_frame.actors.has(carried_id):
+	if t < 1.90 and carried_tile >= 0 and board.show_entities and board.current_frame.actors.has(carried_id):
 		var side: float = board.SPRITE_SCALE[carried_kind]*cell
 		var atlas: Texture2D = board.batch.texture
 		var cols := atlas.get_width()/64
