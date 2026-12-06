@@ -303,3 +303,37 @@ def test_wind_moves_light_remnants_with_their_food_qi_and_indexes():
     assert remains.available("forage",2,2)==0 and remains.available("forage",2,3)==1
     assert remains.available("meat",2,3)==0 and remains.available("meat",2,4)==4
     assert remains.take("meat",2,4,4)==(4,7) and remains.total_energy==17
+
+def test_same_mortal_and_deer_goals_replan_across_ice_or_around_it():
+    from god_model.core.utility import UtilityAI, nearby_paths
+    terrain = np.zeros((5,9),dtype=int)
+    terrain[2,2:7] = 1
+    sky = ValleyWeather(terrain.shape,16)
+    ai = UtilityAI(16)
+    ai.weather = sky
+    for i,actor,x in ((1,"mortal",2),(2,"herbivore",6),(3,"predator",2)):
+        pos,goal = (3,x),(1,x)
+        ai.guide(i,goal,expires_at=20)
+        for thickness,temp,length in ((12,-2,2),(13,5,4),(14,5,2),(0,5,4)):
+            sky.ice[terrain==1] = thickness
+            sky.temperature = temp
+            sky.refresh_routes(terrain)
+            travel = sky.passage(terrain)
+            distance,step = nearby_paths(travel,pos)[goal]
+            assert distance == length
+            assert ai.choose(i,travel,pos,[],actor).step == step
+    assert terrain[2,2] == 1
+
+
+def test_mortal_stranded_on_thinning_ice_can_step_ashore():
+    from god_model.core.utility import UtilityAI,Choice
+    terrain = np.array([[0,1,1,1,0]])
+    sky = ValleyWeather(terrain.shape,16)
+    sky.ice[terrain==1] = 10
+    sky.temperature = 5
+    sky.refresh_routes(terrain)
+    ai = UtilityAI(16)
+    ai.weather = sky
+    first = ai.choose(2,sky.passage(terrain),(0,2),[Choice("idle",1.)],"mortal")
+    second = ai.choose(2,sky.passage(terrain),first.step,[Choice("idle",1.)],"mortal")
+    assert first.action == second.action == "leave_ice" and terrain[second.step] == 0

@@ -353,7 +353,8 @@ class Cultivators:
     def flood(self, qi, terrain):
         events = []
         for key, person in list(self.people.items()):
-            if terrain[person.y, person.x] == 1:
+            if terrain[person.y, person.x] == 1 and not (person.realm is None and
+                    getattr(self,"weather",None) and self.weather.ice[person.y,person.x]):
                 events.extend(self._death(qi, key, "landslide", person.energy))
         return events
 
@@ -389,7 +390,7 @@ class Cultivators:
         if self.civ:
             self.civ.update_camps(mortals, self.villages, self.config.village_minimum)
         for pos, occupants in sorted(mortals.items()):
-            if (self.config.villages_enabled and len(occupants) >= self.config.village_minimum
+            if (self.config.villages_enabled and terrain[pos] != 1 and len(occupants) >= self.config.village_minimum
                     and pos not in self.villages and (not self.civ or self.civ.may_found(pos, self.villages))):
                 key = self.villages[pos] = self.allocate_id()
                 events.append({"type": "village_found", "id": key, "x": pos[1], "y": pos[0]})
@@ -627,7 +628,8 @@ class Cultivators:
     def _utility_mortal_turn(self, qi, terrain, trees, key, person, herbivores, predators, utility):
         config = self.config
         pos = person.y, person.x
-        paths = nearby_paths(terrain, pos, relief=self.relief)
+        travel_grid = utility.weather.passage(terrain) if utility.weather else terrain
+        paths = nearby_paths(travel_grid, pos, relief=self.relief)
         raiders = [(i, p) for i,p in self.people.items() if p.realm is not None and faction(i) == "demonic"
                    and (p.y,p.x) in paths] if self.civ else ()
         risks = self._risks(person, paths, predators, raiders)
@@ -768,7 +770,7 @@ class Cultivators:
         if utility.weather:
             choices.extend(utility.refuge(paths, self.villages.__contains__,
                                           min(1., person.satiety / max(1, 6*config.metabolism)), risks))
-        choice = utility.choose(key, terrain, pos, choices, "mortal")
+        choice = utility.choose(key, travel_grid, pos, choices, "mortal")
         if choice.action == "shelter" and choice.step is None:
             person.state = "shelter"
             return []
@@ -1251,7 +1253,7 @@ class Cultivators:
             if utility is not None and self.civ:
                 if person.realm is None:
                     pos = person.y, person.x
-                    alarm = self.skirmish.flee(terrain, key, person,
+                    alarm = self.skirmish.flee(utility.weather.passage(terrain) if utility.weather else terrain, key, person,
                                                sheltered=pos in self.villages or pos in self.sects)
                     if alarm:
                         events.append(alarm)
@@ -1280,7 +1282,7 @@ class Cultivators:
                 ready = not self.resources or (
                     person.age >= 12 and person.satiety >= 4 * self.config.metabolism and not person.wait
                 )
-                if (ready and self.config.awaken_per_million and int(qi[local]) >= seed_qi
+                if (ready and terrain[local] != 1 and self.config.awaken_per_million and int(qi[local]) >= seed_qi
                         and rng.integers(1_000_000) < self.config.awaken_per_million):
                     qi[local] -= seed_qi
                     person.energy += seed_qi

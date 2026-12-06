@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Lối tắt qua sông đóng băng · 06/12/2026
+
+- Phàm nhân, hươu và thú săn dùng độ dày băng hiện tại khi chọn đường. Có thể vào ô nước từ 12/24 mức băng, hoặc 14/24 khi nhiệt độ trên 1 °C. Tuyến tìm thức ăn và tuyến vận hàng được tính lại theo mặt sông. Địa hình nước giữ nguyên cho sinh thái và xây dựng.
+- Khi đã đứng trên băng đang mỏng, AI ưu tiên tìm bờ bằng những ô băng còn liền nhau, có xét vách và cây chắn. Băng tan hết trước khi thoát vẫn có thể gây chết trong nước.
+- [Replay cùng nhánh sông, seed 16](docs/art/ice-crossing-routes-16.mp4). Hai lượt đối chứng có cùng người, hươu, cây thức ăn và địa hình chuẩn bị trước; chỉ đổi độ dày băng ban đầu. Cả hai chọn đường 2 bước khi băng dày và 4 bước men bờ khi băng mỏng. Không dùng lệnh dẫn đường.
+
 ## Bão hồi sức, gió cuốn vật và sông đóng băng · 06/12/2026
 
 - Thay giai đoạn tan bắt buộc trong mười lượt cuối. Cùng một tâm bão tiếp tục hút, tản và di chuyển cho đến khi cạn khí hoặc Thiên Đạo đổi trời. Cửa sổ theo mùa vẫn quyết định lúc bão mới có thể hình thành.

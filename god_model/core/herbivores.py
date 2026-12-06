@@ -183,7 +183,8 @@ class Herbivores:
         return {"type": "death", "id": entity_id, "cause": cause}
 
     def flood(self, qi, terrain):
-        flooded = [key for key, animal in self.population.items() if terrain[animal.y, animal.x] == 1]
+        flooded = [key for key, animal in self.population.items() if terrain[animal.y, animal.x] == 1
+                   and not (self.weather and self.weather.ice[animal.y,animal.x])]
         return [self._death(key, qi, "landslide") for key in flooded]
 
     weather = None
@@ -539,7 +540,7 @@ class Herbivores:
         if utility is None:
             events.extend(self._legacy_turns(qi, terrain, food, threats, existing, acted, birth_energy))
         else:
-            events.extend(self._utility_turns(qi, terrain, food, threats, existing, birth_energy, utility))
+            events.extend(self._utility_turns(qi, self.weather.passage(terrain) if self.weather else terrain, food, threats, existing, birth_energy, utility))
         if self.rich_ticks is not None:
             rich = (terrain != 1) & (qi > rules.qi_birth_threshold)
             for animal in self.population.values():

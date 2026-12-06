@@ -17,6 +17,7 @@ class ValleyWeather:
                      "dust_storm": ("spring", "winter")}
     offsets = dict(clear=0, cloudy=-2, rain=-4, storm=-7, fog=-3, wind=-4, heat=12, snow=-9,
                    blizzard=-14, dust_storm=3)
+    crossing_ice = 12
     storm_capacity = 180
     formation_qi = 24
 
@@ -24,6 +25,8 @@ class ValleyWeather:
         self.rng = np.random.default_rng(np.random.SeedSequence([seed, 411]))
         self.rain = np.zeros(shape, dtype=bool)
         self.wet = np.full(shape, 4, dtype=np.int16)
+        self.ice_routes = None
+        self.surface = None
         self.ice = np.zeros(shape, dtype=np.uint8)
         self.snowpack = 0
         self.daylight = self.light(0)
@@ -187,6 +190,25 @@ class ValleyWeather:
         if self.kind in self.storm_seasons:
             return 8 - round(3 * self.strength)
         return {"wind": 6, "rain": 7, "fog": 12, "snow": 12}.get(self.kind, 8)
+
+    def refresh_routes(self, terrain):
+        self.surface = terrain
+        threshold = self.crossing_ice + (2 if self.temperature > 1 else 0)
+        solid = (terrain == 1) & (self.ice >= threshold)
+        self.ice_routes = np.where(solid, 0, terrain) if solid.any() else terrain
+
+    def passage(self, terrain):
+        return self.ice_routes if self.ice_routes is not None else terrain
+
+    def shore_step(self, pos, relief):
+        if (self.surface is None or self.surface[pos] != 1 or not self.ice[pos]
+                or self.ice[pos] >= self.crossing_ice + 2 or self.temperature <= 1):
+            return None
+        # Already on cracking ice: escape across remaining ice to the nearest reachable bank.
+        from .utility import _walk
+        escape = np.where(self.ice > 0, 0, self.surface)
+        return next((step for cell, _, step in _walk(escape,pos,8,relief)
+                     if self.surface[cell] != 1), None)
 
     def snapshot(self, tick):
         height, width = self.wet.shape

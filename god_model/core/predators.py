@@ -60,7 +60,7 @@ class Predators(Herbivores):
             close = [cell for cell in self.adult_positions
                      if abs(cell[0] - pos[0]) + abs(cell[1] - pos[1]) <= self.food_search_radius]
             if len(close) > 1:
-                routes = nearby_paths(self.terrain, pos, self.food_search_radius, self.relief)
+                routes = nearby_paths(self.weather.passage(self.terrain) if self.weather else self.terrain, pos, self.food_search_radius, self.relief)
                 if sum(cell in routes for cell in close) > 1:
                     continue
             since = self.isolated_since[key] = prior.get(key, wolf.age)
@@ -74,7 +74,7 @@ class Predators(Herbivores):
         heard = [cell for caller, cell in self.mate_calls.items() if caller != key
                  and abs(pos[0] - cell[0]) + abs(pos[1] - cell[1]) <= radius]
         if heard:
-            routes = nearby_paths(self.terrain, pos, radius, self.relief)
+            routes = nearby_paths(self.weather.passage(self.terrain) if self.weather else self.terrain, pos, radius, self.relief)
             source = min((cell for cell in heard if cell in routes),
                          key=lambda cell: (routes[cell], cell), default=None)
             if source is not None:

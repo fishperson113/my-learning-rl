@@ -221,6 +221,8 @@ class SettlementResources:
         )
 
     def order(self, key, p, paths, risks):
+        sky = getattr(self.world,"weather",None)
+        travel = sky.passage(self.terrain) if sky and p.realm is None else self.terrain
         if key in self.world.yao:
             return None
         pos = p.y, p.x
@@ -252,7 +254,7 @@ class SettlementResources:
         # Published jobs are local; the worker can navigate back to a known depot.
         if remembered is not None and remembered not in paths:
             route = nearby_paths(
-                self.terrain, pos, 24 if self.sites[remembered].kind == "sect" else 10, self.relief
+                travel, pos, 24 if self.sites[remembered].kind == "sect" else 10, self.relief
             ).get(remembered)
             if route:
                 paths = {**paths, remembered: route}
@@ -402,7 +404,7 @@ class SettlementResources:
             if expedition and site.stock["wood"] + outstanding["wood"] < wood:
                 timber = getattr(self, "timber_seen", {}).get(key)
                 if timber is not None and timber not in paths:
-                    route = nearby_paths(self.terrain, pos, 24, self.relief).get(timber)
+                    route = nearby_paths(travel, pos, 24, self.relief).get(timber)
                     if (
                         route
                         and abs(timber[0] - home[0]) + abs(timber[1] - home[1]) <= 20
@@ -453,7 +455,7 @@ class SettlementResources:
         if len(sources) == 1:
             return best
         radius = paths[home][0] + max(paths[target][0] for _, (_, target, _) in sources)
-        routes = nearby_paths(self.terrain, home, radius, self.relief)
+        routes = nearby_paths(travel, home, radius, self.relief)
         target = best[1][1]
         direct = abs(target[0] - home[0]) + abs(target[1] - home[1])
         if routes[target][0] == direct:

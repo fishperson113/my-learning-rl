@@ -107,6 +107,10 @@ class UtilityAI:
 
     def choose(self, entity_id, terrain, pos, choices, actor=None):
         options = list(choices)
+        if self.weather and actor in ("mortal","herbivore","predator"):
+            retreat = self.weather.shore_step(pos,self.relief)
+            if retreat is not None:
+                options.append(Choice("leave_ice", 5., retreat))
         guide = self._guides.get(entity_id)
         guide_step = None
         if guide is not None and pos != guide[0]:

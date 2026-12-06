@@ -307,6 +307,8 @@ class GridCore:
         previous = int(self.terrain[y, x])
         if target == 3:
             self._under_vein[y, x] = previous
+        if self.weather and previous != target:
+            self.weather.ice[y,x] = 0
         self.terrain[y, x] = target
         self._streak[y, x] = 0
         self._candidate[y, x] = target
@@ -836,6 +838,8 @@ class GridCore:
         self._diffuse(passing)
         field_before_ecology = {cell: int(self.qi[cell]) for cell in passing}
         changes.extend(self._natural_changes())
+        if self.weather and self.utility:
+            self.weather.refresh_routes(self.terrain)
         entities = []
         if self._trees is not None:
             events.extend(self._trees.flood(self.qi, self.terrain))
@@ -870,7 +874,7 @@ class GridCore:
                 if self._cultivators and (self._cultivators.skirmish.shots or getattr(self._cultivators.skirmish, "thunder", ())):
                     fleeing = set(acted)
                     for key, animal in group.population.items():
-                        alarm = self._cultivators.skirmish.flee(self.terrain, key, animal)
+                        alarm = self._cultivators.skirmish.flee(self.weather.passage(self.terrain) if self.weather and self.utility else self.terrain, key, animal)
                         if alarm:
                             fleeing.add(key)
                             events.append(alarm)
