@@ -1,5 +1,7 @@
 # god-model
 
+Tiếp tục một phiên đang làm từ [bàn giao gần nhất](docs/tiep-tuc.md). Để tìm sheet thiết kế, mã nguồn và phép kiểm tra cho từng hệ thống, xem [bản đồ repo](AGENTS.md).
+
 Scaffold học RL và world model cho **Mô phỏng Thiên Đạo**, theo lộ trình trong `learning-rl.xlsx`. Phạm vi gồm mô phỏng Python headless, Utility AI của tu sĩ, Gymnasium, baseline, PPO, JEPA và planning. Model học từ dữ liệu lưới. Log JSONL là đầu ra để phân tích hoặc nối với trình phát lại riêng.
 
 Mô phỏng để cư dân, bầy thú và các phe tự đưa ra quyết định. Người chơi hoặc agent đóng vai Thiên Đạo, chọn một tác động hữu hạn rồi quan sát hệ quả khi rút tay. Khi đề xuất thay đổi mechanic, quyền năng hoặc bài học RL, dùng [nguyên tắc thiết kế Thiên Đạo](.agents/skills/thien-dao-stewardship/SKILL.md).

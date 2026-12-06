@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Tổ chức ngữ cảnh để tiếp tục dự án · 06/12/2026
+
+- [Bản đồ repo](AGENTS.md) nối bốn nhóm công việc với các sheet đang dùng, mã nguồn và cách kiểm tra. [Trang bàn giao](docs/tiep-tuc.md) lấy đường qua sông đóng băng làm ví dụ để lần từ luật đến test và replay cùng seed.
+
 ## Gom logic tìm đường và khai báo thời tiết · 06/12/2026
 
 - Tìm thức ăn, bờ an toàn, đích dẫn đường và tuyến vận hàng dùng chung phép duyệt ô trong `god_model/core/navigation.py`. Giữ thứ tự xét các bước có cùng khoảng cách và đường import cũ của `nearby_paths`.
