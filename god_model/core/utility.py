@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 from hashlib import blake2b
 
-from .navigation import nearby_paths, walk  # nearby_paths is also a public import here.
+from .navigation import nearby_paths as nearby_paths  # Public import retained for existing callers.
+from .navigation import walk
 
 
 @dataclass(frozen=True)

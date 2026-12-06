@@ -25,7 +25,6 @@ const ACT_LEFT  := "move_left"
 const ACT_RIGHT := "move_right"
 const ACT_UP    := ""              # "move_forward" in 3D, "move_up" in top-down 2D
 const ACT_DOWN  := ""
-const ACT_JUMP  := "jump"
 
 # Where to walk. 2D games use x/y in pixels; 3D games use x/z in metres (y ignored).
 # Positions are WORLD positions, not offsets.

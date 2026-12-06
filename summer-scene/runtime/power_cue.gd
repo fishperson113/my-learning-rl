@@ -181,7 +181,6 @@ func _paint() -> void:
 		return
 	var p := board.cell_position(spot) - position
 	var scale_px := board.cell_size
-	var radius := clampf(scale_px * 2.0, 24, 56)
 	var t := elapsed
 	var fade := clampf((DURATION - t) / .40, 0, 1)
 	paint.modulate.a = fade
