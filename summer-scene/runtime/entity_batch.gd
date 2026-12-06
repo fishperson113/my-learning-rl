@@ -2,6 +2,7 @@ extends MultiMeshInstance2D
 
 const DIRECTIONS = ["south", "west", "east", "north"]
 var actor_slots: Dictionary
+var previous_actor_slots: Dictionary
 var clips: Dictionary
 var palette: ShaderMaterial
 var buildings: Array = []
@@ -478,7 +479,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			buffer[slot+15] = animation_phase + size_on_grid*(.63 if crown == 0 else .47)/8.
 			count += 1
 		if actors.has(id):
-			slots[id] = [count,int(clip_data[0]),start+offset,delta+shift]
+			slots[id] = [count,int(clip_data[0]),start+offset,delta+shift,int(clip_data[1]),31 if once else int(clip_data[2])]
 		var visibility := int(from_door) + 2 * int(to_door) + 4 * int(entity.get("state") == "damaged")
 		var reaction_axis := Vector2.ZERO
 		if kind == "tree" and snapshot.get("has_relief",false):
@@ -553,6 +554,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 
 
 func install(data: Dictionary) -> void:
+	previous_actor_slots = actor_slots
 	actor_slots = data.slots
 	buildings = data.houses
 	residents = data.indoor
