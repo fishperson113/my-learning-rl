@@ -27,6 +27,7 @@ var lift_from := Vector2.ZERO
 var carried_id := -1
 var carried_kind := ""
 var carried_tile := -1
+var pickup_slot: Array = []
 var delivering_food := false
 var hand_sheet: Texture2D
 var food_meat: Texture2D
@@ -120,6 +121,11 @@ func cue(frame: Dictionary, seconds: float, tick_duration := 0.5) -> void:
 			carried_kind = str(hit.kind)
 			var slots: Array = board.batch.actor_slots.get(carried_id,[])
 			carried_tile = int(slots[1]) if not slots.is_empty() else -1
+			pickup_slot = []
+			if carried_kind in ["herbivore","predator"] and int(frame.tick) > 0:
+				var prior: Array = board.batch.previous_actor_slots.get(carried_id,[])
+				if prior.size() >= 6 and (Vector2(prior[2])+Vector2(prior[3])).distance_to(lift_from+Vector2(.5,.62)) < .85:
+					pickup_slot = prior
 			if carried_tile < 0:
 				var variants: Array = board.art.actorVariants.get(carried_kind,[])
 				var file: String = board.ENTITY_TEXTURES[carried_kind] if variants.is_empty() else variants[hash(carried_id)%variants.size()]
@@ -415,6 +421,8 @@ func _draw_food_delivery(t: float, cell: float) -> void:
 
 func _draw_lift(t: float, cell: float, bright: Color) -> void:
 	var origin := board.cell_position(lift_from) - position
+	if not pickup_slot.is_empty():
+		origin = board.map_origin + (pickup_slot[2]+pickup_slot[3])*cell - position
 	var target := board.cell_position(spot) - position
 	var travel := smoothstep(.87, 1.93, t)
 	var ground := origin.lerp(target, travel)
@@ -436,6 +444,12 @@ func _draw_lift(t: float, cell: float, bright: Color) -> void:
 		var atlas: Texture2D = board.batch.texture
 		var cols := atlas.get_width()/64
 		var tile := int(slot[1]) if t >= 2.73 and not slot.is_empty() else carried_tile
+		if carried_kind in ["herbivore","predator"]:
+			if t >= 2.73 and slot.size() >= 6:
+				tile = _animal_tile(slot,start+t,board.playback_phase)
+			elif not pickup_slot.is_empty():
+				# Finish the incoming stride, then hold it while the animal is suspended.
+				tile = _animal_tile(pickup_slot,start+minf(t,.26),1.)
 		var src := Rect2(tile%cols*64, floori(float(tile)/cols)*64,64,64)
 		paint.draw_set_transform((ground if t<2.73 else foot).round(),0.,Vector2(1.,.36))
 		paint.draw_circle(Vector2.ZERO,clampf(cell*.22,3.,10.)*(1.-.32*lift*(1.-drop)),Color("#322f387d"))
@@ -445,7 +459,13 @@ func _draw_lift(t: float, cell: float, bright: Color) -> void:
 	if t < 2.86:
 		var hand := clampf(cell*2.6,50.,88.)
 		var withdraw := smoothstep(2.2,2.86,t)
-		var fingertip := ground - Vector2(0.,altitude+.30*side*shape)
+		# Atlas foot pivot is row 52 of 64. The deer's back is at row 39 and the wolf's at 42.
+		var grip_height := .30
+		if carried_kind == "herbivore":
+			grip_height = 13./64.
+		elif carried_kind == "predator":
+			grip_height = 10./64.
+		var fingertip := ground - Vector2(0.,altitude+grip_height*side*shape)
 		fingertip += Vector2(.34,-.70)*cell*(1.-smoothstep(0.,.25,t)+withdraw)
 		paint.draw_texture_rect_region(pinch_sheet,Rect2((fingertip-Vector2(32,46)*hand/64.).round(),Vector2.ONE*hand),
 			Rect2(roundi(6.*grip)*64,0,64,64),Color(1,1,1,1.-withdraw))
@@ -454,3 +474,11 @@ func _draw_lift(t: float, cell: float, bright: Color) -> void:
 		paint.draw_set_transform(target.round(),0.,Vector2(1.,.40))
 		paint.draw_arc(Vector2.ZERO,cell*(.16+.38*ring),0,TAU,20,Color(bright,.8*(1.-ring)),2.)
 		paint.draw_set_transform(Vector2.ZERO)
+
+
+# Match the batch shader's clock and per-animal phase when returning to the running herd.
+func _animal_tile(slot: Array, seconds: float, phase: float) -> int:
+	var count := maxi(1,int(slot[4]))
+	var fps := int(slot[5])
+	var index := mini(floori(phase*count),count-1) if fps == 31 else posmod(floori(seconds*fps)+carried_id%97,count)
+	return int(slot[1])+index

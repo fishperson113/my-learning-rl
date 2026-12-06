@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Điểm kẹp khi di chuyển thú · 06/12/2026
+
+- Đặt đầu ngón tay ngang lưng theo hình thể hươu và sói trong atlas. Thú hoàn tất nhịp chân đang chạy rồi giữ tư thế khi được nhấc. Sau tiếp đất, sprite dùng lại nhịp frame của chính cá thể để nối với chuyển động thường.
+- [Video A/B ở 36 px/ô](docs/art/wildlife-hand-ab-16.mp4) gồm hai lần chạy riêng trên seed 16. Ở lượt thứ nhất Thiên Đạo nhấc hươu 350, ở lượt thứ hai nhấc sói 386. Hai vế mỗi cảnh phát cùng log, cùng góc máy.
+
 ## Bàn tay đưa sinh vật về đất · 06/12/2026
 
 - Bàn tay hạ xuống, khép ngón ở nguồn, nhấc sinh vật lên rồi chở qua bản đồ. Khi ngón mở ở đích, sinh vật rơi xuống, chùng người khi chạm đất rồi mới nối lại chuyển động trong replay. Scene và công cụ quay cùng ẩn sprite đang được cầm để sinh vật chỉ hiện ở một nơi.
