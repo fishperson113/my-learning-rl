@@ -18,6 +18,7 @@
 
 - Địa hình bị ngón tay sửa có một đợt trồi và lắng cục bộ. Mép nước cho vòng bọt sáng, đất khô cho bụi trầm màu. Các hiệu ứng atlas dùng chung của quyền năng, sinh thái và làng có nhịp nở rồi ổn định. Dăm gỗ và đá bật sau tiếp xúc, mưa chạm đất trước khi lan vòng.
 - [Replay A/B seed 947600](docs/art/staged-terrain-ab.mp4) cho thấy nét tạo nước và nâng đất từ cùng bản ghi core.
+- [Bốn cảnh A/B seed 16](docs/art/world-reactions-four-ab-16.mp4) ghi lại dân chặt cây (0–4 giây), khai đá (4–8 giây), mưa rơi (8–12 giây) và Thiên Đạo tiếp tế (12–16 giây) ở zoom 36 px/ô. Đoạn tiếp tế là bản trước lần chỉnh nhịp nhấc giỏ và giao vào kho.
 
 ## Kiểm tra chung trên GitHub · 06/12/2026
 
