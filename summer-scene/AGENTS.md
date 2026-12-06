@@ -31,3 +31,5 @@ Before you say it is ready, play it and look at a screenshot of the running game
 
 The `publish-your-game` skill has the steps; `summer ops search "publish my game"` finds each operation. Going live needs the game owner's yes. A game goes live as soon as Summer's automated checks pass; Summer's staff review it after it is live, so never tell anyone to wait for a review.
 <!-- summer-engine:end -->
+
+Khi sửa scene của Thiên Đạo, tra mục Scene trong [kiến trúc dự án](../README.md#kiến-trúc-dự-án) và [các bước kiểm tra](../AGENTS.md).

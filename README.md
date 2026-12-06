@@ -1,10 +1,26 @@
-# god-model
+# Mô phỏng Thiên Đạo
 
-Tiếp tục một phiên đang làm từ [bàn giao gần nhất](docs/tiep-tuc.md). Để tìm sheet thiết kế, mã nguồn và phép kiểm tra cho từng hệ thống, xem [bản đồ repo](AGENTS.md).
+## Kiến trúc dự án
 
-Scaffold học RL và world model cho **Mô phỏng Thiên Đạo**, theo lộ trình trong `learning-rl.xlsx`. Phạm vi gồm mô phỏng Python headless, Utility AI của tu sĩ, Gymnasium, baseline, PPO, JEPA và planning. Model học từ dữ liệu lưới. Log JSONL là đầu ra để phân tích hoặc nối với trình phát lại riêng.
+[Workbook](learning-rl.xlsx) giữ quyết định thiết kế. Mỗi dòng bên dưới nối một phần thiết kế với hệ thống thực thi và cách quan sát kết quả. [Changelog](CHANGELOG.md) giữ mốc bàn giao và bằng chứng của từng thay đổi.
+
+Trong game trực tiếp, [scene](summer-scene/runtime/replay_game.gd) gửi lựa chọn Auto hoặc lệnh tay qua [kết nối tới Python](summer-scene/runtime/idle_link.gd). [Tiến trình mô phỏng](scripts/run_idle_world.py) cập nhật thế giới. Khi xem lại, scene đọc các bản ghi qua [cùng bộ giải mã](summer-scene/runtime/replay_source.gd). Vì vậy, sửa luật ở core, sửa cách chọn quyền năng ở policy, và sửa cách thể hiện kết quả ở scene.
+
+| Công việc | Sheet cần tra | Điểm vào và cách kiểm tra |
+|---|---|---|
+| Sinh thái, di chuyển và Utility AI | Thực thể & hệ sinh thái · GOAP v1 · Luật thế giới | [Core](god_model/core/), [luật mô phỏng](docs/core-contract.md), [chạy thế giới theo seed](scripts/run_idle_world.py). So cùng seed, thời lượng và quyền can thiệp. |
+| Quyền năng và baseline Thiên Đạo | Linh khí & Thiên Đạo · Năng lực Agent | [Triết lý can thiệp](.agents/skills/thien-dao-stewardship/SKILL.md), [policy điều phối](god_model/env/steward.py), [thử nghiệm nhiều thời lượng](docs/steward-horizons.md). Đối chiếu hành động với thay đổi tài nguyên và kết quả sau can thiệp. |
+| Scene, animation và replay | Art Bible · Asset · Mapping log → render | [Kiến trúc frontend](docs/frontend-architecture.md), [hướng dẫn Summer](summer-scene/AGENTS.md), [runtime](summer-scene/runtime/). Khi sửa hình ảnh, phát lại cùng dữ liệu ở cùng góc máy và zoom chơi. |
+| Môi trường RL và đánh giá checkpoint | RL - Thành phần & luật · Tiến độ pilot | [Hợp đồng môi trường](docs/rl-env-contract.md), [môi trường thung lũng](god_model/env/valley.py), [so checkpoint với baseline trên core hiện tại](scripts/compare_checkpoint_valley.py). Ghi rõ checkpoint, seed và cấu hình khi báo kết quả. |
+| Dữ liệu học, JEPA và planning | RL - Thành phần & luật · Tiến độ pilot | [Dữ liệu chuyển trạng thái](god_model/data/transitions.py) → [world model](god_model/world_model/) → [planning](god_model/planning/). Đối chiếu phiên bản môi trường, dữ liệu và seed khi so kết quả. |
 
 Mô phỏng để cư dân, bầy thú và các phe tự đưa ra quyết định. Người chơi hoặc agent đóng vai Thiên Đạo, chọn một tác động hữu hạn rồi quan sát hệ quả khi rút tay. Khi đề xuất thay đổi mechanic, quyền năng hoặc bài học RL, dùng [nguyên tắc thiết kế Thiên Đạo](.agents/skills/thien-dao-stewardship/SKILL.md).
+
+### Kiểm tra khi phát triển
+
+Trên checkout mới, chạy `uv sync --locked --inexact` rồi `git config --local core.hooksPath .githooks`. Nếu có làm PPO, thêm `--group ppo` vào lệnh sync. Git kiểm tra khoảng trắng và chạy Ruff trên nội dung Python đã stage. Trước push, Git chạy Ruff và pytest trên checkout hiện tại. Bộ luật Ruff tập trung vào lỗi cú pháp, tên chưa định nghĩa và biểu thức dễ gây sai kết quả.
+
+Codex đọc [quy tắc trước khi sửa](AGENTS.md) khi vào phiên và nhắc lại trước thao tác sửa bằng patch, commit hoặc push. Khi Codex báo hook mới, mở `/hooks` trong CLI để xem và tin cậy hai hook của repo.
 
 ## Tiêu chí thiết kế cho toàn bộ game
 

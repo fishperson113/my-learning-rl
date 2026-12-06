@@ -1,8 +1,14 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Hợp nhất kiến trúc và các bước kiểm tra · 06/12/2026
+
+[Bản đồ trong README](README.md#kiến-trúc-dự-án) nối workbook, code và cách kiểm tra theo từng hệ thống. Từ mốc này, ghi bàn giao ngay trong mục changelog của lần giao việc. [Quy tắc trước khi sửa](AGENTS.md) cũng là nội dung hook nạp khi bắt đầu phiên. Git kiểm tra phần đã stage bằng Ruff trước commit và chạy bộ test Python trước push.
+
+**Mốc gameplay gần nhất.** Sau khi gom tìm đường và thời tiết (`81210b1`), có thể kiểm lại tuyến qua băng từ sheet **Thiết kế hành vi địa hình**, [test đổi đường](tests/test_valley_weather.py) và [replay seed 16](docs/art/ice-crossing-routes-16.mp4). Chạy `uv run --locked --inexact pytest -q tests/test_valley_weather.py -k "same_mortal_and_deer_goals or stranded_on_thinning_ice"`. Với PPO, [pilot lịch sử](docs/training-pilot.md) và [A/B checkpoint trên thung lũng](docs/art/ppo51-current-ab.mp4) là hai thí nghiệm riêng.
+
 ## Tổ chức ngữ cảnh để tiếp tục dự án · 06/12/2026
 
-- [Bản đồ repo](AGENTS.md) nối bốn nhóm công việc với các sheet đang dùng, mã nguồn và cách kiểm tra. [Trang bàn giao](docs/tiep-tuc.md) lấy đường qua sông đóng băng làm ví dụ để lần từ luật đến test và replay cùng seed.
+- [Bản đồ repo](README.md#kiến-trúc-dự-án) nối bốn nhóm công việc với các sheet đang dùng, mã nguồn và cách kiểm tra. Bản bàn giao ban đầu lấy đường qua sông đóng băng làm ví dụ để lần từ luật đến test và replay cùng seed.
 
 ## Gom logic tìm đường và khai báo thời tiết · 06/12/2026
 

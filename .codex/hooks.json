@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [{
+      "hooks": [{
+        "type": "command",
+        "command": "python -c \"import json,pathlib,subprocess; root=pathlib.Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip()); print(json.dumps({'hookSpecificOutput':{'hookEventName':'SessionStart','additionalContext':(root/'AGENTS.md').read_text(encoding='utf-8')}}))\""
+      }]
+    }],
+    "PreToolUse": [{
+      "matcher": "apply_patch|Bash",
+      "hooks": [{
+        "type": "command",
+        "command": "python -c \"import json,sys; e=json.load(sys.stdin); print(json.dumps({'hookSpecificOutput':{'hookEventName':'PreToolUse','additionalContext':'Truoc khi sua feature, chon he thong, test va seed theo AGENTS.md. Khi commit/push, dung cac hook cua repo.'}}) if e['tool_name']=='apply_patch' or any(w in e.get('tool_input',{}).get('command','') for w in ('git commit','git push')) else '{}')\""
+      }]
+    }]
+  }
+}

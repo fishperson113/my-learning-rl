@@ -8,7 +8,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ipykernel", "pytest"]
+dev = [
+    "ipykernel",
+    "pytest",
+    "ruff>=0.15.7",
+]
 ppo = [
     "sb3-contrib>=2.9.2",
 ]
@@ -19,3 +23,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["god_model"]
+
+[tool.ruff.lint]
+# Catch invalid code and unresolved names across the simulation, including older scripts.
+select = ["E9", "F63", "F7", "F82"]

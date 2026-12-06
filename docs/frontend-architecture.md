@@ -1,5 +1,7 @@
 # Nền frontend Thiên Đạo
 
+[Kiến trúc dự án](../README.md#kiến-trúc-dự-án) nối phần hiển thị dưới đây với core, policy và workbook.
+
 Mở dự án `summer-scene` và chạy mặc định. `game.tscn` gieo thế giới 88×52 ô và chạy trực tiếp bằng core Python. **Space** dừng/phát, **←/→** nhảy một tick, **↑/↓** chỉnh tốc độ từ 0,25× đến 4×. Mức 1× là 2 tick/giây. Lăn chuột để zoom, kéo chuột phải để dịch camera và **Home** để đặt lại khung xem. **F1–F5** và **Q** đổi lớp bản đồ, **B** mở bảng thống kê. Scene làng, bộ thử asset và bộ thử chiến đấu vẫn mở riêng.
 
 | Thành phần | Trách nhiệm |
@@ -22,7 +24,7 @@ Video của Jonas Tyroller gợi ý giữ hệ thống tự chứa, nối bằng
 
 ## Thế giới tự vận hành
 
-Mở game.tscn để gieo thung lũng 88 × 52 bằng seed mới. Bản chạy local dùng Python trong .venv của repo. Summer yêu cầu từng tick qua loopback, core luôn gọi step() trống. Màn hình hiện seed; dùng --seed=<số> sau dấu -- của engine để chạy lại. --replay=<đường dẫn> mở chế độ xem log cũ. Khi chạy trực tiếp, timeline giữ 48 tick gần nhất.
+Mở game.tscn để gieo thung lũng 88 × 52 bằng seed mới. Bản chạy local dùng Python trong .venv của repo. Summer yêu cầu từng tick qua loopback, mặc định Thiên Đạo tự điều phối. Chế độ Manual nhận lệnh tay, còn `--idle` khởi chạy với chế độ tự điều phối đã tắt. Màn hình hiện seed; dùng --seed=<số> sau dấu -- của engine để chạy lại. --replay=<đường dẫn> mở chế độ xem log cũ. Khi chạy trực tiếp, timeline giữ 48 tick gần nhất.
 
 Lăn chuột quanh vị trí muốn quan sát, giữ chuột phải để kéo và Home để xem toàn bản đồ. Đất rừng và sân làng đánh dấu vùng khởi tạo. Cây, thú, công trình và dân số tiếp tục đổi theo core. Chạy thử độc lập bằng python scripts/run_idle_world.py --seed 842106 --ticks 100 trong môi trường dự án.
 

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+git diff --cached --check
+exec uv run --locked --inexact python scripts/lint_staged.py
