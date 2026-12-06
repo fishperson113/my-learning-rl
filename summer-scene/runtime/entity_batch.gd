@@ -478,7 +478,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 			buffer[slot+15] = animation_phase + size_on_grid*(.63 if crown == 0 else .47)/8.
 			count += 1
 		if actors.has(id):
-			slots[id] = [count,int(clip_data[0])]
+			slots[id] = [count,int(clip_data[0]),start+offset,delta+shift]
 		var visibility := int(from_door) + 2 * int(to_door) + 4 * int(entity.get("state") == "damaged")
 		var reaction_axis := Vector2.ZERO
 		if kind == "tree" and snapshot.get("has_relief",false):

@@ -5,6 +5,7 @@ const EVENT := {"change_weather":"weather_changed","move_entity":"entity_moved",
 	"guide_entity":"entity_guided", "smooth_qi":"smooth_qi", "change_terrain":"change_terrain"}
 const SPECIES := {"mortal":"người phàm", "cultivator":"tu sĩ", "tree":"cây", "predator":"thú săn mồi", "herbivore":"thú ăn cỏ"}
 const DURATION := 3.6
+const CREATURE_HANDOFF := 3.22
 
 const MapView = preload("res://overlay_preview.gd")
 var board: MapView
@@ -413,34 +414,43 @@ func _draw_food_delivery(t: float, cell: float) -> void:
 
 
 func _draw_lift(t: float, cell: float, bright: Color) -> void:
-	var progress := smoothstep(.32,1.52,t)
-	var from := board.cell_position(lift_from)-position
-	var dest := board.cell_position(spot)-position
-	var landing: Variant = board.current_frame.get("actors",{}).get(carried_id)
-	if landing != null:
-		dest = dest.lerp(board.cell_position(Vector2(landing.x,landing.y))-position,smoothstep(1.05,1.70,t))
-	var ground_point := from.lerp(dest,progress)
-	var lift := sin(PI*progress)*clampf(cell*1.6,15.,54.)
-	var foot := ground_point - Vector2(0,lift)
-	# Contact compresses around the planted foot; a smaller rebound follows.
-	var load_pose := sin(PI*smoothstep(.08,.32,t))
-	var takeoff := sin(PI*smoothstep(.32,.70,t))
-	var impact := sin(PI*smoothstep(1.52,1.70,t))
-	var rebound := sin(PI*smoothstep(1.70,1.90,t))
-	var height_scale := 1.0 - .06*load_pose + .10*takeoff - .12*impact + .04*rebound
-	var release := smoothstep(1.61,2.16,t)
-	var pinch := smoothstep(.08,.28,t)*(1.-release)
-	if t < 1.90 and carried_tile >= 0 and board.show_entities and board.current_frame.actors.has(carried_id):
-		var side: float = board.SPRITE_SCALE[carried_kind]*cell
+	var origin := board.cell_position(lift_from) - position
+	var target := board.cell_position(spot) - position
+	var travel := smoothstep(.87, 1.93, t)
+	var ground := origin.lerp(target, travel)
+	var lift := smoothstep(.48,.87,t)
+	var drop := clampf((t-2.18)/.34,0.,1.)
+	var altitude := cell*(1.12*lift + .20*sin(PI*travel))
+	var foot := ground - Vector2.DOWN*altitude*(1.-drop*drop)
+	var impact := sin(PI*smoothstep(2.52,2.73,t))
+	var load_pose := sin(PI*smoothstep(.25,.50,t))
+	var shape := 1. - .10*load_pose - .16*impact + .065*sin(PI*smoothstep(.48,.87,t))
+	var grip := smoothstep(.23,.48,t)*(1.-smoothstep(2.06,2.21,t))
+	var side: float = board.SPRITE_SCALE[carried_kind]*cell
+	var slot: Array = board.batch.actor_slots.get(carried_id,[])
+	# Land on the ordered tile. Catch up to the batched actor only once the feet are planted.
+	if t >= 2.73 and slot.size() >= 4:
+		var anchor: Vector2 = board.map_origin + (slot[2]+slot[3]*board.playback_phase)*cell - position
+		foot = target.lerp(anchor,smoothstep(2.73,CREATURE_HANDOFF,t))
+	if t < CREATURE_HANDOFF and carried_tile >= 0 and board.show_entities and board.current_frame.actors.has(carried_id):
 		var atlas: Texture2D = board.batch.texture
 		var cols := atlas.get_width()/64
-		var src := Rect2(carried_tile%cols*64, floori(float(carried_tile)/cols)*64,64,64)
-		paint.draw_circle(ground_point,clampf(cell*.16,2.,8.)*(1.-.30*sin(PI*progress)), Color("#322f3866"))
-		var body_size := Vector2(side/height_scale,side*height_scale)
-		paint.draw_texture_rect_region(atlas,Rect2((foot-Vector2(.5,.8125)*body_size).round(),body_size),src)
-	if t < 2.16:
-		var side := clampf(cell*3.,52.,86.)
-		var fingertip := foot - Vector2(0,cell*.48*height_scale+16.*(1.-pinch))
-		paint.draw_texture_rect_region(pinch_sheet,Rect2(fingertip-Vector2(32,46)*side/64.,Vector2.ONE*side),
-			Rect2(roundi(7.*pinch)*64,0,64,64),Color(1,1,1,1.-release))
-	paint.draw_arc(board.cell_position(spot)-position,clampf(cell*.5,6.,22.),0,TAU,24,Color(bright,.72),2)
+		var tile := int(slot[1]) if t >= 2.73 and not slot.is_empty() else carried_tile
+		var src := Rect2(tile%cols*64, floori(float(tile)/cols)*64,64,64)
+		paint.draw_set_transform((ground if t<2.73 else foot).round(),0.,Vector2(1.,.36))
+		paint.draw_circle(Vector2.ZERO,clampf(cell*.22,3.,10.)*(1.-.32*lift*(1.-drop)),Color("#322f387d"))
+		paint.draw_set_transform(Vector2.ZERO)
+		var body := Vector2(side/shape,side*shape)
+		paint.draw_texture_rect_region(atlas,Rect2((foot-Vector2(.5,.8125)*body).round(),body),src)
+	if t < 2.86:
+		var hand := clampf(cell*2.6,50.,88.)
+		var withdraw := smoothstep(2.2,2.86,t)
+		var fingertip := ground - Vector2(0.,altitude+.30*side*shape)
+		fingertip += Vector2(.34,-.70)*cell*(1.-smoothstep(0.,.25,t)+withdraw)
+		paint.draw_texture_rect_region(pinch_sheet,Rect2((fingertip-Vector2(32,46)*hand/64.).round(),Vector2.ONE*hand),
+			Rect2(roundi(6.*grip)*64,0,64,64),Color(1,1,1,1.-withdraw))
+	if t >= 2.52 and t < 2.88:
+		var ring := smoothstep(2.52,2.88,t)
+		paint.draw_set_transform(target.round(),0.,Vector2(1.,.40))
+		paint.draw_arc(Vector2.ZERO,cell*(.16+.38*ring),0,TAU,20,Color(bright,.8*(1.-ring)),2.)
+		paint.draw_set_transform(Vector2.ZERO)
