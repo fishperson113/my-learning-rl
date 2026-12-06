@@ -1,5 +1,9 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Kiểm tra chung trên GitHub · 06/12/2026
+
+- Mỗi push và pull request chạy Ruff và pytest trên Windows với nhóm PPO từ lockfile. Git hook và GitHub Actions dùng chung script kiểm tra.
+
 ## Hợp nhất kiến trúc và các bước kiểm tra · 06/12/2026
 
 [Bản đồ trong README](README.md#kiến-trúc-dự-án) nối workbook, code và cách kiểm tra theo từng hệ thống. Từ mốc này, ghi bàn giao ngay trong mục changelog của lần giao việc. [Quy tắc trước khi sửa](AGENTS.md) cũng là nội dung hook nạp khi bắt đầu phiên. Git kiểm tra phần đã stage bằng Ruff trước commit và chạy bộ test Python trước push.

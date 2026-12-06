@@ -18,6 +18,8 @@ Mô phỏng để cư dân, bầy thú và các phe tự đưa ra quyết địn
 
 ### Kiểm tra khi phát triển
 
+GitHub tự chạy **Project checks / Ruff and pytest** cho mỗi push và pull request, dùng Python của repo và cài cả nhóm PPO. [Workflow](.github/workflows/quality.yml) và hook trước push trên máy cùng gọi [một bộ lệnh kiểm tra](scripts/check_quality.sh). Xem kết quả trong tab Actions hoặc ngay trên pull request.
+
 Trên checkout mới, chạy `uv sync --locked --inexact` rồi `git config --local core.hooksPath .githooks`. Nếu có làm PPO, thêm `--group ppo` vào lệnh sync. Git kiểm tra khoảng trắng và chạy Ruff trên nội dung Python đã stage. Trước push, Git chạy Ruff và pytest trên checkout hiện tại. Bộ luật Ruff tập trung vào lỗi cú pháp, tên chưa định nghĩa và biểu thức dễ gây sai kết quả.
 
 Codex đọc [quy tắc trước khi sửa](AGENTS.md) khi vào phiên và nhắc lại trước thao tác sửa bằng patch, commit hoặc push. Khi Codex báo hook mới, mở `/hooks` trong CLI để xem và tin cậy hai hook của repo.
