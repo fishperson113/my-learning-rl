@@ -40,7 +40,12 @@ void fragment() {
     vec2 cell = floor(world);
     float cycle = fract(time*.8 + hash(cell));
     vec2 at = fract(world)-vec2(.25+.5*hash(cell+7.),.25+.5*hash(cell+13.));
-    float ripple = (1.0-smoothstep(.018,.07,abs(length(at*vec2(1.,2.4))-cycle*.24))) * (1.0-cycle);
+    // A small contact glint precedes the expanding ring at the same point.
+    float radial = length(at*vec2(1.,2.4));
+    float contact = (1.-smoothstep(.018,.065,radial))*(1.-smoothstep(.03,.18,cycle));
+    float ring_phase = smoothstep(.08,1.,cycle);
+    float ripple = contact + (1.-smoothstep(.018,.055,abs(radial-ring_phase*.30)))
+                   *smoothstep(.08,.20,cycle)*(1.-ring_phase);
     if (front==3) { wet *= strength; }
     float drops = clamp(wet*(streak*.85+ripple*.55),0.,1.);
     float shade = .42*night+.15*wet;
