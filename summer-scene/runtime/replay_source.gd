@@ -297,7 +297,7 @@ func append_tick(tick: Variant) -> bool:
 					ghost.fell_at = number
 					falling.append(ghost)
 	frames.append({"weather":tick.get("weather",{}),"seed_flights":seed_flights,"tree_births":sprouts,"falling_trees":falling,"has_relief":not elevation.is_empty(), "terminal_reason": tick.get("terminal_reason",""), "ground_stress": ground_stress, "actors": actors, "steps": steps, "tick": number, "terrain": terrain, "layers": layers,
-		"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
+		"roads":tick.get("roads",[]),"stone_deposits":stone_deposits,"has_resources":tick.has("resource_piles"),"resource_piles":tick.get("resource_piles",[]), "entities": tick.get("entities", []), "remains": tick.get("remains", []),
 		"village_story": tick.get("village_story", []), "events": tick.get("events", []), "casts": tick.get("casts", []), "flying": flying, "cultivators": cultivators,
 		"action": action if action is Dictionary else {}, "uses": uses, "last_power": last_power, "water_stroke":water_stroke,"elevation":elevation,"player_result":tick.get("player_result",{}),
 		"total_energy": tick.get("total_energy", null)})

@@ -113,6 +113,7 @@ class CultivatorConfig:
     initial_yao: tuple[tuple[int, int, int], ...] = ()
     village_siting: bool = False
     village_housing: bool = False
+    village_roads: bool = False
 
     def __post_init__(self):
         CultivationRules(self.thresholds, self.resistance)
@@ -148,7 +149,7 @@ class CultivatorConfig:
                 raise ValueError(f"Invalid {name}")
         if any(type(flag) is not bool for flag in (self.mortal_ecology, self.villages_enabled,
                                                   self.sects_enabled, self.civilization_enabled, self.settlement_resources,
-                                                  self.village_siting, self.village_housing, self.goap_enabled, self.mortal_food_only,
+                                                  self.village_siting, self.village_housing, self.village_roads, self.goap_enabled, self.mortal_food_only,
                                                   self.breakthrough_trials)) or self.mortal_birth_energy % 2 or (
             self.mortal_birth_energy // 2 >= self.mortal_birth_threshold
         ):
@@ -780,6 +781,14 @@ class Cultivators:
         if choice.action == "resource_job":
             if choice.step is None:
                 return self.resources.perform(key, person, job[1], qi)
+            roads = self.resources.roads
+            if roads and roads.travel_enabled and job[1][0] in ("deliver", "pave"):
+                walked = roads.travel(key, person, job[1][1], travel_grid, self.relief, risks)
+                if walked:
+                    person.state = "move"
+                    for cell in walked[:-1]:
+                        roads.enter(cell, terrain)
+                    return [dict(type="road_walk", id=key, cells=[[x,y] for y,x in walked])]
             self._move(person, choice)
             return []
         if choice.action == "supply_village":
@@ -1297,6 +1306,8 @@ class Cultivators:
                     else:
                         events.extend(self._utility_mortal_turn(qi, terrain, trees, key, person, herbivores,
                                                                 predators, utility))
+                if self.resources and self.resources.roads and (person.y,person.x) != local:
+                    self.resources.roads.enter((person.y,person.x), terrain)
                 continue
             if utility is not None:
                 events.extend(self._utility_cultivator_turn(qi, terrain, key, person, struck, acted, predators, utility, rng))

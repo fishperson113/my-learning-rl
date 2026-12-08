@@ -8,6 +8,7 @@ import numpy as np
 from .cultivation import Realm
 from .settlement_life import faction, field_food
 from .navigation import ground_passage, nearby_paths
+from .roads import Roads
 from .utility import Choice
 
 
@@ -32,9 +33,11 @@ class Site:
 
 class SettlementResources:
     relief = None
+    roads = None
     def __init__(self, world, trees, terrain, seed):
         self.terrain = terrain
         self.world = world
+        self.roads = Roads() if world.config.village_roads else None
         self.trees = trees
         self.sites = {}
         self.cargo = {}
@@ -80,6 +83,9 @@ class SettlementResources:
         self.drop_load(key, pos)
 
     def drop_load(self, key, pos):
+        if self.roads:
+            self.roads.shipments.pop(key, None)
+            self.roads.credit.pop(key, None)
         if key in self.cargo:
             item, amount, energy, _ = self.cargo.pop(key)
             self.piles[pos][item] += amount
@@ -160,6 +166,8 @@ class SettlementResources:
 
     def advance(self, terrain, qi):
         self.time += 1
+        if self.roads:
+            self.roads.maintain(self.time, terrain, self.blocked)
         w = self.world
         events = []
         for pos, site in list(self.sites.items()):
@@ -385,6 +393,11 @@ class SettlementResources:
         ):
             return order("restock", home, 1.78)
         if load:
+            if self.roads and key in self.roads.shipments:
+                lot = self.roads.shipments[key]
+                if lot in paths and self._free_lot(lot):
+                    return order("pave", lot, 1.75)
+                self.roads.shipments.pop(key)
             return order("deliver", home, 1.68)
         hungry = p.realm is None and p.satiety <= 4
         wood, stone = (1, 1) if site.built else COST[site.kind]
@@ -423,13 +436,25 @@ class SettlementResources:
         for name, n, _, dest in self.cargo.values():
             if dest == home:
                 outstanding[name] += n
+        road_stock = False
+        if self.roads and p.realm is None and site.built and site.kind == "village" and not (building or housing or hungry):
+            lots = [q for q in paths if self.roads.wear[q] >= 10 and self._free_lot(q)
+                    and abs(home[0]-q[0])+abs(home[1]-q[1]) <= 5 and q not in self.roads.shipments.values()]
+            if lots:
+                lot = max(lots, key=lambda q: (self.roads.wear[q], -paths[q][0]))
+                if site.stock["stone"] >= 1:
+                    choice, _ = order("load_paver", home, 1.52)
+                    return choice, ("load_paver", lot, home)
+                road_stock = True
         choices = []
         for q in paths:
             piles = self.piles.get(q, {})
             if paths[q][0] > 5:
                 continue
-            if (building or housing) and not hungry:
+            if (building or housing or road_stock) and not hungry:
                 for item, need in (("wood", wood), ("stone", stone)):
+                    if road_stock and item != "stone":
+                        continue
                     if site.stock[item] + outstanding[item] >= need:
                         continue
                     donor = self.sites.get(q)
@@ -567,6 +592,23 @@ class SettlementResources:
             home_y=home[0],
             worker="mortal" if p.realm is None else "cultivator",
         )
+        if action == "load_paver":
+            if site.stock["stone"] and self._free_lot(pos) and pos not in self.roads.shipments.values():
+                site.stock["stone"] -= 1
+                self.cargo[key] = "stone", 1, 0, home
+                self.roads.shipments[key] = pos
+                return [dict(event, type="road_stone_loaded", target=[pos[1],pos[0]])]
+            return []
+        if action == "pave":
+            if self.roads.shipments.get(key) == pos and self._free_lot(pos):
+                del self.cargo[key], self.roads.shipments[key]
+                self.roads.credit.pop(key, None)
+                self.roads.paved.add(pos)
+                self.roads.wear.pop(pos,None)
+                self.blocked[pos] = True
+                self.spent["stone"] += 1
+                return [dict(event, type="road_paved", stone=1)]
+            return []
         if action == "build_house":
             if (site.house_plot != pos or not self._free_lot(pos)
                     or site.stock["wood"] < 3 or site.stock["stone"] < 1):
@@ -610,6 +652,8 @@ class SettlementResources:
                 )
             ]
         if action == "deliver":
+            if self.roads:
+                self.roads.credit.pop(key,None)
             item, load, energy, _ = self.cargo[key]
             stock = self.world.village_food if item == "food" else site.stock
             index = home if item == "food" else item

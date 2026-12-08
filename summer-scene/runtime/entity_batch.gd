@@ -194,8 +194,11 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 	var footwork := {}
 	var backing := {}
 	var jobs := {}
+	var road_turns := {}
 	for event in snapshot.get("events", []):
 		var worker := int(event.get("builder_id", event.get("id", -1)))
+		if event.type == "road_walk" and event.cells.size() == 2:
+			road_turns[worker] = Vector2(event.cells[0][0],event.cells[0][1])
 		if event.type == "formation_step":
 			footwork[worker] = true
 			if event.get("maneuver","") in ["retreat","recover"]:
@@ -308,7 +311,7 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		var at := Vector2(entity.x, entity.y)
 		var start: Vector2 = previous.get(id, at)
 		var delta := at - start
-		if maxf(absf(delta.x), absf(delta.y)) > 1.:
+		if maxf(absf(delta.x), absf(delta.y)) > 1. and not road_turns.has(id):
 			start = at
 			delta = Vector2.ZERO
 		var from_door := false
@@ -523,6 +526,11 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		elif reaction_axis != Vector2.ZERO:
 			buffer[base+10] = float(posmod(roundi(reaction_axis.angle()/(PI/4.)),8))/8.
 		buffer[base+14] = int(delta.x+1) + 3*int(delta.y+1) + 9*visibility
+		if road_turns.has(id):
+			var first: Vector2 = road_turns[id] - start
+			var last: Vector2 = at - road_turns[id]
+			# Keep the actual corner in the replay. Upper bits encode the second step.
+			buffer[base+14] = int(first.x+1)+3*int(first.y+1)+9*visibility+2048*(1+int(last.x+1)+3*int(last.y+1))
 		buffer[base+15] = animation_phase + size_on_grid/8.
 		count += 1
 		if fall_row >= 0:

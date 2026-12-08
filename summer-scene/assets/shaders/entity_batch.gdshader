@@ -49,7 +49,14 @@ void vertex() {
         flood_alpha = COLOR.g>.5 ? arrival : 1.-arrival;
     }
     float meta = round(INSTANCE_CUSTOM.z);
+    float road_step = floor(meta/2048.)-1.;
+    meta = mod(meta,2048.);
     vec2 travel = vec2(mod(meta, 3.), mod(floor(meta/3.),3.)) - 1.;
+    vec2 corner = vec2(0.);
+    if (road_step >= 0.) {
+        vec2 second = vec2(mod(road_step,3.),floor(road_step/3.))-1.;
+        corner = travel * (min(2.*phase,1.)-phase) + second * max(0.,2.*phase-1.);
+    }
     if (COLOR.a > .51) travel += round((COLOR.rg * 2. - 1.) * 16.) / 16.;
     float doors = floor(meta/9.);
     float pose = floor(doors/8.);
@@ -133,7 +140,7 @@ void vertex() {
         VERTEX = mat2(vec2(cos(tilt),sin(tilt)),vec2(-sin(tilt),cos(tilt)))*VERTEX;
         VERTEX.y -= .78*arc/max(side,.1);
     }
-    VERTEX = (VERTEX + vec2(0.,-.3125)) * growth_scale * side + travel * (pose == 3. ? smoothstep(.06,.86,phase) : phase);
+    VERTEX = (VERTEX + vec2(0.,-.3125)) * growth_scale * side + travel * (pose == 3. ? smoothstep(.06,.86,phase) : phase) + corner;
     screen_position = (MODEL_MATRIX * vec4(VERTEX,0.,1.)).xy;
 }
 uniform vec4 seasons;

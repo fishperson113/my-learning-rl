@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Lối mòn, đường lát và chuyến lương · 08/12/2026
+
+- Phàm nhân đi bộ trên đất cỏ để lại dấu chân. Lối mòn giảm dần khi ít người qua lại. Làng đã xây có thể mở việc lát ô thường dùng trong phạm vi kho. Người thợ nhận một đá thật từ kho rồi chở tới ô thi công. Nếu bỏ hàng, đá nằm lại trên đất. Nền đã lát giữ chỗ để cây không mọc lại.
+- Khi đưa hàng về kho hoặc chở đá tới công trường đường, dân cân nhắc thời gian đi, địa hình, vách và nguy hiểm. Giá đi một ô đất / lối mòn / đường lát là 4 / 3 / 2, với 4 điểm thời gian mỗi lượt đi. Replay giữ các ô trung gian kể cả khi người đi qua hai ô trong một lượt. Chạy làng có vật liệu bằng `--settlement-resources`, thêm `--no-roads` để tắt toàn bộ cơ chế ngay từ khi gieo thế giới. [Workbook, Luật thế giới dòng 68](learning-rl.xlsx).
+- [Video A/B ở zoom chơi](docs/art/food-road-ab-3404.mp4) theo đúng người 393, seed 3404. Ô (77,40) đã có lối mòn ở lượt 43. Một người khác nhận đá ở lượt 114 và lát xong ở lượt 117. Hai nhánh tách ngay sau khi lấy 12 lương ở lượt 189, giữ nguyên mặt đường và lệnh Thiên Đạo. A dùng di chuyển cũ, B di chuyển theo mặt đường. Cả hai đi (78,41) → (78,40) → (77,40) → kho (77,39). B giao ở 192, A ở 193. Trong 22 chuyến phàm nhân qua đường lát có thể ghép cùng lượng lương đã giao, 18 bằng nhau, 3 sớm hơn một lượt, 1 sớm hơn hai lượt. Thế giới B chạy 600 lượt có 6 ô lát và bảo toàn linh khí. [Hai replay và trace từng chuyến](docs/art/food-road-ab-3404.zip).
+
 ## Dân chọn đất dựng từng căn nhà · 08/12/2026
 
 - Làng đã xây kiểm tra số phàm nhân làm việc với kho mỗi bốn lượt. Nhà chung có một suất, mỗi căn mới thêm hai suất. Khi thiếu chỗ, làng chọn đất trống trong 2–5 bước đường bộ, gần kho và người làm. Nền tránh ruộng, mỏ, cây, nhà khác và mặt nước. Người xây phải tới đúng ô, kho chi 3 gỗ và 1 đá cho mỗi căn. Replay lưu tọa độ từng căn. Xem sheet **Luật thế giới**, dòng 67. Dòng 68 ghi đề xuất lối mòn và đường lát cho lần thử sau.

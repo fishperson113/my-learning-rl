@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--legacy-forest", action="store_true", help="Use the original forest floor for paired comparisons")
     parser.add_argument("--legacy-village-sites", action="store_true", help="Use the gathering cell as the building site")
     parser.add_argument("--no-housing", action="store_true", help="Compare the same funded villages without individual houses")
+    parser.add_argument("--no-roads", action="store_true", help="Disable footpaths, paving and road travel")
     args = parser.parse_args()
     if args.replay_out and (args.port or args.ticks < 1):
         parser.error("--replay-out requires a positive tick count and offline mode")
@@ -39,6 +40,7 @@ def main():
         scenario["cultivators"]["settlement_resources"] = True
         scenario["cultivators"]["village_siting"] = not args.legacy_village_sites
         scenario["cultivators"]["village_housing"] = not args.no_housing
+        scenario["cultivators"]["village_roads"] = not args.no_roads
     auto = args.steward
     if auto or args.port:
         from god_model.env.heaven import HeavenEnv

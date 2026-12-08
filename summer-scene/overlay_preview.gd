@@ -788,6 +788,26 @@ func _draw() -> void:
 		_draw_legend(entry, not values.is_empty())
 
 
+func _draw_roads(bounds: Rect2) -> void:
+	var roads := {}
+	for row in current_frame.get("roads",[]):
+		roads[Vector2i(row[0],row[1])] = int(row[2])
+	for cell: Vector2i in roads:
+		var center := cell_position(Vector2(cell))
+		if not bounds.grow(cell_size).has_point(center):
+			continue
+		var paved: bool = roads[cell] == 2
+		var ink := Color("#827968") if paved else Color("#9e815c")
+		var width := maxf(2.,cell_size*(.53 if paved else .38))
+		terrain_details.draw_circle(center,width*.5,ink)
+		for offset in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			if roads.has(cell+offset):
+				terrain_details.draw_line(center,center+Vector2(offset)*cell_size*.51,ink,width)
+		if paved:
+			for i in 3:
+				var shift := Vector2((i%2-.5)*.22,(i-1)*.19)*cell_size
+				terrain_details.draw_rect(Rect2(center+shift-Vector2(.12,.06)*cell_size,Vector2(.24,.12)*cell_size),Color("#b8ac92"))
+
 func _draw_managed_terrain() -> void:
 	if current_frame.is_empty():
 		return
@@ -797,6 +817,7 @@ func _draw_managed_terrain() -> void:
 	var entry: Dictionary = kit.overlays.forage if layer == "forage" else kit.overlays.modes[mode]
 	_draw_tiles(current_frame,bounds,values,entry,terrain_details)
 	_draw_ridges(bounds,not values.is_empty())
+	_draw_roads(bounds)
 	for stone_cell: Vector2i in current_frame.get("stone_deposits",{}):
 		var stone_center := cell_position(Vector2(stone_cell))
 		if bounds.has_point(stone_center):

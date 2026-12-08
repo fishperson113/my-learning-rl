@@ -85,6 +85,26 @@ def test_one_delivery_funds_only_one_house_and_reserves_its_ground():
     assert goods.spent == {"wood": 3, "stone": 1} and not +site.stock
 
 
+def test_paver_must_carry_warehouse_stone_to_the_plot():
+    from god_model.core.roads import Roads
+
+    goods = stocked_world()._cultivators.resources
+    goods.roads = Roads()
+    home, lot = (4, 3), (4, 5)
+    goods.claim(home, "village", goods.terrain, "", [])
+    site = goods.sites[home]
+    key, person = next(iter(goods.world.people.items()))
+    goods.stone[lot] = 0
+    goods.roads.wear[lot] = 12
+    site.stock["stone"] = 1
+    goods.perform(key, person, ("load_paver", lot, home), None)
+    assert goods.cargo[key] == ("stone", 1, 0, home)
+    assert not site.stock["stone"] and not goods.blocked[lot]
+    goods.drop_load(key, home)
+    assert goods.piles[home]["stone"] == 1 and not goods.roads.shipments
+    assert not goods.perform(key, person, ("pave", lot, home), None)
+
+
 def test_settlers_build_both_kinds_and_conserve_materials():
     w = stocked_world()
     events = []

@@ -929,6 +929,10 @@ class GridCore:
         }
         if self._cultivators and self._cultivators.resources:
             resources = self._cultivators.resources
+            if resources.roads:
+                roads = resources.roads
+                record["roads"] = [[x,y,1] for (y,x),n in roads.wear.items() if n >= 6]
+                record["roads"].extend([x,y,2] for y,x in sorted(roads.paved))
             if not self.tick or self.tick % self.rules.keyframe_interval == 0:
                 record["stone_deposits"] = [[int(x),int(y),int(resources.stone[y,x])]
                                              for y,x in resources.deposit_cells]
@@ -1058,6 +1062,8 @@ class GridCore:
                 del header["cultivator_config"]["village_siting"]
             if not self._cultivators.config.village_housing:
                 del header["cultivator_config"]["village_housing"]
+            if not self._cultivators.config.village_roads:
+                del header["cultivator_config"]["village_roads"]
             if not self._cultivators.resources:
                 del header["cultivator_config"]["settlement_resources"]
             if not self._cultivators.config.initial_yao:
