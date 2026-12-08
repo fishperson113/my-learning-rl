@@ -1054,6 +1054,8 @@ class GridCore:
             header["env_spec"]["actions"].append("move_entity")
         if self._cultivators is not None:
             header["cultivator_config"] = asdict(self._cultivators.config)
+            if not self._cultivators.config.village_siting:
+                del header["cultivator_config"]["village_siting"]
             if not self._cultivators.resources:
                 del header["cultivator_config"]["settlement_resources"]
             if not self._cultivators.config.initial_yao:

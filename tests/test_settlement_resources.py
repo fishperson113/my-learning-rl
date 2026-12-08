@@ -52,6 +52,18 @@ def stocked_world(seed=12, enabled=True):
     return world
 
 
+def test_village_catchment_respects_river_and_existing_settlements():
+    world = stocked_world()
+    goods = world._cultivators.resources
+    goods.terrain[:, 7] = 1
+    goods.claim((4, 6), "village", goods.terrain, "", [])
+    assert goods._village_plot((4, 5)) is None
+    home, field = goods._village_plot((4, 8))
+    assert home[1] > 7 and field[1] > 7
+    assert abs(home[0] - field[0]) + abs(home[1] - field[1]) == 1
+    assert not goods.trees.ids[home] and not goods.trees.ids[field]
+
+
 def test_settlers_build_both_kinds_and_conserve_materials():
     w = stocked_world()
     events = []

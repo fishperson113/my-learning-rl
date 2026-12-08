@@ -85,7 +85,50 @@ class SettlementResources:
             return dict(type="cargo_dropped", id=key, x=pos[1], y=pos[0],
                         item=item, amount=amount, energy=energy)
 
-    def claim(self, pos, kind, terrain, owner, events):
+    def _village_plot(self, origin):
+        """One local Voronoi/Lloyd step, when residents actually form a camp."""
+        terrain = self.terrain
+        if terrain[origin] == 1:
+            return None
+        paths = nearby_paths(terrain, origin, 10, self.relief)
+        neighbors = [p for p, site in self.sites.items() if site.kind == "village" and p in paths]
+        if any(paths[p][0] < 7 for p in neighbors):
+            return None
+        rivals = [nearby_paths(terrain, p, 10, self.relief) for p in neighbors]
+        territory = []
+        for p, (distance, _) in paths.items():
+            if distance <= 5 and terrain[p] == 0 and all(
+                p not in routes or distance < routes[p][0] for routes in rivals
+            ):
+                territory.append(p)
+        if not territory:
+            return None
+        # Hauling timber and stone costs steps. Pull the local service centre
+        # towards visible supplies while ordinary usable land still has weight.
+        weights = [1 + 3 * int(self.stone[p] > 0) + 2 * int(self.trees.wood[p] > 0) for p in territory]
+        total = sum(weights)
+        cy = sum(p[0] * weight for p, weight in zip(territory, weights)) / total
+        cx = sum(p[1] * weight for p, weight in zip(territory, weights)) / total
+        lots = []
+        for y, x in territory:
+            pos = y, x
+            if paths[pos][0] > 2 or self.blocked[pos] or self.trees.ids[pos]:
+                continue
+            if any(pos in routes and routes[pos][0] < 7 for routes in rivals):
+                continue
+            for field in ((y+1,x),(y,x+1),(y-1,x),(y,x-1)):
+                if field not in territory or self.trees.ids[field] or self.blocked[field]:
+                    continue
+                if self.relief and self.relief.blocked(pos, field):
+                    continue
+                fertility = int(self.trees.soil[field]) if self.trees.soil is not None else 0
+                field_distance = (field[0]-cy)**2 + (field[1]-cx)**2
+                lots.append(((y-cy)**2+(x-cx)**2, -fertility, field_distance, paths[pos][0], pos, field))
+        if lots:
+            return min(lots)[-2:]
+        return None
+
+    def claim(self, pos, kind, terrain, owner, events, *, field=None):
         if (
             pos in self.sites
             or self.blocked[pos]
@@ -94,7 +137,8 @@ class SettlementResources:
         ):
             return
         y, x = pos
-        for r, c in ((y + 1, x), (y, x + 1), (y - 1, x), (y, x - 1)):
+        fields = (field,) if field is not None else ((y + 1, x), (y, x + 1), (y - 1, x), (y, x - 1))
+        for r, c in fields:
             if (
                 0 <= r < terrain.shape[0]
                 and 0 <= c < terrain.shape[1]
@@ -174,7 +218,12 @@ class SettlementResources:
                 w.config.villages_enabled
                 and sum(p.realm is None for _, p in group) >= w.config.village_minimum
             ):
-                if all(
+                if w.config.village_siting:
+                    plot = self._village_plot(pos)
+                    if plot:
+                        home, field = plot
+                        self.claim(home, "village", terrain, "", events, field=field)
+                elif all(
                     s.kind != "village" or abs(pos[0] - q[0]) + abs(pos[1] - q[1]) >= 7
                     for q, s in self.sites.items()
                 ):

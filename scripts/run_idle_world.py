@@ -25,15 +25,18 @@ def main():
     parser.add_argument("--replay-out", type=Path, help="Write the seeded simulation as a viewer replay")
     parser.add_argument("--steward", action="store_true", help="Enable the reference Heaven policy")
     parser.add_argument("--settlement-resources", action="store_true", help="Use material-funded villages and sects")
+    parser.add_argument("--legacy-forest", action="store_true", help="Use the original forest floor for paired comparisons")
+    parser.add_argument("--legacy-village-sites", action="store_true", help="Use the gathering cell as the building site")
     args = parser.parse_args()
     if args.replay_out and (args.port or args.ticks < 1):
         parser.error("--replay-out requires a positive tick count and offline mode")
     seed = args.seed if args.seed is not None else secrets.randbits(31)
-    scenario, soils = make_scenario(seed, clustered=True)
+    scenario, soils = make_scenario(seed, clustered=True, forest_wfc=not args.legacy_forest)
     scenario["rules"]["weather_enabled"] = True
     orders = deque()
     if args.settlement_resources:
         scenario["cultivators"]["settlement_resources"] = True
+        scenario["cultivators"]["village_siting"] = not args.legacy_village_sites
     auto = args.steward
     if auto or args.port:
         from god_model.env.heaven import HeavenEnv
