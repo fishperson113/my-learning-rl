@@ -26,6 +26,8 @@ class Site:
     due: int = 0
     food_qi: int = 0
     decoration: str = ""
+    houses: list = field(default_factory=list)
+    house_plot: tuple | None = None
 
 
 class SettlementResources:
@@ -187,6 +189,8 @@ class SettlementResources:
                 or terrain[site.field] == 1
             )
             if abandoned or (site.built and self.time - site.due > 80):
+                for lot in site.houses:
+                    self.blocked[lot] = False
                 w.villages.pop(pos, None)
                 _, stored = w.sects.pop(pos, (0, 0))
                 qi[pos] += stored
@@ -207,6 +211,22 @@ class SettlementResources:
                 continue
             if site.built and self.time >= site.due:
                 w.civ.repair_at.setdefault(site.id, self.time)
+            if site.built and site.kind == "village" and w.config.village_housing:
+                for lot in site.houses.copy():
+                    if terrain[lot] == 1:
+                        site.houses.remove(lot)
+                        self.blocked[lot] = False
+                if self.time % 4 == 0:
+                    workers = [p for k, p in w.people.items() if p.realm is None
+                               and self.workplace.get(k) == pos and k not in w.yao]
+                    site.house_plot = None
+                    if len(workers) > 1 + 2 * len(site.houses):
+                        paths = nearby_paths(terrain, pos, 5, self.relief)
+                        lots = [q for q, (steps, _) in paths.items() if steps >= 2
+                                and self._free_lot(q) and all(abs(q[0]-y)+abs(q[1]-x) >= 2 for y,x in site.houses)]
+                        if lots:
+                            site.house_plot = min(lots, key=lambda q: (paths[q][0],
+                                sum(abs(p.x-q[1])+abs(p.y-q[0]) for p in workers), q))
         residents = defaultdict(list)
         for key, p in w.people.items():
             if key not in w.yao:
@@ -257,6 +277,9 @@ class SettlementResources:
                                 continue
                         self.claim(pos, "sect", terrain, faction(leader), events)
         return events
+
+    def _free_lot(self, pos):
+        return self.terrain[pos] == 0 and not (self.blocked[pos] or self.trees.ids[pos] or self.stone[pos])
 
     def can_tend(self, pos, site):
         if pos == site.field:
@@ -366,6 +389,17 @@ class SettlementResources:
         hungry = p.realm is None and p.satiety <= 4
         wood, stone = (1, 1) if site.built else COST[site.kind]
         building = not site.built or self.time >= site.due
+        housing = not building and site.house_plot is not None and self._free_lot(site.house_plot)
+        if housing:
+            wood, stone = 3, 1
+            if not hungry and site.stock["wood"] >= wood and site.stock["stone"] >= stone:
+                if site.house_plot in paths:
+                    return order("build_house", site.house_plot, 1.76)
+                if pos != home:
+                    return order("scout", home, 1.48)
+                route = nearby_paths(travel, home, 5, self.relief).get(site.house_plot)
+                if route:
+                    return Choice("resource_job", 1.48, route[1]), ("build_house", site.house_plot, home)
         if p.realm is not None and p.energy <= 3 * self.world.config.metabolism:
             return None
         if (
@@ -394,7 +428,7 @@ class SettlementResources:
             piles = self.piles.get(q, {})
             if paths[q][0] > 5:
                 continue
-            if building and not hungry:
+            if (building or housing) and not hungry:
                 for item, need in (("wood", wood), ("stone", stone)):
                     if site.stock[item] + outstanding[item] >= need:
                         continue
@@ -442,7 +476,7 @@ class SettlementResources:
                         continue
                     choices.append(order("food", q, priority))
         if (
-            building
+            (building or housing)
             and not hungry
             and not any(
                 job[1][0] in ("wood", "stone", "transfer_wood", "transfer_stone")
@@ -533,6 +567,16 @@ class SettlementResources:
             home_y=home[0],
             worker="mortal" if p.realm is None else "cultivator",
         )
+        if action == "build_house":
+            if (site.house_plot != pos or not self._free_lot(pos)
+                    or site.stock["wood"] < 3 or site.stock["stone"] < 1):
+                return []
+            site.stock.subtract(wood=3, stone=1)
+            self.spent.update(wood=3, stone=1)
+            self.blocked[pos] = True
+            site.houses.append(pos)
+            site.house_plot = None
+            return [dict(event, type="house_built", wood=3, stone=1)]
         if action == "decorate":
             site.stock.subtract(wood=1, stone=1)
             self.spent.update(wood=1, stone=1)
@@ -659,6 +703,8 @@ class SettlementResources:
             home = record["y"], record["x"]
             site = self.sites[home]
             record["incoming"] = dict(shipments.get(home, {}))
+            if site.houses:
+                record["houses"] = [[x, y] for y, x in site.houses]
             if site.kind == "village":
                 crops = getattr(getattr(self.trees, "weather", None), "crops", None)
                 if crops is not None:

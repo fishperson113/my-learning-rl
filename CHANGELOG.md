@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Dân chọn đất dựng từng căn nhà · 08/12/2026
+
+- Làng đã xây kiểm tra số phàm nhân làm việc với kho mỗi bốn lượt. Nhà chung có một suất, mỗi căn mới thêm hai suất. Khi thiếu chỗ, làng chọn đất trống trong 2–5 bước đường bộ, gần kho và người làm. Nền tránh ruộng, mỏ, cây, nhà khác và mặt nước. Người xây phải tới đúng ô, kho chi 3 gỗ và 1 đá cho mỗi căn. Replay lưu tọa độ từng căn. Xem sheet **Luật thế giới**, dòng 67. Dòng 68 ghi đề xuất lối mòn và đường lát cho lần thử sau.
+- [A/B ở zoom chơi](docs/art/village-growth-ab-3404.mp4) giữ nguyên seed 3404, kho (77,39), thời tiết và chính sách Thiên Đạo. A chạy với `--no-housing`, B hoàn thành ba căn tại (77,41), (77,35), (78,36) ở lượt 122, 179, 236. Tổng linh khí không đổi trong 290 lượt chung của hai bản. Đây là số căn được dựng, chưa đo tác động lên tuổi thọ hay sinh sản.
+- [Bản đồ có chú thích](docs/art/world-atlas-3404.jpg) và [video toàn cảnh](docs/art/world-tour-3404.mp4) theo cùng một thế giới ở nhiều thời điểm. Có hang núi, đất yêu ở đồng bằng, đàn thú, kho làng, tiếp lương, thiên kiếp và hai tông môn thực sự hoàn thành ở lượt 339 và 393. [Replay 420 lượt để tự kéo camera](docs/art/world-3404-replay.zip). Tái lập với `python scripts/run_idle_world.py --seed 3404 --settlement-resources --steward --ticks 420 --replay-out runs/valley-3404.jsonl`.
+
 ## Dân khảo sát đất khi lập làng · 08/12/2026
 
 - Scene live dùng làng xây bằng tài nguyên. Khi đủ dân tụ họp, nhóm chọn nền và ruộng dựa vào đường đi, làng lân cận, gỗ đá và độ phì. Tùy chọn scene `--classic-villages` mở lại chế độ làng cũ. Sheet **Luật thế giới**, dòng 66 ghi quy tắc.

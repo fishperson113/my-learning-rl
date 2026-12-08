@@ -803,6 +803,14 @@ func _draw_managed_terrain() -> void:
 			_goods(terrain_details,8,stone_center,cell_size*(.72 if current_frame.stone_deposits[stone_cell] else .34),bounds)
 	for e in store_records:
 		var center := cell_position(Vector2(e.x,e.y))
+		for lot in e.get("houses",[]):
+			var location := cell_position(Vector2(lot[0],lot[1]))
+			var extent := Vector2.ONE * cell_size * 1.65
+			var box := Rect2(location-extent*Vector2(.5,.64),extent)
+			var shown := box.intersection(bounds)
+			if shown.has_area():
+				var roof = preload("res://assets/art/village_cottage.png") if (int(lot[0])+int(lot[1])) % 2 else preload("res://assets/art/village_house.png")
+				terrain_details.draw_texture_rect_region(roof,shown,Rect2((shown.position-box.position)*64./extent,shown.size*64./extent))
 		var field_pos := cell_position(Vector2(e.field[0],e.field[1]))
 		_goods(terrain_details,7,field_pos,cell_size*1.15,bounds)
 		var weather: Dictionary = current_frame.get("weather",{})

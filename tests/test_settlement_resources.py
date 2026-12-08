@@ -64,6 +64,27 @@ def test_village_catchment_respects_river_and_existing_settlements():
     assert not goods.trees.ids[home] and not goods.trees.ids[field]
 
 
+def test_one_delivery_funds_only_one_house_and_reserves_its_ground():
+    world = stocked_world()
+    goods = world._cultivators.resources
+    home, lot = (4, 3), (4, 5)
+    goods.claim(home, "village", goods.terrain, "", [])
+    site = goods.sites[home]
+    site.built = True
+    site.house_plot = lot
+    goods.stone[lot] = 0
+    person_id, person = next(iter(goods.world.people.items()))
+    person.y, person.x = lot
+    job = ("build_house", lot, home)
+    site.stock.update(wood=3)
+    assert not goods.perform(person_id, person, job, None)
+    site.stock.update(stone=1)
+    assert goods.perform(person_id, person, job, None)[0]["type"] == "house_built"
+    assert not goods.perform(person_id, person, job, None)
+    assert goods.blocked[lot] and site.houses == [lot]
+    assert goods.spent == {"wood": 3, "stone": 1} and not +site.stock
+
+
 def test_settlers_build_both_kinds_and_conserve_materials():
     w = stocked_world()
     events = []
