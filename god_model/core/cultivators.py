@@ -111,6 +111,7 @@ class CultivatorConfig:
 
     settlement_resources: bool = False
     initial_yao: tuple[tuple[int, int, int], ...] = ()
+    village_siting: bool = False
 
     def __post_init__(self):
         CultivationRules(self.thresholds, self.resistance)
@@ -146,7 +147,7 @@ class CultivatorConfig:
                 raise ValueError(f"Invalid {name}")
         if any(type(flag) is not bool for flag in (self.mortal_ecology, self.villages_enabled,
                                                   self.sects_enabled, self.civilization_enabled, self.settlement_resources,
-                                                  self.goap_enabled, self.mortal_food_only,
+                                                  self.village_siting, self.goap_enabled, self.mortal_food_only,
                                                   self.breakthrough_trials)) or self.mortal_birth_energy % 2 or (
             self.mortal_birth_energy // 2 >= self.mortal_birth_threshold
         ):

@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Dân khảo sát đất khi lập làng · 08/12/2026
+
+- Scene live dùng làng xây bằng tài nguyên. Khi đủ dân tụ họp, nhóm chọn nền và ruộng dựa vào đường đi, làng lân cận, gỗ đá và độ phì. Tùy chọn scene `--classic-villages` mở lại chế độ làng cũ. Sheet **Luật thế giới**, dòng 66 ghi quy tắc.
+- A/B bốn seed ở lượt 100 cho tổng cộng 7 làng hoàn tất ở mỗi bản, nhưng phân bố giữa các seed thay đổi. [Thiết kế, nguồn tham khảo và số liệu từng seed](docs/village-siting.md) · [Ảnh cùng khu dân cư, seed 16](docs/art/village-siting-16.png).
+
 ## Nền rừng theo Wave Function Collapse · 08/12/2026
 
 - Thung lũng mới trong Summer dùng bốn mức nền từ đồng trống tới lớp mùn rừng dày. Mỗi ô kề cạnh chỉ được chênh một mức. Mảng rừng cũ xác định phạm vi, một số lõi rừng được ghim theo seed. Bộ sinh chọn ô còn ít lựa chọn nhất và lan ràng buộc sang bên cạnh. Chỉ chạy lúc gieo thế giới. [Ví dụ Sudoku và tile trong video RPG Studio](https://www.youtube.com/watch?v=fyppjcJ5ySQ) · [Mô hình tiled WFC của Maxim Gumin](https://github.com/mxgmn/WaveFunctionCollapse).

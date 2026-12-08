@@ -43,7 +43,7 @@ func start(seed_value: int, steward: bool = true) -> void:
 	var python := root.path_join(".venv/Scripts/python.exe" if OS.get_name() == "Windows" else ".venv/bin/python")
 	var arguments := PackedStringArray([root.path_join("scripts/run_idle_world.py"), "--seed", str(seed_value),
 		"--port", str(server.get_local_port())])
-	if OS.get_cmdline_user_args().has("--settlement-resources"):
+	if not OS.get_cmdline_user_args().has("--classic-villages") or OS.get_cmdline_user_args().has("--settlement-resources"):
 		arguments.append("--settlement-resources")
 	if steward:
 		arguments.append("--steward")
