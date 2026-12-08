@@ -12,12 +12,14 @@ Một cụm dân đủ người có thể khảo sát đất ngay lúc lập tr�
 
 Mỗi nền làng cần một ô làm ruộng kề cạnh, cùng phía vách, không bị công trình hay thân cây chiếm. Trong các ô phù hợp quanh cùng nền, dân ưu tiên đất phì hơn. Giá xây, vận chuyển và điều kiện hoàn tất làng vẫn theo hệ tài nguyên. Đơn vị quy hoạch hiện tại là một nền làng kèm ruộng.
 
-| Seed | Làng hoàn tất ở lượt 100, A | Làng hoàn tất ở lượt 100, B |
+| Seed | Làng từng hoàn tất tới lượt 100 (A / B) | Làng từng hoàn tất tới lượt 300 (A / B) |
 |---|---:|---:|
-| 16 | 2 | 0 |
-| 71 | 1 | 2 |
-| 3404 | 3 | 5 |
-| 947600 | 1 | 0 |
+| 16 | 2 / 0 | 6 / 4 |
+| 71 | 1 / 2 | 5 / 5 |
+| 3404 | 3 / 5 | 5 / 6 |
+| 947600 | 1 / 0 | 5 / 6 |
+
+Tới lượt 300, cả hai bản đều có 21 sự kiện hoàn tất làng. Tổng số sự kiện bỏ địa điểm (gồm cả trại chưa xây xong) là 9 ở A và 3 ở B. Tổng linh khí bảo toàn suốt cả tám lượt chạy. Bốn seed chưa đủ để khẳng định dân sẽ bỏ trại ít hơn trên mọi địa hình.
 
 A lập trại tại chỗ tụ họp. B khảo sát vùng phục vụ. Cả hai dùng cùng nền rừng, cùng seed, cùng giá xây và chạy tự nhiên. Ở seed 71, B còn ghi nhận một lần dân chọn nền mới ở lượt 84. [Ảnh A/B seed 16, cùng góc máy và thời điểm](art/village-siting-16.png)
 
