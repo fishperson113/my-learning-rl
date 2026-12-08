@@ -49,8 +49,7 @@ void vertex() {
         flood_alpha = COLOR.g>.5 ? arrival : 1.-arrival;
     }
     float meta = round(INSTANCE_CUSTOM.z);
-    float road_step = floor(meta/2048.)-1.;
-    meta = mod(meta,2048.);
+    float road_step = COLOR.a>.55 && COLOR.a<.90 ? round((COLOR.a-.58)/.035) : -1.;
     vec2 travel = vec2(mod(meta, 3.), mod(floor(meta/3.),3.)) - 1.;
     vec2 corner = vec2(0.);
     if (road_step >= 0.) {

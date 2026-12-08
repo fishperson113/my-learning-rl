@@ -792,21 +792,47 @@ func _draw_roads(bounds: Rect2) -> void:
 	var roads := {}
 	for row in current_frame.get("roads",[]):
 		roads[Vector2i(row[0],row[1])] = int(row[2])
+	# Paint the shoulders as one connected layer before filling the road bed.
+	for cell: Vector2i in roads:
+		var foot := cell_position(Vector2(cell))
+		if not bounds.grow(cell_size).has_point(foot):
+			continue
+		var rim := cell_size*(.83 if roads[cell]==2 else .58)
+		var edge := Color("#484638") if roads[cell]==2 else Color("#7f6843")
+		terrain_details.draw_circle(foot,rim*.5,edge)
+		for axis in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			if roads.has(cell+axis):
+				terrain_details.draw_line(foot,foot+Vector2(axis)*cell_size*.51,edge,rim)
 	for cell: Vector2i in roads:
 		var center := cell_position(Vector2(cell))
 		if not bounds.grow(cell_size).has_point(center):
 			continue
 		var paved: bool = roads[cell] == 2
-		var ink := Color("#827968") if paved else Color("#9e815c")
-		var width := maxf(2.,cell_size*(.53 if paved else .38))
+		var ink := Color("#777365") if paved else Color("#b49a6c")
+		var width := maxf(2.,cell_size*(.73 if paved else .48))
 		terrain_details.draw_circle(center,width*.5,ink)
 		for offset in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
 			if roads.has(cell+offset):
 				terrain_details.draw_line(center,center+Vector2(offset)*cell_size*.51,ink,width)
 		if paved:
-			for i in 3:
-				var shift := Vector2((i%2-.5)*.22,(i-1)*.19)*cell_size
-				terrain_details.draw_rect(Rect2(center+shift-Vector2(.12,.06)*cell_size,Vector2(.24,.12)*cell_size),Color("#b8ac92"))
+			var horizontal := roads.has(cell+Vector2i.LEFT) or roads.has(cell+Vector2i.RIGHT)
+			var tangent := Vector2.RIGHT if horizontal else Vector2.DOWN
+			var normal := tangent.orthogonal()
+			for lane in 2:
+				# Break the joints between courses; cut small corners into each slab.
+				var cuts := [-.48,-.13,.22,.48] if (cell.x+cell.y+lane)%2 else [-.48,-.28,.10,.48]
+				for i in 3:
+					var u := (float(cuts[i])+float(cuts[i+1]))*.5
+					var edge := Vector2i(tangent*signf(u))
+					if absf(u)>.26 and not roads.has(cell+edge):
+						continue
+					var stone := center + (tangent*u+normal*(lane-.5)*.29)*cell_size
+					var a := tangent*(float(cuts[i+1])-float(cuts[i])-.032)*cell_size*.5
+					var b := normal*(.125+.007*((i+cell.y)%3))*cell_size
+					var face: Color = [Color("#c6baa1"),Color("#b0aaa0"),Color("#cfbea0"),Color("#bbb39e")][posmod(cell.x*3+cell.y+i+lane*2,4)]
+					terrain_details.draw_colored_polygon(PackedVector2Array([stone-a*.8-b,stone+a*.83-b,stone+a-b*.5,
+						stone+a*.93+b*.76,stone+a*.64+b,stone-a*.9+b*.9,stone-a+b*.47,stone-a-b*.58]),face)
+
 
 func _draw_managed_terrain() -> void:
 	if current_frame.is_empty():

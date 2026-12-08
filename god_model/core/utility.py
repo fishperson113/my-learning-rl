@@ -29,6 +29,7 @@ class Choice:
     target_id: int | None = None
     use_mana: bool = True
     sound_cell: tuple[int, int] | None = None
+    destination: tuple[int, int] | None = None
 
 
 class UtilityAI:
@@ -79,7 +80,7 @@ class UtilityAI:
                 risk = max(risks[spot], risks[first]) if risks else 0
                 score = exposure * satiety - .055 * distance - 1.6 * risk
                 if best is None or score > best.score:
-                    best = Choice("shelter", score, first if distance else None)
+                    best = Choice("shelter", score, first if distance else None, destination=spot)
         return [best] if best else []
 
     def choose(self, entity_id, terrain, pos, choices, actor=None):
@@ -94,7 +95,7 @@ class UtilityAI:
             guide_step = next((first for cell, _, first in walk(terrain, pos, None, self.relief) if cell == guide[0]), None)
             if guide_step is not None and not any(option.step == guide_step and option.action != "flee"
                                                   for option in options):
-                options.append(Choice("follow_guidance", 0.25, guide_step))
+                options.append(Choice("follow_guidance", 0.25, guide_step, destination=guide[0]))
 
         current_target = self._previous_targets.get(entity_id)
         inspect = entity_id == self.debug_entity_id

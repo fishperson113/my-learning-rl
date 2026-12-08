@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Dân tay không cũng chọn đường theo thời gian · 09/12/2026
+
+- Phàm nhân dùng cùng bộ tính thời gian đi bộ khi ra ruộng, tới mỏ, chở hàng, tìm thức ăn, gặp gia đình hoặc tìm nơi trú. Quyết định đi làm mang theo ô đích để có thể chọn đường vòng. Khi chạy trốn, dân dùng cùng ngân sách di chuyển trên các bước giúp tăng khoảng cách an toàn. Trong 240 lượt tự nhiên của seed 3404, replay có 330 lượt đi làm, 329 lượt tìm thức ăn, 13 lượt chạy trốn, 5 lượt gặp gia đình và 3 lượt tìm chỗ trú dùng cơ chế này. Linh khí bảo toàn.
+- Scene vẽ vai đường liên tục, đất nâu và từng hàng đá sáng so le. Hai bước trong một lượt lưu hướng rẽ theo cách biểu diễn được trên bộ đệm GPU độ chính xác thấp. [Ảnh ở cùng thời điểm](docs/art/empty-walk-detour-3404.jpg).
+- [Video A/B](docs/art/empty-walk-detour-3404.mp4) trên địa hình và mỏ của seed 3404. Đặt sẵn một trại thiếu đá, một người tay không và sáu ô lát lệch một hàng trong khoảng đất thoáng. Cả hai nhánh bắt đầu từ cùng trạng thái. Dân 415 tự chọn việc tới mỏ (53,9) từ (48,9). A tính theo bước đi cũ, 5 ô đất trong 5 lượt. B đi 6 ô lát rồi bước vào mỏ, 7 ô trong 4 lượt. Tính tới lúc đặt chân lên mỏ, chưa tính lượt khai thác. [Hai replay và tọa độ theo lượt](docs/art/empty-walk-detour-3404.zip) · [Luật thế giới, dòng 68](learning-rl.xlsx).
+
 ## Lối mòn, đường lát và chuyến lương · 08/12/2026
 
 - Phàm nhân đi bộ trên đất cỏ để lại dấu chân. Lối mòn giảm dần khi ít người qua lại. Làng đã xây có thể mở việc lát ô thường dùng trong phạm vi kho. Người thợ nhận một đá thật từ kho rồi chở tới ô thi công. Nếu bỏ hàng, đá nằm lại trên đất. Nền đã lát giữ chỗ để cây không mọc lại.

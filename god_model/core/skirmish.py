@@ -55,7 +55,7 @@ class Skirmish:
         self.setbacks = {}
         self.thunder = ()
 
-    def flee(self, terrain, key, actor, *, sheltered=False):
+    def flee(self, terrain, key, actor, *, sheltered=False, roads=None):
         thunder = () if sheltered else getattr(self, "thunder", ())
         if not self.shots and not thunder:
             return None
@@ -77,10 +77,17 @@ class Skirmish:
 
         dest = max([origin, *steps(terrain, origin, self.relief)], key=clearance)
         shot_id = min(volleys, key=lambda cue: distance(origin,cue[0]))[1] if volleys and not flashes else None
-        actor.y, actor.x = dest
+        crossed = []
+        if roads and roads.travel_enabled and dest != origin:
+            next_cell = max([dest, *steps(terrain, dest, self.relief)], key=clearance)
+            path = [dest, next_cell] if next_cell != dest else [dest]
+            crossed = roads.follow(key, actor, path)
+        else:
+            actor.y, actor.x = dest
         actor.state = "flee"
         return dict(
             type="battle_alarm",
+            **({"cells": [[x,y] for y,x in crossed]} if crossed else {}),
             **({"threat_id": shot_id} if shot_id is not None else {}),
             **({"cause": "thunder", "sound_x": flashes[0][1], "sound_y": flashes[0][0]} if flashes else {}),
             id=key,

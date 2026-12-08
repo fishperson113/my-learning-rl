@@ -125,7 +125,7 @@ class SettlementLife:
                     continue
                 score = .66
             yield Choice("return_home", score - .08 * distance - 1.4 * max(risks[pos], risks[step]),
-                         step, village)
+                         step, village, destination=pos)
 
     def job(self, world, person, key, action, trees):
         pos = person.y, person.x

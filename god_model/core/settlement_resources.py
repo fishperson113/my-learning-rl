@@ -371,7 +371,7 @@ class SettlementResources:
                 - 0.045 * distance
                 - 1.5 * max(risks.get(target, 0), risks.get(step, 0))
             )
-            return Choice("resource_job", score, step if distance else None), (
+            return Choice("resource_job", score, step if distance else None, destination=target), (
                 action,
                 target,
                 home,
@@ -412,7 +412,7 @@ class SettlementResources:
                     return order("scout", home, 1.48)
                 route = nearby_paths(travel, home, 5, self.relief).get(site.house_plot)
                 if route:
-                    return Choice("resource_job", 1.48, route[1]), ("build_house", site.house_plot, home)
+                    return Choice("resource_job", 1.48, route[1], destination=site.house_plot), ("build_house", site.house_plot, home)
         if p.realm is not None and p.energy <= 3 * self.world.config.metabolism:
             return None
         if (

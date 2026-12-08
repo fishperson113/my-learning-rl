@@ -9,7 +9,7 @@ from .combat import CombatStats, contact_event, preview_strike, in_melee_range, 
 from .cultivation import CultivationRules, Realm
 from .herbivores import next_food_step
 from .entity_table import EntityTable
-from .navigation import ground_passage, nearby_paths
+from .navigation import ground_passage, nearby_paths, walk
 from .utility import Choice
 from .settlement_life import SettlementLife, faction, field_food
 from .civilization_goap import supply_order, ground_supply, ground_site
@@ -566,8 +566,10 @@ class Cultivators:
         elif not amount and trees is not None:
             destination = next_food_step(terrain, trees.energy, pos, self.relief)
             if destination != pos:
-                person.y, person.x = destination
-                person.state = "move"
+                target = destination
+                if self.resources and self.resources.roads and self.resources.roads.travel_enabled:
+                    target = next(cell for cell, _, _ in walk(terrain, pos, None, self.relief) if trees.energy[cell])
+                return self._walk_mortal(key, person, Choice("move", 0, destination, destination=target), terrain, terrain, {})
         return []
 
     @staticmethod
@@ -629,6 +631,27 @@ class Cultivators:
         person.y, person.x = choice.step
         person.state = "flee" if choice.action == "flee" else "move"
 
+    def _walk_mortal(self, key, person, choice, terrain, passage, risks):
+        roads = self.resources.roads if self.resources else None
+        if roads and roads.travel_enabled:
+            target = choice.destination or choice.step
+            if choice.action == "flee":
+                escape = [choice.step]
+                nearby = nearby_paths(passage, choice.step, 1, self.relief)
+                safer = [p for p in nearby if p in risks and risks[p] < risks[choice.step]]
+                if safer:
+                    escape.append(min(safer, key=risks.get))
+                walked = roads.follow(key, person, escape)
+            else:
+                walked = roads.travel(key, person, target, passage, self.relief, risks)
+            if walked:
+                person.state = "flee" if choice.action == "flee" else "move"
+                for cell in walked[:-1]:
+                    roads.enter(cell, terrain)
+                return [dict(type="road_walk", id=key, purpose=choice.action, cells=[[x,y] for y,x in walked])]
+        self._move(person, choice)
+        return []
+
     def _utility_mortal_turn(self, qi, terrain, trees, key, person, herbivores, predators, utility):
         config = self.config
         pos = person.y, person.x
@@ -658,7 +681,7 @@ class Cultivators:
                 if (config.mortal_food_only and mate_id < key and 1 < distance <= 4
                         and mate.satiety >= personal_reserve
                         and person.satiety - distance >= personal_reserve):
-                    choices.append(Choice("meet_family", 1.82 - .06 * distance - 1.7 * risks[step], step))
+                    choices.append(Choice("meet_family", 1.82 - .06 * distance - 1.7 * risks[step], step, destination=spot))
             if neighbors:
                 for home in self.village_food:
                     if home not in paths or not self._family_ration(home):
@@ -666,7 +689,7 @@ class Cultivators:
                     distance, step = paths[home]
                     if any(abs(y-home[0])+abs(x-home[1]) <= 5 for y,x in neighbors):
                         choices.append(Choice("meet_family",1.85-.07*distance-1.7*risks[step],
-                                              step if distance else None))
+                                              step if distance else None, destination=home))
         reserve = max(config.mortal_birth_threshold, self.birth_energy // 2 + 1, 3 * config.metabolism)
         food_reserve = person.satiety if config.mortal_food_only else person.energy
         hunger = max(0.0, 1 - food_reserve / reserve)
@@ -688,7 +711,7 @@ class Cultivators:
                         quality = min(1.0, available / forage)
                         if distance:
                             score = (0.51 + 0.73 * hunger) * quality - 0.15 - 0.07 * (distance - 1)
-                            choices.append(Choice("seek_food", score - 1.3 * max(risks[spot], risks[step]), step=step))
+                            choices.append(Choice("seek_food", score - 1.3 * max(risks[spot], risks[step]), step=step, destination=spot))
                         else:
                             score = (0.55 + 0.7 * hunger) * quality - 1.3 * risks[pos]
                             choices.append(Choice("eat_village_food", score))
@@ -711,7 +734,7 @@ class Cultivators:
                         quality = min(1.0, available / (3 * config.mortal_forage))
                         travel = 0.15 + 0.07 * (distance - 1)
                         score = (0.51 + 0.73 * hunger) * quality - travel
-                        choices.append(Choice("seek_food", score - 1.3 * max(risks[spot], risks[step]), step=step))
+                        choices.append(Choice("seek_food", score - 1.3 * max(risks[spot], risks[step]), step=step, destination=spot))
         traits = utility.traits(key)
         targets = {}
         field_ecology = config.mortal_food_only and getattr(trees, "soil", None) is not None
@@ -736,7 +759,7 @@ class Cultivators:
                     risk = self._damage(enemy, person, config) / person.combat.hp
                     if risk <= .5:
                         score = .38 + .43 * hunger - .08 * distance - .35 * risk
-                        choices.append(Choice("pursue_game", score - max(risks[spot], risks[first]), first, enemy_id))
+                        choices.append(Choice("pursue_game", score - max(risks[spot], risks[first]), first, enemy_id, destination=spot))
         order = None
         if self.civ and not self.resources and self.config.goap_enabled:
             self.civ.plans.pop(key, None)
@@ -767,7 +790,7 @@ class Cultivators:
                 else:
                     continue
                 score = 2.15 - .17 * distance - 1.6 * max(risks[spot], risks[step or pos])
-                choices.append(Choice("seek_food" if distance else meal, score, step if distance else None))
+                choices.append(Choice("seek_food" if distance else meal, score, step if distance else None, destination=spot))
         job = self.resources.order(key, person, paths, risks) if self.resources else None
         if job:
             choices.append(job[0])
@@ -781,20 +804,10 @@ class Cultivators:
         if choice.action == "resource_job":
             if choice.step is None:
                 return self.resources.perform(key, person, job[1], qi)
-            roads = self.resources.roads
-            if roads and roads.travel_enabled and job[1][0] in ("deliver", "pave"):
-                walked = roads.travel(key, person, job[1][1], travel_grid, self.relief, risks)
-                if walked:
-                    person.state = "move"
-                    for cell in walked[:-1]:
-                        roads.enter(cell, terrain)
-                    return [dict(type="road_walk", id=key, cells=[[x,y] for y,x in walked])]
-            self._move(person, choice)
-            return []
         if choice.action == "supply_village":
             choice = ground_supply(self, key, pos, order, paths, trees)
         if choice.step is not None:
-            self._move(person, choice)
+            return self._walk_mortal(key, person, choice, terrain, travel_grid, risks)
         elif choice.action in ("harvest_food", "deposit_food"):
             return self.civ.job(self, person, key, choice.action, trees)
         elif choice.action == "birth":
@@ -1266,9 +1279,14 @@ class Cultivators:
                 if person.realm is None:
                     pos = person.y, person.x
                     alarm = self.skirmish.flee(ground_passage(terrain, utility.weather), key, person,
-                                               sheltered=pos in self.villages or pos in self.sects)
+                                               sheltered=pos in self.villages or pos in self.sects,
+                                               roads=self.resources.roads if self.resources else None)
                     if alarm:
                         events.append(alarm)
+                        if alarm.get("cells"):
+                            for x,y in alarm["cells"]:
+                                self.resources.roads.enter((y,x), terrain)
+                            events.append(dict(type="road_walk", id=key, purpose="flee", cells=alarm["cells"]))
                         if self.resources and key in self.resources.cargo and (
                             alarm["from_x"], alarm["from_y"]
                         ) != (alarm["x"], alarm["y"]):

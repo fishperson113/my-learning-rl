@@ -529,8 +529,11 @@ static func prepare(snapshot: Dictionary, previous_frame: Dictionary, files: Dic
 		if road_turns.has(id):
 			var first: Vector2 = road_turns[id] - start
 			var last: Vector2 = at - road_turns[id]
-			# Keep the actual corner in the replay. Upper bits encode the second step.
-			buffer[base+14] = int(first.x+1)+3*int(first.y+1)+9*visibility+2048*(1+int(last.x+1)+3*int(last.y+1))
+			# Keep both legs representable on half-precision instance buffers.
+			buffer[base+14] = int(first.x+1)+3*int(first.y+1)+9*visibility
+			buffer[base+8] = .5 + shift.x*.5
+			buffer[base+9] = .5 + shift.y*.5
+			buffer[base+11] = .58 + .035*(int(last.x+1)+3*int(last.y+1))
 		buffer[base+15] = animation_phase + size_on_grid/8.
 		count += 1
 		if fall_row >= 0:

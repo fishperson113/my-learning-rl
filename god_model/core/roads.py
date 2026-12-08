@@ -70,6 +70,10 @@ class Roads:
 
     def travel(self, key, person, target, terrain, relief, risks):
         path = self.route((person.y, person.x), target, terrain, relief, risks)
+        return self.follow(key, person, path)
+
+    def follow(self, key, person, path):
+        """Spend the same walking budget on a planned route or an escape maneuver."""
         if not path:
             return []
         budget = 4 + self.credit.pop(key, 0)
