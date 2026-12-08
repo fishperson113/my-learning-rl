@@ -1,5 +1,11 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Nền rừng theo Wave Function Collapse · 08/12/2026
+
+- Thung lũng mới trong Summer dùng bốn mức nền từ đồng trống tới lớp mùn rừng dày. Mỗi ô kề cạnh chỉ được chênh một mức. Mảng rừng cũ xác định phạm vi, một số lõi rừng được ghim theo seed. Bộ sinh chọn ô còn ít lựa chọn nhất và lan ràng buộc sang bên cạnh. Chỉ chạy lúc gieo thế giới. [Ví dụ Sudoku và tile trong video RPG Studio](https://www.youtube.com/watch?v=fyppjcJ5ySQ) · [Mô hình tiled WFC của Maxim Gumin](https://github.com/mxgmn/WaveFunctionCollapse).
+- Core dùng nền vừa sinh để tính độ phì khởi đầu của đất. Replay ghi lớp nền đã giải. Để tái lập A/B, chạy `python scripts/run_idle_world.py --seed 16 --ticks 100 --replay-out runs/wfc-b.jsonl` và thêm `--legacy-forest` với đường dẫn khác cho A. Môi trường RL có thể chọn `resource-valley-v2`; preset v1 tái lập các thí nghiệm trước.
+- Trên 12 seed (1–8, 16, 71, 3404, 947600), số cạnh ngang/dọc chênh trên 34 điểm nền rừng giảm từ 163–282 xuống 0 ở mỗi seed. [Ảnh A/B seed 16 tại 36 px/ô](docs/art/forest-wfc-16.png). Luật ghi trong sheet **Luật thế giới**, dòng 65.
+
 ## Điểm kẹp khi di chuyển thú · 06/12/2026
 
 - [Art Bible](learning-rl.xlsx) đã cập nhật nhịp A20–A22 và A24 theo scene hiện tại. Dòng 154–157 ghi điểm kẹp cho hươu, sói, cách đo cho loài mới và các replay dùng để duyệt ở zoom chơi.

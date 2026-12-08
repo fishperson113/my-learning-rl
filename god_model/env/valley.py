@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WIDTH, HEIGHT = 88, 52
 
 
-def make_scenario(seed, *, ecology=True, civilization=True, goap=True, resource_budget=True, clustered=False):
+def make_scenario(seed, *, ecology=True, civilization=True, goap=True, resource_budget=True, clustered=False, forest_wfc=False):
     rng = random.Random(seed)
     config = json.loads((ROOT / "configs/village-food-stress-pilot.json").read_text())
     phase = rng.uniform(0, math.tau)
@@ -121,6 +121,9 @@ def make_scenario(seed, *, ecology=True, civilization=True, goap=True, resource_
     config["cultivators"]["gather_range"] = 3
     config["cultivators"]["breakthrough_trials"] = True
     config["cultivators"]["stabilization_ticks"] = config["rules"]["decision_interval"]
+    if forest_wfc:
+        from .forest_floor import collapse_forest_floor
+        soils = collapse_forest_floor(soils, WIDTH, seed)
     if resource_budget:
         # Two pairs settle in the best populated woods, with the third as a prey refuge.
         stands = {tuple(point(x, y)): [] for x, y in woods}
