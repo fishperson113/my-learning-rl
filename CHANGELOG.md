@@ -1,5 +1,10 @@
 # Changelog Mô phỏng Thiên Đạo
 
+## Một ô đường tự hình thành · 09/12/2026
+
+- [Replay ở zoom chơi, seed 3404](docs/art/natural-road-3404.mp4) giữ khung máy tại ô (18,37). Thế giới gieo theo cấu hình làng có tài nguyên và Thiên Đạo tự động. Ô bắt đầu là đất, có người đi qua ở các lượt 9, 73, 76, 79 và hiện lối mòn ở lượt 79. Dân 1060 lấy một đá ở kho (18,40) lúc 328, chở tới (18,37) lúc 334 và lát xong lúc 335.
+- Cũng người 1060 đi tay không từ (19,38) ở lượt 398 qua (18,38), (18,37) rồi tới (18,36) ở lượt 399. Đối chứng từ cùng trạng thái, chỉ tắt tính thời gian mặt đường của người này, đi qua (19,37), (19,36) rồi tới cùng đích ở lượt 400. Hai tuyến đều dài ba ô. [Replay, log vận chuyển đá và vị trí đối chứng](docs/art/natural-road-3404.zip).
+
 ## Dân tay không cũng chọn đường theo thời gian · 09/12/2026
 
 - Phàm nhân dùng cùng bộ tính thời gian đi bộ khi ra ruộng, tới mỏ, chở hàng, tìm thức ăn, gặp gia đình hoặc tìm nơi trú. Quyết định đi làm mang theo ô đích để có thể chọn đường vòng. Khi chạy trốn, dân dùng cùng ngân sách di chuyển trên các bước giúp tăng khoảng cách an toàn. Trong 240 lượt tự nhiên của seed 3404, replay có 330 lượt đi làm, 329 lượt tìm thức ăn, 13 lượt chạy trốn, 5 lượt gặp gia đình và 3 lượt tìm chỗ trú dùng cơ chế này. Linh khí bảo toàn.
