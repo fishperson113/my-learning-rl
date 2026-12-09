@@ -2,6 +2,9 @@
 
 ## Một ô đường tự hình thành · 09/12/2026
 
+- [Video seed 102 ở zoom chơi](docs/art/natural-road-102.mp4) theo ô (68,37) từ đất thành lối mòn ở lượt 9. Dân 965 lấy một đơn vị đá từ kho ở lượt 232 và lát ô này ở lượt 270. Đến lượt 552, dân 1163 tay không chọn tuyến vòng 8 bước, đi qua chính ô đó ở lượt 556 và tới kho ở lượt 558.
+- [Replay và đối chứng ở thời điểm rẽ](docs/art/natural-road-102.zip) cho thấy đường tắt 6 bước vẫn thông. Khi chỉ tính thời gian đi, đường tắt có chi phí 19 so với 23 của đường vòng. Khi cộng nguy hiểm, đường vòng còn 28,56 so với 29,72 của đường tắt. Giữ nguyên nguy hiểm nhưng đặt mọi mặt đường cùng tốc độ cũng khiến dân chọn lại đường tắt.
+
 - [Replay ở zoom chơi, seed 3404](docs/art/natural-road-3404.mp4) giữ khung máy tại ô (18,37). Thế giới gieo theo cấu hình làng có tài nguyên và Thiên Đạo tự động. Ô bắt đầu là đất, có người đi qua ở các lượt 9, 73, 76, 79 và hiện lối mòn ở lượt 79. Dân 1060 lấy một đá ở kho (18,40) lúc 328, chở tới (18,37) lúc 334 và lát xong lúc 335.
 - Cũng người 1060 đi tay không từ (19,38) ở lượt 398 qua (18,38), (18,37) rồi tới (18,36) ở lượt 399. Đối chứng từ cùng trạng thái, chỉ tắt tính thời gian mặt đường của người này, đi qua (19,37), (19,36) rồi tới cùng đích ở lượt 400. Hai tuyến đều dài ba ô. [Replay, log vận chuyển đá và vị trí đối chứng](docs/art/natural-road-3404.zip).
 
